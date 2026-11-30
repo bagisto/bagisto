@@ -22,6 +22,7 @@ use Webkul\Core\Facades\ElasticSearch;
 use Webkul\Core\Filesystem\StorageConfigurator;
 use Webkul\Core\Helpers\Database\Grammar\MySqlGrammar;
 use Webkul\Core\Helpers\Database\Grammar\PgSqlGrammar;
+use Webkul\Core\Helpers\Locales;
 use Webkul\Core\View\Compilers\BladeCompiler;
 use Webkul\Theme\ViewRenderEventManager;
 
@@ -37,6 +38,8 @@ class CoreServiceProvider extends ServiceProvider
         $this->registerCommands();
 
         $this->registerOverrides();
+
+        $this->registerLocalesHelper();
 
         $this->registerDatabaseGrammar();
     }
@@ -122,6 +125,15 @@ class CoreServiceProvider extends ServiceProvider
                 TranslationsChecker::class,
             ]);
         }
+    }
+
+    /**
+     * Keep one translation locales helper per request. TranslatableModel resolves it on every translated
+     * read, and each new instance reloads every locale from the database in its constructor.
+     */
+    protected function registerLocalesHelper(): void
+    {
+        $this->app->scoped(Locales::class);
     }
 
     /**
