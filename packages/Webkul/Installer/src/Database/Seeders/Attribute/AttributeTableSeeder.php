@@ -628,14 +628,38 @@ class AttributeTableSeeder extends Seeder
                 'enable_wysiwyg' => 0,
                 'created_at' => $now,
                 'updated_at' => $now,
-            ],
+            ], [
+                'id' => 31,
+                'code' => 'can_add_to_cart',
+                'admin_name' => trans('installer::app.seeders.attribute.attributes.can-add-to-cart', [], $defaultLocale),
+                'type' => 'boolean',
+                'validation' => null,
+                'position' => 31,
+                'is_required' => 1,
+                'is_unique' => 0,
+                'value_per_locale' => 0,
+                'value_per_channel' => 0,
+                'default_value' => 1,
+                'is_filterable' => 0,
+                'is_configurable' => 0,
+                'is_user_defined' => 0,
+                'is_visible_on_front' => 0,
+                'is_comparable' => 0,
+                'enable_wysiwyg' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]
         ]);
 
         $locales = $parameters['allowed_locales'] ?? [$defaultLocale];
 
         foreach ($locales as $locale) {
             DB::table('attribute_translations')->insert([
-                [
+            	[
+                    'locale' => $locale,
+                    'name' => trans('installer::app.seeders.attribute.attributes.can-add-to-cart', [], $locale),
+                    'attribute_id' => 31,
+                ], [
                     'locale' => $locale,
                     'name' => trans('installer::app.seeders.attribute.attributes.sku', [], $locale),
                     'attribute_id' => 1,

@@ -49,6 +49,7 @@ return [
                 'visible-individually' => 'Visible Individually',
                 'weight' => 'Weight',
                 'width' => 'Width',
+                'can-add-to-cart' => 'Add To Cart'
             ],
 
             'attribute-options' => [

@@ -322,6 +322,9 @@ abstract class AbstractType
      */
     public function isSaleable()
     {
+    	if(!$this->product->getAttribute('can_add_to_cart'))
+    		return false;
+    		
         if (! $this->product->status) {
             return false;
         }

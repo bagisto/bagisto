@@ -310,6 +310,9 @@ class Product extends Model implements ProductContract
      */
     public function isSaleable(): bool
     {
+    	if(!$this->getAttribute('can_add_to_cart'))
+    		return false;
+    		
         return $this->getTypeInstance()
             ->isSaleable();
     }

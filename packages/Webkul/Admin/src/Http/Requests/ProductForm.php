@@ -89,6 +89,7 @@ class ProductForm extends FormRequest
             'special_price_to' => ['nullable', 'date', 'after_or_equal:special_price_from'],
             'special_price' => ['nullable', new Decimal, 'lt:price'],
             'visible_individually' => ['sometimes', 'required', 'in:0,1'],
+            'can_add_to_cart' => ['sometimes', 'required', 'in:0,1'],
             'status' => ['sometimes', 'required', 'in:0,1'],
             'guest_checkout' => ['sometimes', 'required', 'in:0,1'],
             'new' => ['sometimes', 'required', 'in:0,1'],

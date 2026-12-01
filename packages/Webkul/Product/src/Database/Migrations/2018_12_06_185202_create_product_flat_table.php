@@ -41,6 +41,7 @@ return new class extends Migration
             $table->datetime('updated_at')->nullable();
             $table->integer('parent_id')->unsigned()->nullable();
             $table->boolean('visible_individually')->nullable();
+            $table->boolean('can_add_to_cart')->nullable();
 
             $table->unique(['product_id', 'channel', 'locale'], 'product_flat_unique_index');
             $table->foreign('attribute_family_id')->references('id')->on('attribute_families')->onDelete('restrict');

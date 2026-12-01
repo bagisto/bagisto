@@ -422,6 +422,7 @@
                                         <button
                                             type="button"
                                             class="secondary-button w-full max-w-full max-sm:max-w-none! max-sm:w-auto! max-md:py-3 max-sm:rounded-lg max-sm:py-1.5"
+                                            :disabled="! $product->isSaleable(1)"
                                             @click="$refs.contactUsModal.open()"
                                         >
                                             @lang('shop::app.components.layouts.footer.contact-us')
