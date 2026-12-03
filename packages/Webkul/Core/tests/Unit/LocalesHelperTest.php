@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\Helpers\Locales;
+use Webkul\Core\Models\Locale;
+use Webkul\Core\Repositories\LocaleRepository;
 
 /**
  * The queries that read the locales table, from the log (any engine's quoting).
@@ -33,4 +35,22 @@ it('should load the locales once however many translated values are read', funct
 
 it('should resolve the same locales helper within a request', function () {
     expect(app(Locales::class))->toBe(app(Locales::class));
+});
+
+it('should see a locale created later in the same request', function () {
+    app(Locales::class)->all();
+
+    $locale = app(LocaleRepository::class)->create(Locale::factory()->make()->only(['code', 'name', 'direction']));
+
+    expect(app(Locales::class)->has($locale->code))->toBeTrue();
+});
+
+it('should drop a locale deleted later in the same request', function () {
+    $locale = app(LocaleRepository::class)->create(Locale::factory()->make()->only(['code', 'name', 'direction']));
+
+    expect(app(Locales::class)->has($locale->code))->toBeTrue();
+
+    app(LocaleRepository::class)->delete($locale->id);
+
+    expect(app(Locales::class)->has($locale->code))->toBeFalse();
 });
