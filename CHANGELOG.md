@@ -4,11 +4,11 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
-- #11498 [feature] - Catalog > Products > Category View Page now sets, per channel, whether the category description is shown above or below the products, and can collapse a long description to its first lines behind a Read More button. The description stays in the page, so search engines still read it, and the defaults keep the current layout.
-
 - A storefront path that is not a product or category slug, such as `/wp-login.php`, now answers 404 instead of showing the home page.
 
 - Added `PageRepository::isUrlKeyUniqueInChannels()`, which checks a CMS page's URL key only among the given channels. `isUrlKeyUnique()` still works and is deprecated.
+
+- #11498 [feature] - Configuration > Catalog > Products > Category View Page can now show the category description below the products, and collapse a long one behind a Read More button. Both are set per channel, and the defaults keep the current layout.
 
 - #11495 [feature] - CMS pages on different channels can now share a URL key, so each channel can have its own page at the same path. A URL key is still refused when another page already uses it on one of the same channels.
 
