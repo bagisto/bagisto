@@ -4,7 +4,9 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
-- Reading a translated value (an attribute, category or product name, an image's alt text) no longer reloads every locale from the database: the translation locales helper is now kept for the request. A storefront home page built uncached ran about 480 such queries, roughly 40% of all its queries.
+- A translated value, such as an attribute, category or product name, no longer reloads every locale each time it is read; the locales are read once per request.
+
+- A queue worker or Octane worker now picks up locales, configuration and other cached settings changed elsewhere when its next job or request starts, instead of keeping its own copy until it restarts.
 
 - A storefront path that is not a product or category slug, such as `/wp-login.php`, now answers 404 instead of showing the home page.
 
