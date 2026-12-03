@@ -302,6 +302,102 @@ it('should update variant values and reflect changes in product_flat', function 
 });
 
 // ============================================================================
+// Update — Add Variants
+// ============================================================================
+
+it('should replace every variant with several new ones in one save', function () {
+    $product = $this->storeAndUpdateConfigurableProduct();
+
+    $previousVariantIds = $product->variants->pluck('id')->all();
+
+    $color = configurableAttribute('color');
+
+    $size = configurableAttribute('size');
+
+    $variants = [];
+
+    foreach ([0, 1] as $index) {
+        $variants["variant_{$index}"] = [
+            'sku' => $product->sku.'-new-'.$index,
+            'name' => 'New Variant '.$index,
+            'price' => 40 + $index,
+            'weight' => 1,
+            'status' => 1,
+            'color' => $color->options[$index]->id,
+            'size' => $size->options[$index]->id,
+            'inventories' => [1 => 10],
+        ];
+    }
+
+    putJson(route('admin.catalog.products.update', $product->id), [
+        'sku' => $product->sku,
+        'url_key' => $product->url_key,
+        'name' => $product->name,
+        'short_description' => $product->short_description,
+        'description' => $product->description,
+        'channel' => core()->getDefaultChannelCode(),
+        'locale' => app()->getLocale(),
+        'status' => 1,
+        'visible_individually' => 1,
+        'guest_checkout' => 1,
+        'variants' => $variants,
+    ])->assertRedirect(route('admin.catalog.products.index'));
+
+    $newVariants = $product->fresh()->variants;
+
+    expect($newVariants)->toHaveCount(2)
+        ->and($newVariants->pluck('id')->intersect($previousVariantIds))->toBeEmpty();
+
+    foreach ($newVariants as $index => $variant) {
+        expect($variant->sku)->toBe($product->sku.'-new-'.$index)
+            ->and($variant->attribute_values->where('attribute_id', $color->id))->toHaveCount(1)
+            ->and($variant->attribute_values->where('attribute_id', $size->id))->toHaveCount(1)
+            ->and($variant->attribute_values->firstWhere('attribute_id', $color->id)->integer_value)->toBe($color->options[$index]->id);
+    }
+});
+
+it('should add back a variant whose option combination and sku the same save removes', function () {
+    $product = $this->storeAndUpdateConfigurableProduct();
+
+    $color = configurableAttribute('color');
+
+    $size = configurableAttribute('size');
+
+    $removedVariant = $product->variants->first();
+
+    putJson(route('admin.catalog.products.update', $product->id), [
+        'sku' => $product->sku,
+        'url_key' => $product->url_key,
+        'name' => $product->name,
+        'short_description' => $product->short_description,
+        'description' => $product->description,
+        'channel' => core()->getDefaultChannelCode(),
+        'locale' => app()->getLocale(),
+        'status' => 1,
+        'visible_individually' => 1,
+        'guest_checkout' => 1,
+        'variants' => [
+            'variant_0' => [
+                'sku' => $removedVariant->sku,
+                'name' => 'Added Back',
+                'price' => 45,
+                'weight' => 1,
+                'status' => 1,
+                'color' => $removedVariant->attribute_values->firstWhere('attribute_id', $color->id)->integer_value,
+                'size' => $removedVariant->attribute_values->firstWhere('attribute_id', $size->id)->integer_value,
+                'inventories' => [1 => 10],
+            ],
+        ],
+    ])->assertRedirect(route('admin.catalog.products.index'));
+
+    $variants = $product->fresh()->variants;
+
+    expect($variants)->toHaveCount(1)
+        ->and($variants->first()->sku)->toBe($removedVariant->sku)
+        ->and($variants->first()->id)->not->toBe($removedVariant->id);
+});
+
+// ============================================================================
 // Variant Images
 // ============================================================================
 
