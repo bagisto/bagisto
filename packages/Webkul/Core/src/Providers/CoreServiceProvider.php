@@ -140,14 +140,14 @@ class CoreServiceProvider extends ServiceProvider
     }
 
     /**
-     * Drop the request's locales helper when a locale is saved or deleted, so a translation
-     * written later in the same request (or test) sees the change.
+     * Drop the request's locales helper when a locale is saved or deleted, so a translation written later
+     * in the same request sees the change. app() is the copy of the application an Octane request runs in.
      */
     protected function refreshLocalesHelperOnLocaleChange(): void
     {
         $model = LocaleProxy::modelClass();
 
-        $forget = fn () => $this->app->forgetInstance(Locales::class);
+        $forget = fn () => app()->forgetInstance(Locales::class);
 
         $model::saved($forget);
 

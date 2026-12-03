@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Container\Container;
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\Helpers\Locales;
@@ -53,4 +54,24 @@ it('should drop a locale deleted later in the same request', function () {
     app(LocaleRepository::class)->delete($locale->id);
 
     expect(app(Locales::class)->has($locale->code))->toBeFalse();
+});
+
+it('should refresh the helper of the application copy an octane request runs in', function () {
+    $application = app();
+
+    $sandbox = clone $application;
+
+    $sandbox->instance('app', $sandbox);
+
+    Container::setInstance($sandbox);
+
+    try {
+        $sandbox->make(Locales::class)->all();
+
+        $locale = $sandbox->make(LocaleRepository::class)->create(Locale::factory()->make()->only(['code', 'name', 'direction']));
+
+        expect($sandbox->make(Locales::class)->has($locale->code))->toBeTrue();
+    } finally {
+        Container::setInstance($application);
+    }
 });
