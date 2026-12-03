@@ -3,7 +3,12 @@
 namespace Webkul\Core\Providers;
 
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
+use Illuminate\Queue\Events\JobProcessing;
+use Laravel\Octane\Events\RequestReceived;
+use Laravel\Octane\Events\TaskReceived;
+use Laravel\Octane\Events\TickReceived;
 use Webkul\Core\Listeners\CleanCacheRepository;
+use Webkul\Core\Listeners\FlushCacheGeneration;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -23,6 +28,22 @@ class EventServiceProvider extends ServiceProvider
 
         'Prettus\Repository\Events\RepositoryEntityDeleted' => [
             CleanCacheRepository::class,
+        ],
+
+        JobProcessing::class => [
+            FlushCacheGeneration::class,
+        ],
+
+        RequestReceived::class => [
+            FlushCacheGeneration::class,
+        ],
+
+        TaskReceived::class => [
+            FlushCacheGeneration::class,
+        ],
+
+        TickReceived::class => [
+            FlushCacheGeneration::class,
         ],
     ];
 }

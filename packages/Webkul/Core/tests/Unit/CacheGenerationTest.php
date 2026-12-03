@@ -1,8 +1,14 @@
 <?php
 
+use Illuminate\Contracts\Queue\Job;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Laravel\Octane\Events\RequestReceived;
+use Laravel\Octane\Events\TaskReceived;
+use Laravel\Octane\Events\TickReceived;
 use Webkul\Core\Helpers\CacheGeneration;
+use Webkul\Core\Listeners\FlushCacheGeneration;
 
 /**
  * A repository name no other test holds a token for.
@@ -97,3 +103,29 @@ it('should keep the tokens of different repositories apart', function () {
 
     expect(CacheGeneration::get($second))->toBe($secondToken);
 });
+
+// ============================================================================
+// Long-Running Workers
+// ============================================================================
+
+it('should read a token another process has written once the next queue job starts', function () {
+    $repository = probeRepository();
+
+    CacheGeneration::get($repository);
+
+    Cache::forever(generationKeyOf($repository), 'written-by-another-process');
+
+    expect(CacheGeneration::get($repository))->not->toBe('written-by-another-process');
+
+    event(new JobProcessing('sync', Mockery::mock(Job::class, ['payload' => []])->shouldIgnoreMissing()));
+
+    expect(CacheGeneration::get($repository))->toBe('written-by-another-process');
+});
+
+it('should forget the remembered tokens when an octane request, task or tick starts', function (string $event) {
+    expect(app('events')->getRawListeners()[$event] ?? [])->toContain(FlushCacheGeneration::class);
+})->with([
+    'request' => [RequestReceived::class],
+    'task' => [TaskReceived::class],
+    'tick' => [TickReceived::class],
+]);
