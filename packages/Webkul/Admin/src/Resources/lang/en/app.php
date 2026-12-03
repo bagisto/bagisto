@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'Public Key ID',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Accept payments through Razorpay.',
+                    'razorpay-webhook-secret-info' => 'The signing secret of the webhook endpoint added in the Razorpay dashboard for your store URL followed by /razorpay/payment/webhook, sending the event order.paid. Applies to production mode only.',
+                    'razorpay-webhook-test-secret-info' => 'The signing secret of the webhook endpoint added in the Razorpay dashboard for your store URL followed by /razorpay/payment/webhook, sending the event order.paid. Applies to test mode only.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Set the invoice status after creating the invoice to',
                     'set-order-status' => 'Set the order status after creating the invoice to',

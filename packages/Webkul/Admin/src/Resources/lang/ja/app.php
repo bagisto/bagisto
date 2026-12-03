@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => '公開鍵 ID',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Razorpayで支払いを受け付けます。',
+                    'razorpay-webhook-secret-info' => 'Razorpay ダッシュボードで、ストア URL に /razorpay/payment/webhook を付けて追加した Webhook エンドポイントの署名シークレット（イベント: order.paid）。 本番モードのみ適用されます。',
+                    'razorpay-webhook-test-secret-info' => 'Razorpay ダッシュボードで、ストア URL に /razorpay/payment/webhook を付けて追加した Webhook エンドポイントの署名シークレット（イベント: order.paid）。 テストモードのみ適用されます。',
                     'sandbox' => 'サンドボックス',
                     'set-invoice-status' => '請求書作成後の請求書ステータスを設定する',
                     'set-order-status' => '請求書作成後の注文ステータスを設定する',

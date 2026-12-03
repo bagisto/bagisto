@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'পাবলিক কী আইডি',
                     'razorpay' => 'রেজরপে',
                     'razorpay-info' => 'Razorpay-এর মাধ্যমে পেমেন্ট গ্রহণ করুন।',
+                    'razorpay-webhook-secret-info' => 'Razorpay ড্যাশবোর্ডে আপনার স্টোর URL এর পরে /razorpay/payment/webhook যুক্ত Webhook এন্ডপয়েন্টের সাইনিং সিক্রেট, এই ইভেন্টগুলি সহ: order.paid। শুধুমাত্র প্রোডাকশন মোডে প্রযোজ্য।',
+                    'razorpay-webhook-test-secret-info' => 'Razorpay ড্যাশবোর্ডে আপনার স্টোর URL এর পরে /razorpay/payment/webhook যুক্ত Webhook এন্ডপয়েন্টের সাইনিং সিক্রেট, এই ইভেন্টগুলি সহ: order.paid। শুধুমাত্র টেস্ট মোডে প্রযোজ্য।',
                     'sandbox' => 'স্যান্ডবক্স',
                     'set-invoice-status' => 'চালান তৈরির পরে চালানের স্থিতি সেট করুন',
                     'set-order-status' => 'চালান তৈরির পরে অর্ডারের স্থিতি সেট করুন',

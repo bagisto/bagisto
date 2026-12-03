@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'पब्लिक की आईडी',
                     'razorpay' => 'रेज़रपे',
                     'razorpay-info' => 'Razorpay के माध्यम से भुगतान स्वीकार करें।',
+                    'razorpay-webhook-secret-info' => 'Razorpay डैशबोर्ड में आपके स्टोर URL के बाद /razorpay/payment/webhook वाले वेबहुक एंडपॉइंट का साइनिंग सीक्रेट, इन इवेंट्स के साथ: order.paid। केवल प्रोडक्शन मोड पर लागू।',
+                    'razorpay-webhook-test-secret-info' => 'Razorpay डैशबोर्ड में आपके स्टोर URL के बाद /razorpay/payment/webhook वाले वेबहुक एंडपॉइंट का साइनिंग सीक्रेट, इन इवेंट्स के साथ: order.paid। केवल टेस्ट मोड पर लागू।',
                     'sandbox' => 'सैंडबॉक्स',
                     'set-invoice-status' => 'चालान बनाने के बाद चालान स्थिति सेट करें',
                     'set-order-status' => 'चालान बनाने के बाद आदेश स्थिति सेट करें',

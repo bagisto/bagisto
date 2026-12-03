@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'ID van de openbare sleutel',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Betalingen via Razorpay accepteren.',
+                    'razorpay-webhook-secret-info' => 'Het ondertekeningsgeheim van het webhook-endpoint in het Razorpay-dashboard voor uw winkel-URL gevolgd door /razorpay/payment/webhook, met de events: order.paid. Alleen voor productiemodus.',
+                    'razorpay-webhook-test-secret-info' => 'Het ondertekeningsgeheim van het webhook-endpoint in het Razorpay-dashboard voor uw winkel-URL gevolgd door /razorpay/payment/webhook, met de events: order.paid. Alleen voor testmodus.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Stel de factuurstatus in na het aanmaken van de factuur op',
                     'set-order-status' => 'Stel de bestellingsstatus in na het aanmaken van de factuur op',

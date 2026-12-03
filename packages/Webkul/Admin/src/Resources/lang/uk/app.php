@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'Public Key ID',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Приймати платежі через Razorpay.',
+                    'razorpay-webhook-secret-info' => 'Секрет підпису вебхука, доданого в панелі Razorpay для адреси магазину з /razorpay/payment/webhook у кінці, з подіями: order.paid. Лише для робочого режиму.',
+                    'razorpay-webhook-test-secret-info' => 'Секрет підпису вебхука, доданого в панелі Razorpay для адреси магазину з /razorpay/payment/webhook у кінці, з подіями: order.paid. Лише для тестового режиму.',
                     'sandbox' => 'Пісочниця',
                     'set-invoice-status' => 'Встановити статус рахунку після створення рахунку на',
                     'set-order-status' => 'Встановити статус замовлення після створення рахунку на',

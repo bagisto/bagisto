@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'מזהה המפתח הציבורי',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'קבל תשלומים באמצעות Razorpay.',
+                    'razorpay-webhook-secret-info' => 'סוד החתימה של נקודת ה-Webhook בלוח הבקרה של Razorpay עבור כתובת החנות שלך ואחריה ‎/razorpay/payment/webhook, עם האירועים: order.paid. חל במצב ייצור בלבד.',
+                    'razorpay-webhook-test-secret-info' => 'סוד החתימה של נקודת ה-Webhook בלוח הבקרה של Razorpay עבור כתובת החנות שלך ואחריה ‎/razorpay/payment/webhook, עם האירועים: order.paid. חל במצב בדיקה בלבד.',
                     'sandbox' => 'סנדבוקס',
                     'set-invoice-status' => 'הגדר את מצב החשבונית לאחר יצירת החשבונית ל',
                     'set-order-status' => 'הגדר את מצב ההזמנה לאחר יצירת החשבונית ל',

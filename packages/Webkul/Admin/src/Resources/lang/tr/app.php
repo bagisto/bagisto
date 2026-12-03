@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'Public Key ID',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Razorpay üzerinden ödeme kabul edin.',
+                    'razorpay-webhook-secret-info' => 'Razorpay panelinde mağaza URL\'nizin sonuna /razorpay/payment/webhook eklenerek oluşturulan webhook uç noktasının imzalama anahtarı, şu olaylarla: order.paid. Yalnızca canlı modda geçerlidir.',
+                    'razorpay-webhook-test-secret-info' => 'Razorpay panelinde mağaza URL\'nizin sonuna /razorpay/payment/webhook eklenerek oluşturulan webhook uç noktasının imzalama anahtarı, şu olaylarla: order.paid. Yalnızca test modunda geçerlidir.',
                     'sandbox' => 'Kum Havuzu',
                     'set-invoice-status' => 'Fatura oluşturulduktan sonra fatura durumunu ayarla',
                     'set-order-status' => 'Fatura oluşturulduktan sonra sipariş durumunu ayarla',

@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'شناسه کلید عمومی',
                     'razorpay' => 'رازورپی',
                     'razorpay-info' => 'پذیرش پرداخت از راه Razorpay.',
+                    'razorpay-webhook-secret-info' => 'کلید امضای نقطه وب‌هوک در داشبورد Razorpay برای آدرس فروشگاه شما به‌همراه /razorpay/payment/webhook، با رویدادهای: order.paid. فقط در حالت تولید اعمال می‌شود.',
+                    'razorpay-webhook-test-secret-info' => 'کلید امضای نقطه وب‌هوک در داشبورد Razorpay برای آدرس فروشگاه شما به‌همراه /razorpay/payment/webhook، با رویدادهای: order.paid. فقط در حالت آزمایشی اعمال می‌شود.',
                     'sandbox' => 'محیط آزمایشی',
                     'set-invoice-status' => 'وضعیت فاکتور را پس از ایجاد فاکتور تنظیم کنید به',
                     'set-order-status' => 'وضعیت سفارش را پس از ایجاد فاکتور تنظیم کنید به',

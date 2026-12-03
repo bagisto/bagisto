@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'ID des öffentlichen Schlüssels',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Zahlungen über Razorpay annehmen.',
+                    'razorpay-webhook-secret-info' => 'Das Signaturgeheimnis des Webhook-Endpunkts im Razorpay-Dashboard für Ihre Shop-URL gefolgt von /razorpay/payment/webhook, mit den Ereignissen: order.paid. Gilt nur im Produktionsmodus.',
+                    'razorpay-webhook-test-secret-info' => 'Das Signaturgeheimnis des Webhook-Endpunkts im Razorpay-Dashboard für Ihre Shop-URL gefolgt von /razorpay/payment/webhook, mit den Ereignissen: order.paid. Gilt nur im Testmodus.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Den Rechnungsstatus nach Erstellung der Rechnung auf',
                     'set-order-status' => 'Den Bestellstatus nach Erstellung der Rechnung auf',

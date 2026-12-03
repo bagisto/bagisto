@@ -115,6 +115,16 @@ class RazorpayPayment extends Payment
     }
 
     /**
+     * Get the secret Razorpay signs its webhooks with, for the mode the store runs in.
+     */
+    public function getWebhookSecret(): ?string
+    {
+        return $this->isSandbox()
+            ? $this->getConfigData('webhook_test_secret')
+            : $this->getConfigData('webhook_secret');
+    }
+
+    /**
      * Get merchant name.
      *
      * @return string|null
@@ -311,5 +321,22 @@ class RazorpayPayment extends Payment
         $generatedSignature = hash_hmac('sha256', $expectedSignature, $this->getApiSecret());
 
         return hash_equals($generatedSignature, $signature);
+    }
+
+    /**
+     * Verify that a webhook body was signed by Razorpay with the store's webhook secret.
+     */
+    public function verifyWebhookSignature(string $payload, ?string $signature): bool
+    {
+        $secret = $this->getWebhookSecret();
+
+        if (
+            ! $secret
+            || ! $signature
+        ) {
+            return false;
+        }
+
+        return hash_equals(hash_hmac('sha256', $payload, $secret), $signature);
     }
 }

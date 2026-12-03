@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'Public Key ID',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Razorpay හරහා ගෙවීම් පිළිගන්න.',
+                    'razorpay-webhook-secret-info' => 'ඔබේ වෙළඳසැල් URL එකට /razorpay/payment/webhook එක් කර Razorpay පාලන පුවරුවේ එක් කළ webhook අන්ත ලක්ෂ්‍යයේ අත්සන් රහස, මෙම සිදුවීම් සමඟ: order.paid. නිෂ්පාදන ප්‍රකාරයට පමණක් අදාළ වේ.',
+                    'razorpay-webhook-test-secret-info' => 'ඔබේ වෙළඳසැල් URL එකට /razorpay/payment/webhook එක් කර Razorpay පාලන පුවරුවේ එක් කළ webhook අන්ත ලක්ෂ්‍යයේ අත්සන් රහස, මෙම සිදුවීම් සමඟ: order.paid. පරීක්ෂණ ප්‍රකාරයට පමණක් අදාළ වේ.',
                     'sandbox' => 'සැම්ප්ලින්',
                     'set-invoice-status' => 'බිල්පත සාදන්නාට පසුව බිල්පතේ තත්වය සකස් කරන්න',
                     'set-order-status' => 'බිල්පත සාදන්නාට පසුව ඇණවුමේ තත්වය සකස් කරන්න',

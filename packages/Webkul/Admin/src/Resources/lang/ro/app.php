@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'ID-ul cheii publice',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Acceptă plăți prin Razorpay.',
+                    'razorpay-webhook-secret-info' => 'Secretul de semnare al endpointului webhook adăugat în panoul Razorpay pentru URL-ul magazinului urmat de /razorpay/payment/webhook, cu evenimentele: order.paid. Se aplică doar în modul de producție.',
+                    'razorpay-webhook-test-secret-info' => 'Secretul de semnare al endpointului webhook adăugat în panoul Razorpay pentru URL-ul magazinului urmat de /razorpay/payment/webhook, cu evenimentele: order.paid. Se aplică doar în modul de test.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Set the invoice status after creating the invoice to',
                     'set-order-status' => 'Set the order status after creating the invoice to',

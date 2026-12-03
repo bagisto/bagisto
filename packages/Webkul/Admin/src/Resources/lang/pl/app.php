@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'Identyfikator klucza publicznego',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Przyjmuj płatności przez Razorpay.',
+                    'razorpay-webhook-secret-info' => 'Sekret podpisu punktu webhooka dodanego w panelu Razorpay dla adresu sklepu z dopiskiem /razorpay/payment/webhook, ze zdarzeniami: order.paid. Dotyczy tylko trybu produkcyjnego.',
+                    'razorpay-webhook-test-secret-info' => 'Sekret podpisu punktu webhooka dodanego w panelu Razorpay dla adresu sklepu z dopiskiem /razorpay/payment/webhook, ze zdarzeniami: order.paid. Dotyczy tylko trybu testowego.',
                     'sandbox' => 'Piaskownica',
                     'set-invoice-status' => 'Ustaw status faktury po utworzeniu faktury na',
                     'set-order-status' => 'Ustaw status zamówienia po utworzeniu faktury na',

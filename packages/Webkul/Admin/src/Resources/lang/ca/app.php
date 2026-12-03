@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'ID de la clau pública',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Accepta pagaments a través de Razorpay.',
+                    'razorpay-webhook-secret-info' => 'El secret de signatura del webhook del tauler de Razorpay per a l\'URL de la botiga seguida de /razorpay/payment/webhook, amb els esdeveniments: order.paid. Només en mode de producció.',
+                    'razorpay-webhook-test-secret-info' => 'El secret de signatura del webhook del tauler de Razorpay per a l\'URL de la botiga seguida de /razorpay/payment/webhook, amb els esdeveniments: order.paid. Només en mode de prova.',
                     'sandbox' => 'Entorn de proves',
                     'set-invoice-status' => 'Establir l\'estat de la factura després de crear-la a',
                     'set-order-status' => 'Establir l\'estat de la comanda després de crear la factura a',

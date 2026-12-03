@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'ID Kunci Publik',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Terima pembayaran melalui Razorpay.',
+                    'razorpay-webhook-secret-info' => 'Rahasia penandatanganan endpoint webhook di dasbor Razorpay untuk URL toko Anda diikuti /razorpay/payment/webhook, dengan event: order.paid. Hanya berlaku untuk mode produksi.',
+                    'razorpay-webhook-test-secret-info' => 'Rahasia penandatanganan endpoint webhook di dasbor Razorpay untuk URL toko Anda diikuti /razorpay/payment/webhook, dengan event: order.paid. Hanya berlaku untuk mode uji.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Setel status faktur setelah membuat faktur ke',
                     'set-order-status' => 'Setel status pesanan setelah membuat faktur ke',

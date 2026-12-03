@@ -14,6 +14,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
 
+- #11606 [fixed] - A Razorpay payment whose browser never came back to the store, as in Facebook and Instagram's in-app browsers, left no order. An order.paid webhook now places it, and a returning browser no longer needs its session.
+
 - #11593 [fixed] - The admin two-factor QR code is now drawn with `bacon/bacon-qr-code` directly instead of `simplesoftwareio/simple-qrcode`. simple-qrcode stays installed for modules that use the `QrCode` facade; a store without such modules can remove it, which moves Bacon to 3 and clears its PHP 8.4 deprecations.
 
 - #11592 [fixed] - A bundle with an optional option left on None could not be added to the cart or to an admin order, failing with "field must be at least 1". The product import also now refuses a bundle option quantity below 1.

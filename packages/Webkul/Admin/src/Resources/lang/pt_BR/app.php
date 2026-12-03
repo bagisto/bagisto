@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'ID da chave pública',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Aceitar pagamentos pelo Razorpay.',
+                    'razorpay-webhook-secret-info' => 'O segredo de assinatura do webhook adicionado no painel da Razorpay para a URL da sua loja seguida de /razorpay/payment/webhook, com os eventos: order.paid. Aplica-se apenas ao modo de produção.',
+                    'razorpay-webhook-test-secret-info' => 'O segredo de assinatura do webhook adicionado no painel da Razorpay para a URL da sua loja seguida de /razorpay/payment/webhook, com os eventos: order.paid. Aplica-se apenas ao modo de teste.',
                     'sandbox' => 'Ambiente de Teste',
                     'set-invoice-status' => 'Definir o status da fatura após criar a fatura para',
                     'set-order-status' => 'Definir o status do pedido após criar a fatura para',

@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'Идентификатор открытого ключа',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Принимать платежи через Razorpay.',
+                    'razorpay-webhook-secret-info' => 'Секрет подписи вебхука, добавленного в панели Razorpay для адреса магазина с /razorpay/payment/webhook в конце, с событиями: order.paid. Только для рабочего режима.',
+                    'razorpay-webhook-test-secret-info' => 'Секрет подписи вебхука, добавленного в панели Razorpay для адреса магазина с /razorpay/payment/webhook в конце, с событиями: order.paid. Только для тестового режима.',
                     'sandbox' => 'Песочница',
                     'set-invoice-status' => 'Установить статус счета после создания счета на',
                     'set-order-status' => 'Установить статус заказа после создания счета на',

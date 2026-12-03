@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'Kitambulisho cha Ufunguo wa Umma',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Razorpay ni jukwaa la teknolojia ya kifedha linalosaidia biashara kukubali, kuchakata, na kutuma malipo.',
+                    'razorpay-webhook-secret-info' => 'Siri ya kusaini ya webhook endpoint uliyoongeza kwenye dashibodi ya Razorpay kwa URL ya duka lako ikifuatiwa na /razorpay/payment/webhook, ikituma matukio: order.paid. Inatumika katika hali ya uzalishaji pekee.',
+                    'razorpay-webhook-test-secret-info' => 'Siri ya kusaini ya webhook endpoint uliyoongeza kwenye dashibodi ya Razorpay kwa URL ya duka lako ikifuatiwa na /razorpay/payment/webhook, ikituma matukio: order.paid. Inatumika katika hali ya majaribio pekee.',
                     'sandbox' => 'Mazingira ya Majaribio',
                     'set-invoice-status' => 'Weka hali ya faktura baada ya kuunda faktura kuwa',
                     'set-order-status' => 'Weka hali ya oda baada ya kuunda faktura kuwa',

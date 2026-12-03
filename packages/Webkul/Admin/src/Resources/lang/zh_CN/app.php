@@ -5152,6 +5152,8 @@ return [
                     'public-key-id' => 'Public Key ID',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => '通过 Razorpay 接受付款。',
+                    'razorpay-webhook-secret-info' => '在 Razorpay 控制台中为商店 URL 加 /razorpay/payment/webhook 添加的 Webhook 端点的签名密钥，事件：order.paid。 仅适用于生产模式。',
+                    'razorpay-webhook-test-secret-info' => '在 Razorpay 控制台中为商店 URL 加 /razorpay/payment/webhook 添加的 Webhook 端点的签名密钥，事件：order.paid。 仅适用于测试模式。',
                     'sandbox' => '沙盒',
                     'set-invoice-status' => '设置发票生成后的状态',
                     'set-order-status' => '设置发票生成后的订单状态',
