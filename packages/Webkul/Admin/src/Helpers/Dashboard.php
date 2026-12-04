@@ -81,13 +81,13 @@ class Dashboard
 
         $products = $products->map(function ($product) {
             return [
-                'id' => $product->product_id,
-                'sku' => $product->product->sku,
-                'name' => $product->product->name,
-                'price' => $product->product->price,
-                'formatted_price' => core()->formatBasePrice($product->product->price),
+                'id' => $product->id,
+                'sku' => $product->sku,
+                'name' => $product->name,
+                'price' => $product->price,
+                'formatted_price' => core()->formatBasePrice($product->price),
                 'total_qty' => $product->total_qty,
-                'image' => $product->product->base_image_url,
+                'image' => $product->base_image_url,
             ];
         });
 
