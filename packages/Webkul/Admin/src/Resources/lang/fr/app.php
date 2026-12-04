@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'Identifiant de la clé publique',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Accepter les paiements via Razorpay.',
+                    'razorpay-webhook-secret-info' => 'Le secret de signature du webhook ajouté dans le tableau de bord Razorpay pour l\'URL de votre boutique suivie de /razorpay/payment/webhook, avec les événements : order.paid. S\'applique uniquement au mode production.',
+                    'razorpay-webhook-test-secret-info' => 'Le secret de signature du webhook ajouté dans le tableau de bord Razorpay pour l\'URL de votre boutique suivie de /razorpay/payment/webhook, avec les événements : order.paid. S\'applique uniquement au mode test.',
                     'sandbox' => 'Environnement de test',
                     'set-invoice-status' => 'Définir le statut de la facture après sa création sur',
                     'set-order-status' => 'Définir le statut de la commande après la création de la facture sur',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Astuce : si activé, cette option peut être configurée pour chaque produit spécifiquement.',
                         'title' => 'Validation des invités',
                         'title-info' => 'La validation des invités permet aux clients d\'acheter des produits sans créer de compte, simplifiant le processus d\'achat pour plus de commodité et de rapidité.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Sous les produits',
+                        'collapsible-description' => 'Description repliable',
+                        'collapsible-description-info' => 'Affiche les premières lignes d\'une description longue avec un bouton Lire la suite qui déplie le reste.',
+                        'description-position' => 'Position de la description',
+                        'title' => 'Configuration de la page de catégorie',
+                        'title-info' => 'Où la description de la catégorie s\'affiche sur la page de catégorie, et si une description longue est repliée.',
+                        'top' => 'Au-dessus des produits',
                     ],
 
                     'product-view-page' => [

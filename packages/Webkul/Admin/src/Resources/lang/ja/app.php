@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => '公開鍵 ID',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Razorpayで支払いを受け付けます。',
+                    'razorpay-webhook-secret-info' => 'Razorpay ダッシュボードで、ストア URL に /razorpay/payment/webhook を付けて追加した Webhook エンドポイントの署名シークレット（イベント: order.paid）。 本番モードのみ適用されます。',
+                    'razorpay-webhook-test-secret-info' => 'Razorpay ダッシュボードで、ストア URL に /razorpay/payment/webhook を付けて追加した Webhook エンドポイントの署名シークレット（イベント: order.paid）。 テストモードのみ適用されます。',
                     'sandbox' => 'サンドボックス',
                     'set-invoice-status' => '請求書作成後の請求書ステータスを設定する',
                     'set-order-status' => '請求書作成後の注文ステータスを設定する',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'ヒント：オンにすると、このオプションを製品ごとに設定できます。',
                         'title' => 'ゲストチェックアウト',
                         'title-info' => 'ゲストチェックアウトを許可すると、アカウントを作成せずに商品を購入できるようになり、便利で迅速な取引が可能になります。',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => '商品の下',
+                        'collapsible-description' => '説明を折りたたむ',
+                        'collapsible-description-info' => '長い説明の最初の数行を表示し、「続きを読む」ボタンで残りを展開します。',
+                        'description-position' => '説明の表示位置',
+                        'title' => 'カテゴリ表示ページの設定',
+                        'title-info' => 'カテゴリページでカテゴリの説明を表示する位置と、長い説明を折りたたむかどうか。',
+                        'top' => '商品の上',
                     ],
 
                     'product-view-page' => [

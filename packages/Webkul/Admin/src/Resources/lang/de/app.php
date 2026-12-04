@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'ID des öffentlichen Schlüssels',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Zahlungen über Razorpay annehmen.',
+                    'razorpay-webhook-secret-info' => 'Das Signaturgeheimnis des Webhook-Endpunkts im Razorpay-Dashboard für Ihre Shop-URL gefolgt von /razorpay/payment/webhook, mit den Ereignissen: order.paid. Gilt nur im Produktionsmodus.',
+                    'razorpay-webhook-test-secret-info' => 'Das Signaturgeheimnis des Webhook-Endpunkts im Razorpay-Dashboard für Ihre Shop-URL gefolgt von /razorpay/payment/webhook, mit den Ereignissen: order.paid. Gilt nur im Testmodus.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Den Rechnungsstatus nach Erstellung der Rechnung auf',
                     'set-order-status' => 'Den Bestellstatus nach Erstellung der Rechnung auf',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Hinweis: Wenn diese Option aktiviert ist, kann sie für jedes Produkt spezifisch konfiguriert werden.',
                         'title' => 'Gast-Checkout',
                         'title-info' => 'Der Gast-Checkout ermöglicht es Kunden, Produkte zu kaufen, ohne ein Konto zu erstellen, um den Kaufprozess für Bequemlichkeit und schnellere Transaktionen zu optimieren.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Unter den Produkten',
+                        'collapsible-description' => 'Einklappbare Beschreibung',
+                        'collapsible-description-info' => 'Zeigt die ersten Zeilen einer langen Beschreibung mit einer Schaltfläche „Mehr lesen“, die den Rest aufklappt.',
+                        'description-position' => 'Position der Beschreibung',
+                        'title' => 'Konfiguration der Kategorieansichtsseite',
+                        'title-info' => 'Wo die Kategoriebeschreibung auf der Kategorieseite angezeigt wird und ob eine lange Beschreibung eingeklappt wird.',
+                        'top' => 'Über den Produkten',
                     ],
 
                     'product-view-page' => [

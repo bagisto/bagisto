@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'Kitambulisho cha Ufunguo wa Umma',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Razorpay ni jukwaa la teknolojia ya kifedha linalosaidia biashara kukubali, kuchakata, na kutuma malipo.',
+                    'razorpay-webhook-secret-info' => 'Siri ya kusaini ya webhook endpoint uliyoongeza kwenye dashibodi ya Razorpay kwa URL ya duka lako ikifuatiwa na /razorpay/payment/webhook, ikituma matukio: order.paid. Inatumika katika hali ya uzalishaji pekee.',
+                    'razorpay-webhook-test-secret-info' => 'Siri ya kusaini ya webhook endpoint uliyoongeza kwenye dashibodi ya Razorpay kwa URL ya duka lako ikifuatiwa na /razorpay/payment/webhook, ikituma matukio: order.paid. Inatumika katika hali ya majaribio pekee.',
                     'sandbox' => 'Mazingira ya Majaribio',
                     'set-invoice-status' => 'Weka hali ya faktura baada ya kuunda faktura kuwa',
                     'set-order-status' => 'Weka hali ya oda baada ya kuunda faktura kuwa',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Kidokezo: Ikishawashwa, chaguo hili linaweza kusanidiwa kwa kila bidhaa mahsusi.',
                         'title' => 'Malipo ya Wageni',
                         'title-info' => 'Malipo ya wageni huruhusu wateja kununua bidhaa bila kuunda akaunti, kurahisisha mchakato wa ununuzi kwa urahisi na miamala ya haraka.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Chini ya bidhaa',
+                        'collapsible-description' => 'Maelezo Yanayokunjika',
+                        'collapsible-description-info' => 'Huonyesha mistari ya kwanza ya maelezo marefu pamoja na kitufe cha Soma Zaidi kinachofungua yaliyobaki.',
+                        'description-position' => 'Mahali pa Maelezo',
+                        'title' => 'Usanidi wa ukurasa wa kuonyesha kategoria',
+                        'title-info' => 'Mahali maelezo ya kategoria yanaonyeshwa kwenye ukurasa wa kategoria, na kama maelezo marefu yanakunjwa.',
+                        'top' => 'Juu ya bidhaa',
                     ],
 
                     'product-view-page' => [

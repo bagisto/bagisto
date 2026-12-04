@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'Identyfikator klucza publicznego',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Przyjmuj płatności przez Razorpay.',
+                    'razorpay-webhook-secret-info' => 'Sekret podpisu punktu webhooka dodanego w panelu Razorpay dla adresu sklepu z dopiskiem /razorpay/payment/webhook, ze zdarzeniami: order.paid. Dotyczy tylko trybu produkcyjnego.',
+                    'razorpay-webhook-test-secret-info' => 'Sekret podpisu punktu webhooka dodanego w panelu Razorpay dla adresu sklepu z dopiskiem /razorpay/payment/webhook, ze zdarzeniami: order.paid. Dotyczy tylko trybu testowego.',
                     'sandbox' => 'Piaskownica',
                     'set-invoice-status' => 'Ustaw status faktury po utworzeniu faktury na',
                     'set-order-status' => 'Ustaw status zamówienia po utworzeniu faktury na',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Wskazówka: Jeśli jest włączone, tę opcję można skonfigurować dla każdego produktu.',
                         'title' => 'Zamówienie gościa',
                         'title-info' => 'Zamówienie gościa umożliwia klientom zakup produktów bez tworzenia konta, upraszczając proces zakupu dla wygody i szybszych transakcji.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Pod produktami',
+                        'collapsible-description' => 'Zwijany opis',
+                        'collapsible-description-info' => 'Pokazuje pierwsze wiersze długiego opisu z przyciskiem Czytaj więcej, który rozwija resztę.',
+                        'description-position' => 'Położenie opisu',
+                        'title' => 'Konfiguracja strony widoku kategorii',
+                        'title-info' => 'Gdzie na stronie kategorii wyświetlany jest opis kategorii i czy długi opis jest zwijany.',
+                        'top' => 'Nad produktami',
                     ],
 
                     'product-view-page' => [

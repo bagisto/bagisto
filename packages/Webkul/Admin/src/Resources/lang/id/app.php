@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'ID Kunci Publik',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Terima pembayaran melalui Razorpay.',
+                    'razorpay-webhook-secret-info' => 'Rahasia penandatanganan endpoint webhook di dasbor Razorpay untuk URL toko Anda diikuti /razorpay/payment/webhook, dengan event: order.paid. Hanya berlaku untuk mode produksi.',
+                    'razorpay-webhook-test-secret-info' => 'Rahasia penandatanganan endpoint webhook di dasbor Razorpay untuk URL toko Anda diikuti /razorpay/payment/webhook, dengan event: order.paid. Hanya berlaku untuk mode uji.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Setel status faktur setelah membuat faktur ke',
                     'set-order-status' => 'Setel status pesanan setelah membuat faktur ke',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Petunjuk: Jika diaktifkan, opsi ini dapat dikonfigurasi untuk setiap produk secara spesifik.',
                         'title' => 'Pembayaran Tamu',
                         'title-info' => 'Pembayaran tamu memungkinkan pelanggan untuk membeli produk tanpa membuat akun, menyederhanakan proses pembelian untuk kenyamanan dan transaksi yang lebih cepat.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Di bawah produk',
+                        'collapsible-description' => 'Deskripsi yang Dapat Diciutkan',
+                        'collapsible-description-info' => 'Menampilkan baris pertama deskripsi yang panjang dengan tombol Baca Selengkapnya untuk membuka sisanya.',
+                        'description-position' => 'Posisi Deskripsi',
+                        'title' => 'Konfigurasi halaman tampilan kategori',
+                        'title-info' => 'Di mana deskripsi kategori ditampilkan pada halaman kategori, dan apakah deskripsi yang panjang diciutkan.',
+                        'top' => 'Di atas produk',
                     ],
 
                     'product-view-page' => [

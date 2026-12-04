@@ -188,6 +188,8 @@ A 2.5 patch release keeps the routes, methods, columns, signatures, translations
 
 **CMS pages.** `PageRepository::isUrlKeyUnique()` is removed. Call `isUrlKeyUniqueInChannels($id, $urlKey, $channelIds)`, which checks the pages on the given channels, or every page when `$channelIds` is empty.
 
+**Razorpay.** `RazorpayController::paymentCoversCart()` and `handlePaymentSuccess()` are removed. Call `paymentSettlesCart($paymentId, $razorpayOrderId, $cart)`, which takes the ids rather than the request, and `placeOrder($razorpayOrderId, $razorpayPaymentId, $signature)`, which finds the cart from the Razorpay order and returns the order, or null, rather than a redirect.
+
 **Signatures.** These have their return types back, so a subclass overriding one without the same type fails to load:
 
 | Method | Returns |
@@ -200,11 +202,12 @@ A 2.5 patch release keeps the routes, methods, columns, signatures, translations
 | `Webkul\Core\Console\Commands\ExchangeRateUpdate::handle()` | `int` |
 | `Webkul\Notification\Providers\NotificationServiceProvider::boot()` | `void` |
 
-`Webkul\Shop\Http\Requests\CartAddressRequest::$rules` is typed `array` again, so a subclass redeclares it as `protected array $rules`. Three constructors take their dependencies as required arguments again, so a subclass calling `parent::__construct()` passes them:
+`Webkul\Shop\Http\Requests\CartAddressRequest::$rules` is typed `array` again, so a subclass redeclares it as `protected array $rules`. Four constructors take as required arguments the dependencies the 2.5 line made optional, so a subclass calling `parent::__construct()` passes them:
 
 - `Webkul\Shop\Http\Controllers\API\AddressController` takes `AddressSettings` after `CustomerAddressRepository`;
 - `Webkul\Admin\Http\Controllers\NotificationController` takes `TypeRegistry` and `AdminNotifications` after `NotificationRepository`;
-- `Webkul\Notification\Repositories\NotificationRepository` takes `NotificationReadRepository` before the container.
+- `Webkul\Notification\Repositories\NotificationRepository` takes `NotificationReadRepository` before the container;
+- `Webkul\Razorpay\Http\Controllers\RazorpayController` takes `CartRepository` after `InvoiceRepository`.
 
 `Webkul\Shop\Http\Controllers\ProductsCategoriesProxyController` no longer takes `SectionRepository`, which it stopped using once a path that is no slug answered 404 rather than the home page, and its unused `STATUS` constant is removed. A subclass passes `CategoryRepository`, `ProductRepository` and `URLRewriteRepository` to `parent::__construct()`.
 

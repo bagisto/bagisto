@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'ID de la clau pública',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Accepta pagaments a través de Razorpay.',
+                    'razorpay-webhook-secret-info' => 'El secret de signatura del webhook del tauler de Razorpay per a l\'URL de la botiga seguida de /razorpay/payment/webhook, amb els esdeveniments: order.paid. Només en mode de producció.',
+                    'razorpay-webhook-test-secret-info' => 'El secret de signatura del webhook del tauler de Razorpay per a l\'URL de la botiga seguida de /razorpay/payment/webhook, amb els esdeveniments: order.paid. Només en mode de prova.',
                     'sandbox' => 'Entorn de proves',
                     'set-invoice-status' => 'Establir l\'estat de la factura després de crear-la a',
                     'set-order-status' => 'Establir l\'estat de la comanda després de crear la factura a',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Suggeriment: si està activat, aquesta opció es pot configurar per a cada producte específicament.',
                         'title' => 'Pagament per a convidats',
                         'title-info' => 'El pagament per a convidats permet als clients comprar productes sense crear un compte, agilitzant el procés de compra per a més comoditat i transaccions més ràpides.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Sota els productes',
+                        'collapsible-description' => 'Descripció plegable',
+                        'collapsible-description-info' => 'Mostra les primeres línies d\'una descripció llarga amb un botó Llegeix-ne més que desplega la resta.',
+                        'description-position' => 'Posició de la descripció',
+                        'title' => 'Configuració de la pàgina de categoria',
+                        'title-info' => 'On es mostra la descripció de la categoria a la pàgina de categoria i si una descripció llarga es plega.',
+                        'top' => 'Sobre els productes',
                     ],
 
                     'product-view-page' => [

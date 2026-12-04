@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'Public Key ID',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => '通过 Razorpay 接受付款。',
+                    'razorpay-webhook-secret-info' => '在 Razorpay 控制台中为商店 URL 加 /razorpay/payment/webhook 添加的 Webhook 端点的签名密钥，事件：order.paid。 仅适用于生产模式。',
+                    'razorpay-webhook-test-secret-info' => '在 Razorpay 控制台中为商店 URL 加 /razorpay/payment/webhook 添加的 Webhook 端点的签名密钥，事件：order.paid。 仅适用于测试模式。',
                     'sandbox' => '沙盒',
                     'set-invoice-status' => '设置发票生成后的状态',
                     'set-order-status' => '设置发票生成后的订单状态',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => '提示：如果打开此选项，可以针对每个产品进行配置。',
                         'title' => '访客结账',
                         'title-info' => '访客结账允许客户在不创建帐户的情况下购买产品，简化购买流程，提供更便捷和快速的交易。',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => '商品下方',
+                        'collapsible-description' => '可折叠描述',
+                        'collapsible-description-info' => '显示长描述的前几行，并提供“阅读更多”按钮以展开其余内容。',
+                        'description-position' => '描述位置',
+                        'title' => '分类浏览页面配置',
+                        'title-info' => '分类描述在分类页面中的显示位置，以及是否折叠较长的描述。',
+                        'top' => '商品上方',
                     ],
 
                     'product-view-page' => [

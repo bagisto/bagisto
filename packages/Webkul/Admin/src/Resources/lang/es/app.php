@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'ID de la clave pública',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Aceptar pagos a través de Razorpay.',
+                    'razorpay-webhook-secret-info' => 'El secreto de firma del webhook añadido en el panel de Razorpay para la URL de tu tienda seguida de /razorpay/payment/webhook, con los eventos: order.paid. Solo en modo de producción.',
+                    'razorpay-webhook-test-secret-info' => 'El secreto de firma del webhook añadido en el panel de Razorpay para la URL de tu tienda seguida de /razorpay/payment/webhook, con los eventos: order.paid. Solo en modo de prueba.',
                     'sandbox' => 'Entorno de pruebas',
                     'set-invoice-status' => 'Establecer el estado de la factura después de crearla a',
                     'set-order-status' => 'Establecer el estado del pedido después de crear la factura a',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Sugerencia: si está activado, esta opción se puede configurar para cada producto específicamente.',
                         'title' => 'Pago de invitados',
                         'title-info' => 'El pago de invitados permite a los clientes comprar productos sin crear una cuenta, agilizando el proceso de compra para mayor comodidad y transacciones más rápidas.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Debajo de los productos',
+                        'collapsible-description' => 'Descripción contraíble',
+                        'collapsible-description-info' => 'Muestra las primeras líneas de una descripción larga con un botón Leer más que despliega el resto.',
+                        'description-position' => 'Posición de la descripción',
+                        'title' => 'Configuración de la página de categoría',
+                        'title-info' => 'Dónde se muestra la descripción de la categoría en la página de categoría y si una descripción larga se contrae.',
+                        'top' => 'Encima de los productos',
                     ],
 
                     'product-view-page' => [

@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'معرف المفتاح العام',
                     'razorpay' => 'رازورباي',
                     'razorpay-info' => 'قبول المدفوعات عبر Razorpay.',
+                    'razorpay-webhook-secret-info' => 'سر التوقيع لنقطة Webhook في لوحة تحكم Razorpay لعنوان متجرك متبوعًا بـ /razorpay/payment/webhook، مع الأحداث: order.paid. ينطبق على وضع الإنتاج فقط.',
+                    'razorpay-webhook-test-secret-info' => 'سر التوقيع لنقطة Webhook في لوحة تحكم Razorpay لعنوان متجرك متبوعًا بـ /razorpay/payment/webhook، مع الأحداث: order.paid. ينطبق على وضع الاختبار فقط.',
                     'sandbox' => 'صندوق رملي',
                     'set-invoice-status' => 'تعيين حالة الفاتورة بعد إنشاء الفاتورة إلى',
                     'set-order-status' => 'تعيين حالة الطلب بعد إنشاء الفاتورة إلى',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'تلميح: إذا تم تشغيله، يمكن تكوين هذا الخيار لكل منتج على وجه الخصوص.',
                         'title' => 'الخروج كضيف',
                         'title-info' => 'يتيح الخروج كضيف للعملاء شراء المنتجات دون إنشاء حساب، مما يبسط عملية الشراء للراحة والمعاملات الأسرع.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'أسفل المنتجات',
+                        'collapsible-description' => 'وصف قابل للطي',
+                        'collapsible-description-info' => 'يعرض الأسطر الأولى من الوصف الطويل مع زر "اقرأ المزيد" لعرض الباقي.',
+                        'description-position' => 'موضع الوصف',
+                        'title' => 'إعدادات صفحة عرض الفئة',
+                        'title-info' => 'مكان عرض وصف الفئة في صفحة الفئة، وما إذا كان الوصف الطويل يُطوى.',
+                        'top' => 'فوق المنتجات',
                     ],
 
                     'product-view-page' => [

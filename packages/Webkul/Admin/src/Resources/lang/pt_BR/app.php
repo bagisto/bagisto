@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'ID da chave pública',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Aceitar pagamentos pelo Razorpay.',
+                    'razorpay-webhook-secret-info' => 'O segredo de assinatura do webhook adicionado no painel da Razorpay para a URL da sua loja seguida de /razorpay/payment/webhook, com os eventos: order.paid. Aplica-se apenas ao modo de produção.',
+                    'razorpay-webhook-test-secret-info' => 'O segredo de assinatura do webhook adicionado no painel da Razorpay para a URL da sua loja seguida de /razorpay/payment/webhook, com os eventos: order.paid. Aplica-se apenas ao modo de teste.',
                     'sandbox' => 'Ambiente de Teste',
                     'set-invoice-status' => 'Definir o status da fatura após criar a fatura para',
                     'set-order-status' => 'Definir o status do pedido após criar a fatura para',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Dica: Se ativado, essa opção pode ser configurada para cada produto especificamente.',
                         'title' => 'Checkout de Convidado',
                         'title-info' => 'O checkout de convidado permite que os clientes comprem produtos sem criar uma conta, agilizando o processo de compra para maior conveniência e transações mais rápidas.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Abaixo dos produtos',
+                        'collapsible-description' => 'Descrição recolhível',
+                        'collapsible-description-info' => 'Mostra as primeiras linhas de uma descrição longa com um botão Ler mais que expande o restante.',
+                        'description-position' => 'Posição da descrição',
+                        'title' => 'Configuração da página de categoria',
+                        'title-info' => 'Onde a descrição da categoria é exibida na página da categoria e se uma descrição longa é recolhida.',
+                        'top' => 'Acima dos produtos',
                     ],
 
                     'product-view-page' => [

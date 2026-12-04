@@ -21,6 +21,8 @@ use Webkul\Core\Facades\ElasticSearch;
 use Webkul\Core\Filesystem\StorageConfigurator;
 use Webkul\Core\Helpers\Database\Grammar\MySqlGrammar;
 use Webkul\Core\Helpers\Database\Grammar\PgSqlGrammar;
+use Webkul\Core\Helpers\Locales;
+use Webkul\Core\Models\LocaleProxy;
 use Webkul\Core\View\Compilers\BladeCompiler;
 use Webkul\Core\View\ViewRenderEventManager;
 
@@ -36,6 +38,8 @@ class CoreServiceProvider extends ServiceProvider
         $this->registerCommands();
 
         $this->registerOverrides();
+
+        $this->registerLocalesHelper();
 
         $this->registerDatabaseGrammar();
 
@@ -54,6 +58,8 @@ class CoreServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'core');
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'core');
+
+        $this->refreshLocalesHelperOnLocaleChange();
 
         Event::listen('bagisto.shop.layout.body.after', static function (ViewRenderEventManager $viewRenderEventManager) {
             $viewRenderEventManager->addTemplate('core::blade.tracer.style');
@@ -120,6 +126,30 @@ class CoreServiceProvider extends ServiceProvider
                 TranslationsChecker::class,
             ]);
         }
+    }
+
+    /**
+     * Keep one translation locales helper per request. TranslatableModel resolves it on every translated
+     * read, and each new instance reloads every locale from the database in its constructor.
+     */
+    protected function registerLocalesHelper(): void
+    {
+        $this->app->scoped(Locales::class);
+    }
+
+    /**
+     * Drop the request's locales helper when a locale is saved or deleted, so a translation written later
+     * in the same request sees the change. app() is the copy of the application an Octane request runs in.
+     */
+    protected function refreshLocalesHelperOnLocaleChange(): void
+    {
+        $model = LocaleProxy::modelClass();
+
+        $forget = fn () => app()->forgetInstance(Locales::class);
+
+        $model::saved($forget);
+
+        $model::deleted($forget);
     }
 
     /**

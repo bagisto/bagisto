@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'ID van de openbare sleutel',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Betalingen via Razorpay accepteren.',
+                    'razorpay-webhook-secret-info' => 'Het ondertekeningsgeheim van het webhook-endpoint in het Razorpay-dashboard voor uw winkel-URL gevolgd door /razorpay/payment/webhook, met de events: order.paid. Alleen voor productiemodus.',
+                    'razorpay-webhook-test-secret-info' => 'Het ondertekeningsgeheim van het webhook-endpoint in het Razorpay-dashboard voor uw winkel-URL gevolgd door /razorpay/payment/webhook, met de events: order.paid. Alleen voor testmodus.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Stel de factuurstatus in na het aanmaken van de factuur op',
                     'set-order-status' => 'Stel de bestellingsstatus in na het aanmaken van de factuur op',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Hint: Als dit is ingeschakeld, kan deze optie specifiek worden geconfigureerd voor elk product.',
                         'title' => 'Gastafrekening',
                         'title-info' => 'Gastafrekening stelt klanten in staat producten te kopen zonder een account aan te maken, waardoor het aankoopproces wordt gestroomlijnd voor gemak en snellere transacties.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Onder de producten',
+                        'collapsible-description' => 'Inklapbare beschrijving',
+                        'collapsible-description-info' => 'Toont de eerste regels van een lange beschrijving met een knop Lees meer die de rest uitklapt.',
+                        'description-position' => 'Positie van de beschrijving',
+                        'title' => 'Configuratie categorieweergavepagina',
+                        'title-info' => 'Waar de categoriebeschrijving op de categoriepagina wordt getoond, en of een lange beschrijving wordt ingeklapt.',
+                        'top' => 'Boven de producten',
                     ],
 
                     'product-view-page' => [

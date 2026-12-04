@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'Public Key ID',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Accept payments through Razorpay.',
+                    'razorpay-webhook-secret-info' => 'The signing secret of the webhook endpoint added in the Razorpay dashboard for your store URL followed by /razorpay/payment/webhook, sending the event order.paid. Applies to production mode only.',
+                    'razorpay-webhook-test-secret-info' => 'The signing secret of the webhook endpoint added in the Razorpay dashboard for your store URL followed by /razorpay/payment/webhook, sending the event order.paid. Applies to test mode only.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Set the invoice status after creating the invoice to',
                     'set-order-status' => 'Set the order status after creating the invoice to',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Hint: If turned on, this option can be configured for each product specifically.',
                         'title' => 'Guest Checkout',
                         'title-info' => 'Guest checkout allows customers to buy products without creating an account, streamlining the purchase process for convenience and faster transactions.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Below the products',
+                        'collapsible-description' => 'Collapsible Description',
+                        'collapsible-description-info' => 'Shows the first lines of a long description with a Read More button that expands the rest.',
+                        'description-position' => 'Description Position',
+                        'title' => 'Category view page configuration',
+                        'title-info' => 'Where the category description is shown on the category page, and whether a long one is collapsed.',
+                        'top' => 'Above the products',
                     ],
 
                     'product-view-page' => [

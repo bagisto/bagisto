@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'Public Key ID',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Razorpay üzerinden ödeme kabul edin.',
+                    'razorpay-webhook-secret-info' => 'Razorpay panelinde mağaza URL\'nizin sonuna /razorpay/payment/webhook eklenerek oluşturulan webhook uç noktasının imzalama anahtarı, şu olaylarla: order.paid. Yalnızca canlı modda geçerlidir.',
+                    'razorpay-webhook-test-secret-info' => 'Razorpay panelinde mağaza URL\'nizin sonuna /razorpay/payment/webhook eklenerek oluşturulan webhook uç noktasının imzalama anahtarı, şu olaylarla: order.paid. Yalnızca test modunda geçerlidir.',
                     'sandbox' => 'Kum Havuzu',
                     'set-invoice-status' => 'Fatura oluşturulduktan sonra fatura durumunu ayarla',
                     'set-order-status' => 'Fatura oluşturulduktan sonra sipariş durumunu ayarla',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'İpucu: Etkinleştirildiğinde, bu seçenek her ürün için ayrı ayrı yapılandırılabilir.',
                         'title' => 'Konuk Ödemesi',
                         'title-info' => 'Konuk ödemesi, müşterilerin bir hesap oluşturmadan ürün satın almalarına olanak tanır, kullanım kolaylığı ve daha hızlı işlemler için satın alma sürecini basitleştirir.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Ürünlerin altında',
+                        'collapsible-description' => 'Daraltılabilir Açıklama',
+                        'collapsible-description-info' => 'Uzun bir açıklamanın ilk satırlarını, kalanını açan bir Devamını Oku düğmesiyle gösterir.',
+                        'description-position' => 'Açıklama Konumu',
+                        'title' => 'Kategori görünüm sayfası yapılandırması',
+                        'title-info' => 'Kategori açıklamasının kategori sayfasında nerede gösterileceği ve uzun bir açıklamanın daraltılıp daraltılmayacağı.',
+                        'top' => 'Ürünlerin üstünde',
                     ],
 
                     'product-view-page' => [

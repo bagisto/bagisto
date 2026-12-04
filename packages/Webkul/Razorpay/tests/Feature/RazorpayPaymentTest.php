@@ -93,6 +93,7 @@ beforeEach(function () {
         'sales.payment_methods.razorpay.sandbox' => '1',
         'sales.payment_methods.razorpay.test_client_id' => 'rzp_test_fake_key',
         'sales.payment_methods.razorpay.test_client_secret' => 'fake_test_secret',
+        'sales.payment_methods.razorpay.webhook_test_secret' => 'fake_webhook_secret',
     ]);
 });
 
@@ -123,6 +124,7 @@ function razorpayOrderFor(object $cart, array $overrides = []): array
 
 /**
  * Hit the success route with a signature the gateway accepts, Razorpay reporting the given payment and order.
+ * The route's cached controller is dropped, so the request is served by this mock rather than an earlier one.
  */
 function razorpaySuccess(array $payment, array $order, array $query = []): TestResponse
 {
@@ -136,11 +138,53 @@ function razorpaySuccess(array $payment, array $order, array $query = []): TestR
 
     app()->instance(RazorpayPayment::class, $mockRazorpay);
 
+    app('router')->getRoutes()->getByName('razorpay.payment.success')->flushController();
+
     return test()->get(route('razorpay.payment.success', array_merge([
         'razorpay_payment_id' => 'pay_test123',
         'razorpay_order_id' => 'order_test123',
         'razorpay_signature' => 'test_signature',
     ], $query)));
+}
+
+/**
+ * The body Razorpay posts to the webhook for an event on the test order and payment.
+ */
+function razorpayWebhookBody(string $event = 'order.paid'): string
+{
+    return json_encode([
+        'entity' => 'event',
+        'event' => $event,
+        'contains' => ['payment', 'order'],
+        'payload' => [
+            'payment' => ['entity' => ['id' => 'pay_test123', 'order_id' => 'order_test123', 'status' => 'captured']],
+            'order' => ['entity' => ['id' => 'order_test123', 'status' => 'paid']],
+        ],
+    ]);
+}
+
+/**
+ * Post a webhook body signed with the given secret, Razorpay reporting the given payment and order.
+ * The route's cached controller is dropped, so the request is served by this mock rather than an earlier one.
+ */
+function razorpayWebhook(array $payment, array $order, ?string $body = null, string $secret = 'fake_webhook_secret'): TestResponse
+{
+    $mockRazorpay = test()->mock(RazorpayPayment::class)->makePartial();
+
+    $mockRazorpay->shouldReceive('fetchPayment')->andReturn($payment);
+
+    $mockRazorpay->shouldReceive('fetchOrder')->andReturn($order);
+
+    app()->instance(RazorpayPayment::class, $mockRazorpay);
+
+    app('router')->getRoutes()->getByName('razorpay.payment.webhook')->flushController();
+
+    $body ??= razorpayWebhookBody();
+
+    return test()->call('POST', route('razorpay.payment.webhook'), [], [], [], [
+        'CONTENT_TYPE' => 'application/json',
+        'HTTP_X_RAZORPAY_SIGNATURE' => hash_hmac('sha256', $body, $secret),
+    ], $body);
 }
 
 // ============================================================================
@@ -341,6 +385,20 @@ it('should refuse a payment that already paid for an order', function () {
     expect(Order::query()->where('cart_id', $replayCart->id)->exists())->toBeFalse();
 });
 
+it('should show the order a payment placed when its success url is opened again', function () {
+    $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
+
+    razorpaySuccess(razorpayPaymentFor($cart), razorpayOrderFor($cart))->assertRedirect(route('shop.checkout.onepage.success'));
+
+    $order = Order::query()->where('cart_id', $cart->id)->firstOrFail();
+
+    razorpaySuccess(razorpayPaymentFor($cart), razorpayOrderFor($cart))
+        ->assertRedirect(route('shop.checkout.onepage.success'))
+        ->assertSessionHas('order_id', $order->id);
+
+    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
+});
+
 it('should place the order at the cart total when the payment carries a convenience fee on top', function () {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
@@ -379,6 +437,111 @@ it('should refuse a payment whose razorpay order was made for another cart', fun
     razorpaySuccess(razorpayPaymentFor($cart), razorpayOrderFor($cart, ['cart_id' => $cart->id + 1000]))
         ->assertRedirect(route('shop.checkout.cart.index'))
         ->assertSessionHas('error');
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+});
+
+// ============================================================================
+// Webhook
+// ============================================================================
+
+it('should place the order from a signed order.paid webhook when the browser never returns', function () {
+    $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
+
+    Cart::resetCart();
+
+    $this->flushSession();
+
+    razorpayWebhook(razorpayPaymentFor($cart), razorpayOrderFor($cart))
+        ->assertOk()
+        ->assertJson(['status' => 'order_placed']);
+
+    $order = Order::query()->where('cart_id', $cart->id)->firstOrFail();
+
+    expect($order->status)->toBe('processing')
+        ->and(OrderTransaction::query()->where('order_id', $order->id)->value('transaction_id'))->toBe('pay_test123')
+        ->and(CartModel::query()->find($cart->id)->is_active)->toBeFalsy();
+});
+
+it('should refuse a webhook that is not signed with the store webhook secret', function () {
+    $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
+
+    razorpayWebhook(razorpayPaymentFor($cart), razorpayOrderFor($cart), secret: 'somebody_else')
+        ->assertStatus(400)
+        ->assertJson(['status' => 'invalid_signature']);
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+});
+
+it('should ignore a webhook event other than order.paid', function () {
+    $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
+
+    razorpayWebhook(razorpayPaymentFor($cart), razorpayOrderFor($cart), razorpayWebhookBody('payment.failed'))
+        ->assertOk()
+        ->assertJson(['status' => 'ignored']);
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+});
+
+it('should place one order however many times the webhook is delivered', function () {
+    $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
+
+    razorpayWebhook(razorpayPaymentFor($cart), razorpayOrderFor($cart))->assertJson(['status' => 'order_placed']);
+
+    razorpayWebhook(razorpayPaymentFor($cart), razorpayOrderFor($cart))->assertJson(['status' => 'order_placed']);
+
+    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1)
+        ->and(OrderTransaction::query()->where('transaction_id', 'pay_test123')->count())->toBe(1);
+});
+
+it('should show the order the webhook placed when the browser returns after it', function () {
+    $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
+
+    razorpayWebhook(razorpayPaymentFor($cart), razorpayOrderFor($cart))->assertJson(['status' => 'order_placed']);
+
+    $order = Order::query()->where('cart_id', $cart->id)->firstOrFail();
+
+    razorpaySuccess(razorpayPaymentFor($cart), razorpayOrderFor($cart))
+        ->assertRedirect(route('shop.checkout.onepage.success'))
+        ->assertSessionHas('order_id', $order->id);
+
+    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
+});
+
+it('should not place a second order when the webhook arrives after the browser', function () {
+    $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
+
+    razorpaySuccess(razorpayPaymentFor($cart), razorpayOrderFor($cart))->assertRedirect(route('shop.checkout.onepage.success'));
+
+    razorpayWebhook(razorpayPaymentFor($cart), razorpayOrderFor($cart))->assertJson(['status' => 'order_placed']);
+
+    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
+});
+
+it('should place the order when the browser returns without its session', function () {
+    $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
+
+    Cart::resetCart();
+
+    $this->flushSession();
+
+    razorpaySuccess(razorpayPaymentFor($cart), razorpayOrderFor($cart))
+        ->assertRedirect(route('shop.checkout.onepage.success'));
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeTrue();
+});
+
+it('should not place an order from a webhook whose razorpay order no longer matches the cart total', function () {
+    $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
+
+    $orderAmount = (int) round($cart->base_grand_total * 100) + 1000;
+
+    razorpayWebhook(
+        razorpayPaymentFor($cart, ['amount' => $orderAmount]),
+        razorpayOrderFor($cart, ['amount' => $orderAmount])
+    )
+        ->assertOk()
+        ->assertJson(['status' => 'order_not_placed']);
 
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });

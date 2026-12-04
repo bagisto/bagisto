@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'ID della chiave pubblica',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Accetta pagamenti tramite Razorpay.',
+                    'razorpay-webhook-secret-info' => 'Il segreto di firma dell\'endpoint webhook aggiunto nella dashboard di Razorpay per l\'URL del negozio seguito da /razorpay/payment/webhook, con gli eventi: order.paid. Solo in modalità produzione.',
+                    'razorpay-webhook-test-secret-info' => 'Il segreto di firma dell\'endpoint webhook aggiunto nella dashboard di Razorpay per l\'URL del negozio seguito da /razorpay/payment/webhook, con gli eventi: order.paid. Solo in modalità test.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Imposta lo stato della fattura dopo la creazione della fattura su',
                     'set-order-status' => 'Imposta lo stato dell\'ordine dopo la creazione della fattura su',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Suggerimento: se attivato, questa opzione può essere configurata per ogni prodotto specificamente.',
                         'title' => 'Checkout per gli ospiti',
                         'title-info' => 'Il checkout per gli ospiti consente ai clienti di acquistare prodotti senza creare un account, semplificando il processo di acquisto per comodità e transazioni più veloci.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Sotto i prodotti',
+                        'collapsible-description' => 'Descrizione comprimibile',
+                        'collapsible-description-info' => 'Mostra le prime righe di una descrizione lunga con un pulsante Leggi di più che espande il resto.',
+                        'description-position' => 'Posizione della descrizione',
+                        'title' => 'Configurazione della pagina di categoria',
+                        'title-info' => 'Dove viene mostrata la descrizione della categoria nella pagina di categoria e se una descrizione lunga viene compressa.',
+                        'top' => 'Sopra i prodotti',
                     ],
 
                     'product-view-page' => [

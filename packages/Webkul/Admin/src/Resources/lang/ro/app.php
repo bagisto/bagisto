@@ -5137,6 +5137,8 @@ return [
                     'public-key-id' => 'ID-ul cheii publice',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Acceptă plăți prin Razorpay.',
+                    'razorpay-webhook-secret-info' => 'Secretul de semnare al endpointului webhook adăugat în panoul Razorpay pentru URL-ul magazinului urmat de /razorpay/payment/webhook, cu evenimentele: order.paid. Se aplică doar în modul de producție.',
+                    'razorpay-webhook-test-secret-info' => 'Secretul de semnare al endpointului webhook adăugat în panoul Razorpay pentru URL-ul magazinului urmat de /razorpay/payment/webhook, cu evenimentele: order.paid. Se aplică doar în modul de test.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Set the invoice status after creating the invoice to',
                     'set-order-status' => 'Set the order status after creating the invoice to',
@@ -5407,6 +5409,16 @@ return [
                         'allow-guest-checkout-hint' => 'Hint: If turned on, this option can be configured for each product specifically.',
                         'title' => 'Guest Checkout',
                         'title-info' => 'Guest checkout allows customers to buy products without creating an account, streamlining the purchase process for convenience and faster transactions.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Sub produse',
+                        'collapsible-description' => 'Descriere restrângibilă',
+                        'collapsible-description-info' => 'Afișează primele rânduri ale unei descrieri lungi cu un buton Citește mai mult care extinde restul.',
+                        'description-position' => 'Poziția descrierii',
+                        'title' => 'Configurarea paginii de categorie',
+                        'title-info' => 'Unde este afișată descrierea categoriei pe pagina categoriei și dacă o descriere lungă este restrânsă.',
+                        'top' => 'Deasupra produselor',
                     ],
 
                     'product-view-page' => [

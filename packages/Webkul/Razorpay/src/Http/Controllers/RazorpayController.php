@@ -2,11 +2,15 @@
 
 namespace Webkul\Razorpay\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\Razorpay\Payment\RazorpayPayment;
+use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\InvoiceRepository;
@@ -34,6 +38,7 @@ class RazorpayController extends Controller
         protected OrderRepository $orderRepository,
         protected OrderTransactionRepository $orderTransactionRepository,
         protected InvoiceRepository $invoiceRepository,
+        protected CartRepository $cartRepository,
     ) {}
 
     /**
@@ -85,7 +90,8 @@ class RazorpayController extends Controller
     }
 
     /**
-     * Payment success.
+     * Place the order for the payment the shopper's browser brings back from the Razorpay checkout.
+     * The cart comes from the Razorpay order rather than the session, which an in-app browser may have lost.
      */
     public function paymentSuccess(Request $request): RedirectResponse
     {
@@ -107,39 +113,33 @@ class RazorpayController extends Controller
             return $this->handlePaymentError($request);
         }
 
-        $isValidSignature = $this->razorpayPayment->verifySignature(
-            $request->input('razorpay_order_id'),
-            $request->input('razorpay_payment_id'),
-            $request->input('razorpay_signature')
-        );
+        $razorpayPaymentId = $request->input('razorpay_payment_id');
 
-        if (! $isValidSignature) {
+        $signature = $request->input('razorpay_signature');
+
+        if (! $this->razorpayPayment->verifySignature($razorpayOrderId, $razorpayPaymentId, $signature)) {
             session()->flash('error', trans('razorpay::app.response.something-went-wrong'));
 
             return redirect()->route('shop.checkout.cart.index');
         }
 
-        $cart = Cart::getCart();
+        try {
+            $order = $this->placeOrder($razorpayOrderId, $razorpayPaymentId, $signature);
+        } catch (\Throwable $e) {
+            report($e);
 
-        if (! $cart) {
+            $order = null;
+        }
+
+        if (! $order) {
             session()->flash('error', trans('razorpay::app.response.something-went-wrong'));
 
             return redirect()->route('shop.checkout.cart.index');
         }
 
-        if (Cart::hasError()) {
-            session()->flash('error', trans('razorpay::app.response.something-went-wrong'));
+        session()->flash('order_id', $order->id);
 
-            return redirect()->route('shop.checkout.cart.index');
-        }
-
-        if (! $this->paymentCoversCart($request, $cart)) {
-            session()->flash('error', trans('razorpay::app.response.something-went-wrong'));
-
-            return redirect()->route('shop.checkout.cart.index');
-        }
-
-        return $this->handlePaymentSuccess($request, $cart);
+        return redirect()->route('shop.checkout.onepage.success');
     }
 
     /**
@@ -153,13 +153,48 @@ class RazorpayController extends Controller
     }
 
     /**
+     * Place the order for a Razorpay order.paid webhook, so a payment is settled even when the shopper's
+     * browser never comes back to the store.
+     */
+    public function webhook(Request $request): JsonResponse
+    {
+        $payload = $request->getContent();
+
+        if (! $this->razorpayPayment->verifyWebhookSignature($payload, $request->header('X-Razorpay-Signature'))) {
+            return response()->json(['status' => 'invalid_signature'], 400);
+        }
+
+        $event = json_decode($payload, true);
+
+        $razorpayOrderId = data_get($event, 'payload.order.entity.id');
+
+        $razorpayPaymentId = data_get($event, 'payload.payment.entity.id');
+
+        if (
+            data_get($event, 'event') !== 'order.paid'
+            || ! is_string($razorpayOrderId)
+            || ! is_string($razorpayPaymentId)
+        ) {
+            return response()->json(['status' => 'ignored']);
+        }
+
+        try {
+            $status = $this->placeOrder($razorpayOrderId, $razorpayPaymentId) ? 'order_placed' : 'order_not_placed';
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json(['status' => 'error'], 500);
+        }
+
+        return response()->json(['status' => $status]);
+    }
+
+    /**
      * Whether Razorpay holds a payment, no order has used yet, for a Razorpay order made for this cart's current amount.
      * The payment may exceed that amount by a convenience fee Razorpay charges the shopper on top.
      */
-    protected function paymentCoversCart(Request $request, $cart): bool
+    protected function paymentSettlesCart(?string $paymentId, ?string $razorpayOrderId, $cart): bool
     {
-        $paymentId = $request->input('razorpay_payment_id');
-
         if (
             ! $paymentId
             || $this->orderTransactionRepository->findWhere(['transaction_id' => $paymentId])->isNotEmpty()
@@ -171,7 +206,7 @@ class RazorpayController extends Controller
 
         if (
             ! $payment
-            || $payment['order_id'] !== $request->input('razorpay_order_id')
+            || $payment['order_id'] !== $razorpayOrderId
             || ! in_array($payment['status'], self::PAID_STATUSES, true)
         ) {
             return false;
@@ -213,52 +248,97 @@ class RazorpayController extends Controller
     }
 
     /**
-     * Handle successful payment.
+     * Place the order a Razorpay payment pays for, once, whichever of the shopper's browser and the webhook
+     * reports it first. Returns the order the payment already placed, or null when it cannot settle the cart.
      */
-    protected function handlePaymentSuccess(Request $request, $cart): RedirectResponse
+    protected function placeOrder(string $razorpayOrderId, string $razorpayPaymentId, ?string $signature = null): ?OrderContract
     {
-        try {
-            $orderData = (new OrderResource($cart))->jsonSerialize();
+        $cartId = (int) ($this->razorpayPayment->fetchOrder($razorpayOrderId)['cart_id'] ?? 0);
 
-            $orderData['payment']['additional'] = [
-                'status' => Invoice::STATUS_PAID,
-                'razorpay_order_id' => $request->input('razorpay_order_id'),
-                'razorpay_payment_id' => $request->input('razorpay_payment_id'),
-            ];
-
-            $order = $this->orderRepository->create($orderData);
-
-            $this->orderRepository->update(['status' => Order::STATUS_PROCESSING], $order->id);
-
-            $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order->id));
-
-            $this->orderTransactionRepository->create([
-                'transaction_id' => $request->input('razorpay_payment_id'),
-                'status' => self::PAYMENT_CAPTURED,
-                'type' => $order->payment->method,
-                'payment_method' => $order->payment->method,
-                'order_id' => $order->id,
-                'invoice_id' => $invoice->id,
-                'amount' => $orderData['base_grand_total'] ?? 0,
-                'data' => json_encode([
-                    'razorpay_order_id' => $request->input('razorpay_order_id'),
-                    'razorpay_payment_id' => $request->input('razorpay_payment_id'),
-                    'razorpay_signature' => $request->input('razorpay_signature'),
-                ]),
-            ]);
-
-            Cart::deActivateCart();
-
-            session()->flash('order_id', $order->id);
-
-            return redirect()->route('shop.checkout.onepage.success');
-        } catch (\Throwable $e) {
-            report($e);
-
-            session()->flash('error', trans('razorpay::app.response.something-went-wrong'));
-
-            return redirect()->route('shop.checkout.cart.index');
+        if (! $cartId) {
+            return null;
         }
+
+        return Cache::lock('razorpay.order.'.$cartId, 30)->block(10, function () use ($cartId, $razorpayOrderId, $razorpayPaymentId, $signature) {
+            if ($transaction = $this->orderTransactionRepository->findOneWhere(['transaction_id' => $razorpayPaymentId])) {
+                $order = $this->orderRepository->find($transaction->order_id);
+
+                return (int) $order?->cart_id === $cartId ? $order : null;
+            }
+
+            if ($this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
+                return null;
+            }
+
+            $cart = $this->cartRepository->find($cartId);
+
+            if (
+                ! $cart
+                || (
+                    ! $cart->is_active
+                    && ! $cart->is_buy_now
+                )
+            ) {
+                return null;
+            }
+
+            Cart::setCart($cart);
+
+            core()->setCurrentCurrency($cart->cart_currency_code);
+
+            Cart::collectTotals();
+
+            $cart = Cart::getCart();
+
+            if (
+                ! $cart
+                || Cart::hasError()
+                || ! $this->paymentSettlesCart($razorpayPaymentId, $razorpayOrderId, $cart)
+            ) {
+                return null;
+            }
+
+            return $this->storeOrder($cart, $razorpayOrderId, $razorpayPaymentId, $signature);
+        });
+    }
+
+    /**
+     * Create the paid order for the cart, with its invoice and the Razorpay transaction, and close the cart.
+     */
+    protected function storeOrder($cart, string $razorpayOrderId, string $razorpayPaymentId, ?string $signature = null): OrderContract
+    {
+        $orderData = (new OrderResource($cart))->jsonSerialize();
+
+        $orderData['payment']['additional'] = [
+            'status' => Invoice::STATUS_PAID,
+            'razorpay_order_id' => $razorpayOrderId,
+            'razorpay_payment_id' => $razorpayPaymentId,
+        ];
+
+        $order = $this->orderRepository->create($orderData);
+
+        $this->orderRepository->update(['status' => Order::STATUS_PROCESSING], $order->id);
+
+        $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order->id));
+
+        $this->orderTransactionRepository->create([
+            'transaction_id' => $razorpayPaymentId,
+            'status' => self::PAYMENT_CAPTURED,
+            'type' => $order->payment->method,
+            'payment_method' => $order->payment->method,
+            'order_id' => $order->id,
+            'invoice_id' => $invoice->id,
+            'amount' => $orderData['base_grand_total'] ?? 0,
+            'data' => json_encode([
+                'razorpay_order_id' => $razorpayOrderId,
+                'razorpay_payment_id' => $razorpayPaymentId,
+                'razorpay_signature' => $signature,
+            ]),
+        ]);
+
+        Cart::deActivateCart();
+
+        return $order;
     }
 
     /**

@@ -320,6 +320,13 @@
         all: revert;
     }
 
+    /**
+     * A word or url too long for its line breaks onto the next, so it cannot widen the page.
+     */
+    .rich-text {
+        overflow-wrap: anywhere;
+    }
+
     .rich-text > :first-child {
         margin-top: 0;
     }
