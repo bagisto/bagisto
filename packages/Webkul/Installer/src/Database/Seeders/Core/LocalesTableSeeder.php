@@ -7,7 +7,10 @@ use Illuminate\Http\File;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Concerns\SyncsPostgresSequences;
+use Webkul\Core\Helpers\CacheGeneration;
+use Webkul\Core\Helpers\Locales;
 use Webkul\Core\Helpers\SupportedLocales;
+use Webkul\Core\Repositories\LocaleRepository;
 
 class LocalesTableSeeder extends Seeder
 {
@@ -53,5 +56,18 @@ class LocalesTableSeeder extends Seeder
         }
 
         $this->syncPostgresSequences(['locales']);
+
+        $this->refreshLocaleReaders();
+    }
+
+    /**
+     * Point the locale repository's cache and the translation locales helper at the locales written here,
+     * which bypass the model events that would otherwise refresh them.
+     */
+    protected function refreshLocaleReaders(): void
+    {
+        CacheGeneration::bump(LocaleRepository::class);
+
+        app()->forgetInstance(Locales::class);
     }
 }
