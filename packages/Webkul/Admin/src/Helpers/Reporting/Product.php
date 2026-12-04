@@ -181,8 +181,7 @@ class Product extends AbstractReporting
                 $query->select(DB::raw(1))
                     ->from('product_channels')
                     ->whereColumn('product_channels.product_id', 'product_inventories.product_id')
-                    ->whereIn('product_channels.channel_id', $this->channelIds)
-                ;
+                    ->whereIn('product_channels.channel_id', $this->channelIds);
             })
             ->groupBy([
                 'product_inventories.product_id',
@@ -205,8 +204,7 @@ class Product extends AbstractReporting
                     ->join('attributes', 'attributes.id', '=', 'product_attribute_values.attribute_id')
                     ->whereColumn('product_attribute_values.product_id', '=', 'products.id')
                     ->where('attributes.code', '=', AttributeCodeEnum::MANAGE_STOCK->value)
-                    ->where('product_attribute_values.boolean_value', '=', 1)
-                ;
+                    ->where('product_attribute_values.boolean_value', '=', 1);
             })
             ->select([
                 'products.id',
