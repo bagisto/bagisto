@@ -8,6 +8,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Webkul\Attribute\Enums\AttributeCodeEnum;
 use Webkul\Customer\Repositories\WishlistRepository;
 use Webkul\Marketing\Repositories\SearchTermRepository;
 use Webkul\Product\Repositories\ProductInventoryRepository;
@@ -203,7 +204,7 @@ class Product extends AbstractReporting
                     ->from('product_attribute_values')
                     ->join('attributes', 'attributes.id', '=', 'product_attribute_values.attribute_id')
                     ->whereColumn('product_attribute_values.product_id', '=', 'products.id')
-                    ->where('attributes.code', '=', 'manage_stock')
+                    ->where('attributes.code', '=', AttributeCodeEnum::MANAGE_STOCK->value)
                     ->where('product_attribute_values.boolean_value', '=', 1)
                 ;
             })
