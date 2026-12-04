@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Database\MySqlConnection;
+use Webkul\Attribute\Enums\AttributeCodeEnum;
 use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
 
@@ -70,22 +72,134 @@ it('should return the today dashboard stats', function () {
         ->assertJsonPath('statistics.orders.0.formatted_base_grand_total', core()->formatBasePrice(100));
 });
 
-it('should return the stock threshold products stats', function () {
+it('should return only products with activated stock management status', function () {
     $channel = Channel::factory()->create();
 
-    $product = $this->createSimpleProduct();
+    $unmanagedStockProducts = collect(range(1, 2))->map(function ($index) {
+        return $this->createSimpleProduct([
+            'manage_stock' => [
+                'boolean_value' => false,
+                'channel' => core()->getCurrentChannelCode(),
+            ],
+        ]);
+    });
+    $managedStockProducts = collect(range(1, 2))->map(function ($index) {
+        return $this->createSimpleProduct([
+            'manage_stock' => [
+                'boolean_value' => true,
+                'channel' => core()->getCurrentChannelCode(),
+            ],
+        ]);
+    });
+
+    foreach ([...$unmanagedStockProducts, ...$managedStockProducts] as $product) {
+        $product->channels()->attach($channel->id);
+    }
+
+    $this->loginAsAdmin();
+
+    $uri = route('admin.dashboard.stats', [
+        'type' => 'stock-threshold-products',
+        'channel' => $channel->code,
+    ]);
+
+    $response = get($uri);
+
+    $response->assertOk();
+    $response->assertJsonCount(2, 'statistics');
+
+    // Make sure the response statistics are ordered by the product IDs
+    $actualProducts = $response
+        ->collect('statistics')
+        ->sort(static fn ($a, $b) => $a['id'] - $b['id'])
+        ->values();
+    $expectedProducts = $managedStockProducts
+        ->map(static fn ($product) => [
+            'id' => $product->id,
+            'sku' => $product->sku,
+            'total_qty' => $product->inventories()->sum('qty'),
+        ])
+        ->values();
+    $unmanagedIds = $unmanagedStockProducts->pluck('id')->toArray();
+
+    $actualProducts->each(static function ($stat, $index) use ($expectedProducts, $unmanagedIds) {
+        $expectedProduct = $expectedProducts[$index];
+
+        // Check if products with active status may not appear
+        expect($stat['id'])->toEqual($expectedProduct['id']);
+        expect($stat['sku'])->toEqual($expectedProduct['sku']);
+        expect($stat['total_qty'])->toEqual($expectedProduct['total_qty']);
+
+        // Check if products with inactive status may not appear
+        expect(in_array($stat['id'], $unmanagedIds, false))->toBeFalse();
+    });
+});
+
+it('should returns nothing when all the stock management status of products is inactive ', function () {
+    $channel = Channel::factory()->create();
+
+    $product = $this->createSimpleProduct([
+        'manage_stock' => [
+            'boolean_value' => false,
+            'channel' => core()->getCurrentChannelCode(),
+        ],
+    ]);
 
     $product->channels()->attach($channel->id);
 
     $this->loginAsAdmin();
 
-    $response = get(route('admin.dashboard.stats', ['type' => 'stock-threshold-products', 'channel' => $channel->code]))
-        ->assertOk()
-        ->assertJsonCount(1, 'statistics')
-        ->assertJsonPath('statistics.0.id', $product->id)
-        ->assertJsonPath('statistics.0.sku', $product->sku);
+    $uri = route('admin.dashboard.stats', [
+        'type' => 'stock-threshold-products',
+        'channel' => $channel->code,
+    ]);
 
-    expect($response->json('statistics.0.total_qty'))->toEqual($product->inventories()->sum('qty'));
+    $response = get($uri);
+
+    $response->assertOk();
+    $response->assertJsonCount(0, 'statistics');
+});
+
+it('should returns nothing when products have no stock management status', function () {
+    $channel = Channel::factory()->create();
+
+    $product = $this->createSimpleProduct([
+        'manage_stock' => [
+            'boolean_value' => true,
+            'channel' => core()->getCurrentChannelCode(),
+        ],
+    ]);
+
+    /** @var MySqlConnection $dbConnection */
+    $dbConnection = $this->getConnection();
+
+    $stockManagementAttributeId = $dbConnection->table('attributes')
+        ->where('code', AttributeCodeEnum::MANAGE_STOCK->value)
+        ->pluck('id');
+
+    $dbConnection->table('product_attribute_values')
+        ->where('product_id', $product->id)
+        ->where('attribute_id', $stockManagementAttributeId)
+        ->delete();
+
+    $product->channels()->attach($channel->id);
+
+    $this->loginAsAdmin();
+
+    $this->assertDatabaseMissing('product_attribute_values', [
+        'product_id' => $product->id,
+        'attribute_id' => $stockManagementAttributeId,
+    ]);
+
+    $uri = route('admin.dashboard.stats', [
+        'type' => 'stock-threshold-products',
+        'channel' => $channel->code,
+    ]);
+
+    $response = get($uri);
+
+    $response->assertOk();
+    $response->assertJsonCount(0, 'statistics');
 });
 
 it('should return the total sales stats', function () {
