@@ -165,10 +165,8 @@ class Product extends AbstractReporting
 
     /**
      * Retrieve products with stock below threshold, grouped by product and inventory source.
-     *
-     * @param  int  $limit
      */
-    public function getStockThresholdProducts($limit = null): EloquentCollection
+    public function getStockThresholdProducts(?int $limit = null): EloquentCollection
     {
         $prefix = DB::getTablePrefix();
 
