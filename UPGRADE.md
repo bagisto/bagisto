@@ -37,7 +37,7 @@ Bagisto is distributed as a full Laravel application rather than as a package in
 
 1. **Stay on PHP 8.4.** v2.6.0 asks for nothing newer than v2.5 did, so an installation already on 8.4 needs no platform work.
 
-2. **Back up the database.** One migration this release adds makes a search term unique within its channel and locale, and it folds the rows a term had already accumulated into one before adding the index — summing their uses and keeping the earliest row. That is not reversible from the index alone. A store that has already taken this migration on the 2.5 line will see it skipped. Two more drop the columns the 2.5 line kept for compatibility, `attribute_groups.name` and `notifications.order_id` and `read`, on a store that has them, and do nothing on one that does not.
+2. **Back up the database.** Two migrations this release adds drop the columns the 2.5 line kept for compatibility, `attribute_groups.name` and `notifications.order_id` and `read`, on a store that has them, and do nothing on one that does not. A group's name is copied into `admin_name` first wherever that is empty, but a dropped column cannot be restored from what remains. A store below v2.5.1 also runs the 2.5 line's own migrations, among them the search term merge its upgrade guide describes.
 
 3. **Maintenance mode is optional.** Nothing in this release rewrites configuration that requests read, or moves files on disk, so a short window while the assets are rebuilt is enough. The sequence below still brackets the work with `php artisan down` and `php artisan up`, which is the safer default.
 
@@ -70,7 +70,7 @@ php artisan optimize:clear
 php artisan up
 ```
 
-The bundles have to be rebuilt because this release adds Swahili to the frontend validation messages in all three. The dependency set itself is unchanged, so `npm install` over the existing `node_modules` is enough — no clean reinstall.
+The bundles are rebuilt so they match the sources you brought up. v2.6.0 adds no frontend change of its own, so what differs from your build is what the 2.5 line changed after your release. The dependency set is unchanged, so `npm install` over the existing `node_modules` is enough — no clean reinstall.
 
 Then verify:
 
@@ -137,7 +137,7 @@ What this changes for custom code:
 
 **Impact Probability: Medium**
 
-`validateCartItem()` and its neighbours were type-hinted on the concrete `Webkul\Checkout\Models\CartItem` in five product types and two booking helpers, while `isCartItemInactive()` three lines away already used the contract. The concrete hint defeats the substitution Concord exists for: register your own cart item model that does not extend Bagisto's and cart validation throws a `TypeError`.
+`validateCartItem()` and its neighbours were type-hinted on the concrete `Webkul\Checkout\Models\CartItem` in five product types, two booking helpers and the cart rule helper, while `isCartItemInactive()` three lines away already used the contract. The concrete hint defeats the substitution Concord exists for: register your own cart item model that does not extend Bagisto's and cart validation throws a `TypeError`.
 
 Every one of them now takes `Webkul\Checkout\Contracts\CartItem`:
 
@@ -147,10 +147,11 @@ Every one of them now takes `Webkul\Checkout\Contracts\CartItem`:
 | `Product\Type\{Bundle, Configurable, Downloadable, Booking}` | `validateCartItem()` |
 | `BookingProduct\Helpers\Booking` | `validateCartItem()`, `updateCartItemPrice()` |
 | `BookingProduct\Helpers\EventTicket` | `validateCartItem()` |
+| `CartRule\Helpers\CartRule` | `process()` |
 
 `Simple` and `Virtual` already used the contract and are unchanged.
 
-**A product type or booking helper that overrides one of these has to widen its own hint too.** PHP requires an override's parameter type to be the same or wider, so a subclass left on `Models\CartItem` is a fatal error once the parent takes the contract — the one thing in this release that fails at load rather than at runtime. Passing a cart item is otherwise unchanged, since the shipped model implements the contract.
+**A product type, booking helper or cart rule helper that overrides one of these has to widen its own hint too.** PHP requires an override's parameter type to be the same or wider, so a subclass left on `Models\CartItem` is a fatal error once the parent takes the contract — the one thing in this release that fails at load rather than at runtime. Passing a cart item is otherwise unchanged, since the shipped model implements the contract.
 
 ---
 
@@ -310,7 +311,9 @@ use Webkul\Shop\Http\Controllers\Controller;
 class StripeController extends Controller
 ```
 
-Stripe and PayGlocal already shipped that base class and were not using it; PayU gained one. All four are trait-for-trait identical to the Shop base they replace, so middleware, validation, route bindings and responses are unchanged. A third-party gateway extending the Shop controller keeps working, since that class is untouched.
+Stripe and PayGlocal already shipped that base class and were not using it; PayU gained one. Each is trait-for-trait identical to the Shop base it replaces, so middleware, validation, route bindings and responses are unchanged. A third-party gateway extending the Shop controller keeps working, since that class is untouched.
+
+Razorpay and PhonePe gained a base of their own too. `RazorpayController` extended the application's `App\Http\Controllers\Controller`, so anything a store added to that class no longer reaches it, and `PhonePeController` extended `Illuminate\Routing\Controller` directly and now has the two traits as well.
 
 ---
 
