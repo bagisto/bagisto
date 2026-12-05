@@ -182,6 +182,11 @@ it('should returns nothing when products have no stock management status', funct
         ->where('code', AttributeCodeEnum::MANAGE_STOCK->value)
         ->value('id');
 
+    $this->assertDatabaseHas('product_attribute_values', [
+        'product_id' => $product->id,
+        'attribute_id' => $stockManagementAttributeId,
+    ]);
+
     $dbConnection->table('product_attribute_values')
         ->where('product_id', $product->id)
         ->where('attribute_id', $stockManagementAttributeId)
