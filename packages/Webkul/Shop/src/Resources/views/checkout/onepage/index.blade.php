@@ -303,8 +303,8 @@
                     },
 
                     /**
-                     * Place the order once any save of the customer note in flight settles, unless the PayPal
-                     * smart button places it.
+                     * Place the order once any save of the customer note in flight settles, sending the note again
+                     * if that save failed, unless the PayPal smart button places it.
                      */
                     placeOrder() {
                         if ((this.selectedPaymentMethod || this.cart.payment_method) == 'paypal_smart_button') {
@@ -313,7 +313,8 @@
 
                         this.isPlacingOrder = true;
 
-                        Promise.resolve(this.saveCustomerNote())
+                        Promise.resolve(this.customerNoteRequest)
+                            .then(() => this.saveCustomerNote())
                             .then(() => this.$axios.post('{{ route('shop.checkout.onepage.orders.store') }}'))
                             .then(response => {
                                 if (response.data.data.redirect) {
