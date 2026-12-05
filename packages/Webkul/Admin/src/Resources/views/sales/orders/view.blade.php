@@ -670,6 +670,26 @@
                     </x-slot>
                 </x-admin::accordion>
 
+                <!-- Customer Note -->
+                @if ($order->customer_note)
+                    <x-admin::accordion>
+                        <x-slot:header>
+                            <p class="p-2.5 text-base font-semibold text-gray-600 dark:text-gray-300">
+                                @lang('admin::app.sales.orders.view.customer-note')
+                            </p>
+                        </x-slot>
+
+                        <x-slot:content>
+                            <p
+                                class="whitespace-pre-wrap text-gray-600 wrap-anywhere dark:text-gray-300"
+                                v-pre
+                            >{{ $order->customer_note }}</p>
+
+                            {!! view_render_event('bagisto.admin.sales.order.customer_note.after', ['order' => $order]) !!}
+                        </x-slot>
+                    </x-admin::accordion>
+                @endif
+
                 <!-- Order Information -->
                 <x-admin::accordion>
                     <x-slot:header>

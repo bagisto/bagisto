@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Sipariş Edildi',
                     'order' => 'Sipariş',
                     'order-id' => 'Sipariş ID',
+                    'order-note' => 'Sipariş Notu',
                     'page-title' => 'Sipariş #:order_id',
                     'payment-method' => 'Ödeme Yöntemi',
                     'reorder-booking-skipped' => 'Yeniden sipariş sırasında rezervasyon ürünleri atlandı. Lütfen yeni tarih ve zaman dilimleriyle tekrar rezerve edin.',
@@ -1221,6 +1222,11 @@ return [
                 'street-address-line' => 'Adres Detayı, :line. Satır',
                 'title' => 'Adres Bilgileri',
                 'vat-id' => 'Vergi/KDV No',
+            ],
+
+            'customer-note' => [
+                'placeholder' => 'Teslimat talimatları gibi siparişinizle ilgili bir not ekleyin',
+                'title' => 'Sipariş Notu',
             ],
 
             'index' => [

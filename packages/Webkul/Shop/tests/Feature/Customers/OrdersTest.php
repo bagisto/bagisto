@@ -61,6 +61,31 @@ it('should not show the order of another customer', function () {
         ->assertNotFound();
 });
 
+it('should show the customer the note they left for the order', function () {
+    $customer = Customer::factory()->create();
+
+    $order = $this->createOrder(['customer_note' => 'Leave it at the door.'], customer: $customer);
+
+    $this->loginAsCustomer($customer);
+
+    get(route('shop.customers.account.orders.view', $order->id))
+        ->assertOk()
+        ->assertSeeText(trans('shop::app.customers.account.orders.view.order-note'))
+        ->assertSeeText('Leave it at the door.');
+});
+
+it('should not show an order note for an order placed without one', function () {
+    $customer = Customer::factory()->create();
+
+    $order = $this->createOrder(customer: $customer);
+
+    $this->loginAsCustomer($customer);
+
+    get(route('shop.customers.account.orders.view', $order->id))
+        ->assertOk()
+        ->assertDontSeeText(trans('shop::app.customers.account.orders.view.order-note'));
+});
+
 // ============================================================================
 // Cancel
 // ============================================================================

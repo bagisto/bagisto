@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Item Ordered',
                     'order' => 'order',
                     'order-id' => 'Order Id',
+                    'order-note' => 'Order Note',
                     'page-title' => 'Order #:order_id',
                     'payment-method' => 'Payment Method',
                     'reorder-booking-skipped' => 'Booking products were skipped during reorder. Please book them again with fresh date and time slots.',
@@ -1221,6 +1222,11 @@ return [
                 'street-address-line' => 'Street Address Line :line',
                 'title' => 'Address',
                 'vat-id' => 'Vat ID',
+            ],
+
+            'customer-note' => [
+                'placeholder' => 'Add a note about your order, such as delivery instructions',
+                'title' => 'Order Note',
             ],
 
             'index' => [

@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Kipengele Kilichoagizwa',
                     'order' => 'oda',
                     'order-id' => 'ID ya Oda',
+                    'order-note' => 'Maelezo ya Oda',
                     'page-title' => 'Oda #:order_id',
                     'payment-method' => 'Njia ya Malipo',
                     'reorder-booking-skipped' => 'Bidhaa za nafasi zimerukwa wakati wa kuagiza tena. Tafadhali panga nafasi zako tena kwa tarehe na saa mpya.',
@@ -1221,6 +1222,11 @@ return [
                 'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                 'title' => 'Anwani',
                 'vat-id' => 'Kitambulisho cha VAT',
+            ],
+
+            'customer-note' => [
+                'placeholder' => 'Ongeza maelezo kuhusu oda yako, kama maelekezo ya uwasilishaji',
+                'title' => 'Maelezo ya Oda',
             ],
 
             'index' => [
