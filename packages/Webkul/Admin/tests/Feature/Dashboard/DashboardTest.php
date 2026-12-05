@@ -178,7 +178,7 @@ it('should returns nothing when products have no stock management status', funct
 
     $stockManagementAttributeId = $dbConnection->table('attributes')
         ->where('code', AttributeCodeEnum::MANAGE_STOCK->value)
-        ->pluck('id');
+        ->value('id');
 
     $dbConnection->table('product_attribute_values')
         ->where('product_id', $product->id)
