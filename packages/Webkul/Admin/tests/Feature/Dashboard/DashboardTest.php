@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Database\MySqlConnection;
 use Webkul\Attribute\Enums\AttributeCodeEnum;
 use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
@@ -175,7 +174,6 @@ it('should returns nothing when products have no stock management status', funct
     ]);
     $product->channels()->attach($channel->id);
 
-    /** @var MySqlConnection $dbConnection */
     $dbConnection = $this->getConnection();
 
     $stockManagementAttributeId = $dbConnection->table('attributes')
