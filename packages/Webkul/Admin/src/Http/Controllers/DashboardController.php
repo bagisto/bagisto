@@ -49,6 +49,16 @@ class DashboardController extends Controller
      */
     public function stats()
     {
+        /**
+         * @note
+         * Consider avoiding dynamic method invocation here.
+         * Using `$this->dashboardHelper->{$this->resolveTypeFunction()}()`
+         * makes it harder for IDEs and static analysis tools to resolve
+         * the target method, which also affects IDE navigation and refactoring.
+         *
+         * Consider using an explicit switch statement instead, so each
+         * DashboardHelper method is referenced directly.
+         */
         $stats = $this->dashboardHelper->{$this->resolveTypeFunction()}();
 
         return response()->json([
