@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'פריט הוזמן',
                     'order' => 'הזמנה',
                     'order-id' => 'מספר הזמנה',
+                    'order-note' => 'הערה להזמנה',
                     'page-title' => 'הזמנה #:order_id',
                     'payment-method' => 'אמצעי תשלום',
                     'reorder-booking-skipped' => 'מוצרי הזמנה דולגו במהלך ההזמנה מחדש. אנא הזמינו אותם שוב עם תאריכים ומשבצות זמן חדשות.',
@@ -1221,6 +1222,11 @@ return [
                 'street-address-line' => 'כתובת, שורה :line',
                 'title' => 'כתובת',
                 'vat-id' => 'מספר עוסק מורשה',
+            ],
+
+            'customer-note' => [
+                'placeholder' => 'הוסיפו הערה לגבי ההזמנה שלכם, כמו הוראות משלוח',
+                'title' => 'הערה להזמנה',
             ],
 
             'index' => [

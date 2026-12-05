@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Producto Pedido',
                     'order' => 'Pedido',
                     'order-id' => 'ID de Pedido',
+                    'order-note' => 'Nota del pedido',
                     'page-title' => 'Pedido #:order_id',
                     'payment-method' => 'Método de Pago',
                     'reorder-booking-skipped' => 'Los productos de reserva se omitieron durante el reordenamiento. Por favor, resérvelos nuevamente con nuevas fechas y franjas horarias.',
@@ -1221,6 +1222,11 @@ return [
                 'street-address-line' => 'Dirección, línea :line',
                 'title' => 'Dirección',
                 'vat-id' => 'ID de IVA',
+            ],
+
+            'customer-note' => [
+                'placeholder' => 'Añade una nota sobre tu pedido, como instrucciones de entrega',
+                'title' => 'Nota del pedido',
             ],
 
             'index' => [

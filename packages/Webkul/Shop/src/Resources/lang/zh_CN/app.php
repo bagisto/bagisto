@@ -226,6 +226,7 @@ return [
                     'item-ordered' => '已下单商品',
                     'order' => '订单',
                     'order-id' => '订单编号',
+                    'order-note' => '订单备注',
                     'page-title' => '订单 #:order_id',
                     'payment-method' => '付款方式',
                     'reorder-booking-skipped' => '重新下单时已跳过预订产品。请使用新的日期和时间段重新预订。',
@@ -1221,6 +1222,11 @@ return [
                 'street-address-line' => '街道地址（第:line行）',
                 'title' => '地址',
                 'vat-id' => 'VAT号码',
+            ],
+
+            'customer-note' => [
+                'placeholder' => '添加关于您订单的备注，例如配送说明',
+                'title' => '订单备注',
             ],
 
             'index' => [

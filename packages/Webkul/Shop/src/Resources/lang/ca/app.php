@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Producte Comandat',
                     'order' => 'Comanda',
                     'order-id' => 'ID de la Comanda',
+                    'order-note' => 'Nota de la comanda',
                     'page-title' => 'Comanda #:order_id',
                     'payment-method' => 'Mètode de Pagament',
                     'reorder-booking-skipped' => 'Els productes de reserva s\'han omès durant la nova comanda. Si us plau, reserveu-los de nou amb noves dates i franges horàries.',
@@ -1221,6 +1222,11 @@ return [
                 'street-address-line' => 'Adreça, línia :line',
                 'title' => 'Adreça',
                 'vat-id' => 'Número d\'Identificació Fiscal',
+            ],
+
+            'customer-note' => [
+                'placeholder' => 'Afegeix una nota sobre la teva comanda, com ara instruccions de lliurament',
+                'title' => 'Nota de la comanda',
             ],
 
             'index' => [

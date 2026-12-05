@@ -47,6 +47,7 @@ class OrderResource extends JsonResource
             'customer_email' => $this->customer_email,
             'customer_first_name' => $this->customer_first_name,
             'customer_last_name' => $this->customer_last_name,
+            'customer_note' => $this->customer_note,
             'channel_id' => $this->channel_id,
             'channel_name' => $this->channel->name,
             'channel_type' => get_class($this->channel),

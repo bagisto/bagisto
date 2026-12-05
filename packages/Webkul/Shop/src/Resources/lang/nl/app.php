@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Item besteld',
                     'order' => 'Bestelling',
                     'order-id' => 'Bestelnummer',
+                    'order-note' => 'Bestelnotitie',
                     'page-title' => 'Bestelling #:order_id',
                     'payment-method' => 'Betaalmethode',
                     'reorder-booking-skipped' => 'Boekingsproducten zijn overgeslagen tijdens het opnieuw bestellen. Boek ze opnieuw met nieuwe datums en tijdsloten.',
@@ -1221,6 +1222,11 @@ return [
                 'street-address-line' => 'Straatadres, regel :line',
                 'title' => 'Adres',
                 'vat-id' => 'BTW-nummer',
+            ],
+
+            'customer-note' => [
+                'placeholder' => 'Voeg een notitie over je bestelling toe, zoals bezorginstructies',
+                'title' => 'Bestelnotitie',
             ],
 
             'index' => [

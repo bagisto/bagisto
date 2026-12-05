@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'العنصر المطلوب',
                     'order' => 'الطلب',
                     'order-id' => 'معرف الطلب',
+                    'order-note' => 'ملاحظة الطلب',
                     'page-title' => 'الطلب #:order_id',
                     'payment-method' => 'طريقة الدفع',
                     'reorder-booking-skipped' => 'تم تخطي منتجات الحجز أثناء إعادة الطلب. يرجى حجزها مرة أخرى بتواريخ وفترات زمنية جديدة.',
@@ -1221,6 +1222,11 @@ return [
                 'street-address-line' => 'عنوان الشارع، السطر :line',
                 'title' => 'العنوان',
                 'vat-id' => 'رقم الضريبة',
+            ],
+
+            'customer-note' => [
+                'placeholder' => 'أضف ملاحظة حول طلبك، مثل تعليمات التوصيل',
+                'title' => 'ملاحظة الطلب',
             ],
 
             'index' => [

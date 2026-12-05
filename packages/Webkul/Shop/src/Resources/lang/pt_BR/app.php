@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Item Pedido',
                     'order' => 'Pedido',
                     'order-id' => 'ID do Pedido',
+                    'order-note' => 'Observação do pedido',
                     'page-title' => 'Pedido #:order_id',
                     'payment-method' => 'Método de Pagamento',
                     'reorder-booking-skipped' => 'Os produtos de reserva foram ignorados durante o novo pedido. Reserve-os novamente com novas datas e horários.',
@@ -1221,6 +1222,11 @@ return [
                 'street-address-line' => 'Endereço, linha :line',
                 'title' => 'Endereço',
                 'vat-id' => 'ID do IVA',
+            ],
+
+            'customer-note' => [
+                'placeholder' => 'Adicione uma observação sobre o seu pedido, como instruções de entrega',
+                'title' => 'Observação do pedido',
             ],
 
             'index' => [

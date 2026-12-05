@@ -105,6 +105,13 @@
                             @include('shop::checkout.onepage.summary')
                         </div>
 
+                        <!-- Included Customer Note Blade File -->
+                        @if (core()->getConfigData('sales.checkout.shopping_cart.customer_note'))
+                            <template v-if="canPlaceOrder">
+                                @include('shop::checkout.onepage.customer-note')
+                            </template>
+                        @endif
+
                         <div
                             class="flex justify-end"
                             v-if="canPlaceOrder"
@@ -161,6 +168,12 @@
                         selectedPaymentMethod: null,
 
                         canPlaceOrder: false,
+
+                        customerNote: null,
+
+                        savedCustomerNote: null,
+
+                        customerNoteRequest: null,
                     }
                 },
 
@@ -181,16 +194,28 @@
                 },
 
                 methods: {
+                    /**
+                     * Load the cart, taking the customer note from it the first time it loads.
+                     */
                     getCart() {
                         this.$axios.get("{{ route('shop.checkout.onepage.summary') }}")
                             .then(response => {
                                 this.cart = response.data.data;
+
+                                if (this.customerNote === null) {
+                                    this.customerNote = this.cart.customer_note ?? '';
+
+                                    this.savedCustomerNote = this.customerNote;
+                                }
 
                                 this.scrollToCurrentStep();
                             })
                             .catch(error => {});
                     },
 
+                    /**
+                     * Move the checkout on to the given step.
+                     */
                     stepForward(step) {
                         this.currentStep = step;
 
@@ -209,6 +234,9 @@
                         }
                     },
 
+                    /**
+                     * Keep the methods the processed step returned and reload the cart.
+                     */
                     stepProcessed(data) {
                         if (this.currentStep == 'shipping') {
                             this.shippingMethods = data;
@@ -219,6 +247,9 @@
                         this.getCart();
                     },
 
+                    /**
+                     * Scroll the steps into view.
+                     */
                     scrollToCurrentStep() {
                         let container = document.getElementById('steps-container');
 
@@ -232,10 +263,49 @@
                         });
                     },
 
+                    /**
+                     * Remember the payment method the customer selected.
+                     */
                     setSelectedPaymentMethod(method) {
                         this.selectedPaymentMethod = method;
                     },
 
+                    /**
+                     * Save the customer note to the cart once it changes, queued behind any earlier save so
+                     * the last note written is the one kept.
+                     */
+                    saveCustomerNote() {
+                        if (this.customerNote === this.savedCustomerNote) {
+                            return this.customerNoteRequest;
+                        }
+
+                        const customerNote = this.customerNote;
+
+                        this.savedCustomerNote = customerNote;
+
+                        this.customerNoteRequest = Promise.resolve(this.customerNoteRequest)
+                            .then(() => this.$axios.post("{{ route('shop.checkout.onepage.customer_note.store') }}", {
+                                customer_note: customerNote,
+                            }))
+                            .catch(error => {
+                                this.savedCustomerNote = null;
+
+                                if (error.response?.data?.redirect_url) {
+                                    window.location.href = error.response.data.redirect_url;
+
+                                    return;
+                                }
+
+                                this.$emitter.emit('add-flash', { type: 'error', message: error.response?.data?.message ?? error.message });
+                            });
+
+                        return this.customerNoteRequest;
+                    },
+
+                    /**
+                     * Place the order once any save of the customer note in flight settles, unless the PayPal
+                     * smart button places it.
+                     */
                     placeOrder() {
                         if ((this.selectedPaymentMethod || this.cart.payment_method) == 'paypal_smart_button') {
                             return;
@@ -243,7 +313,8 @@
 
                         this.isPlacingOrder = true;
 
-                        this.$axios.post('{{ route('shop.checkout.onepage.orders.store') }}')
+                        Promise.resolve(this.saveCustomerNote())
+                            .then(() => this.$axios.post('{{ route('shop.checkout.onepage.orders.store') }}'))
                             .then(response => {
                                 if (response.data.data.redirect) {
                                     window.location.href = response.data.data.redirect_url;
@@ -254,9 +325,9 @@
                                 this.isPlacingOrder = false;
                             })
                             .catch(error => {
-                                this.isPlacingOrder = false
+                                this.isPlacingOrder = false;
 
-                                this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });
+                                this.$emitter.emit('add-flash', { type: 'error', message: error.response?.data?.message ?? error.message });
                             });
                     }
                 },

@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Articolo ordinato',
                     'order' => 'Ordine',
                     'order-id' => 'ID ordine',
+                    'order-note' => 'Nota dell\'ordine',
                     'page-title' => 'Ordine #:order_id',
                     'payment-method' => 'Metodo di pagamento',
                     'reorder-booking-skipped' => 'I prodotti di prenotazione sono stati saltati durante il nuovo ordine. Prenotali di nuovo con date e fasce orarie nuove.',
@@ -1221,6 +1222,11 @@ return [
                 'street-address-line' => 'Indirizzo, riga :line',
                 'title' => 'Indirizzo',
                 'vat-id' => 'Partita IVA',
+            ],
+
+            'customer-note' => [
+                'placeholder' => 'Aggiungi una nota sul tuo ordine, come le istruzioni di consegna',
+                'title' => 'Nota dell\'ordine',
             ],
 
             'index' => [

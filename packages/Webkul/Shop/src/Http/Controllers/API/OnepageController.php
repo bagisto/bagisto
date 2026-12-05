@@ -2,9 +2,11 @@
 
 namespace Webkul\Shop\Http\Controllers\API;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
+use Webkul\Checkout\Cart as BaseCart;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Payment\Facades\Payment;
@@ -133,6 +135,34 @@ class OnepageController extends APIController
         return [
             'cart' => new CartResource($cart),
         ];
+    }
+
+    /**
+     * Store the note the customer leaves for the order on the cart, which every payment method
+     * places the order from.
+     */
+    public function storeCustomerNote(): JsonResource|JsonResponse
+    {
+        if (! core()->getConfigData('sales.checkout.shopping_cart.customer_note')) {
+            abort(Response::HTTP_FORBIDDEN, trans('shop::app.errors.403.title'));
+        }
+
+        $validatedData = $this->validate(request(), [
+            'customer_note' => 'present|nullable|string|max:'.BaseCart::CUSTOMER_NOTE_MAX_LENGTH,
+        ]);
+
+        if (
+            Cart::hasError()
+            || ! Cart::saveCustomerNote($validatedData['customer_note'])
+        ) {
+            return response()->json([
+                'redirect_url' => route('shop.checkout.cart.index'),
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        return new JsonResource([
+            'customer_note' => Cart::getCart()->customer_note,
+        ]);
     }
 
     /**
