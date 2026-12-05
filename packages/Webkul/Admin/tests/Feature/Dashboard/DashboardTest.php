@@ -71,7 +71,7 @@ it('should return the today dashboard stats', function () {
         ->assertJsonPath('statistics.orders.0.formatted_base_grand_total', core()->formatBasePrice(100));
 });
 
-it('should return only products with activated stock management status', function () {
+it('should return only products with active stock management', function () {
     $channel = Channel::factory()->create();
 
     $createProduct = function (bool $manageStock) use ($channel) {
@@ -136,7 +136,7 @@ it('should return only products with activated stock management status', functio
     });
 });
 
-it('should returns nothing when all the stock management status of products is inactive', function () {
+it('should return empty statistics when all products have inactive stock management', function () {
     $channel = Channel::factory()->create();
 
     foreach (range(1, 2) as $ignored) {
