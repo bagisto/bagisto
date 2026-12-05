@@ -75,26 +75,28 @@ it('should return the today dashboard stats', function () {
 it('should return only products with activated stock management status', function () {
     $channel = Channel::factory()->create();
 
-    $unmanagedStockProducts = collect(range(1, 2))->map(function () use ($channel) {
-        return $this->createSimpleProduct([
+    $createProduct = function (bool $manageStock) use ($channel) {
+        $product = $this->createSimpleProduct([
             'manage_stock' => [
-                'boolean_value' => false,
+                'boolean_value' => $manageStock,
                 'channel' => $channel->code,
             ],
         ]);
-    });
-    $managedStockProducts = collect(range(1, 2))->map(function () use ($channel) {
-        return $this->createSimpleProduct([
-            'manage_stock' => [
-                'boolean_value' => true,
-                'channel' => $channel->code,
-            ],
-        ]);
-    });
 
-    foreach ([...$unmanagedStockProducts, ...$managedStockProducts] as $product) {
         $product->channels()->attach($channel->id);
-    }
+
+        return $product;
+    };
+
+    $managedStockProducts = collect([
+        $createProduct(true),
+        $createProduct(true),
+        $createProduct(true),
+    ]);
+    $unmanagedStockProducts = collect([
+        $createProduct(false),
+        $createProduct(false),
+    ]);
 
     $this->loginAsAdmin();
 
@@ -106,7 +108,7 @@ it('should return only products with activated stock management status', functio
     $response = get($uri);
 
     $response->assertOk();
-    $response->assertJsonCount(2, 'statistics');
+    $response->assertJsonCount($managedStockProducts->count(), 'statistics');
 
     // Make sure the response statistics are ordered by the product IDs
     $actualProducts = $response
