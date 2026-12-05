@@ -75,19 +75,19 @@ it('should return the today dashboard stats', function () {
 it('should return only products with activated stock management status', function () {
     $channel = Channel::factory()->create();
 
-    $unmanagedStockProducts = collect(range(1, 2))->map(function ($index) {
+    $unmanagedStockProducts = collect(range(1, 2))->map(function () use ($channel) {
         return $this->createSimpleProduct([
             'manage_stock' => [
                 'boolean_value' => false,
-                'channel' => core()->getCurrentChannelCode(),
+                'channel' => $channel->code,
             ],
         ]);
     });
-    $managedStockProducts = collect(range(1, 2))->map(function ($index) {
+    $managedStockProducts = collect(range(1, 2))->map(function () use ($channel) {
         return $this->createSimpleProduct([
             'manage_stock' => [
                 'boolean_value' => true,
-                'channel' => core()->getCurrentChannelCode(),
+                'channel' => $channel->code,
             ],
         ]);
     });
@@ -135,17 +135,19 @@ it('should return only products with activated stock management status', functio
     });
 });
 
-it('should returns nothing when all the stock management status of products is inactive ', function () {
+it('should returns nothing when all the stock management status of products is inactive', function () {
     $channel = Channel::factory()->create();
 
-    $product = $this->createSimpleProduct([
-        'manage_stock' => [
-            'boolean_value' => false,
-            'channel' => core()->getCurrentChannelCode(),
-        ],
-    ]);
-
-    $product->channels()->attach($channel->id);
+    foreach (range(1, 2) as $ignored) {
+        $this->createSimpleProduct([
+            'manage_stock' => [
+                'boolean_value' => false,
+                'channel' => $channel->code,
+            ],
+        ])
+            ->channels()
+            ->attach($channel->id);
+    }
 
     $this->loginAsAdmin();
 
@@ -166,9 +168,10 @@ it('should returns nothing when products have no stock management status', funct
     $product = $this->createSimpleProduct([
         'manage_stock' => [
             'boolean_value' => true,
-            'channel' => core()->getCurrentChannelCode(),
+            'channel' => $channel->code,
         ],
     ]);
+    $product->channels()->attach($channel->id);
 
     /** @var MySqlConnection $dbConnection */
     $dbConnection = $this->getConnection();
@@ -181,8 +184,6 @@ it('should returns nothing when products have no stock management status', funct
         ->where('product_id', $product->id)
         ->where('attribute_id', $stockManagementAttributeId)
         ->delete();
-
-    $product->channels()->attach($channel->id);
 
     $this->loginAsAdmin();
 
