@@ -208,6 +208,39 @@ it('should returns nothing when products have no stock management status', funct
     $response->assertJsonCount(0, 'statistics');
 });
 
+it('should return only products belonging to the requested channel', function () {
+    $channelA = Channel::factory()->create();
+    $channelB = Channel::factory()->create();
+
+    $productA = $this->createSimpleProduct([
+        'manage_stock' => [
+            'boolean_value' => true,
+            'channel' => $channelA->code,
+        ],
+    ]);
+
+    $productA->channels()->attach($channelA->id);
+
+    $productB = $this->createSimpleProduct([
+        'manage_stock' => [
+            'boolean_value' => true,
+            'channel' => $channelB->code,
+        ],
+    ]);
+
+    $productB->channels()->attach($channelB->id);
+
+    $this->loginAsAdmin();
+
+    get(route('admin.dashboard.stats', [
+        'type' => 'stock-threshold-products',
+        'channel' => $channelA->code,
+    ]))
+        ->assertOk()
+        ->assertJsonCount(1, 'statistics')
+        ->assertJsonPath('statistics.0.id', $productA->id);
+});
+
 it('should return the total sales stats', function () {
     $channel = Channel::factory()->create();
 
