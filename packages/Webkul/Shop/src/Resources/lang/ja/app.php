@@ -226,6 +226,7 @@ return [
                     'item-ordered' => '注文済みアイテム',
                     'order' => '注文',
                     'order-id' => '注文ID',
+                    'order-note' => '注文メモ',
                     'page-title' => '注文 #:order_id',
                     'payment-method' => '支払い方法',
                     'reorder-booking-skipped' => '再注文時に予約商品はスキップされました。新しい日時のスロットで再予約してください。',
@@ -1226,6 +1227,11 @@ return [
             'index' => [
                 'checkout' => 'チェックアウト',
                 'home' => 'ホーム',
+            ],
+
+            'order-note' => [
+                'placeholder' => '配送に関する指示など、ご注文についてのメモを追加してください...',
+                'title' => '注文メモ',
             ],
 
             'payment' => [

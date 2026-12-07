@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Articol comandat',
                     'order' => 'order',
                     'order-id' => 'ID comandă',
+                    'order-note' => 'Notă pentru comandă',
                     'page-title' => 'Comanda #:order_id',
                     'payment-method' => 'Metodă de plată',
                     'reorder-booking-skipped' => 'Produsele de rezervare au fost omise în timpul recomandării. Vă rugăm să le rezervați din nou cu date și intervale de timp noi.',
@@ -1226,6 +1227,11 @@ return [
             'index' => [
                 'checkout' => 'Finalizare comandă',
                 'home' => 'Acasă',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Adaugă o notă despre comanda ta, cum ar fi instrucțiuni de livrare...',
+                'title' => 'Notă pentru comandă',
             ],
 
             'payment' => [

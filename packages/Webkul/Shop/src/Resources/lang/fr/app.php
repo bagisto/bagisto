@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Article commandé',
                     'order' => 'Commande',
                     'order-id' => 'ID de commande',
+                    'order-note' => 'Note de commande',
                     'page-title' => 'Commande #:order_id',
                     'payment-method' => 'Moyen de paiement',
                     'reorder-booking-skipped' => 'Les produits de réservation ont été ignorés lors de la nouvelle commande. Veuillez les réserver à nouveau avec de nouvelles dates et plages horaires.',
@@ -1226,6 +1227,11 @@ return [
             'index' => [
                 'checkout' => 'Caisse',
                 'home' => 'Accueil',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Ajoutez une note concernant votre commande, comme des instructions de livraison...',
+                'title' => 'Note de commande',
             ],
 
             'payment' => [

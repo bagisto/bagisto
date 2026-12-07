@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Artikel bestellt',
                     'order' => 'Bestellung',
                     'order-id' => 'Bestellnummer',
+                    'order-note' => 'Bestellnotiz',
                     'page-title' => 'Bestellung #:order_id',
                     'payment-method' => 'Zahlungsmethode',
                     'reorder-booking-skipped' => 'Buchungsprodukte wurden bei der Nachbestellung übersprungen. Bitte buchen Sie sie erneut mit neuen Daten und Zeitfenstern.',
@@ -1226,6 +1227,11 @@ return [
             'index' => [
                 'checkout' => 'Zur Kasse',
                 'home' => 'Startseite',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Fügen Sie eine Notiz zu Ihrer Bestellung hinzu, z. B. Lieferhinweise...',
+                'title' => 'Bestellnotiz',
             ],
 
             'payment' => [

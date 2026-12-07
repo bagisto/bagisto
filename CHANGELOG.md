@@ -18,6 +18,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11495 [feature] - CMS pages on different channels can now share a URL key, so each channel can have its own page at the same path. A URL key is still refused when another page already uses it on one of the same channels.
 
+- #9834 [feature] - Customers can now leave an order note at checkout, such as delivery instructions, once Configuration > Sales > Checkout > Shopping Cart > Order Note is on for the channel. It shows on the admin order page, in the admin's new order mail and on the customer's order page.
+
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
 
 - #11609 [fixed] - A valid Indian GSTIN is now accepted at checkout and in address forms, where one ending in a digit was refused. The Vat ID field is now labelled Tax ID (VAT, GSTIN, etc.).

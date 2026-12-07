@@ -1799,6 +1799,13 @@ return [
                 'info' => 'admin::app.configuration.index.sales.checkout.shopping-cart.estimate-shipping-info',
                 'type' => 'boolean',
                 'default' => 1,
+            ], [
+                'name' => 'order_note',
+                'title' => 'admin::app.configuration.index.sales.checkout.shopping-cart.order-note',
+                'info' => 'admin::app.configuration.index.sales.checkout.shopping-cart.order-note-info',
+                'type' => 'boolean',
+                'default' => 0,
+                'channel_based' => true,
             ],
         ],
     ], [

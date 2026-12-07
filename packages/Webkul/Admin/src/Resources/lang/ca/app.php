@@ -619,6 +619,7 @@ return [
                 'notify-customer' => 'Notificar al Client',
                 'order-date' => 'Data de la Comanda',
                 'order-information' => 'Informació de la Comanda',
+                'order-note' => 'Nota de la comanda',
                 'order-status' => 'Estat de la Comanda',
                 'payment-and-shipping' => 'Pagament i Enviament',
                 'payment-method' => 'Mètode de Pagament',
@@ -5326,7 +5327,7 @@ return [
                     'info' => 'Compra com a convidat, pàgina del cistell i mini cistell.',
 
                     'shopping-cart' => [
-                        'cart-page' => 'Pàgina del Carret',
+                        'cart-page' => 'Pàgina del carret',
                         'cart-page-info' => 'Controla la visibilitat de la pàgina del carret per millorar l\'experiència de compra de l\'usuari.',
                         'cross-sell' => 'Productes de venda creuada',
                         'cross-sell-info' => 'Habilita els productes de venda creuada per augmentar les oportunitats de vendes addicionals.',
@@ -5334,7 +5335,9 @@ return [
                         'estimate-shipping-info' => 'Habilita l\'enviament estimat per proporcionar costos d\'enviament anticipats.',
                         'guest-checkout' => 'Permetre el pagament per a convidats',
                         'guest-checkout-info' => 'Habilita el pagament per a convidats per a un procés de compra més ràpid i sense complicacions.',
-                        'info' => 'Compra com a convidat, pàgina del cistell, productes de venda creuada i enviament estimat.',
+                        'info' => 'Compra com a convidat, pàgina del cistell, productes de venda creuada, enviament estimat i notes de la comanda.',
+                        'order-note' => 'Nota de la comanda',
+                        'order-note-info' => 'Permet que els clients deixin una nota per a la seva comanda al pagament, com ara instruccions de lliurament. La nota es mostra a la comanda.',
                         'title' => 'Carret de la compra',
                     ],
 
@@ -6648,6 +6651,7 @@ return [
             'excl-tax' => 'Excl. Impostos: ',
             'grand-total' => 'Total General',
             'name' => 'Nom',
+            'order-note' => 'Nota de la comanda',
             'payment' => 'Pagament',
             'price' => 'Preu',
             'qty' => 'Quantitat',

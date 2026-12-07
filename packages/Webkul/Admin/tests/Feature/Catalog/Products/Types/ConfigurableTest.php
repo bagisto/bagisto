@@ -348,8 +348,10 @@ it('should replace every variant with several new ones in one save', function ()
     expect($newVariants)->toHaveCount(2)
         ->and($newVariants->pluck('id')->intersect($previousVariantIds))->toBeEmpty();
 
-    foreach ($newVariants as $index => $variant) {
-        expect($variant->sku)->toBe($product->sku.'-new-'.$index)
+    foreach ([0, 1] as $index) {
+        $variant = $newVariants->firstWhere('sku', $product->sku.'-new-'.$index);
+
+        expect($variant)->not->toBeNull()
             ->and($variant->attribute_values->where('attribute_id', $color->id))->toHaveCount(1)
             ->and($variant->attribute_values->where('attribute_id', $size->id))->toHaveCount(1)
             ->and($variant->attribute_values->firstWhere('attribute_id', $color->id)->integer_value)->toBe($color->options[$index]->id);

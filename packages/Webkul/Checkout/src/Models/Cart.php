@@ -106,7 +106,7 @@ class Cart extends Model implements CartContract
     }
 
     /**
-     * Get all the attributes for the attribute groups.
+     * Get the shipping rates of the shipping method chosen for the cart.
      */
     public function selected_shipping_rate()
     {
@@ -115,12 +115,20 @@ class Cart extends Model implements CartContract
     }
 
     /**
-     * Get all the attributes for the attribute groups.
+     * Get the shipping rate of the shipping method chosen for the cart.
      */
     public function getSelectedShippingRateAttribute()
     {
         return $this->selected_shipping_rate()
             ->first();
+    }
+
+    /**
+     * Set the order note, storing an empty note as null.
+     */
+    public function setOrderNoteAttribute($value): void
+    {
+        $this->attributes['order_note'] = $value === '' ? null : $value;
     }
 
     /**
@@ -168,9 +176,7 @@ class Cart extends Model implements CartContract
     }
 
     /**
-     * Returns true if cart contains one or many products with quantity box.
-     *
-     * (For Example: simple, configurable, virtual)
+     * Checks if cart has products with a quantity box, such as simple, configurable and virtual ones.
      */
     public function hasProductsWithQuantityBox(): bool
     {

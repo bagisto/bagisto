@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Item Dipesan',
                     'order' => 'Pesanan',
                     'order-id' => 'ID Pesanan',
+                    'order-note' => 'Catatan Pesanan',
                     'page-title' => 'Pesanan #:order_id',
                     'payment-method' => 'Metode Pembayaran',
                     'reorder-booking-skipped' => 'Produk pemesanan dilewati saat memesan ulang. Silakan pesan ulang dengan tanggal dan slot waktu baru.',
@@ -1226,6 +1227,11 @@ return [
             'index' => [
                 'checkout' => 'Pembayaran',
                 'home' => 'Beranda',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Tambahkan catatan tentang pesanan Anda, seperti petunjuk pengiriman...',
+                'title' => 'Catatan Pesanan',
             ],
 
             'payment' => [

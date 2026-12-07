@@ -51,6 +51,11 @@ class Cart
     const BUY_NOW_CARTS_KEY = 'buy_now_cart_ids';
 
     /**
+     * The most characters the note a customer leaves for the order can hold.
+     */
+    const ORDER_NOTE_MAX_LENGTH = 1000;
+
+    /**
      * The cart instance, null until one exists.
      */
     protected ?Contracts\Cart $cart = null;
@@ -665,6 +670,23 @@ class Cart
 
             return $cartPayment;
         });
+    }
+
+    /**
+     * Save the note the customer leaves for the order, such as delivery instructions, or clear it
+     * with null.
+     */
+    public function saveOrderNote(?string $note): bool
+    {
+        if (! $this->cart) {
+            return false;
+        }
+
+        $this->cart->order_note = $note;
+
+        $this->cart->save();
+
+        return true;
     }
 
     /**

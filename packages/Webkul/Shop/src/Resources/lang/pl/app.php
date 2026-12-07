@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Pozycja zamówiona',
                     'order' => 'Zamówienie',
                     'order-id' => 'Identyfikator zamówienia',
+                    'order-note' => 'Uwagi do zamówienia',
                     'page-title' => 'Zamówienie #:order_id',
                     'payment-method' => 'Metoda płatności',
                     'reorder-booking-skipped' => 'Produkty rezerwacyjne zostały pominięte podczas ponownego zamawiania. Zarezerwuj je ponownie z nowymi datami i przedziałami czasowymi.',
@@ -1226,6 +1227,11 @@ return [
             'index' => [
                 'checkout' => 'Zamówienie',
                 'home' => 'Strona główna',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Dodaj uwagi do swojego zamówienia, np. instrukcje dostawy...',
+                'title' => 'Uwagi do zamówienia',
             ],
 
             'payment' => [
