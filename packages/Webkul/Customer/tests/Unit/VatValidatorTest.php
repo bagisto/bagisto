@@ -2,12 +2,17 @@
 
 use Webkul\Customer\Rules\VatValidator;
 
+// ============================================================================
+// Indian GSTIN
+// ============================================================================
+
 it('should accept a valid Indian GSTIN when the country comes from the form', function (string $gstin) {
     expect((new VatValidator)->validate($gstin, 'IN'))->toBeTrue();
 })->with([
-    '29AAGCB7383J1Z4',
-    '27AAPFU0939F1ZV',
-    '07AABCU9603R1ZM',
+    'check character a digit' => '29AAGCB7383J1Z4',
+    'check character a letter' => '27AAPFU0939F1ZV',
+    'Delhi state code' => '07AABCU9603R1ZM',
+    'entity code a letter' => '29AAGCB7383JAZ4',
 ]);
 
 it('should accept a valid Indian GSTIN prefixed with the country code', function () {
