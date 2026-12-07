@@ -193,7 +193,7 @@ jobs:
           echo -n "${{ steps.build.outputs.digest }}" > "/tmp/digests/${{ matrix.variant }}-${{ matrix.database }}"
 
       - name: Upload Digest
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: digest-${{ matrix.variant }}-${{ matrix.database }}
           path: /tmp/digests/${{ matrix.variant }}-${{ matrix.database }}
