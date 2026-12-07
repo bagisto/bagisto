@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Straatnaam en Huisnummer',
                     'street-address-line' => 'Straatnaam en Huisnummer, regel :line',
                     'title' => 'Adres',
-                    'vat-id' => 'BTW-nummer',
+                    'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Straatnaam en Huisnummer, regel :line',
                     'title' => 'Adres',
                     'update-btn' => 'Bijwerken',
-                    'vat-id' => 'BTW-nummer',
+                    'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                 ],
             ],
 
@@ -467,7 +467,7 @@ return [
                         'postcode' => 'Postcode',
                         'state' => 'Staat',
                         'title' => 'Adresgegevens',
-                        'vat-id' => 'BTW-ID',
+                        'vat-id' => 'Belastingnummer',
                     ],
 
                     'order-info' => [
@@ -1221,7 +1221,7 @@ return [
                 'street-address' => 'Straatadres',
                 'street-address-line' => 'Straatadres, regel :line',
                 'title' => 'Adres',
-                'vat-id' => 'BTW-nummer',
+                'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
             ],
 
             'index' => [

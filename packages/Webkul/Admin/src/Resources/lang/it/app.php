@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Indirizzo',
                         'street-address-line' => 'Indirizzo, riga :line',
                         'title' => 'Indirizzo',
-                        'vat-id' => 'Partita IVA',
+                        'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
                     ],
 
                     'payment' => [
@@ -2366,7 +2366,7 @@ return [
                         'street-address' => 'Indirizzo',
                         'street-address-line' => 'Indirizzo, riga :line',
                         'title' => 'Crea Indirizzo',
-                        'vat-id' => 'Partita IVA',
+                        'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
                     ],
 
                     'edit' => [
@@ -2386,7 +2386,7 @@ return [
                         'street-address' => 'Indirizzo',
                         'street-address-line' => 'Indirizzo, riga :line',
                         'title' => 'Modifica Indirizzo',
-                        'vat-id' => 'Partita IVA',
+                        'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
                     ],
 
                     'address-delete-success' => 'Indirizzo eliminato con successo',

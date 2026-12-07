@@ -12,7 +12,7 @@ return [
         ],
 
         'vat-id' => [
-            'invalid-format' => 'अमान्य वीएट प्रारूप',
+            'invalid-format' => 'अमान्य कर आईडी प्रारूप',
         ],
     ],
 ];

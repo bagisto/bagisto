@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Adres',
                         'street-address-line' => 'Adres, :line. Satır',
                         'title' => 'Adres',
-                        'vat-id' => 'Vergi Kimlik Numarası',
+                        'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                     ],
 
                     'payment' => [
@@ -2366,7 +2366,7 @@ return [
                         'street-address' => 'Cadde Adresi',
                         'street-address-line' => 'Cadde Adresi, :line. Satır',
                         'title' => 'Adres Oluştur',
-                        'vat-id' => 'KDV Kimlik Numarası',
+                        'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                     ],
 
                     'edit' => [
@@ -2386,7 +2386,7 @@ return [
                         'street-address' => 'Cadde Adresi',
                         'street-address-line' => 'Cadde Adresi, :line. Satır',
                         'title' => 'Adresi Düzenle',
-                        'vat-id' => 'KDV Kimlik Numarası',
+                        'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                     ],
 
                     'address-delete-success' => 'Adres Başarıyla Silindi',

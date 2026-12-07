@@ -149,7 +149,7 @@ return [
                     'street-address' => '住所',
                     'street-address-line' => '住所（:line行目）',
                     'title' => '住所',
-                    'vat-id' => 'VAT番号',
+                    'vat-id' => '税番号（VAT、GSTINなど）',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => '住所（:line行目）',
                     'title' => '住所',
                     'update-btn' => '更新する',
-                    'vat-id' => 'VAT番号',
+                    'vat-id' => '税番号（VAT、GSTINなど）',
                 ],
             ],
 
@@ -467,7 +467,7 @@ return [
                         'postcode' => '郵便番号',
                         'state' => '州',
                         'title' => '住所情報',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => '税番号',
                     ],
 
                     'order-info' => [
@@ -1221,7 +1221,7 @@ return [
                 'street-address' => '住所',
                 'street-address-line' => '住所（:line行目）',
                 'title' => '住所',
-                'vat-id' => 'VAT番号',
+                'vat-id' => '税番号（VAT、GSTINなど）',
             ],
 
             'index' => [

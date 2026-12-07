@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Straße und Hausnummer',
                     'street-address-line' => 'Straße und Hausnummer, Zeile :line',
                     'title' => 'Adresse',
-                    'vat-id' => 'USt-IdNr.',
+                    'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Straße und Hausnummer, Zeile :line',
                     'title' => 'Adresse',
                     'update-btn' => 'Aktualisieren',
-                    'vat-id' => 'USt-IdNr.',
+                    'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                 ],
             ],
 
@@ -467,7 +467,7 @@ return [
                         'postcode' => 'Postleitzahl',
                         'state' => 'Bundesland',
                         'title' => 'Adressinformationen',
-                        'vat-id' => 'USt-IdNr.',
+                        'vat-id' => 'Steuer-ID',
                     ],
 
                     'order-info' => [
@@ -1221,7 +1221,7 @@ return [
                 'street-address' => 'Straßenadresse',
                 'street-address-line' => 'Straßenadresse, Zeile :line',
                 'title' => 'Adresse',
-                'vat-id' => 'USt-IdNr.',
+                'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
             ],
 
             'index' => [

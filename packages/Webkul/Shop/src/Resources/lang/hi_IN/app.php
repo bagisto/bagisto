@@ -149,7 +149,7 @@ return [
                     'street-address' => 'सड़क का पता',
                     'street-address-line' => 'सड़क का पता, पंक्ति :line',
                     'title' => 'पता',
-                    'vat-id' => 'वैट आईडी',
+                    'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'सड़क का पता, पंक्ति :line',
                     'title' => 'पता',
                     'update-btn' => 'अपडेट करें',
-                    'vat-id' => 'वैट आईडी',
+                    'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
                 ],
             ],
 
@@ -467,7 +467,7 @@ return [
                         'postcode' => 'CAP',
                         'state' => 'Stato',
                         'title' => 'Informazioni sull\'indirizzo',
-                        'vat-id' => 'Partita IVA',
+                        'vat-id' => 'कर आईडी',
                     ],
 
                     'order-info' => [
@@ -1221,7 +1221,7 @@ return [
                 'street-address' => 'स्ट्रीट पता',
                 'street-address-line' => 'स्ट्रीट पता, पंक्ति :line',
                 'title' => 'पता',
-                'vat-id' => 'वैट आईडी',
+                'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
             ],
 
             'index' => [

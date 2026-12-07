@@ -506,7 +506,7 @@ return [
                         'street-address' => '街道地址',
                         'street-address-line' => '街道地址（第:line行）',
                         'title' => '地址',
-                        'vat-id' => '增值税号码',
+                        'vat-id' => '税号（增值税、GSTIN 等）',
                     ],
 
                     'payment' => [
@@ -2366,7 +2366,7 @@ return [
                         'street-address' => '街道地址',
                         'street-address-line' => '街道地址（第:line行）',
                         'title' => '创建地址',
-                        'vat-id' => 'VAT 号码',
+                        'vat-id' => '税号（增值税、GSTIN 等）',
                     ],
 
                     'edit' => [
@@ -2386,7 +2386,7 @@ return [
                         'street-address' => '街道地址',
                         'street-address-line' => '街道地址（第:line行）',
                         'title' => '编辑地址',
-                        'vat-id' => 'VAT 号码',
+                        'vat-id' => '税号（增值税、GSTIN 等）',
                     ],
 
                     'address-delete-success' => '成功删除地址',

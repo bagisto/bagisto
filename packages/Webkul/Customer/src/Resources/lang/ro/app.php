@@ -12,7 +12,7 @@ return [
         ],
 
         'vat-id' => [
-            'invalid-format' => 'Format TVA invalid',
+            'invalid-format' => 'Format cod fiscal invalid',
         ],
     ],
 ];

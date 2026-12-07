@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The storefront no longer waits for Google Fonts before its first paint, and screen readers now name the image search control "Search".
+
 - A translated value, such as an attribute, category or product name, no longer reloads every locale each time it is read; the locales are read once per request.
 
 - A queue worker or Octane worker now picks up locales, configuration and other cached settings changed elsewhere when its next job or request starts, instead of keeping its own copy until it restarts.
@@ -19,6 +21,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 - #9834 [feature] - Customers can now leave an order note at checkout, such as delivery instructions, once Configuration > Sales > Checkout > Shopping Cart > Order Note is on for the channel. It shows on the admin order page, in the admin's new order mail and on the customer's order page.
 
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
+
+- #11609 [fixed] - A valid Indian GSTIN is now accepted at checkout and in address forms, where one ending in a digit was refused. The Vat ID field is now labelled Tax ID (VAT, GSTIN, etc.).
 
 - #11607 [fixed] - Saving a configurable product that added two or more variants at once, or added back a variant it was removing, failed with a 500. A new variant also now keeps the SKU entered for it.
 

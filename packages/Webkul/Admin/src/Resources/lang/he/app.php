@@ -506,7 +506,7 @@ return [
                         'street-address' => 'כתובת',
                         'street-address-line' => 'כתובת, שורה :line',
                         'title' => 'כתובת',
-                        'vat-id' => 'מספר ת.מ.',
+                        'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                     ],
 
                     'payment' => [
@@ -2366,7 +2366,7 @@ return [
                         'street-address' => 'כתובת',
                         'street-address-line' => 'כתובת, שורה :line',
                         'title' => 'צור כתובת',
-                        'vat-id' => 'מספר ת.מ',
+                        'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                     ],
 
                     'edit' => [
@@ -2386,7 +2386,7 @@ return [
                         'street-address' => 'כתובת',
                         'street-address-line' => 'כתובת, שורה :line',
                         'title' => 'ערוך כתובת',
-                        'vat-id' => 'מספר ת.מ',
+                        'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                     ],
 
                     'address-delete-success' => 'הכתובת נמחקה בהצלחה',

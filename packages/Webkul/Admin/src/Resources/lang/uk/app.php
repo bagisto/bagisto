@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Вулиця, будинок',
                         'street-address-line' => 'Вулиця, будинок, рядок :line',
                         'title' => 'Адреса',
-                        'vat-id' => 'ІПН',
+                        'vat-id' => 'Податковий номер (ПДВ, GSTIN тощо)',
                     ],
 
                     'payment' => [
@@ -2366,7 +2366,7 @@ return [
                         'street-address' => 'Вулиця',
                         'street-address-line' => 'Вулиця, рядок :line',
                         'title' => 'Створити адресу',
-                        'vat-id' => 'Ідентифікаційний номер ПДВ',
+                        'vat-id' => 'Податковий номер (ПДВ, GSTIN тощо)',
                     ],
 
                     'edit' => [
@@ -2386,7 +2386,7 @@ return [
                         'street-address' => 'Вулиця',
                         'street-address-line' => 'Вулиця, рядок :line',
                         'title' => 'Редагувати адресу',
-                        'vat-id' => 'Ідентифікаційний номер ПДВ',
+                        'vat-id' => 'Податковий номер (ПДВ, GSTIN тощо)',
                     ],
 
                     'address-delete-success' => 'Адресу успішно видалено',

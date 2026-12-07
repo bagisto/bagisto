@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Endereço',
                         'street-address-line' => 'Endereço, linha :line',
                         'title' => 'Endereço',
-                        'vat-id' => 'NIF',
+                        'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
                     ],
 
                     'payment' => [
@@ -2366,7 +2366,7 @@ return [
                         'street-address' => 'Endereço',
                         'street-address-line' => 'Endereço, linha :line',
                         'title' => 'Criar Endereço',
-                        'vat-id' => 'ID do VAT',
+                        'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
                     ],
 
                     'edit' => [
@@ -2386,7 +2386,7 @@ return [
                         'street-address' => 'Endereço',
                         'street-address-line' => 'Endereço, linha :line',
                         'title' => 'Editar Endereço',
-                        'vat-id' => 'ID do VAT',
+                        'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
                     ],
 
                     'address-delete-success' => 'Endereço excluído com sucesso',

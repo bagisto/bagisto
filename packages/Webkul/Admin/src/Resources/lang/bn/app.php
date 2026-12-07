@@ -506,7 +506,7 @@ return [
                         'street-address' => 'রাস্তার ঠিকানা',
                         'street-address-line' => 'রাস্তার ঠিকানা, লাইন :line',
                         'title' => 'ঠিকানা',
-                        'vat-id' => 'ভ্যাট আইডি',
+                        'vat-id' => 'কর আইডি (ভ্যাট, GSTIN ইত্যাদি)',
                     ],
 
                     'payment' => [
@@ -2366,7 +2366,7 @@ return [
                         'street-address' => 'স্ট্রীট ঠিকানা',
                         'street-address-line' => 'স্ট্রীট ঠিকানা, লাইন :line',
                         'title' => 'ঠিকানা তৈরি করুন',
-                        'vat-id' => 'ভ্যাট আইডি',
+                        'vat-id' => 'কর আইডি (ভ্যাট, GSTIN ইত্যাদি)',
                     ],
 
                     'edit' => [
@@ -2386,7 +2386,7 @@ return [
                         'street-address' => 'স্ট্রীট ঠিকানা',
                         'street-address-line' => 'স্ট্রীট ঠিকানা, লাইন :line',
                         'title' => 'ঠিকানা সম্পাদনা',
-                        'vat-id' => 'ভ্যাট আইডি',
+                        'vat-id' => 'কর আইডি (ভ্যাট, GSTIN ইত্যাদি)',
                     ],
 
                     'address-delete-success' => 'ঠিকানা সফলভাবে মোছা হয়েছে',

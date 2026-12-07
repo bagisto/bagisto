@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Indirizzo',
                     'street-address-line' => 'Indirizzo, riga :line',
                     'title' => 'Indirizzo',
-                    'vat-id' => 'Partita IVA',
+                    'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Indirizzo, riga :line',
                     'title' => 'Indirizzo',
                     'update-btn' => 'Aggiorna',
-                    'vat-id' => 'Partita IVA',
+                    'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
                 ],
             ],
 
@@ -467,7 +467,7 @@ return [
                         'postcode' => 'CAP',
                         'state' => 'Stato',
                         'title' => 'Informazioni sull\'indirizzo',
-                        'vat-id' => 'Partita IVA',
+                        'vat-id' => 'ID fiscale',
                     ],
 
                     'order-info' => [
@@ -1221,7 +1221,7 @@ return [
                 'street-address' => 'Indirizzo',
                 'street-address-line' => 'Indirizzo, riga :line',
                 'title' => 'Indirizzo',
-                'vat-id' => 'Partita IVA',
+                'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
             ],
 
             'index' => [

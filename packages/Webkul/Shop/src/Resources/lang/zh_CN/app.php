@@ -149,7 +149,7 @@ return [
                     'street-address' => '街道地址',
                     'street-address-line' => '街道地址（第:line行）',
                     'title' => '地址',
-                    'vat-id' => 'VAT号码',
+                    'vat-id' => '税号（增值税、GSTIN 等）',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => '街道地址（第:line行）',
                     'title' => '地址',
                     'update-btn' => '更新',
-                    'vat-id' => 'VAT号码',
+                    'vat-id' => '税号（增值税、GSTIN 等）',
                 ],
             ],
 
@@ -467,7 +467,7 @@ return [
                         'postcode' => '邮编',
                         'state' => '州',
                         'title' => '地址信息',
-                        'vat-id' => '增值税号',
+                        'vat-id' => '税号',
                     ],
 
                     'order-info' => [
@@ -1221,7 +1221,7 @@ return [
                 'street-address' => '街道地址',
                 'street-address-line' => '街道地址（第:line行）',
                 'title' => '地址',
-                'vat-id' => 'VAT号码',
+                'vat-id' => '税号（增值税、GSTIN 等）',
             ],
 
             'index' => [
