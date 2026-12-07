@@ -26,3 +26,23 @@ it('should reject a malformed Indian GSTIN', function (string $gstin) {
     'missing Z at position 14' => '29AAGCB7383J1A4',
     'entity code 0' => '29AAGCB7383J0Z4',
 ]);
+
+// ============================================================================
+// Numbers that start with another country's code
+// ============================================================================
+
+it('should accept a Mexican RFC whose first letters match another country code', function (string $rfc) {
+    expect((new VatValidator)->validate($rfc, 'MX'))->toBeTrue();
+})->with([
+    'starts with SA' => 'SAHM800101AB1',
+    'starts with ME' => 'MEJA800101XY2',
+    'starts with DE, company' => 'DEM8001015H3',
+]);
+
+it('should still reject a malformed number when the prefix and the form country both fail', function (string $number, string $country) {
+    expect((new VatValidator)->validate($number, $country))->toBeFalse();
+})->with([
+    'short Mexican RFC' => ['SAHM800101', 'MX'],
+    'short German number' => ['DE12345678', 'DE'],
+    'short Saudi number, Mexican form' => ['SA12345', 'MX'],
+]);

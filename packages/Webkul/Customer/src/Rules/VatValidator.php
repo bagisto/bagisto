@@ -91,10 +91,27 @@ class VatValidator
                 return true;
             }
 
-            $country = $formCountry;
-            $number = $vatNumber;
+            return $this->matchesCountry($vatNumber, $formCountry);
         }
 
+        if ($this->matchesCountry($number, $country)) {
+            return true;
+        }
+
+        /**
+         * The first two characters may be part of the number itself, as in a
+         * Mexican RFC starting with "SA", so try the form country as well.
+         */
+        return $formCountry
+            && isset(self::$pattern_expression[$formCountry])
+            && $this->matchesCountry($vatNumber, $formCountry);
+    }
+
+    /**
+     * Check a number against the pattern of the given country.
+     */
+    private function matchesCountry(string $number, string $country): bool
+    {
         return preg_match('/^'.self::$pattern_expression[$country].'$/', $number) > 0;
     }
 
