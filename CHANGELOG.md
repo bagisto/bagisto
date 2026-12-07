@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The storefront no longer waits for Google Fonts before its first paint, and screen readers now name the image search control "Search".
+
 - A translated value, such as an attribute, category or product name, no longer reloads every locale each time it is read; the locales are read once per request.
 
 - A queue worker or Octane worker now picks up locales, configuration and other cached settings changed elsewhere when its next job or request starts, instead of keeping its own copy until it restarts.
