@@ -26,3 +26,24 @@ it('should reject a malformed Indian GSTIN', function (string $gstin) {
     'missing Z at position 14' => '29AAGCB7383J1A4',
     'entity code 0' => '29AAGCB7383J0Z4',
 ]);
+
+// ============================================================================
+// French VAT number
+// ============================================================================
+
+it('should accept a French VAT number whatever the mix of letters and digits in its key', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'FR'))->toBeTrue();
+})->with([
+    'numeric key' => 'FR40303265045',
+    'letter then digit' => 'FRK7399859412',
+    'digit then letter' => 'FR4Z123456824',
+    'two letters' => 'FRXX999999999',
+    'without country prefix' => 'K7399859412',
+]);
+
+it('should reject a malformed French VAT number', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'FR'))->toBeFalse();
+})->with([
+    'too short' => 'FRK739985941',
+    'letter in the SIREN' => 'FRK739985941A',
+]);
