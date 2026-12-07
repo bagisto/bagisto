@@ -140,7 +140,7 @@ jobs:
         working-directory: packages/Webkul/Installer
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: installer-results-${{ matrix.locale }}-${{ matrix.db }}-${{ github.run_id }}-${{ github.run_number }}
@@ -274,7 +274,7 @@ jobs:
           sudo chown -R "$USER" server-logs
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: ${{ matrix.project }}-results-${{ matrix.db }}-shard-${{ matrix.shard-index }}-${{ github.run_id }}-${{ github.run_number }}
