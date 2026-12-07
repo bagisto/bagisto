@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Street Address',
                     'street-address-line' => 'Street Address Line :line',
                     'title' => 'Address',
-                    'vat-id' => 'Vat ID',
+                    'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Street Address Line :line',
                     'title' => 'Address',
                     'update-btn' => 'Update',
-                    'vat-id' => 'Vat ID',
+                    'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                 ],
             ],
 
@@ -466,7 +466,7 @@ return [
                         'postcode' => 'Postcode',
                         'state' => 'State',
                         'title' => 'Address Information',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Tax ID',
                     ],
 
                     'order-info' => [
@@ -1220,7 +1220,7 @@ return [
                 'street-address' => 'Street Address',
                 'street-address-line' => 'Street Address Line :line',
                 'title' => 'Address',
-                'vat-id' => 'Vat ID',
+                'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
             ],
 
             'index' => [

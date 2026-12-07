@@ -149,7 +149,7 @@ return [
                     'street-address' => 'כתובת',
                     'street-address-line' => 'כתובת, שורה :line',
                     'title' => 'כתובת',
-                    'vat-id' => 'מספר עוסק מורשה',
+                    'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'כתובת, שורה :line',
                     'title' => 'כתובת',
                     'update-btn' => 'עדכון',
-                    'vat-id' => 'מספר עוסק מורשה',
+                    'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                 ],
             ],
 
@@ -466,7 +466,7 @@ return [
                         'postcode' => 'מיקוד',
                         'state' => 'מדינה',
                         'title' => 'פרטי כתובת',
-                        'vat-id' => 'מספר מע"מ',
+                        'vat-id' => 'מספר זיהוי מס',
                     ],
 
                     'order-info' => [
@@ -1220,7 +1220,7 @@ return [
                 'street-address' => 'כתובת',
                 'street-address-line' => 'כתובת, שורה :line',
                 'title' => 'כתובת',
-                'vat-id' => 'מספר עוסק מורשה',
+                'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
             ],
 
             'index' => [

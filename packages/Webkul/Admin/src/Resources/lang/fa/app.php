@@ -506,7 +506,7 @@ return [
                         'street-address' => 'آدرس خیابان',
                         'street-address-line' => 'آدرس خیابان، خط :line',
                         'title' => 'آدرس',
-                        'vat-id' => 'شناسه مالیاتی',
+                        'vat-id' => 'شناسه مالیاتی (مالیات بر ارزش افزوده، GSTIN و غیره)',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => 'آدرس خیابانی',
                         'street-address-line' => 'آدرس خیابانی، خط :line',
                         'title' => 'ایجاد آدرس',
-                        'vat-id' => 'شناسه مالیاتی (VAT)',
+                        'vat-id' => 'شناسه مالیاتی (مالیات بر ارزش افزوده، GSTIN و غیره)',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => 'آدرس خیابانی',
                         'street-address-line' => 'آدرس خیابانی، خط :line',
                         'title' => 'ویرایش آدرس',
-                        'vat-id' => 'شناسه مالیاتی (VAT)',
+                        'vat-id' => 'شناسه مالیاتی (مالیات بر ارزش افزوده، GSTIN و غیره)',
                     ],
 
                     'address-delete-success' => 'آدرس با موفقیت حذف شد',

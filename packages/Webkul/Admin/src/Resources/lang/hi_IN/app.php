@@ -506,7 +506,7 @@ return [
                         'street-address' => 'सड़क का पता',
                         'street-address-line' => 'सड़क का पता, पंक्ति :line',
                         'title' => 'पता',
-                        'vat-id' => 'वैट आईडी',
+                        'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => 'स्ट्रीट पता',
                         'street-address-line' => 'स्ट्रीट पता, पंक्ति :line',
                         'title' => 'पता बनाएं',
-                        'vat-id' => 'वैट आईडी',
+                        'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => 'स्ट्रीट पता',
                         'street-address-line' => 'स्ट्रीट पता, पंक्ति :line',
                         'title' => 'पता संपादित करें',
-                        'vat-id' => 'वैट आईडी',
+                        'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
                     ],
 
                     'address-delete-success' => 'पता सफलतापूर्वक हटा दिया गया',

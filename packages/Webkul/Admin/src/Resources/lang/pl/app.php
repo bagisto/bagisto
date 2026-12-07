@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Adres ulicy',
                         'street-address-line' => 'Adres ulicy, linia :line',
                         'title' => 'Adres',
-                        'vat-id' => 'NIP',
+                        'vat-id' => 'NIP (VAT, GSTIN itp.)',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => 'Adres ulicy',
                         'street-address-line' => 'Adres ulicy, linia :line',
                         'title' => 'Utwórz adres',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => 'NIP (VAT, GSTIN itp.)',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => 'Adres ulicy',
                         'street-address-line' => 'Adres ulicy, linia :line',
                         'title' => 'Edytuj adres',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => 'NIP (VAT, GSTIN itp.)',
                     ],
 
                     'address-delete-success' => 'Adres pomyślnie usunięty',

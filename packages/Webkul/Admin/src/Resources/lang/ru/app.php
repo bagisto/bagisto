@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Улица, дом',
                         'street-address-line' => 'Улица, дом, строка :line',
                         'title' => 'Адрес',
-                        'vat-id' => 'ИНН',
+                        'vat-id' => 'ИНН (НДС, GSTIN и т. д.)',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => 'Улица и номер дома',
                         'street-address-line' => 'Улица и номер дома, строка :line',
                         'title' => 'Создать адрес',
-                        'vat-id' => 'Идентификационный номер НДС',
+                        'vat-id' => 'ИНН (НДС, GSTIN и т. д.)',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => 'Улица и номер дома',
                         'street-address-line' => 'Улица и номер дома, строка :line',
                         'title' => 'Редактировать адрес',
-                        'vat-id' => 'Идентификационный номер НДС',
+                        'vat-id' => 'ИНН (НДС, GSTIN и т. д.)',
                     ],
 
                     'address-delete-success' => 'Адрес успешно удален',

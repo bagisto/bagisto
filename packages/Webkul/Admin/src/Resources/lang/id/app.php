@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Alamat Jalan',
                         'street-address-line' => 'Alamat Jalan, Baris :line',
                         'title' => 'Alamat',
-                        'vat-id' => 'ID Pajak',
+                        'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => 'Alamat Jalan',
                         'street-address-line' => 'Alamat Jalan, Baris :line',
                         'title' => 'Tambah Alamat',
-                        'vat-id' => 'ID Pajak',
+                        'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => 'Alamat Jalan',
                         'street-address-line' => 'Alamat Jalan, Baris :line',
                         'title' => 'Edit Alamat',
-                        'vat-id' => 'ID Pajak',
+                        'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
                     ],
 
                     'address-delete-success' => 'Alamat berhasil dihapus',

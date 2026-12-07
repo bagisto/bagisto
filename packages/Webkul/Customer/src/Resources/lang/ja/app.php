@@ -12,7 +12,7 @@ return [
         ],
 
         'vat-id' => [
-            'invalid-format' => '無効な消費税形式',
+            'invalid-format' => '無効な税番号形式',
         ],
     ],
 ];

@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Anwani ya Mtaa',
                     'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                     'title' => 'Anwani',
-                    'vat-id' => 'Kitambulisho cha VAT',
+                    'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                     'title' => 'Anwani',
                     'update-btn' => 'Sasisha',
-                    'vat-id' => 'Kitambulisho cha VAT',
+                    'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
                 ],
             ],
 
@@ -466,7 +466,7 @@ return [
                         'postcode' => 'Msimbo wa Posta',
                         'state' => 'Mkoa',
                         'title' => 'Taarifa za Anwani',
-                        'vat-id' => 'Kitambulisho cha VAT',
+                        'vat-id' => 'Kitambulisho cha Kodi',
                     ],
 
                     'order-info' => [
@@ -1220,7 +1220,7 @@ return [
                 'street-address' => 'Anwani ya Mtaa',
                 'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                 'title' => 'Anwani',
-                'vat-id' => 'Kitambulisho cha VAT',
+                'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
             ],
 
             'index' => [

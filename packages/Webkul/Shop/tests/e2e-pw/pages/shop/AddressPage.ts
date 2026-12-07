@@ -37,7 +37,7 @@ export class AddressPage extends BasePage {
     }
 
     private get vatIdInput() {
-        return this.page.getByPlaceholder("Vat ID");
+        return this.page.getByPlaceholder("Tax ID");
     }
 
     private get streetAddressInput() {

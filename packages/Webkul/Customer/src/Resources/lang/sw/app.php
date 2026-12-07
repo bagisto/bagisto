@@ -12,7 +12,7 @@ return [
         ],
 
         'vat-id' => [
-            'invalid-format' => 'Muundo wa VAT si sahihi',
+            'invalid-format' => 'Muundo wa Kitambulisho cha Kodi si sahihi',
         ],
     ],
 ];

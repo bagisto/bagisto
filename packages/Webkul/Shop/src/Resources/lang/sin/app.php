@@ -149,7 +149,7 @@ return [
                     'street-address' => 'වීදි ලිපිනය',
                     'street-address-line' => 'වීදි ලිපිනය, රේඛාව :line',
                     'title' => 'ලිපිනය',
-                    'vat-id' => 'වැට් අංකය',
+                    'vat-id' => 'බදු හැඳුනුම් අංකය (VAT, GSTIN ආදිය)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'වීදි ලිපිනය, රේඛාව :line',
                     'title' => 'ලිපිනය',
                     'update-btn' => 'යාවත්කාල කරන්න',
-                    'vat-id' => 'වැට් අංකය',
+                    'vat-id' => 'බදු හැඳුනුම් අංකය (VAT, GSTIN ආදිය)',
                 ],
             ],
 
@@ -466,7 +466,7 @@ return [
                         'postcode' => 'තැපැල් කේතය',
                         'state' => 'රාජ්‍යය',
                         'title' => 'ලිපිනයේ තොරතුරු',
-                        'vat-id' => 'VAT හැඳුනුම් අංකය',
+                        'vat-id' => 'බදු හැඳුනුම් අංකය',
                     ],
 
                     'order-info' => [
@@ -1220,7 +1220,7 @@ return [
                 'street-address' => 'වීදි ලිපිනය',
                 'street-address-line' => 'වීදි ලිපිනය, රේඛාව :line',
                 'title' => 'ලිපිනය',
-                'vat-id' => 'වැට් අංකය',
+                'vat-id' => 'බදු හැඳුනුම් අංකය (VAT, GSTIN ආදිය)',
             ],
 
             'index' => [

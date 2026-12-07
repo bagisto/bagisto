@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Adreça',
                     'street-address-line' => 'Adreça, línia :line',
                     'title' => 'Adreça',
-                    'vat-id' => 'ID de l\'IVA',
+                    'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Adreça, línia :line',
                     'title' => 'Adreça',
                     'update-btn' => 'Actualitzar',
-                    'vat-id' => 'ID de l\'IVA',
+                    'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
                 ],
             ],
 
@@ -466,7 +466,7 @@ return [
                         'postcode' => 'Codi postal',
                         'state' => 'Estat',
                         'title' => 'Informació d\'adreça',
-                        'vat-id' => 'ID d\'IVA',
+                        'vat-id' => 'Número d\'Identificació Fiscal',
                     ],
 
                     'order-info' => [
@@ -1220,7 +1220,7 @@ return [
                 'street-address' => 'Adreça',
                 'street-address-line' => 'Adreça, línia :line',
                 'title' => 'Adreça',
-                'vat-id' => 'Número d\'Identificació Fiscal',
+                'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
             ],
 
             'index' => [
