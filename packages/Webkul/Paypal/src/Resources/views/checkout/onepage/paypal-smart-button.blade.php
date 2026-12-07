@@ -34,11 +34,20 @@
             app.component('v-paypal-smart-button', {
                 template: '#v-paypal-smart-button-template',
 
+                inject: {
+                    beforePlaceOrder: {
+                        default: () => () => Promise.resolve(),
+                    },
+                },
+
                 mounted() {
                     this.register();
                 },
 
                 methods: {
+                    /**
+                     * Render the PayPal buttons, or flash an error when the PayPal script did not load.
+                     */
                     register() {
                         if (typeof paypal == 'undefined') {
                             this.$emitter.emit('add-flash', { type: 'error', message: '@lang('paypal::app.errors.invalid-configs')' });
@@ -49,6 +58,9 @@
                         paypal.Buttons(this.getOptions()).render('.paypal-button-container');
                     },
 
+                    /**
+                     * Build the PayPal button options, which create the PayPal order and capture it once approved.
+                     */
                     getOptions() {
                         let options = {
                             style: {
@@ -84,10 +96,11 @@
                             },
 
                             onApprove: (data, actions) => {
-                                return this.$axios.post("{{ route('paypal.smart_button.capture_order') }}", {
-                                    _token: "{{ csrf_token() }}",
-                                    orderData: data
-                                })
+                                return this.beforePlaceOrder()
+                                    .then(() => this.$axios.post("{{ route('paypal.smart_button.capture_order') }}", {
+                                        _token: "{{ csrf_token() }}",
+                                        orderData: data
+                                    }))
                                     .then(response => {
                                         if (response.data.success) {
                                             if (response.data.redirect_url) {

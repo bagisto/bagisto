@@ -149,7 +149,7 @@ return [
                     'street-address' => '住所',
                     'street-address-line' => '住所（:line行目）',
                     'title' => '住所',
-                    'vat-id' => 'VAT番号',
+                    'vat-id' => '税番号（VAT、GSTINなど）',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => '住所（:line行目）',
                     'title' => '住所',
                     'update-btn' => '更新する',
-                    'vat-id' => 'VAT番号',
+                    'vat-id' => '税番号（VAT、GSTINなど）',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => '注文済みアイテム',
                     'order' => '注文',
                     'order-id' => '注文ID',
+                    'order-note' => '注文メモ',
                     'page-title' => '注文 #:order_id',
                     'payment-method' => '支払い方法',
                     'reorder-booking-skipped' => '再注文時に予約商品はスキップされました。新しい日時のスロットで再予約してください。',
@@ -463,7 +464,7 @@ return [
                         'postcode' => '郵便番号',
                         'state' => '州',
                         'title' => '住所情報',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => '税番号',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => '住所',
                 'street-address-line' => '住所（:line行目）',
                 'title' => '住所',
-                'vat-id' => 'VAT番号',
+                'vat-id' => '税番号（VAT、GSTINなど）',
             ],
 
             'index' => [
                 'checkout' => 'チェックアウト',
                 'home' => 'ホーム',
+            ],
+
+            'order-note' => [
+                'placeholder' => '配送に関する指示など、ご注文についてのメモを追加してください...',
+                'title' => '注文メモ',
             ],
 
             'payment' => [

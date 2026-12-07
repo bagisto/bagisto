@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Alamat Jalan',
                     'street-address-line' => 'Alamat Jalan, Baris :line',
                     'title' => 'Alamat',
-                    'vat-id' => 'ID Pajak (NPWP)',
+                    'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Alamat Jalan, Baris :line',
                     'title' => 'Alamat',
                     'update-btn' => 'Perbarui',
-                    'vat-id' => 'ID Pajak (NPWP)',
+                    'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Item Dipesan',
                     'order' => 'Pesanan',
                     'order-id' => 'ID Pesanan',
+                    'order-note' => 'Catatan Pesanan',
                     'page-title' => 'Pesanan #:order_id',
                     'payment-method' => 'Metode Pembayaran',
                     'reorder-booking-skipped' => 'Produk pemesanan dilewati saat memesan ulang. Silakan pesan ulang dengan tanggal dan slot waktu baru.',
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'Alamat Jalan',
                 'street-address-line' => 'Alamat Jalan, Baris :line',
                 'title' => 'Alamat',
-                'vat-id' => 'Nomor NPWP',
+                'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
             ],
 
             'index' => [
                 'checkout' => 'Pembayaran',
                 'home' => 'Beranda',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Tambahkan catatan tentang pesanan Anda, seperti petunjuk pengiriman...',
+                'title' => 'Catatan Pesanan',
             ],
 
             'payment' => [

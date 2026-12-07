@@ -491,7 +491,7 @@ return [
                         'street-address' => '住所',
                         'street-address-line' => '住所（:line行目）',
                         'title' => '住所',
-                        'vat-id' => 'VAT番号',
+                        'vat-id' => '税番号（VAT、GSTINなど）',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => '顧客に通知',
                 'order-date' => '注文日',
                 'order-information' => '注文情報',
+                'order-note' => '注文メモ',
                 'order-status' => '注文ステータス',
                 'payment-and-shipping' => '支払いと配送',
                 'payment-method' => '支払い方法',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => '住所',
                         'street-address-line' => '住所（:line行目）',
                         'title' => '住所を作成',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => '税番号（VAT、GSTINなど）',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => '住所',
                         'street-address-line' => '住所（:line行目）',
                         'title' => '住所を編集',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => '税番号（VAT、GSTINなど）',
                     ],
 
                     'address-delete-success' => '住所が正常に削除されました',
@@ -5319,7 +5320,9 @@ return [
                         'estimate-shipping-info' => '見積もり配送料を有効にして、事前に配送料を提供します。',
                         'guest-checkout' => 'ゲストチェックアウトを許可する',
                         'guest-checkout-info' => '迅速で手間のかからない購入プロセスのために、ゲストチェックアウトを有効にします。',
-                        'info' => 'ゲスト購入、カートページ、クロスセル商品、配送料の見積もり。',
+                        'info' => 'ゲスト購入、カートページ、クロスセル商品、配送料の見積もり、注文メモ。',
+                        'order-note' => '注文メモ',
+                        'order-note-info' => 'チェックアウト時に、配送に関する指示など、注文へのメモを顧客が残せるようにします。メモは注文に表示されます。',
                         'title' => 'ショッピングカート',
                     ],
 
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => '税抜き: ',
             'grand-total' => '総計',
             'name' => '名前',
+            'order-note' => '注文メモ',
             'payment' => '支払い',
             'price' => '価格',
             'qty' => '数量',

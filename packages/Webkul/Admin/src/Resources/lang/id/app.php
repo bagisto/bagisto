@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Alamat Jalan',
                         'street-address-line' => 'Alamat Jalan, Baris :line',
                         'title' => 'Alamat',
-                        'vat-id' => 'ID Pajak',
+                        'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Beritahu Pelanggan',
                 'order-date' => 'Tanggal Pesanan',
                 'order-information' => 'Informasi Pesanan',
+                'order-note' => 'Catatan Pesanan',
                 'order-status' => 'Status Pesanan',
                 'payment-and-shipping' => 'Pembayaran dan Pengiriman',
                 'payment-method' => 'Metode Pembayaran',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Alamat Jalan',
                         'street-address-line' => 'Alamat Jalan, Baris :line',
                         'title' => 'Tambah Alamat',
-                        'vat-id' => 'ID Pajak',
+                        'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Alamat Jalan',
                         'street-address-line' => 'Alamat Jalan, Baris :line',
                         'title' => 'Edit Alamat',
-                        'vat-id' => 'ID Pajak',
+                        'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
                     ],
 
                     'address-delete-success' => 'Alamat berhasil dihapus',
@@ -5313,13 +5314,15 @@ return [
                     'shopping-cart' => [
                         'cart-page' => 'Halaman Keranjang',
                         'cart-page-info' => 'Mengontrol visibilitas Halaman Keranjang untuk meningkatkan pengalaman berbelanja pengguna.',
-                        'cross-sell' => 'Produk Cross-sell',
+                        'cross-sell' => 'Produk Cross-Sell',
                         'cross-sell-info' => 'Aktifkan produk cross-sell untuk meningkatkan peluang penjualan tambahan.',
                         'estimate-shipping' => 'Perkiraan Pengiriman',
                         'estimate-shipping-info' => 'Aktifkan perkiraan pengiriman untuk memberikan biaya pengiriman di muka.',
-                        'guest-checkout' => 'Izinkan checkout tamu',
+                        'guest-checkout' => 'Izinkan Pembayaran Tamu',
                         'guest-checkout-info' => 'Aktifkan checkout tamu untuk proses pembelian yang lebih cepat dan tanpa hambatan.',
-                        'info' => 'Checkout tamu, halaman keranjang, produk penjualan silang, dan perkiraan pengiriman.',
+                        'info' => 'Checkout tamu, halaman keranjang, produk penjualan silang, perkiraan pengiriman, dan catatan pesanan.',
+                        'order-note' => 'Catatan Pesanan',
+                        'order-note-info' => 'Izinkan pelanggan meninggalkan catatan untuk pesanan mereka saat checkout, seperti petunjuk pengiriman. Catatan ditampilkan pada pesanan.',
                         'title' => 'Keranjang Belanja',
                     ],
 
@@ -5412,13 +5415,13 @@ return [
                     ],
 
                     'category-view-page' => [
-                        'bottom' => 'Di bawah produk',
+                        'bottom' => 'Di Bawah Produk',
                         'collapsible-description' => 'Deskripsi yang Dapat Diciutkan',
                         'collapsible-description-info' => 'Menampilkan baris pertama deskripsi yang panjang dengan tombol Baca Selengkapnya untuk membuka sisanya.',
                         'description-position' => 'Posisi Deskripsi',
                         'title' => 'Konfigurasi halaman tampilan kategori',
                         'title-info' => 'Di mana deskripsi kategori ditampilkan pada halaman kategori, dan apakah deskripsi yang panjang diciutkan.',
-                        'top' => 'Di atas produk',
+                        'top' => 'Di Atas Produk',
                     ],
 
                     'product-view-page' => [
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Tanpa Pajak: ',
             'grand-total' => 'Total Keseluruhan',
             'name' => 'Nama',
+            'order-note' => 'Catatan Pesanan',
             'payment' => 'Pembayaran',
             'price' => 'Harga',
             'qty' => 'Jumlah',

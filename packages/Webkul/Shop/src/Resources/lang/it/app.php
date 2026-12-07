@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Indirizzo',
                     'street-address-line' => 'Indirizzo, riga :line',
                     'title' => 'Indirizzo',
-                    'vat-id' => 'Partita IVA',
+                    'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Indirizzo, riga :line',
                     'title' => 'Indirizzo',
                     'update-btn' => 'Aggiorna',
-                    'vat-id' => 'Partita IVA',
+                    'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Articolo ordinato',
                     'order' => 'Ordine',
                     'order-id' => 'ID ordine',
+                    'order-note' => 'Nota dell\'ordine',
                     'page-title' => 'Ordine #:order_id',
                     'payment-method' => 'Metodo di pagamento',
                     'reorder-booking-skipped' => 'I prodotti di prenotazione sono stati saltati durante il nuovo ordine. Prenotali di nuovo con date e fasce orarie nuove.',
@@ -463,7 +464,7 @@ return [
                         'postcode' => 'CAP',
                         'state' => 'Stato',
                         'title' => 'Informazioni sull\'indirizzo',
-                        'vat-id' => 'Partita IVA',
+                        'vat-id' => 'ID fiscale',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'Indirizzo',
                 'street-address-line' => 'Indirizzo, riga :line',
                 'title' => 'Indirizzo',
-                'vat-id' => 'Partita IVA',
+                'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
             ],
 
             'index' => [
                 'checkout' => 'Pagamento',
                 'home' => 'Home',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Aggiungi una nota sul tuo ordine, come le istruzioni di consegna...',
+                'title' => 'Nota dell\'ordine',
             ],
 
             'payment' => [

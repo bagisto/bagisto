@@ -345,6 +345,9 @@
             },
 
             methods: {
+                /**
+                 * Toggle the product in a customer's wishlist, or send a guest to sign in.
+                 */
                 addToWishlist() {
                     if (this.isCustomer) {
                         this.$axios.post(`{{ route('shop.api.customers.account.wishlist.store') }}`, {
@@ -361,10 +364,10 @@
                         }
                 },
 
+                /**
+                 * Add the product to a customer's compare list, or to a guest's in local storage.
+                 */
                 addToCompare(productId) {
-                    /**
-                     * This will handle for customers.
-                     */
                     if (this.isCustomer) {
                         this.$axios.post('{{ route("shop.api.compare.store") }}', {
                                 'product_id': productId
@@ -385,9 +388,6 @@
                         return;
                     }
 
-                    /**
-                     * This will handle for guests.
-                     */
                     let items = this.getStorageValue() ?? [];
 
                     if (items.length) {
@@ -408,6 +408,9 @@
                     }
                 },
 
+                /**
+                 * The product ids in a guest's compare list in local storage.
+                 */
                 getStorageValue(key) {
                     let value = localStorage.getItem('compare_items');
 
@@ -418,6 +421,9 @@
                     return JSON.parse(value);
                 },
 
+                /**
+                 * Add one of the product to the cart.
+                 */
                 addToCart() {
                     this.isAddingToCart = true;
 

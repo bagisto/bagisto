@@ -101,6 +101,8 @@ Route::group(['prefix' => 'api'], function () {
 
         Route::post('payment-methods', 'storePaymentMethod')->name('shop.checkout.onepage.payment_methods.store');
 
+        Route::post('order-note', 'storeOrderNote')->name('shop.checkout.onepage.order_note.store');
+
         Route::post('orders', 'storeOrder')->name('shop.checkout.onepage.orders.store');
     });
 

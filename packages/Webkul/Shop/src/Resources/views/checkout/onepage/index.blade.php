@@ -1,8 +1,14 @@
 <!-- SEO Meta Content -->
 @push('meta')
-    <meta name="description" content="@lang('shop::app.checkout.onepage.index.checkout')"/>
+    <meta
+        name="description"
+        content="@lang('shop::app.checkout.onepage.index.checkout')"
+    />
 
-    <meta name="keywords" content="@lang('shop::app.checkout.onepage.index.checkout')"/>
+    <meta
+        name="keywords"
+        content="@lang('shop::app.checkout.onepage.index.checkout')"
+    />
 @endPush
 
 <x-shop::layouts
@@ -105,6 +111,13 @@
                             @include('shop::checkout.onepage.summary')
                         </div>
 
+                        <!-- Included Order Note Blade File -->
+                        @if (core()->getConfigData('sales.checkout.shopping_cart.order_note'))
+                            <template v-if="canPlaceOrder">
+                                @include('shop::checkout.onepage.order-note')
+                            </template>
+                        @endif
+
                         <div
                             class="flex justify-end"
                             v-if="canPlaceOrder"
@@ -161,7 +174,19 @@
                         selectedPaymentMethod: null,
 
                         canPlaceOrder: false,
+
+                        orderNote: null,
+
+                        savedOrderNote: null,
+
+                        orderNoteRequest: null,
                     }
+                },
+
+                provide() {
+                    return {
+                        beforePlaceOrder: () => this.settleOrderNote(),
+                    };
                 },
 
                 created() {
@@ -181,16 +206,28 @@
                 },
 
                 methods: {
+                    /**
+                     * Load the cart, taking the order note from it the first time it loads.
+                     */
                     getCart() {
                         this.$axios.get("{{ route('shop.checkout.onepage.summary') }}")
                             .then(response => {
                                 this.cart = response.data.data;
+
+                                if (this.orderNote === null) {
+                                    this.orderNote = this.cart.order_note ?? '';
+
+                                    this.savedOrderNote = this.orderNote;
+                                }
 
                                 this.scrollToCurrentStep();
                             })
                             .catch(error => {});
                     },
 
+                    /**
+                     * Move the checkout on to the given step.
+                     */
                     stepForward(step) {
                         this.currentStep = step;
 
@@ -209,6 +246,9 @@
                         }
                     },
 
+                    /**
+                     * Keep the methods the processed step returned and reload the cart.
+                     */
                     stepProcessed(data) {
                         if (this.currentStep == 'shipping') {
                             this.shippingMethods = data;
@@ -219,6 +259,9 @@
                         this.getCart();
                     },
 
+                    /**
+                     * Scroll the steps into view.
+                     */
                     scrollToCurrentStep() {
                         let container = document.getElementById('steps-container');
 
@@ -232,10 +275,58 @@
                         });
                     },
 
+                    /**
+                     * Remember the payment method the customer selected.
+                     */
                     setSelectedPaymentMethod(method) {
                         this.selectedPaymentMethod = method;
                     },
 
+                    /**
+                     * Save the order note to the cart once it changes, queued behind any earlier save so
+                     * the last note written is the one kept.
+                     */
+                    saveOrderNote() {
+                        if (this.orderNote === this.savedOrderNote) {
+                            return this.orderNoteRequest;
+                        }
+
+                        const orderNote = this.orderNote;
+
+                        this.savedOrderNote = orderNote;
+
+                        this.orderNoteRequest = Promise.resolve(this.orderNoteRequest)
+                            .then(() => this.$axios.post("{{ route('shop.checkout.onepage.order_note.store') }}", {
+                                order_note: orderNote,
+                            }))
+                            .catch(error => {
+                                this.savedOrderNote = null;
+
+                                if (error.response?.data?.redirect_url) {
+                                    window.location.href = error.response.data.redirect_url;
+
+                                    return;
+                                }
+
+                                this.$emitter.emit('add-flash', { type: 'error', message: error.response?.data?.message ?? error.message });
+                            });
+
+                        return this.orderNoteRequest;
+                    },
+
+                    /**
+                     * Settle the order note before an order is placed, resending one that changed or failed to save. Also
+                     * provided as beforePlaceOrder to a payment component that places its own order, like PayPal's.
+                     */
+                    settleOrderNote() {
+                        return Promise.resolve(this.orderNoteRequest)
+                            .then(() => this.saveOrderNote());
+                    },
+
+                    /**
+                     * Place the order once the order note is settled. The PayPal smart button places its own
+                     * order, settling the note through the injected beforePlaceOrder.
+                     */
                     placeOrder() {
                         if ((this.selectedPaymentMethod || this.cart.payment_method) == 'paypal_smart_button') {
                             return;
@@ -243,7 +334,8 @@
 
                         this.isPlacingOrder = true;
 
-                        this.$axios.post('{{ route('shop.checkout.onepage.orders.store') }}')
+                        this.settleOrderNote()
+                            .then(() => this.$axios.post('{{ route('shop.checkout.onepage.orders.store') }}'))
                             .then(response => {
                                 if (response.data.data.redirect) {
                                     window.location.href = response.data.data.redirect_url;
@@ -254,9 +346,9 @@
                                 this.isPlacingOrder = false;
                             })
                             .catch(error => {
-                                this.isPlacingOrder = false
+                                this.isPlacingOrder = false;
 
-                                this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });
+                                this.$emitter.emit('add-flash', { type: 'error', message: error.response?.data?.message ?? error.message });
                             });
                     }
                 },

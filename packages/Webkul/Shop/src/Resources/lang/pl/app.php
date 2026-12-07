@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Adres',
                     'street-address-line' => 'Adres, linia :line',
                     'title' => 'Adres',
-                    'vat-id' => 'Numer VAT',
+                    'vat-id' => 'NIP (VAT, GSTIN itp.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Adres, linia :line',
                     'title' => 'Adres',
                     'update-btn' => 'Aktualizuj',
-                    'vat-id' => 'Numer VAT',
+                    'vat-id' => 'NIP (VAT, GSTIN itp.)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Pozycja zamówiona',
                     'order' => 'Zamówienie',
                     'order-id' => 'Identyfikator zamówienia',
+                    'order-note' => 'Uwagi do zamówienia',
                     'page-title' => 'Zamówienie #:order_id',
                     'payment-method' => 'Metoda płatności',
                     'reorder-booking-skipped' => 'Produkty rezerwacyjne zostały pominięte podczas ponownego zamawiania. Zarezerwuj je ponownie z nowymi datami i przedziałami czasowymi.',
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'Adres ulicy',
                 'street-address-line' => 'Adres ulicy, linia :line',
                 'title' => 'Adres',
-                'vat-id' => 'Numer VAT',
+                'vat-id' => 'NIP (VAT, GSTIN itp.)',
             ],
 
             'index' => [
                 'checkout' => 'Zamówienie',
                 'home' => 'Strona główna',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Dodaj uwagi do swojego zamówienia, np. instrukcje dostawy...',
+                'title' => 'Uwagi do zamówienia',
             ],
 
             'payment' => [

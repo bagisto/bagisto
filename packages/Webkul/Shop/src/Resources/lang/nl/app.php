@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Straatnaam en Huisnummer',
                     'street-address-line' => 'Straatnaam en Huisnummer, regel :line',
                     'title' => 'Adres',
-                    'vat-id' => 'BTW-nummer',
+                    'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Straatnaam en Huisnummer, regel :line',
                     'title' => 'Adres',
                     'update-btn' => 'Bijwerken',
-                    'vat-id' => 'BTW-nummer',
+                    'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Item besteld',
                     'order' => 'Bestelling',
                     'order-id' => 'Bestelnummer',
+                    'order-note' => 'Bestelnotitie',
                     'page-title' => 'Bestelling #:order_id',
                     'payment-method' => 'Betaalmethode',
                     'reorder-booking-skipped' => 'Boekingsproducten zijn overgeslagen tijdens het opnieuw bestellen. Boek ze opnieuw met nieuwe datums en tijdsloten.',
@@ -463,7 +464,7 @@ return [
                         'postcode' => 'Postcode',
                         'state' => 'Staat',
                         'title' => 'Adresgegevens',
-                        'vat-id' => 'BTW-ID',
+                        'vat-id' => 'Belastingnummer',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'Straatadres',
                 'street-address-line' => 'Straatadres, regel :line',
                 'title' => 'Adres',
-                'vat-id' => 'BTW-nummer',
+                'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
             ],
 
             'index' => [
                 'checkout' => 'Afrekenen',
                 'home' => 'Home',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Voeg een notitie over je bestelling toe, zoals bezorginstructies...',
+                'title' => 'Bestelnotitie',
             ],
 
             'payment' => [

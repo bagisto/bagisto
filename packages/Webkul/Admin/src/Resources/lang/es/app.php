@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Dirección',
                         'street-address-line' => 'Dirección, línea :line',
                         'title' => 'Dirección',
-                        'vat-id' => 'NIF',
+                        'vat-id' => 'Número de Identificación Fiscal (IVA, GSTIN, etc.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Notificar al Cliente',
                 'order-date' => 'Fecha del Pedido',
                 'order-information' => 'Información del Pedido',
+                'order-note' => 'Nota del pedido',
                 'order-status' => 'Estado del Pedido',
                 'payment-and-shipping' => 'Pago y Envío',
                 'payment-method' => 'Método de Pago',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Dirección',
                         'street-address-line' => 'Dirección, línea :line',
                         'title' => 'Crear dirección',
-                        'vat-id' => 'ID de IVA',
+                        'vat-id' => 'Número de Identificación Fiscal (IVA, GSTIN, etc.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Dirección',
                         'street-address-line' => 'Dirección, línea :line',
                         'title' => 'Editar dirección',
-                        'vat-id' => 'ID de IVA',
+                        'vat-id' => 'Número de Identificación Fiscal (IVA, GSTIN, etc.)',
                     ],
 
                     'address-delete-success' => 'Dirección eliminada exitosamente',
@@ -5319,7 +5320,9 @@ return [
                         'estimate-shipping-info' => 'Habilitar el envío estimado para proporcionar los costos de envío por adelantado.',
                         'guest-checkout' => 'Permitir compra como invitado',
                         'guest-checkout-info' => 'Habilitar la compra como invitado para un proceso de compra más rápido y sin complicaciones.',
-                        'info' => 'Compra como invitado, página del carrito, productos de venta cruzada y envío estimado.',
+                        'info' => 'Compra como invitado, página del carrito, productos de venta cruzada, envío estimado y notas del pedido.',
+                        'order-note' => 'Nota del pedido',
+                        'order-note-info' => 'Permitir que los clientes dejen una nota para su pedido al finalizar la compra, como instrucciones de entrega. La nota se muestra en el pedido.',
                         'title' => 'Carrito de compras',
                     ],
 
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Excl. Impuestos: ',
             'grand-total' => 'Total General',
             'name' => 'Nombre',
+            'order-note' => 'Nota del pedido',
             'payment' => 'Pago',
             'price' => 'Precio',
             'qty' => 'Cantidad',

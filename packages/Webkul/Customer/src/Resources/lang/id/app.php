@@ -12,7 +12,7 @@ return [
         ],
 
         'vat-id' => [
-            'invalid-format' => 'Format NPWP tidak valid.',
+            'invalid-format' => 'Format ID Pajak tidak valid.',
         ],
     ],
 ];

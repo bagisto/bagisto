@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Adreça',
                     'street-address-line' => 'Adreça, línia :line',
                     'title' => 'Adreça',
-                    'vat-id' => 'ID de l\'IVA',
+                    'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Adreça, línia :line',
                     'title' => 'Adreça',
                     'update-btn' => 'Actualitzar',
-                    'vat-id' => 'ID de l\'IVA',
+                    'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Producte Comandat',
                     'order' => 'Comanda',
                     'order-id' => 'ID de la Comanda',
+                    'order-note' => 'Nota de la comanda',
                     'page-title' => 'Comanda #:order_id',
                     'payment-method' => 'Mètode de Pagament',
                     'reorder-booking-skipped' => 'Els productes de reserva s\'han omès durant la nova comanda. Si us plau, reserveu-los de nou amb noves dates i franges horàries.',
@@ -463,7 +464,7 @@ return [
                         'postcode' => 'Codi postal',
                         'state' => 'Estat',
                         'title' => 'Informació d\'adreça',
-                        'vat-id' => 'ID d\'IVA',
+                        'vat-id' => 'Número d\'Identificació Fiscal',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'Adreça',
                 'street-address-line' => 'Adreça, línia :line',
                 'title' => 'Adreça',
-                'vat-id' => 'Número d\'Identificació Fiscal',
+                'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
             ],
 
             'index' => [
                 'checkout' => 'Fer Comanda',
                 'home' => 'Inici',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Afegeix una nota sobre la teva comanda, com ara instruccions de lliurament...',
+                'title' => 'Nota de la comanda',
             ],
 
             'payment' => [

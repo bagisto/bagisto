@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Street Address',
                     'street-address-line' => 'Street Address Line :line',
                     'title' => 'Address',
-                    'vat-id' => 'Vat ID',
+                    'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Street Address Line :line',
                     'title' => 'Address',
                     'update-btn' => 'Update',
-                    'vat-id' => 'Vat ID',
+                    'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Item Ordered',
                     'order' => 'order',
                     'order-id' => 'Order Id',
+                    'order-note' => 'Order Note',
                     'page-title' => 'Order #:order_id',
                     'payment-method' => 'Payment Method',
                     'reorder-booking-skipped' => 'Booking products were skipped during reorder. Please book them again with fresh date and time slots.',
@@ -463,7 +464,7 @@ return [
                         'postcode' => 'Postcode',
                         'state' => 'State',
                         'title' => 'Address Information',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Tax ID',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'Street Address',
                 'street-address-line' => 'Street Address Line :line',
                 'title' => 'Address',
-                'vat-id' => 'Vat ID',
+                'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
             ],
 
             'index' => [
                 'checkout' => 'Checkout',
                 'home' => 'Home',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Add a note about your order, such as delivery instructions...',
+                'title' => 'Order Note',
             ],
 
             'payment' => [

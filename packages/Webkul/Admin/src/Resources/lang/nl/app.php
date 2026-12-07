@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Straatnaam en huisnummer',
                         'street-address-line' => 'Straatnaam en huisnummer, regel :line',
                         'title' => 'Adres',
-                        'vat-id' => 'BTW-nummer',
+                        'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Klant informeren',
                 'order-date' => 'Besteldatum',
                 'order-information' => 'Bestelinformatie',
+                'order-note' => 'Bestelnotitie',
                 'order-status' => 'Bestelstatus',
                 'payment-and-shipping' => 'Betaling en Verzending',
                 'payment-method' => 'Betalingsmethode',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Straatadres',
                         'street-address-line' => 'Straatadres, regel :line',
                         'title' => 'Adres Aanmaken',
-                        'vat-id' => 'BTW-nummer',
+                        'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Straatadres',
                         'street-address-line' => 'Straatadres, regel :line',
                         'title' => 'Adres Bewerken',
-                        'vat-id' => 'BTW-nummer',
+                        'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                     ],
 
                     'address-delete-success' => 'Adres succesvol verwijderd',
@@ -5319,7 +5320,9 @@ return [
                         'estimate-shipping-info' => 'Schakel geschatte verzendkosten in om vooraf verzendkosten weer te geven.',
                         'guest-checkout' => 'Gastafrekening toestaan',
                         'guest-checkout-info' => 'Schakel gastafrekening in voor een sneller, probleemloos aankoopproces.',
-                        'info' => 'Afrekenen als gast, winkelwagenpagina, cross-sellproducten en geschatte verzendkosten.',
+                        'info' => 'Afrekenen als gast, winkelwagenpagina, cross-sellproducten, geschatte verzendkosten en bestelnotities.',
+                        'order-note' => 'Bestelnotitie',
+                        'order-note-info' => 'Laat klanten bij het afrekenen een notitie bij hun bestelling achterlaten, zoals bezorginstructies. De notitie wordt bij de bestelling getoond.',
                         'title' => 'Winkelwagen',
                     ],
 
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Excl. BTW: ',
             'grand-total' => 'Totaalbedrag',
             'name' => 'Naam',
+            'order-note' => 'Bestelnotitie',
             'payment' => 'Betaling',
             'price' => 'Prijs',
             'qty' => 'Aantal',

@@ -491,7 +491,7 @@ return [
                         'street-address' => '街道地址',
                         'street-address-line' => '街道地址（第:line行）',
                         'title' => '地址',
-                        'vat-id' => '增值税号码',
+                        'vat-id' => '税号（增值税、GSTIN 等）',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => '通知客户',
                 'order-date' => '订单日期',
                 'order-information' => '订单信息',
+                'order-note' => '订单备注',
                 'order-status' => '订单状态',
                 'payment-and-shipping' => '付款和配送',
                 'payment-method' => '付款方式',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => '街道地址',
                         'street-address-line' => '街道地址（第:line行）',
                         'title' => '创建地址',
-                        'vat-id' => 'VAT 号码',
+                        'vat-id' => '税号（增值税、GSTIN 等）',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => '街道地址',
                         'street-address-line' => '街道地址（第:line行）',
                         'title' => '编辑地址',
-                        'vat-id' => 'VAT 号码',
+                        'vat-id' => '税号（增值税、GSTIN 等）',
                     ],
 
                     'address-delete-success' => '成功删除地址',
@@ -5319,7 +5320,9 @@ return [
                         'estimate-shipping-info' => '启用运费估算功能，提前提供运费信息。',
                         'guest-checkout' => '允许访客结账',
                         'guest-checkout-info' => '启用访客结账功能，实现快捷和无障碍的购买流程。',
-                        'info' => '访客结账、购物车页面、交叉销售商品和预估运费。',
+                        'info' => '访客结账、购物车页面、交叉销售商品、预估运费和订单备注。',
+                        'order-note' => '订单备注',
+                        'order-note-info' => '允许客户在结账时为订单留下备注，例如配送说明。备注会显示在订单中。',
                         'title' => '购物车',
                     ],
 
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => '不含税：',
             'grand-total' => '总计',
             'name' => '名称',
+            'order-note' => '订单备注',
             'payment' => '支付',
             'price' => '价格',
             'qty' => '数量',

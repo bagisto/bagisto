@@ -12,7 +12,7 @@ return [
         ],
 
         'vat-id' => [
-            'invalid-format' => 'Ongeldige BTW-indeling',
+            'invalid-format' => 'Ongeldige indeling van belastingnummer',
         ],
     ],
 ];

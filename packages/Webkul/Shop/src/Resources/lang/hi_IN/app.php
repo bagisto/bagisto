@@ -149,7 +149,7 @@ return [
                     'street-address' => 'सड़क का पता',
                     'street-address-line' => 'सड़क का पता, पंक्ति :line',
                     'title' => 'पता',
-                    'vat-id' => 'वैट आईडी',
+                    'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'सड़क का पता, पंक्ति :line',
                     'title' => 'पता',
                     'update-btn' => 'अपडेट करें',
-                    'vat-id' => 'वैट आईडी',
+                    'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'आइटम आदेश दिया गया',
                     'order' => 'आदेश',
                     'order-id' => 'आदेश आईडी',
+                    'order-note' => 'ऑर्डर नोट',
                     'page-title' => 'आदेश #:order_id',
                     'payment-method' => 'भुगतान विधि',
                     'reorder-booking-skipped' => 'पुनः ऑर्डर के दौरान बुकिंग उत्पादों को छोड़ दिया गया। कृपया उन्हें नई तारीख और समय स्लॉट के साथ फिर से बुक करें।',
@@ -463,7 +464,7 @@ return [
                         'postcode' => 'CAP',
                         'state' => 'Stato',
                         'title' => 'Informazioni sull\'indirizzo',
-                        'vat-id' => 'Partita IVA',
+                        'vat-id' => 'कर आईडी',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'स्ट्रीट पता',
                 'street-address-line' => 'स्ट्रीट पता, पंक्ति :line',
                 'title' => 'पता',
-                'vat-id' => 'वैट आईडी',
+                'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
             ],
 
             'index' => [
                 'checkout' => 'चेकआउट',
                 'home' => 'होम',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'अपने ऑर्डर के बारे में एक नोट जोड़ें, जैसे डिलीवरी के निर्देश...',
+                'title' => 'ऑर्डर नोट',
             ],
 
             'payment' => [

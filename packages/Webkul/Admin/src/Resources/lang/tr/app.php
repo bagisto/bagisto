@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Adres',
                         'street-address-line' => 'Adres, :line. Satır',
                         'title' => 'Adres',
-                        'vat-id' => 'Vergi Kimlik Numarası',
+                        'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Müşteriye Bildir',
                 'order-date' => 'Sipariş Tarihi',
                 'order-information' => 'Sipariş Bilgileri',
+                'order-note' => 'Sipariş Notu',
                 'order-status' => 'Sipariş Durumu',
                 'payment-and-shipping' => 'Ödeme ve Gönderim',
                 'payment-method' => 'Ödeme Yöntemi',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Cadde Adresi',
                         'street-address-line' => 'Cadde Adresi, :line. Satır',
                         'title' => 'Adres Oluştur',
-                        'vat-id' => 'KDV Kimlik Numarası',
+                        'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Cadde Adresi',
                         'street-address-line' => 'Cadde Adresi, :line. Satır',
                         'title' => 'Adresi Düzenle',
-                        'vat-id' => 'KDV Kimlik Numarası',
+                        'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                     ],
 
                     'address-delete-success' => 'Adres Başarıyla Silindi',
@@ -5317,9 +5318,11 @@ return [
                         'cross-sell-info' => 'Ek satış fırsatlarını artırmak için çapraz satış ürünlerini etkinleştirin.',
                         'estimate-shipping' => 'Tahmini Nakliye',
                         'estimate-shipping-info' => 'Ön ödemeli nakliye maliyetlerini sağlamak için tahmini nakliyeyi etkinleştirin.',
-                        'guest-checkout' => 'Misafir ödemesine izin ver',
+                        'guest-checkout' => 'Konuk Ödemesine İzin Ver',
                         'guest-checkout-info' => 'Hızlı ve sorunsuz bir satın alma işlemi için misafir ödemesini etkinleştirin.',
-                        'info' => 'Üyeliksiz alışveriş, sepet sayfası, çapraz satış ürünleri ve tahmini kargo.',
+                        'info' => 'Üyeliksiz alışveriş, sepet sayfası, çapraz satış ürünleri, tahmini kargo ve sipariş notları.',
+                        'order-note' => 'Sipariş Notu',
+                        'order-note-info' => 'Müşterilerin ödeme sırasında siparişleri için teslimat talimatları gibi bir not bırakmasına izin verin. Not siparişte gösterilir.',
                         'title' => 'Alışveriş Sepeti',
                     ],
 
@@ -5412,13 +5415,13 @@ return [
                     ],
 
                     'category-view-page' => [
-                        'bottom' => 'Ürünlerin altında',
+                        'bottom' => 'Ürünlerin Altında',
                         'collapsible-description' => 'Daraltılabilir Açıklama',
                         'collapsible-description-info' => 'Uzun bir açıklamanın ilk satırlarını, kalanını açan bir Devamını Oku düğmesiyle gösterir.',
                         'description-position' => 'Açıklama Konumu',
                         'title' => 'Kategori görünüm sayfası yapılandırması',
                         'title-info' => 'Kategori açıklamasının kategori sayfasında nerede gösterileceği ve uzun bir açıklamanın daraltılıp daraltılmayacağı.',
-                        'top' => 'Ürünlerin üstünde',
+                        'top' => 'Ürünlerin Üstünde',
                     ],
 
                     'product-view-page' => [
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Vergi Hariç: ',
             'grand-total' => 'Genel Toplam',
             'name' => 'Ad',
+            'order-note' => 'Sipariş Notu',
             'payment' => 'Ödeme',
             'price' => 'Fiyat',
             'qty' => 'Adet',

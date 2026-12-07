@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Street Address',
                         'street-address-line' => 'Street Address Line :line',
                         'title' => 'Address',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Notify Customer',
                 'order-date' => 'Order Date',
                 'order-information' => 'Order Information',
+                'order-note' => 'Order Note',
                 'order-status' => 'Order Status',
                 'payment-and-shipping' => 'Payment and Shipping',
                 'payment-method' => 'Payment method',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Street Address',
                         'street-address-line' => 'Street Address Line :line',
                         'title' => 'Create Address',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Street Address',
                         'street-address-line' => 'Street Address Line :line',
                         'title' => 'Edit Address',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                     ],
 
                     'address-delete-success' => 'Address Deleted Successfully',
@@ -5313,13 +5314,15 @@ return [
                     'shopping-cart' => [
                         'cart-page' => 'Cart Page',
                         'cart-page-info' => 'Control Cart Page visibility to enhance user shopping experience.',
-                        'cross-sell' => 'Cross sell Products',
+                        'cross-sell' => 'Cross-Sell Products',
                         'cross-sell-info' => 'Enable cross-sell products to boost additional sales opportunities.',
                         'estimate-shipping' => 'Estimated Shipping',
                         'estimate-shipping-info' => 'Enable estimated shipping to provide upfront shipping costs.',
-                        'guest-checkout' => 'Allow guest checkout',
+                        'guest-checkout' => 'Allow Guest Checkout',
                         'guest-checkout-info' => 'Enable guest checkout for a faster, hassle-free purchase process.',
-                        'info' => 'Guest checkout, the cart page, cross-sell products and estimated shipping.',
+                        'info' => 'Guest checkout, the cart page, cross-sell products, estimated shipping and order notes.',
+                        'order-note' => 'Order Note',
+                        'order-note-info' => 'Let customers leave a note for their order at checkout, such as delivery instructions. The note shows on the order.',
                         'title' => 'Shopping Cart',
                     ],
 
@@ -5412,13 +5415,13 @@ return [
                     ],
 
                     'category-view-page' => [
-                        'bottom' => 'Below the products',
+                        'bottom' => 'Below the Products',
                         'collapsible-description' => 'Collapsible Description',
                         'collapsible-description-info' => 'Shows the first lines of a long description with a Read More button that expands the rest.',
                         'description-position' => 'Description Position',
                         'title' => 'Category view page configuration',
                         'title-info' => 'Where the category description is shown on the category page, and whether a long one is collapsed.',
-                        'top' => 'Above the products',
+                        'top' => 'Above the Products',
                     ],
 
                     'product-view-page' => [
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Excl. Tax: ',
             'grand-total' => 'Grand Total',
             'name' => 'Name',
+            'order-note' => 'Order Note',
             'payment' => 'Payment',
             'price' => 'Price',
             'qty' => 'Qty',

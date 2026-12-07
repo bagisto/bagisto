@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Anwani ya Mtaa',
                     'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                     'title' => 'Anwani',
-                    'vat-id' => 'Kitambulisho cha VAT',
+                    'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                     'title' => 'Anwani',
                     'update-btn' => 'Sasisha',
-                    'vat-id' => 'Kitambulisho cha VAT',
+                    'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Kipengele Kilichoagizwa',
                     'order' => 'oda',
                     'order-id' => 'ID ya Oda',
+                    'order-note' => 'Maelezo ya Oda',
                     'page-title' => 'Oda #:order_id',
                     'payment-method' => 'Njia ya Malipo',
                     'reorder-booking-skipped' => 'Bidhaa za nafasi zimerukwa wakati wa kuagiza tena. Tafadhali panga nafasi zako tena kwa tarehe na saa mpya.',
@@ -463,7 +464,7 @@ return [
                         'postcode' => 'Msimbo wa Posta',
                         'state' => 'Mkoa',
                         'title' => 'Taarifa za Anwani',
-                        'vat-id' => 'Kitambulisho cha VAT',
+                        'vat-id' => 'Kitambulisho cha Kodi',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'Anwani ya Mtaa',
                 'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                 'title' => 'Anwani',
-                'vat-id' => 'Kitambulisho cha VAT',
+                'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
             ],
 
             'index' => [
                 'checkout' => 'Malipo',
                 'home' => 'Mwanzo',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Ongeza maelezo kuhusu oda yako, kama maelekezo ya uwasilishaji...',
+                'title' => 'Maelezo ya Oda',
             ],
 
             'payment' => [

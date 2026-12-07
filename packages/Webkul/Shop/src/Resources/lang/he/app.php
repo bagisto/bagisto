@@ -149,7 +149,7 @@ return [
                     'street-address' => 'כתובת',
                     'street-address-line' => 'כתובת, שורה :line',
                     'title' => 'כתובת',
-                    'vat-id' => 'מספר עוסק מורשה',
+                    'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'כתובת, שורה :line',
                     'title' => 'כתובת',
                     'update-btn' => 'עדכון',
-                    'vat-id' => 'מספר עוסק מורשה',
+                    'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'פריט הוזמן',
                     'order' => 'הזמנה',
                     'order-id' => 'מספר הזמנה',
+                    'order-note' => 'הערה להזמנה',
                     'page-title' => 'הזמנה #:order_id',
                     'payment-method' => 'אמצעי תשלום',
                     'reorder-booking-skipped' => 'מוצרי הזמנה דולגו במהלך ההזמנה מחדש. אנא הזמינו אותם שוב עם תאריכים ומשבצות זמן חדשות.',
@@ -463,7 +464,7 @@ return [
                         'postcode' => 'מיקוד',
                         'state' => 'מדינה',
                         'title' => 'פרטי כתובת',
-                        'vat-id' => 'מספר מע"מ',
+                        'vat-id' => 'מספר זיהוי מס',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'כתובת',
                 'street-address-line' => 'כתובת, שורה :line',
                 'title' => 'כתובת',
-                'vat-id' => 'מספר עוסק מורשה',
+                'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
             ],
 
             'index' => [
                 'checkout' => 'תשלום',
                 'home' => 'דף הבית',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'הוסיפו הערה לגבי ההזמנה שלכם, כמו הוראות משלוח...',
+                'title' => 'הערה להזמנה',
             ],
 
             'payment' => [

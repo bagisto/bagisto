@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Indirizzo',
                         'street-address-line' => 'Indirizzo, riga :line',
                         'title' => 'Indirizzo',
-                        'vat-id' => 'Partita IVA',
+                        'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Notifica Cliente',
                 'order-date' => 'Data Ordine',
                 'order-information' => 'Informazioni Ordine',
+                'order-note' => 'Nota dell\'ordine',
                 'order-status' => 'Stato Ordine',
                 'payment-and-shipping' => 'Pagamento e Spedizione',
                 'payment-method' => 'Metodo di Pagamento',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Indirizzo',
                         'street-address-line' => 'Indirizzo, riga :line',
                         'title' => 'Crea Indirizzo',
-                        'vat-id' => 'Partita IVA',
+                        'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Indirizzo',
                         'street-address-line' => 'Indirizzo, riga :line',
                         'title' => 'Modifica Indirizzo',
-                        'vat-id' => 'Partita IVA',
+                        'vat-id' => 'ID fiscale (Partita IVA, GSTIN, ecc.)',
                     ],
 
                     'address-delete-success' => 'Indirizzo eliminato con successo',
@@ -5311,15 +5312,17 @@ return [
                     'info' => 'Acquisto come ospite, pagina del carrello e mini carrello.',
 
                     'shopping-cart' => [
-                        'cart-page' => 'Pagina Carrello',
+                        'cart-page' => 'Pagina carrello',
                         'cart-page-info' => 'Controlla la visibilità della Pagina Carrello per migliorare l\'esperienza di acquisto degli utenti.',
-                        'cross-sell' => 'Vendita Incrociata Prodotti',
+                        'cross-sell' => 'Vendita incrociata prodotti',
                         'cross-sell-info' => 'Abilita la vendita incrociata dei prodotti per aumentare le opportunità di vendita aggiuntive.',
-                        'estimate-shipping' => 'Spedizione Stimata',
+                        'estimate-shipping' => 'Spedizione stimata',
                         'estimate-shipping-info' => 'Abilita la spedizione stimata per fornire i costi di spedizione anticipati.',
                         'guest-checkout' => 'Consenti checkout ospite',
                         'guest-checkout-info' => 'Abilita il checkout ospite per un processo di acquisto più veloce e senza problemi.',
-                        'info' => 'Acquisto come ospite, pagina del carrello, prodotti di vendita incrociata e spedizione stimata.',
+                        'info' => 'Acquisto come ospite, pagina del carrello, prodotti di vendita incrociata, spedizione stimata e note dell\'ordine.',
+                        'order-note' => 'Nota dell\'ordine',
+                        'order-note-info' => 'Consenti ai clienti di lasciare una nota per il loro ordine al checkout, come le istruzioni di consegna. La nota viene mostrata nell\'ordine.',
                         'title' => 'Carrello',
                     ],
 
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Escl. Tasse: ',
             'grand-total' => 'Totale',
             'name' => 'Nome',
+            'order-note' => 'Nota dell\'ordine',
             'payment' => 'Pagamento',
             'price' => 'Prezzo',
             'qty' => 'Quantità',

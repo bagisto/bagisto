@@ -12,7 +12,7 @@ return [
         ],
 
         'vat-id' => [
-            'invalid-format' => '无效的增值税格式',
+            'invalid-format' => '无效的税号格式',
         ],
     ],
 ];

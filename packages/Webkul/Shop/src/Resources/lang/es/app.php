@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Dirección',
                     'street-address-line' => 'Dirección, línea :line',
                     'title' => 'Dirección',
-                    'vat-id' => 'ID de IVA',
+                    'vat-id' => 'Número de Identificación Fiscal (IVA, GSTIN, etc.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Dirección, línea :line',
                     'title' => 'Dirección',
                     'update-btn' => 'Actualizar',
-                    'vat-id' => 'ID de IVA',
+                    'vat-id' => 'Número de Identificación Fiscal (IVA, GSTIN, etc.)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Producto Pedido',
                     'order' => 'Pedido',
                     'order-id' => 'ID de Pedido',
+                    'order-note' => 'Nota del pedido',
                     'page-title' => 'Pedido #:order_id',
                     'payment-method' => 'Método de Pago',
                     'reorder-booking-skipped' => 'Los productos de reserva se omitieron durante el reordenamiento. Por favor, resérvelos nuevamente con nuevas fechas y franjas horarias.',
@@ -463,7 +464,7 @@ return [
                         'postcode' => 'Código postal',
                         'state' => 'Estado',
                         'title' => 'Información de la dirección',
-                        'vat-id' => 'ID de IVA',
+                        'vat-id' => 'Número de Identificación Fiscal',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'Dirección',
                 'street-address-line' => 'Dirección, línea :line',
                 'title' => 'Dirección',
-                'vat-id' => 'ID de IVA',
+                'vat-id' => 'Número de Identificación Fiscal (IVA, GSTIN, etc.)',
             ],
 
             'index' => [
                 'checkout' => 'Realizar Pedido',
                 'home' => 'Inicio',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Añade una nota sobre tu pedido, como instrucciones de entrega...',
+                'title' => 'Nota del pedido',
             ],
 
             'payment' => [

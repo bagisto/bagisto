@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Adresa străzii',
                     'street-address-line' => 'Adresa străzii, rândul :line',
                     'title' => 'Adresă',
-                    'vat-id' => 'Cod TVA',
+                    'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Adresa străzii, rândul :line',
                     'title' => 'Adresă',
                     'update-btn' => 'Actualizează',
-                    'vat-id' => 'Cod TVA',
+                    'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Articol comandat',
                     'order' => 'order',
                     'order-id' => 'ID comandă',
+                    'order-note' => 'Notă pentru comandă',
                     'page-title' => 'Comanda #:order_id',
                     'payment-method' => 'Metodă de plată',
                     'reorder-booking-skipped' => 'Produsele de rezervare au fost omise în timpul recomandării. Vă rugăm să le rezervați din nou cu date și intervale de timp noi.',
@@ -463,7 +464,7 @@ return [
                         'postcode' => 'Cod poștal',
                         'state' => 'Județ',
                         'title' => 'Informații adresă',
-                        'vat-id' => 'Cod TVA',
+                        'vat-id' => 'Cod fiscal',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'Adresa străzii',
                 'street-address-line' => 'Adresa străzii, rândul :line',
                 'title' => 'Adresă',
-                'vat-id' => 'Cod TVA',
+                'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
             ],
 
             'index' => [
                 'checkout' => 'Finalizare comandă',
                 'home' => 'Acasă',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Adaugă o notă despre comanda ta, cum ar fi instrucțiuni de livrare...',
+                'title' => 'Notă pentru comandă',
             ],
 
             'payment' => [

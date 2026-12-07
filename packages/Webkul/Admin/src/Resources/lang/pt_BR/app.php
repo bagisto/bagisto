@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Endereço',
                         'street-address-line' => 'Endereço, linha :line',
                         'title' => 'Endereço',
-                        'vat-id' => 'NIF',
+                        'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Notificar Cliente',
                 'order-date' => 'Data do Pedido',
                 'order-information' => 'Informações do Pedido',
+                'order-note' => 'Observação do Pedido',
                 'order-status' => 'Status do Pedido',
                 'payment-and-shipping' => 'Pagamento e Envio',
                 'payment-method' => 'Método de Pagamento',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Endereço',
                         'street-address-line' => 'Endereço, linha :line',
                         'title' => 'Criar Endereço',
-                        'vat-id' => 'ID do VAT',
+                        'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Endereço',
                         'street-address-line' => 'Endereço, linha :line',
                         'title' => 'Editar Endereço',
-                        'vat-id' => 'ID do VAT',
+                        'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
                     ],
 
                     'address-delete-success' => 'Endereço excluído com sucesso',
@@ -5317,9 +5318,11 @@ return [
                         'cross-sell-info' => 'Ativar produtos de venda cruzada para aumentar as oportunidades de vendas adicionais.',
                         'estimate-shipping' => 'Envio Estimado',
                         'estimate-shipping-info' => 'Ativar envio estimado para fornecer os custos de envio antecipadamente.',
-                        'guest-checkout' => 'Permitir compra como convidado',
+                        'guest-checkout' => 'Permitir Checkout de Convidado',
                         'guest-checkout-info' => 'Ativar compra como convidado para um processo de compra mais rápido e sem complicações.',
-                        'info' => 'Compra como visitante, página do carrinho, produtos de venda cruzada e frete estimado.',
+                        'info' => 'Compra como visitante, página do carrinho, produtos de venda cruzada, frete estimado e observações do pedido.',
+                        'order-note' => 'Observação do Pedido',
+                        'order-note-info' => 'Permite que os clientes deixem uma observação para o pedido ao finalizar a compra, como instruções de entrega. A observação aparece no pedido.',
                         'title' => 'Carrinho de Compras',
                     ],
 
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Excl. Imposto: ',
             'grand-total' => 'Total Geral',
             'name' => 'Nome',
+            'order-note' => 'Observação do Pedido',
             'payment' => 'Pagamento',
             'price' => 'Preço',
             'qty' => 'Quantidade',

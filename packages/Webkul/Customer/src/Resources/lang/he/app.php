@@ -12,7 +12,7 @@ return [
         ],
 
         'vat-id' => [
-            'invalid-format' => 'תבנית מע"מ לא תקפה',
+            'invalid-format' => 'תבנית מספר זיהוי מס לא תקפה',
         ],
     ],
 ];

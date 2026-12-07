@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Adres ulicy',
                         'street-address-line' => 'Adres ulicy, linia :line',
                         'title' => 'Adres',
-                        'vat-id' => 'NIP',
+                        'vat-id' => 'NIP (VAT, GSTIN itp.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Powiadom klienta',
                 'order-date' => 'Data zamówienia',
                 'order-information' => 'Informacje o zamówieniu',
+                'order-note' => 'Uwagi do zamówienia',
                 'order-status' => 'Status zamówienia',
                 'payment-and-shipping' => 'Płatność i dostawa',
                 'payment-method' => 'Metoda płatności',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Adres ulicy',
                         'street-address-line' => 'Adres ulicy, linia :line',
                         'title' => 'Utwórz adres',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => 'NIP (VAT, GSTIN itp.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Adres ulicy',
                         'street-address-line' => 'Adres ulicy, linia :line',
                         'title' => 'Edytuj adres',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => 'NIP (VAT, GSTIN itp.)',
                     ],
 
                     'address-delete-success' => 'Adres pomyślnie usunięty',
@@ -5319,7 +5320,9 @@ return [
                         'estimate-shipping-info' => 'Włącz szacowaną wysyłkę, aby podać koszty wysyłki z góry.',
                         'guest-checkout' => 'Zezwalaj na zakupy gościom',
                         'guest-checkout-info' => 'Włącz zakupy gościom, aby przyspieszyć i uprościć proces zakupów.',
-                        'info' => 'Zakupy bez rejestracji, strona koszyka, produkty sprzedaży krzyżowej i szacowana wysyłka.',
+                        'info' => 'Zakupy bez rejestracji, strona koszyka, produkty sprzedaży krzyżowej, szacowana wysyłka i uwagi do zamówienia.',
+                        'order-note' => 'Uwagi do zamówienia',
+                        'order-note-info' => 'Pozwól klientom zostawić uwagi do zamówienia przy jego składaniu, np. instrukcje dostawy. Uwagi są widoczne w zamówieniu.',
                         'title' => 'Koszyk',
                     ],
 
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Bez podatku: ',
             'grand-total' => 'Suma ogólna',
             'name' => 'Nazwa',
+            'order-note' => 'Uwagi do zamówienia',
             'payment' => 'Płatność',
             'price' => 'Cena',
             'qty' => 'Ilość',

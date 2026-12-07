@@ -2205,6 +2205,15 @@
 
                         {!! view_render_event('bagisto.shop.customers.account.orders.view.payment_method.after', ['order' => $order]) !!}
                     </div>
+
+                    <!-- Order Note -->
+                    @if ($order->order_note)
+                        <div class="text-sm font-medium text-zinc-500">
+                            @lang('shop::app.customers.account.orders.view.order-note')
+
+                            <p class="mt-1 whitespace-pre-wrap text-xs text-black wrap-anywhere">{{ $order->order_note }}</p>
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -2288,6 +2297,17 @@
                 </div>
 
                 {!! view_render_event('bagisto.shop.customers.account.orders.view.payment_method.after', ['order' => $order]) !!}
+
+                <!-- Order Note -->
+                @if ($order->order_note)
+                    <div class="grid w-full gap-4">
+                        <p class="text-base text-zinc-500">
+                            @lang('shop::app.customers.account.orders.view.order-note')
+                        </p>
+
+                        <p class="whitespace-pre-wrap text-sm wrap-anywhere">{{ $order->order_note }}</p>
+                    </div>
+                @endif
             </div>
         </div>
 

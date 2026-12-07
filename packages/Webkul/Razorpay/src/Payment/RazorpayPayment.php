@@ -45,7 +45,8 @@ class RazorpayPayment extends Payment
      */
     public function isAvailable()
     {
-        return parent::isAvailable() && $this->hasValidCredentials();
+        return parent::isAvailable()
+            && $this->hasValidCredentials();
     }
 
     /**
@@ -151,7 +152,8 @@ class RazorpayPayment extends Payment
      */
     public function hasValidCredentials()
     {
-        return $this->getApiKey() && $this->getApiSecret();
+        return $this->getApiKey()
+            && $this->getApiSecret();
     }
 
     /**
@@ -312,7 +314,11 @@ class RazorpayPayment extends Payment
      */
     public function verifySignature($orderId, $paymentId, $signature)
     {
-        if (! $orderId || ! $paymentId || ! $signature) {
+        if (
+            ! $orderId
+            || ! $paymentId
+            || ! $signature
+        ) {
             return false;
         }
 

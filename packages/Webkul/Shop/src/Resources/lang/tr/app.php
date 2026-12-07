@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Adres Detayı',
                     'street-address-line' => 'Adres Detayı, :line. Satır',
                     'title' => 'Adres',
-                    'vat-id' => 'Vergi/KDV No',
+                    'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Adres Detayı, :line. Satır',
                     'title' => 'Adresi Düzenle',
                     'update-btn' => 'Güncelle',
-                    'vat-id' => 'Vergi/KDV No',
+                    'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Sipariş Edildi',
                     'order' => 'Sipariş',
                     'order-id' => 'Sipariş ID',
+                    'order-note' => 'Sipariş Notu',
                     'page-title' => 'Sipariş #:order_id',
                     'payment-method' => 'Ödeme Yöntemi',
                     'reorder-booking-skipped' => 'Yeniden sipariş sırasında rezervasyon ürünleri atlandı. Lütfen yeni tarih ve zaman dilimleriyle tekrar rezerve edin.',
@@ -463,7 +464,7 @@ return [
                         'postcode' => 'Posta Kodu',
                         'state' => 'Şehir / Bölge',
                         'title' => 'Adres Bilgileri',
-                        'vat-id' => 'Vergi/KDV No',
+                        'vat-id' => 'Vergi Kimlik Numarası',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'Adres Detayı',
                 'street-address-line' => 'Adres Detayı, :line. Satır',
                 'title' => 'Adres Bilgileri',
-                'vat-id' => 'Vergi/KDV No',
+                'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
             ],
 
             'index' => [
                 'checkout' => 'Ödeme',
                 'home' => 'Anasayfa',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Teslimat talimatları gibi siparişinizle ilgili bir not ekleyin...',
+                'title' => 'Sipariş Notu',
             ],
 
             'payment' => [

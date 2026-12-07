@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Adresse',
                         'street-address-line' => 'Adresse, ligne :line',
                         'title' => 'Adresse',
-                        'vat-id' => 'TVA',
+                        'vat-id' => 'Identifiant fiscal (TVA, GSTIN, etc.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Notifier le client',
                 'order-date' => 'Date de la commande',
                 'order-information' => 'Informations sur la commande',
+                'order-note' => 'Note de commande',
                 'order-status' => 'Statut de la commande',
                 'payment-and-shipping' => 'Paiement et Livraison',
                 'payment-method' => 'Méthode de paiement',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Adresse',
                         'street-address-line' => 'Adresse, ligne :line',
                         'title' => 'Créer une adresse',
-                        'vat-id' => 'Numéro de TVA',
+                        'vat-id' => 'Identifiant fiscal (TVA, GSTIN, etc.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Adresse',
                         'street-address-line' => 'Adresse, ligne :line',
                         'title' => 'Éditer l\'adresse',
-                        'vat-id' => 'Numéro de TVA',
+                        'vat-id' => 'Identifiant fiscal (TVA, GSTIN, etc.)',
                     ],
 
                     'address-delete-success' => 'Adresse supprimée avec succès',
@@ -5319,7 +5320,9 @@ return [
                         'estimate-shipping-info' => 'Activer l\'estimation des frais de livraison pour fournir les coûts d\'expédition anticipés.',
                         'guest-checkout' => 'Autoriser la commande en tant qu\'invité',
                         'guest-checkout-info' => 'Activer la commande en tant qu\'invité pour un processus d\'achat plus rapide et sans tracas.',
-                        'info' => 'Commande en tant qu\'invité, page du panier, produits de vente croisée et livraison estimée.',
+                        'info' => 'Commande en tant qu\'invité, page du panier, produits de vente croisée, livraison estimée et notes de commande.',
+                        'order-note' => 'Note de commande',
+                        'order-note-info' => 'Permet aux clients de laisser une note pour leur commande lors du paiement, comme des instructions de livraison. La note s\'affiche sur la commande.',
                         'title' => 'Panier d\'achat',
                     ],
 
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Hors taxes : ',
             'grand-total' => 'Total général',
             'name' => 'Nom',
+            'order-note' => 'Note de commande',
             'payment' => 'Paiement',
             'price' => 'Prix',
             'qty' => 'Quantité',

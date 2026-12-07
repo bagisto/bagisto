@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Straße und Hausnummer',
                     'street-address-line' => 'Straße und Hausnummer, Zeile :line',
                     'title' => 'Adresse',
-                    'vat-id' => 'USt-IdNr.',
+                    'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Straße und Hausnummer, Zeile :line',
                     'title' => 'Adresse',
                     'update-btn' => 'Aktualisieren',
-                    'vat-id' => 'USt-IdNr.',
+                    'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                 ],
             ],
 
@@ -226,6 +226,7 @@ return [
                     'item-ordered' => 'Artikel bestellt',
                     'order' => 'Bestellung',
                     'order-id' => 'Bestellnummer',
+                    'order-note' => 'Bestellnotiz',
                     'page-title' => 'Bestellung #:order_id',
                     'payment-method' => 'Zahlungsmethode',
                     'reorder-booking-skipped' => 'Buchungsprodukte wurden bei der Nachbestellung übersprungen. Bitte buchen Sie sie erneut mit neuen Daten und Zeitfenstern.',
@@ -463,7 +464,7 @@ return [
                         'postcode' => 'Postleitzahl',
                         'state' => 'Bundesland',
                         'title' => 'Adressinformationen',
-                        'vat-id' => 'USt-IdNr.',
+                        'vat-id' => 'Steuer-ID',
                     ],
 
                     'order-info' => [
@@ -1217,12 +1218,17 @@ return [
                 'street-address' => 'Straßenadresse',
                 'street-address-line' => 'Straßenadresse, Zeile :line',
                 'title' => 'Adresse',
-                'vat-id' => 'USt-IdNr.',
+                'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
             ],
 
             'index' => [
                 'checkout' => 'Zur Kasse',
                 'home' => 'Startseite',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Fügen Sie eine Notiz zu Ihrer Bestellung hinzu, z. B. Lieferhinweise...',
+                'title' => 'Bestellnotiz',
             ],
 
             'payment' => [

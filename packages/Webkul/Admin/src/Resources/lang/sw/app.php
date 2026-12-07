@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Anwani ya Mtaa',
                         'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                         'title' => 'Anwani',
-                        'vat-id' => 'Kitambulisho cha VAT',
+                        'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Aarifu Mteja',
                 'order-date' => 'Tarehe ya Oda',
                 'order-information' => 'Maelezo ya Oda',
+                'order-note' => 'Maelezo ya Oda',
                 'order-status' => 'Hali ya Oda',
                 'payment-and-shipping' => 'Malipo na Usafirishaji',
                 'payment-method' => 'Njia ya malipo',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Anwani ya Mtaa',
                         'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                         'title' => 'Unda Anwani',
-                        'vat-id' => 'Kitambulisho cha VAT',
+                        'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Anwani ya Mtaa',
                         'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                         'title' => 'Hariri Anwani',
-                        'vat-id' => 'Kitambulisho cha VAT',
+                        'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
                     ],
 
                     'address-delete-success' => 'Anwani Imefutwa Kwa Mafanikio',
@@ -5313,13 +5314,15 @@ return [
                     'shopping-cart' => [
                         'cart-page' => 'Ukurasa wa Kikapu',
                         'cart-page-info' => 'Dhibiti mwonekano wa Ukurasa wa Kikapu ili kuboresha uzoefu wa ununuzi wa mtumiaji.',
-                        'cross-sell' => 'Bidhaa za Uzito Mbadala',
+                        'cross-sell' => 'Bidhaa za Cross-Sell',
                         'cross-sell-info' => 'Washa bidhaa za uzito mbadala kuongeza fursa za ziada za mauzo.',
                         'estimate-shipping' => 'Makadirio ya Usafirishaji',
                         'estimate-shipping-info' => 'Washa makadirio ya usafirishaji kutoa gharama za usafirishaji mapema.',
-                        'guest-checkout' => 'Ruhusu kutoa kwa wageni',
+                        'guest-checkout' => 'Ruhusu Malipo ya Wageni',
                         'guest-checkout-info' => 'Washa kutoa kwa wageni kwa mchakato wa ununuzi wa haraka, bila wasiwasi.',
-                        'info' => 'Washa kutoa kwa wageni, ukurasa wa kikapu, bidhaa za uzito mbadala, na makadirio ya usafirishaji kuboresha urahisi wa mtumiaji na kurahisisha mchakato wa ununuzi kwa mauzo mengi.',
+                        'info' => 'Kutoa kwa wageni, ukurasa wa kikapu, bidhaa za uzito mbadala, makadirio ya usafirishaji na maelezo ya oda.',
+                        'order-note' => 'Maelezo ya Oda',
+                        'order-note-info' => 'Ruhusu wateja kuacha maelezo kwa oda yao wakati wa kulipa, kama maelekezo ya uwasilishaji. Maelezo yanaonyeshwa kwenye oda.',
                         'title' => 'Kikapu cha Ununuzi',
                     ],
 
@@ -5412,13 +5415,13 @@ return [
                     ],
 
                     'category-view-page' => [
-                        'bottom' => 'Chini ya bidhaa',
+                        'bottom' => 'Chini ya Bidhaa',
                         'collapsible-description' => 'Maelezo Yanayokunjika',
                         'collapsible-description-info' => 'Huonyesha mistari ya kwanza ya maelezo marefu pamoja na kitufe cha Soma Zaidi kinachofungua yaliyobaki.',
                         'description-position' => 'Mahali pa Maelezo',
                         'title' => 'Usanidi wa ukurasa wa kuonyesha kategoria',
                         'title-info' => 'Mahali maelezo ya kategoria yanaonyeshwa kwenye ukurasa wa kategoria, na kama maelezo marefu yanakunjwa.',
-                        'top' => 'Juu ya bidhaa',
+                        'top' => 'Juu ya Bidhaa',
                     ],
 
                     'product-view-page' => [
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Bila Kodi: ',
             'grand-total' => 'Jumla Kuu',
             'name' => 'Jina',
+            'order-note' => 'Maelezo ya Oda',
             'payment' => 'Malipo',
             'price' => 'Bei',
             'qty' => 'Kiasi',

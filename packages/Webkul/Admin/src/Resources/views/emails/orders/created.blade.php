@@ -96,6 +96,18 @@
         @endif
     </div>
 
+    @if ($order->order_note)
+        <div style="line-height: 25px;margin-bottom: 40px;padding: 16px;border: 1px solid #FCD34D;border-radius: 6px;background-color: #FFFBEB;">
+            <div style="font-size: 16px;font-weight: 600;color: #92400E;">
+                @lang('admin::app.emails.orders.order-note')
+            </div>
+
+            <div style="margin-top: 4px;font-size: 16px;font-weight: 400;color: #384860;overflow-wrap: anywhere;">
+                {!! nl2br(e($order->order_note)) !!}
+            </div>
+        </div>
+    @endif
+
     <div style="padding-bottom: 40px;border-bottom: 1px solid #CBD5E1;">
         <table style="overflow-x: auto; border-collapse: collapse;
         border-spacing: 0;width: 100%">

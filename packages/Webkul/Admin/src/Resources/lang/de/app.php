@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Straße und Hausnummer',
                         'street-address-line' => 'Straße und Hausnummer, Zeile :line',
                         'title' => 'Adresse',
-                        'vat-id' => 'USt-IdNr.',
+                        'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Kunden benachrichtigen',
                 'order-date' => 'Bestelldatum',
                 'order-information' => 'Bestellinformationen',
+                'order-note' => 'Bestellnotiz',
                 'order-status' => 'Bestellstatus',
                 'payment-and-shipping' => 'Zahlung und Versand',
                 'payment-method' => 'Zahlungsmethode',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Straßenadresse',
                         'street-address-line' => 'Straßenadresse, Zeile :line',
                         'title' => 'Adresse erstellen',
-                        'vat-id' => 'USt-IdNr.',
+                        'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Straßenadresse',
                         'street-address-line' => 'Straßenadresse, Zeile :line',
                         'title' => 'Adresse bearbeiten',
-                        'vat-id' => 'USt-IdNr.',
+                        'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                     ],
 
                     'address-delete-success' => 'Adresse erfolgreich gelöscht',
@@ -5319,7 +5320,9 @@ return [
                         'estimate-shipping-info' => 'Aktivieren Sie die Schätzung der Versandkosten, um Benutzern sofortige Versandkosten anzubieten.',
                         'guest-checkout' => 'Gastbestellung erlauben',
                         'guest-checkout-info' => 'Aktivieren Sie die Gastbestellung für einen schnelleren und problemloseren Kaufprozess.',
-                        'info' => 'Gastbestellung, Warenkorbseite, Cross-Selling-Produkte und geschätzte Versandkosten.',
+                        'info' => 'Gastbestellung, Warenkorbseite, Cross-Selling-Produkte, geschätzte Versandkosten und Bestellnotizen.',
+                        'order-note' => 'Bestellnotiz',
+                        'order-note-info' => 'Lassen Sie Kunden beim Bezahlen eine Notiz zu ihrer Bestellung hinterlassen, etwa Lieferhinweise. Die Notiz wird bei der Bestellung angezeigt.',
                         'title' => 'Warenkorb',
                     ],
 
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Ohne Steuern: ',
             'grand-total' => 'Gesamtsumme',
             'name' => 'Name',
+            'order-note' => 'Bestellnotiz',
             'payment' => 'Zahlung',
             'price' => 'Preis',
             'qty' => 'Menge',

@@ -491,7 +491,7 @@ return [
                         'street-address' => 'Street Address',
                         'street-address-line' => 'Adresa străzii, rândul :line',
                         'title' => 'Address',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'Notify Customer',
                 'order-date' => 'Order Date',
                 'order-information' => 'Order Information',
+                'order-note' => 'Notă pentru comandă',
                 'order-status' => 'Order Status',
                 'payment-and-shipping' => 'Payment and Shipping',
                 'payment-method' => 'Payment method',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'Street Address',
                         'street-address-line' => 'Adresa străzii, rândul :line',
                         'title' => 'Create Address',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'Street Address',
                         'street-address-line' => 'Adresa străzii, rândul :line',
                         'title' => 'Edit Address',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
                     ],
 
                     'address-delete-success' => 'Address Deleted Successfully',
@@ -5311,16 +5312,18 @@ return [
                     'info' => 'Cumpărare ca vizitator, pagina coșului și mini-coșul.',
 
                     'shopping-cart' => [
-                        'cart-page' => 'Cart Page',
-                        'cart-page-info' => 'Control Cart Page visibility to enhance user shopping experience.',
-                        'cross-sell' => 'Cross sell Products',
-                        'cross-sell-info' => 'Enable cross-sell products to boost additional sales opportunities.',
-                        'estimate-shipping' => 'Estimated Shipping',
-                        'estimate-shipping-info' => 'Enable estimated shipping to provide upfront shipping costs.',
-                        'guest-checkout' => 'Allow guest checkout',
-                        'guest-checkout-info' => 'Enable guest checkout for a faster, hassle-free purchase process.',
-                        'info' => 'Cumpărare ca vizitator, pagina coșului, produse de vânzare încrucișată și livrare estimată.',
-                        'title' => 'Shopping Cart',
+                        'cart-page' => 'Pagina coșului',
+                        'cart-page-info' => 'Controlează afișarea paginii coșului pentru a îmbunătăți experiența de cumpărare a clienților.',
+                        'cross-sell' => 'Produse de vânzare încrucișată',
+                        'cross-sell-info' => 'Activează produsele de vânzare încrucișată pentru a crește oportunitățile de vânzări suplimentare.',
+                        'estimate-shipping' => 'Livrare estimată',
+                        'estimate-shipping-info' => 'Activează livrarea estimată pentru a afișa din timp costurile de livrare.',
+                        'guest-checkout' => 'Permite cumpărarea ca vizitator',
+                        'guest-checkout-info' => 'Activează cumpărarea ca vizitator pentru un proces de cumpărare mai rapid și fără complicații.',
+                        'info' => 'Cumpărare ca vizitator, pagina coșului, produse de vânzare încrucișată, livrare estimată și note pentru comandă.',
+                        'order-note' => 'Notă pentru comandă',
+                        'order-note-info' => 'Permite clienților să lase o notă pentru comanda lor la finalizarea comenzii, cum ar fi instrucțiuni de livrare. Nota apare pe comandă.',
+                        'title' => 'Coș de cumpărături',
                     ],
 
                     'mini-cart' => [
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'Excl. Tax: ',
             'grand-total' => 'Grand Total',
             'name' => 'Name',
+            'order-note' => 'Notă pentru comandă',
             'payment' => 'Payment',
             'price' => 'Price',
             'qty' => 'Qty',

@@ -122,7 +122,7 @@ it('should read a token another process has written once the next queue job star
     expect(CacheGeneration::get($repository))->toBe('written-by-another-process');
 });
 
-it('should forget the remembered tokens when an octane request, task or tick starts', function (string $event) {
+it('should forget the remembered tokens when an Octane request, task or tick starts', function (string $event) {
     expect(app('events')->getRawListeners()[$event] ?? [])->toContain(FlushCacheGeneration::class);
 })->with([
     'request' => [RequestReceived::class],

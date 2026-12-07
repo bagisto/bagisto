@@ -491,7 +491,7 @@ return [
                         'street-address' => 'כתובת',
                         'street-address-line' => 'כתובת, שורה :line',
                         'title' => 'כתובת',
-                        'vat-id' => 'מספר ת.מ.',
+                        'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                     ],
 
                     'payment' => [
@@ -604,6 +604,7 @@ return [
                 'notify-customer' => 'הודע ללקוח',
                 'order-date' => 'תאריך הזמנה',
                 'order-information' => 'מידע על הזמנה',
+                'order-note' => 'הערה להזמנה',
                 'order-status' => 'סטטוס הזמנה',
                 'payment-and-shipping' => 'תשלום ומשלוח',
                 'payment-method' => 'אמצעי תשלום',
@@ -2350,7 +2351,7 @@ return [
                         'street-address' => 'כתובת',
                         'street-address-line' => 'כתובת, שורה :line',
                         'title' => 'צור כתובת',
-                        'vat-id' => 'מספר ת.מ',
+                        'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                     ],
 
                     'edit' => [
@@ -2370,7 +2371,7 @@ return [
                         'street-address' => 'כתובת',
                         'street-address-line' => 'כתובת, שורה :line',
                         'title' => 'ערוך כתובת',
-                        'vat-id' => 'מספר ת.מ',
+                        'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                     ],
 
                     'address-delete-success' => 'הכתובת נמחקה בהצלחה',
@@ -5319,7 +5320,9 @@ return [
                         'estimate-shipping-info' => 'הפעל משלוח מוערך כדי לספק עלויות משלוח מראש.',
                         'guest-checkout' => 'אפשר תשלום כאורח',
                         'guest-checkout-info' => 'הפעל תשלום כאורח עבור תהליך רכישה מהיר ונוח.',
-                        'info' => 'תשלום כאורח, עמוד העגלה, מוצרי מכירה צולבת ומשלוח משוער.',
+                        'info' => 'תשלום כאורח, עמוד העגלה, מוצרי מכירה צולבת, משלוח משוער והערות להזמנה.',
+                        'order-note' => 'הערה להזמנה',
+                        'order-note-info' => 'אפשר ללקוחות להשאיר הערה להזמנה שלהם בתשלום, כמו הוראות משלוח. ההערה מוצגת בהזמנה.',
                         'title' => 'עגלת הקניות',
                     ],
 
@@ -6633,6 +6636,7 @@ return [
             'excl-tax' => 'לא כולל מס: ',
             'grand-total' => 'סכום כולל',
             'name' => 'שם',
+            'order-note' => 'הערה להזמנה',
             'payment' => 'תשלום',
             'price' => 'מחיר',
             'qty' => 'כמות',

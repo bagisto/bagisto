@@ -74,7 +74,16 @@
         <link
             rel="stylesheet"
             href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap"
+            media="print"
+            onload="this.media='all'"
         />
+
+        <noscript>
+            <link
+                rel="stylesheet"
+                href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap"
+            />
+        </noscript>
 
         @stack('styles')
 
@@ -125,12 +134,14 @@
             {!! view_render_event('bagisto.shop.layout.content.before') !!}
 
             <!-- Page Content Blade Component -->
-            <main id="main" class="bg-white">
+            <main
+                id="main"
+                class="bg-white"
+            >
                 {{ $slot }}
             </main>
 
             {!! view_render_event('bagisto.shop.layout.content.after') !!}
-
 
             <!-- Page Services Blade Component -->
             @if ($hasFeature)
