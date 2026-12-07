@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Anwani ya Mtaa',
                         'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                         'title' => 'Anwani',
-                        'vat-id' => 'Kitambulisho cha VAT',
+                        'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => 'Anwani ya Mtaa',
                         'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                         'title' => 'Unda Anwani',
-                        'vat-id' => 'Kitambulisho cha VAT',
+                        'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => 'Anwani ya Mtaa',
                         'street-address-line' => 'Anwani ya Mtaa, Mstari :line',
                         'title' => 'Hariri Anwani',
-                        'vat-id' => 'Kitambulisho cha VAT',
+                        'vat-id' => 'Kitambulisho cha Kodi (VAT, GSTIN n.k.)',
                     ],
 
                     'address-delete-success' => 'Anwani Imefutwa Kwa Mafanikio',

@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Straatnaam en huisnummer',
                         'street-address-line' => 'Straatnaam en huisnummer, regel :line',
                         'title' => 'Adres',
-                        'vat-id' => 'BTW-nummer',
+                        'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => 'Straatadres',
                         'street-address-line' => 'Straatadres, regel :line',
                         'title' => 'Adres Aanmaken',
-                        'vat-id' => 'BTW-nummer',
+                        'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => 'Straatadres',
                         'street-address-line' => 'Straatadres, regel :line',
                         'title' => 'Adres Bewerken',
-                        'vat-id' => 'BTW-nummer',
+                        'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                     ],
 
                     'address-delete-success' => 'Adres succesvol verwijderd',

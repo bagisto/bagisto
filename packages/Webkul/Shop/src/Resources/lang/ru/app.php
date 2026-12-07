@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Улица и номер дома',
                     'street-address-line' => 'Улица и номер дома, строка :line',
                     'title' => 'Адрес',
-                    'vat-id' => 'Идентификационный номер НДС',
+                    'vat-id' => 'ИНН (НДС, GSTIN и т. д.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Улица и номер дома, строка :line',
                     'title' => 'Адрес',
                     'update-btn' => 'Обновить',
-                    'vat-id' => 'Идентификационный номер НДС',
+                    'vat-id' => 'ИНН (НДС, GSTIN и т. д.)',
                 ],
             ],
 
@@ -1220,7 +1220,7 @@ return [
                 'street-address' => 'Улица, дом',
                 'street-address-line' => 'Улица, дом, строка :line',
                 'title' => 'Адрес',
-                'vat-id' => 'Идентификационный номер НДС',
+                'vat-id' => 'ИНН (НДС, GSTIN и т. д.)',
             ],
 
             'index' => [

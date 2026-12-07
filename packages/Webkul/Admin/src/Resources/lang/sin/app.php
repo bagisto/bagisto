@@ -506,7 +506,7 @@ return [
                         'street-address' => 'වීදි ලිපිනය',
                         'street-address-line' => 'වීදි ලිපිනය, රේඛාව :line',
                         'title' => 'ලිපිනය',
-                        'vat-id' => 'වැට් අංකය',
+                        'vat-id' => 'බදු හැඳුනුම් අංකය (VAT, GSTIN ආදිය)',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => 'වීදුරු ලිපිනය',
                         'street-address-line' => 'වීදි ලිපිනය, රේඛාව :line',
                         'title' => 'ලිපිනය සාදන්න',
-                        'vat-id' => 'VAT හැඳුනුම්',
+                        'vat-id' => 'බදු හැඳුනුම් අංකය (VAT, GSTIN ආදිය)',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => 'වීදුරු ලිපිනය',
                         'street-address-line' => 'වීදි ලිපිනය, රේඛාව :line',
                         'title' => 'ලිපිනය සංස්කරණය කිරීම',
-                        'vat-id' => 'VAT හැඳුනුම්',
+                        'vat-id' => 'බදු හැඳුනුම් අංකය (VAT, GSTIN ආදිය)',
                     ],
 
                     'address-delete-success' => 'ලිපිනය සාර්ථකව මකා දමා ඇත',

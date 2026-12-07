@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Street Address',
                         'street-address-line' => 'Street Address Line :line',
                         'title' => 'Address',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => 'Street Address',
                         'street-address-line' => 'Street Address Line :line',
                         'title' => 'Create Address',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => 'Street Address',
                         'street-address-line' => 'Street Address Line :line',
                         'title' => 'Edit Address',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                     ],
 
                     'address-delete-success' => 'Address Deleted Successfully',

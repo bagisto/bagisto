@@ -12,7 +12,7 @@ return [
         ],
 
         'vat-id' => [
-            'invalid-format' => 'Geçersiz KDV Formatı',
+            'invalid-format' => 'Geçersiz Vergi Kimlik Numarası Formatı',
         ],
     ],
 ];

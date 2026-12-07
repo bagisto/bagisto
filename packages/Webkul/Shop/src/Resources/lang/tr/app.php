@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Adres Detayı',
                     'street-address-line' => 'Adres Detayı, :line. Satır',
                     'title' => 'Adres',
-                    'vat-id' => 'Vergi/KDV No',
+                    'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Adres Detayı, :line. Satır',
                     'title' => 'Adresi Düzenle',
                     'update-btn' => 'Güncelle',
-                    'vat-id' => 'Vergi/KDV No',
+                    'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                 ],
             ],
 
@@ -466,7 +466,7 @@ return [
                         'postcode' => 'Posta Kodu',
                         'state' => 'Şehir / Bölge',
                         'title' => 'Adres Bilgileri',
-                        'vat-id' => 'Vergi/KDV No',
+                        'vat-id' => 'Vergi Kimlik Numarası',
                     ],
 
                     'order-info' => [
@@ -1220,7 +1220,7 @@ return [
                 'street-address' => 'Adres Detayı',
                 'street-address-line' => 'Adres Detayı, :line. Satır',
                 'title' => 'Adres Bilgileri',
-                'vat-id' => 'Vergi/KDV No',
+                'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
             ],
 
             'index' => [

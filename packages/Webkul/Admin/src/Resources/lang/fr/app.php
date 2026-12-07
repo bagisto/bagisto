@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Adresse',
                         'street-address-line' => 'Adresse, ligne :line',
                         'title' => 'Adresse',
-                        'vat-id' => 'TVA',
+                        'vat-id' => 'Identifiant fiscal (TVA, GSTIN, etc.)',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => 'Adresse',
                         'street-address-line' => 'Adresse, ligne :line',
                         'title' => 'Créer une adresse',
-                        'vat-id' => 'Numéro de TVA',
+                        'vat-id' => 'Identifiant fiscal (TVA, GSTIN, etc.)',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => 'Adresse',
                         'street-address-line' => 'Adresse, ligne :line',
                         'title' => 'Éditer l\'adresse',
-                        'vat-id' => 'Numéro de TVA',
+                        'vat-id' => 'Identifiant fiscal (TVA, GSTIN, etc.)',
                     ],
 
                     'address-delete-success' => 'Adresse supprimée avec succès',

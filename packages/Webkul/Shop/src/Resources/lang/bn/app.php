@@ -149,7 +149,7 @@ return [
                     'street-address' => 'রাস্তার ঠিকানা',
                     'street-address-line' => 'রাস্তার ঠিকানা, লাইন :line',
                     'title' => 'ঠিকানা',
-                    'vat-id' => 'ভ্যাট আইডি',
+                    'vat-id' => 'কর আইডি (ভ্যাট, GSTIN ইত্যাদি)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'রাস্তার ঠিকানা, লাইন :line',
                     'title' => 'ঠিকানা',
                     'update-btn' => 'আপডেট করুন',
-                    'vat-id' => 'ভ্যাট আইডি',
+                    'vat-id' => 'কর আইডি (ভ্যাট, GSTIN ইত্যাদি)',
                 ],
             ],
 
@@ -466,7 +466,7 @@ return [
                         'postcode' => 'পোস্টকোড',
                         'state' => 'অবস্থা',
                         'title' => 'ঠিকানা তথ্য',
-                        'vat-id' => 'ভ্যাট আইডি',
+                        'vat-id' => 'কর আইডি',
                     ],
 
                     'order-info' => [
@@ -1220,7 +1220,7 @@ return [
                 'street-address' => 'রাস্তার ঠিকানা',
                 'street-address-line' => 'রাস্তার ঠিকানা, লাইন :line',
                 'title' => 'ঠিকানা',
-                'vat-id' => 'ভ্যাট আইডি',
+                'vat-id' => 'কর আইডি (ভ্যাট, GSTIN ইত্যাদি)',
             ],
 
             'index' => [

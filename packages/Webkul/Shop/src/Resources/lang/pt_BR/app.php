@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Endereço',
                     'street-address-line' => 'Endereço, linha :line',
                     'title' => 'Endereço',
-                    'vat-id' => 'ID do IVA',
+                    'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Endereço, linha :line',
                     'title' => 'Endereço',
                     'update-btn' => 'Atualizar',
-                    'vat-id' => 'ID do IVA',
+                    'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
                 ],
             ],
 
@@ -466,7 +466,7 @@ return [
                         'postcode' => 'CEP',
                         'state' => 'Estado',
                         'title' => 'Informações de endereço',
-                        'vat-id' => 'ID do IVA',
+                        'vat-id' => 'Número de Identificação Fiscal',
                     ],
 
                     'order-info' => [
@@ -1220,7 +1220,7 @@ return [
                 'street-address' => 'Endereço',
                 'street-address-line' => 'Endereço, linha :line',
                 'title' => 'Endereço',
-                'vat-id' => 'ID do IVA',
+                'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
             ],
 
             'index' => [

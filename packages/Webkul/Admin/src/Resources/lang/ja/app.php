@@ -506,7 +506,7 @@ return [
                         'street-address' => '住所',
                         'street-address-line' => '住所（:line行目）',
                         'title' => '住所',
-                        'vat-id' => 'VAT番号',
+                        'vat-id' => '税番号（VAT、GSTINなど）',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => '住所',
                         'street-address-line' => '住所（:line行目）',
                         'title' => '住所を作成',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => '税番号（VAT、GSTINなど）',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => '住所',
                         'street-address-line' => '住所（:line行目）',
                         'title' => '住所を編集',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => '税番号（VAT、GSTINなど）',
                     ],
 
                     'address-delete-success' => '住所が正常に削除されました',

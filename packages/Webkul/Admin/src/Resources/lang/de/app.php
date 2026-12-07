@@ -506,7 +506,7 @@ return [
                         'street-address' => 'Straße und Hausnummer',
                         'street-address-line' => 'Straße und Hausnummer, Zeile :line',
                         'title' => 'Adresse',
-                        'vat-id' => 'USt-IdNr.',
+                        'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                     ],
 
                     'payment' => [
@@ -2365,7 +2365,7 @@ return [
                         'street-address' => 'Straßenadresse',
                         'street-address-line' => 'Straßenadresse, Zeile :line',
                         'title' => 'Adresse erstellen',
-                        'vat-id' => 'USt-IdNr.',
+                        'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                     ],
 
                     'edit' => [
@@ -2385,7 +2385,7 @@ return [
                         'street-address' => 'Straßenadresse',
                         'street-address-line' => 'Straßenadresse, Zeile :line',
                         'title' => 'Adresse bearbeiten',
-                        'vat-id' => 'USt-IdNr.',
+                        'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                     ],
 
                     'address-delete-success' => 'Adresse erfolgreich gelöscht',

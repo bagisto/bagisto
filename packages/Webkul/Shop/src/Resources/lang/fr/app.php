@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Adresse',
                     'street-address-line' => 'Adresse, ligne :line',
                     'title' => 'Adresse',
-                    'vat-id' => 'Numéro de TVA',
+                    'vat-id' => 'Identifiant fiscal (TVA, GSTIN, etc.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Adresse, ligne :line',
                     'title' => 'Adresse',
                     'update-btn' => 'Mettre à jour',
-                    'vat-id' => 'Numéro de TVA',
+                    'vat-id' => 'Identifiant fiscal (TVA, GSTIN, etc.)',
                 ],
             ],
 
@@ -466,7 +466,7 @@ return [
                         'postcode' => 'Code postal',
                         'state' => 'État',
                         'title' => 'Informations de l\'adresse',
-                        'vat-id' => 'ID TVA',
+                        'vat-id' => 'Identifiant fiscal',
                     ],
 
                     'order-info' => [
@@ -1220,7 +1220,7 @@ return [
                 'street-address' => 'Adresse de rue',
                 'street-address-line' => 'Adresse de rue, ligne :line',
                 'title' => 'Adresse',
-                'vat-id' => 'Numéro de TVA',
+                'vat-id' => 'Identifiant fiscal (TVA, GSTIN, etc.)',
             ],
 
             'index' => [

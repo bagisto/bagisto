@@ -149,7 +149,7 @@ return [
                     'street-address' => 'Adresa străzii',
                     'street-address-line' => 'Adresa străzii, rândul :line',
                     'title' => 'Adresă',
-                    'vat-id' => 'Cod TVA',
+                    'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
                 ],
 
                 'edit' => [
@@ -168,7 +168,7 @@ return [
                     'street-address-line' => 'Adresa străzii, rândul :line',
                     'title' => 'Adresă',
                     'update-btn' => 'Actualizează',
-                    'vat-id' => 'Cod TVA',
+                    'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
                 ],
             ],
 
@@ -466,7 +466,7 @@ return [
                         'postcode' => 'Cod poștal',
                         'state' => 'Județ',
                         'title' => 'Informații adresă',
-                        'vat-id' => 'Cod TVA',
+                        'vat-id' => 'Cod fiscal',
                     ],
 
                     'order-info' => [
@@ -1220,7 +1220,7 @@ return [
                 'street-address' => 'Adresa străzii',
                 'street-address-line' => 'Adresa străzii, rândul :line',
                 'title' => 'Adresă',
-                'vat-id' => 'Cod TVA',
+                'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
             ],
 
             'index' => [
