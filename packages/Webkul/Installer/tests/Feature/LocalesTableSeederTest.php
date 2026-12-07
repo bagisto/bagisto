@@ -13,7 +13,7 @@ use Webkul\Installer\Database\Seeders\Core\LocalesTableSeeder;
 it('should hand the locales it seeds to the readers the same process already used', function () {
     Storage::fake();
 
-    $probe = app(LocaleRepository::class)->create(Locale::factory()->make()->only(['code', 'name', 'direction']));
+    $probe = app(LocaleRepository::class)->create(Locale::factory()->make(['code' => 'xx'])->only(['code', 'name', 'direction']));
 
     expect(app(Locales::class)->has($probe->code))->toBeTrue()
         ->and(app(LocaleRepository::class)->all()->pluck('code'))->toContain($probe->code);
