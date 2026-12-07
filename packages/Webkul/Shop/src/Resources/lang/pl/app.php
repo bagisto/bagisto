@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'Numer VAT',
             ],
 
-            'customer-note' => [
-                'placeholder' => 'Dodaj uwagi do swojego zamówienia, np. instrukcje dostawy',
-                'title' => 'Uwagi do zamówienia',
-            ],
-
             'index' => [
                 'checkout' => 'Zamówienie',
                 'home' => 'Strona główna',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Dodaj uwagi do swojego zamówienia, np. instrukcje dostawy...',
+                'title' => 'Uwagi do zamówienia',
             ],
 
             'payment' => [

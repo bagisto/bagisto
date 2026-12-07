@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'Vergi/KDV No',
             ],
 
-            'customer-note' => [
-                'placeholder' => 'Teslimat talimatları gibi siparişinizle ilgili bir not ekleyin',
-                'title' => 'Sipariş Notu',
-            ],
-
             'index' => [
                 'checkout' => 'Ödeme',
                 'home' => 'Anasayfa',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Teslimat talimatları gibi siparişinizle ilgili bir not ekleyin...',
+                'title' => 'Sipariş Notu',
             ],
 
             'payment' => [

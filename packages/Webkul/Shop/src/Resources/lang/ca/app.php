@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'Número d\'Identificació Fiscal',
             ],
 
-            'customer-note' => [
-                'placeholder' => 'Afegeix una nota sobre la teva comanda, com ara instruccions de lliurament',
-                'title' => 'Nota de la comanda',
-            ],
-
             'index' => [
                 'checkout' => 'Fer Comanda',
                 'home' => 'Inici',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Afegeix una nota sobre la teva comanda, com ara instruccions de lliurament...',
+                'title' => 'Nota de la comanda',
             ],
 
             'payment' => [

@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'ID de IVA',
             ],
 
-            'customer-note' => [
-                'placeholder' => 'Añade una nota sobre tu pedido, como instrucciones de entrega',
-                'title' => 'Nota del pedido',
-            ],
-
             'index' => [
                 'checkout' => 'Realizar Pedido',
                 'home' => 'Inicio',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Añade una nota sobre tu pedido, como instrucciones de entrega...',
+                'title' => 'Nota del pedido',
             ],
 
             'payment' => [

@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'Vat ID',
             ],
 
-            'customer-note' => [
-                'placeholder' => 'Add a note about your order, such as delivery instructions',
-                'title' => 'Order Note',
-            ],
-
             'index' => [
                 'checkout' => 'Checkout',
                 'home' => 'Home',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Add a note about your order, such as delivery instructions...',
+                'title' => 'Order Note',
             ],
 
             'payment' => [

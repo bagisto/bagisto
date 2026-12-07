@@ -124,11 +124,11 @@ class Cart extends Model implements CartContract
     }
 
     /**
-     * Set the customer note, storing an empty note as null.
+     * Set the order note, storing an empty note as null.
      */
-    public function setCustomerNoteAttribute($value): void
+    public function setOrderNoteAttribute($value): void
     {
-        $this->attributes['customer_note'] = $value === '' ? null : $value;
+        $this->attributes['order_note'] = $value === '' ? null : $value;
     }
 
     /**

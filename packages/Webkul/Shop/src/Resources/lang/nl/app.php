@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'BTW-nummer',
             ],
 
-            'customer-note' => [
-                'placeholder' => 'Voeg een notitie over je bestelling toe, zoals bezorginstructies',
-                'title' => 'Bestelnotitie',
-            ],
-
             'index' => [
                 'checkout' => 'Afrekenen',
                 'home' => 'Home',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Voeg een notitie over je bestelling toe, zoals bezorginstructies...',
+                'title' => 'Bestelnotitie',
             ],
 
             'payment' => [

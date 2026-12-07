@@ -96,14 +96,14 @@
         @endif
     </div>
 
-    @if ($order->customer_note)
-        <div style="line-height: 25px;margin-bottom: 40px;">
-            <div style="font-size: 16px;font-weight: 600;color: #121A26;">
-                @lang('admin::app.emails.orders.customer-note')
+    @if ($order->order_note)
+        <div style="line-height: 25px;margin-bottom: 40px;padding: 16px;border: 1px solid #FCD34D;border-radius: 6px;background-color: #FFFBEB;">
+            <div style="font-size: 16px;font-weight: 600;color: #92400E;">
+                @lang('admin::app.emails.orders.order-note')
             </div>
 
-            <div style="font-size: 16px;font-weight: 400;color: #384860;overflow-wrap: anywhere;">
-                {!! nl2br(e($order->customer_note)) !!}
+            <div style="margin-top: 4px;font-size: 16px;font-weight: 400;color: #384860;overflow-wrap: anywhere;">
+                {!! nl2br(e($order->order_note)) !!}
             </div>
         </div>
     @endif

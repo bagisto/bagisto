@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'VAT号码',
             ],
 
-            'customer-note' => [
-                'placeholder' => '添加关于您订单的备注，例如配送说明',
-                'title' => '订单备注',
-            ],
-
             'index' => [
                 'checkout' => '结帐',
                 'home' => '主页',
+            ],
+
+            'order-note' => [
+                'placeholder' => '添加关于您订单的备注，例如配送说明...',
+                'title' => '订单备注',
             ],
 
             'payment' => [

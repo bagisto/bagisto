@@ -53,7 +53,7 @@ class Cart
     /**
      * The most characters the note a customer leaves for the order can hold.
      */
-    const CUSTOMER_NOTE_MAX_LENGTH = 1000;
+    const ORDER_NOTE_MAX_LENGTH = 1000;
 
     /**
      * The cart instance, null until one exists.
@@ -676,13 +676,13 @@ class Cart
      * Save the note the customer leaves for the order, such as delivery instructions, or clear it
      * with null.
      */
-    public function saveCustomerNote(?string $note): bool
+    public function saveOrderNote(?string $note): bool
     {
         if (! $this->cart) {
             return false;
         }
 
-        $this->cart->customer_note = $note;
+        $this->cart->order_note = $note;
 
         $this->cart->save();
 

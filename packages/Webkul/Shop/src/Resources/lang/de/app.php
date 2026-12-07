@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'USt-IdNr.',
             ],
 
-            'customer-note' => [
-                'placeholder' => 'Fügen Sie eine Notiz zu Ihrer Bestellung hinzu, z. B. Lieferhinweise',
-                'title' => 'Bestellnotiz',
-            ],
-
             'index' => [
                 'checkout' => 'Zur Kasse',
                 'home' => 'Startseite',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Fügen Sie eine Notiz zu Ihrer Bestellung hinzu, z. B. Lieferhinweise...',
+                'title' => 'Bestellnotiz',
             ],
 
             'payment' => [

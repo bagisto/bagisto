@@ -64,7 +64,7 @@ it('should not show the order of another customer', function () {
 it('should show the customer the note they left for the order', function () {
     $customer = Customer::factory()->create();
 
-    $order = $this->createOrder(['customer_note' => 'Leave it at the door.'], customer: $customer);
+    $order = $this->createOrder(['order_note' => 'Leave it at the door.'], customer: $customer);
 
     $this->loginAsCustomer($customer);
 

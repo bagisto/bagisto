@@ -65,24 +65,24 @@ it('should return not found for an order that does not exist', function () {
 });
 
 it('should show the note the customer left on the order view page', function () {
-    $order = $this->createOrder(['customer_note' => 'Leave it at the door.']);
+    $order = $this->createOrder(['order_note' => 'Leave it at the door.']);
 
     $this->loginAsAdmin();
 
     get(route('admin.sales.orders.view', $order->id))
         ->assertOk()
-        ->assertSeeText(trans('admin::app.sales.orders.view.customer-note'))
+        ->assertSeeText(trans('admin::app.sales.orders.view.order-note'))
         ->assertSeeText('Leave it at the door.');
 });
 
-it('should not show a customer note on the view page of an order placed without one', function () {
+it('should not show an order note on the view page of an order placed without one', function () {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
 
     get(route('admin.sales.orders.view', $order->id))
         ->assertOk()
-        ->assertDontSeeText(trans('admin::app.sales.orders.view.customer-note'));
+        ->assertDontSeeText(trans('admin::app.sales.orders.view.order-note'));
 });
 
 // ============================================================================
@@ -267,19 +267,19 @@ it('should refuse to reorder a guest order', function () {
 // New Order Mail
 // ============================================================================
 
-it('should show the customer note, line breaks kept and markup escaped, in the new order mail', function () {
-    $order = $this->createOrder(['customer_note' => "Leave it at the door.\nRing <b>twice</b>."]);
+it('should show the order note, line breaks kept and markup escaped, in the new order mail', function () {
+    $order = $this->createOrder(['order_note' => "Leave it at the door.\nRing <b>twice</b>."]);
 
     (new CreatedNotification($order))
-        ->assertSeeInHtml(trans('admin::app.emails.orders.customer-note'))
+        ->assertSeeInHtml(trans('admin::app.emails.orders.order-note'))
         ->assertSeeInHtml('Leave it at the door.<br />', false)
         ->assertSeeInHtml('Ring &lt;b&gt;twice&lt;/b&gt;.', false)
         ->assertDontSeeInHtml('<b>twice</b>', false);
 });
 
-it('should leave the customer note out of the new order mail of an order placed without one', function () {
+it('should leave the order note out of the new order mail of an order placed without one', function () {
     $order = $this->createOrder();
 
     (new CreatedNotification($order))
-        ->assertDontSeeInHtml(trans('admin::app.emails.orders.customer-note'));
+        ->assertDontSeeInHtml(trans('admin::app.emails.orders.order-note'));
 });

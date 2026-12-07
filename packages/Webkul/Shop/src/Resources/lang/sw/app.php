@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'Kitambulisho cha VAT',
             ],
 
-            'customer-note' => [
-                'placeholder' => 'Ongeza maelezo kuhusu oda yako, kama maelekezo ya uwasilishaji',
-                'title' => 'Maelezo ya Oda',
-            ],
-
             'index' => [
                 'checkout' => 'Malipo',
                 'home' => 'Mwanzo',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Ongeza maelezo kuhusu oda yako, kama maelekezo ya uwasilishaji...',
+                'title' => 'Maelezo ya Oda',
             ],
 
             'payment' => [

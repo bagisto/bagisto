@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'VAT番号',
             ],
 
-            'customer-note' => [
-                'placeholder' => '配送に関する指示など、ご注文についてのメモを追加してください',
-                'title' => '注文メモ',
-            ],
-
             'index' => [
                 'checkout' => 'チェックアウト',
                 'home' => 'ホーム',
+            ],
+
+            'order-note' => [
+                'placeholder' => '配送に関する指示など、ご注文についてのメモを追加してください...',
+                'title' => '注文メモ',
             ],
 
             'payment' => [

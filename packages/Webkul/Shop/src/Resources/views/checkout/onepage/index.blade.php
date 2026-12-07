@@ -105,10 +105,10 @@
                             @include('shop::checkout.onepage.summary')
                         </div>
 
-                        <!-- Included Customer Note Blade File -->
-                        @if (core()->getConfigData('sales.checkout.shopping_cart.customer_note'))
+                        <!-- Included Order Note Blade File -->
+                        @if (core()->getConfigData('sales.checkout.shopping_cart.order_note'))
                             <template v-if="canPlaceOrder">
-                                @include('shop::checkout.onepage.customer-note')
+                                @include('shop::checkout.onepage.order-note')
                             </template>
                         @endif
 
@@ -169,12 +169,18 @@
 
                         canPlaceOrder: false,
 
-                        customerNote: null,
+                        orderNote: null,
 
-                        savedCustomerNote: null,
+                        savedOrderNote: null,
 
-                        customerNoteRequest: null,
+                        orderNoteRequest: null,
                     }
+                },
+
+                provide() {
+                    return {
+                        beforePlaceOrder: () => this.settleOrderNote(),
+                    };
                 },
 
                 created() {
@@ -195,17 +201,17 @@
 
                 methods: {
                     /**
-                     * Load the cart, taking the customer note from it the first time it loads.
+                     * Load the cart, taking the order note from it the first time it loads.
                      */
                     getCart() {
                         this.$axios.get("{{ route('shop.checkout.onepage.summary') }}")
                             .then(response => {
                                 this.cart = response.data.data;
 
-                                if (this.customerNote === null) {
-                                    this.customerNote = this.cart.customer_note ?? '';
+                                if (this.orderNote === null) {
+                                    this.orderNote = this.cart.order_note ?? '';
 
-                                    this.savedCustomerNote = this.customerNote;
+                                    this.savedOrderNote = this.orderNote;
                                 }
 
                                 this.scrollToCurrentStep();
@@ -271,24 +277,24 @@
                     },
 
                     /**
-                     * Save the customer note to the cart once it changes, queued behind any earlier save so
+                     * Save the order note to the cart once it changes, queued behind any earlier save so
                      * the last note written is the one kept.
                      */
-                    saveCustomerNote() {
-                        if (this.customerNote === this.savedCustomerNote) {
-                            return this.customerNoteRequest;
+                    saveOrderNote() {
+                        if (this.orderNote === this.savedOrderNote) {
+                            return this.orderNoteRequest;
                         }
 
-                        const customerNote = this.customerNote;
+                        const orderNote = this.orderNote;
 
-                        this.savedCustomerNote = customerNote;
+                        this.savedOrderNote = orderNote;
 
-                        this.customerNoteRequest = Promise.resolve(this.customerNoteRequest)
-                            .then(() => this.$axios.post("{{ route('shop.checkout.onepage.customer_note.store') }}", {
-                                customer_note: customerNote,
+                        this.orderNoteRequest = Promise.resolve(this.orderNoteRequest)
+                            .then(() => this.$axios.post("{{ route('shop.checkout.onepage.order_note.store') }}", {
+                                order_note: orderNote,
                             }))
                             .catch(error => {
-                                this.savedCustomerNote = null;
+                                this.savedOrderNote = null;
 
                                 if (error.response?.data?.redirect_url) {
                                     window.location.href = error.response.data.redirect_url;
@@ -299,12 +305,21 @@
                                 this.$emitter.emit('add-flash', { type: 'error', message: error.response?.data?.message ?? error.message });
                             });
 
-                        return this.customerNoteRequest;
+                        return this.orderNoteRequest;
                     },
 
                     /**
-                     * Place the order once any save of the customer note in flight settles, sending the note again
-                     * if that save failed, unless the PayPal smart button places it.
+                     * Settle the order note before an order is placed, resending one that changed or failed to save. Also
+                     * provided as beforePlaceOrder to a payment component that places its own order, like PayPal's.
+                     */
+                    settleOrderNote() {
+                        return Promise.resolve(this.orderNoteRequest)
+                            .then(() => this.saveOrderNote());
+                    },
+
+                    /**
+                     * Place the order once the order note is settled. The PayPal smart button places its own
+                     * order, settling the note through the injected beforePlaceOrder.
                      */
                     placeOrder() {
                         if ((this.selectedPaymentMethod || this.cart.payment_method) == 'paypal_smart_button') {
@@ -313,8 +328,7 @@
 
                         this.isPlacingOrder = true;
 
-                        Promise.resolve(this.customerNoteRequest)
-                            .then(() => this.saveCustomerNote())
+                        this.settleOrderNote()
                             .then(() => this.$axios.post('{{ route('shop.checkout.onepage.orders.store') }}'))
                             .then(response => {
                                 if (response.data.data.redirect) {

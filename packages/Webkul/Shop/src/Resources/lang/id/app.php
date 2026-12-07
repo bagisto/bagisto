@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'Nomor NPWP',
             ],
 
-            'customer-note' => [
-                'placeholder' => 'Tambahkan catatan tentang pesanan Anda, seperti petunjuk pengiriman',
-                'title' => 'Catatan Pesanan',
-            ],
-
             'index' => [
                 'checkout' => 'Pembayaran',
                 'home' => 'Beranda',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Tambahkan catatan tentang pesanan Anda, seperti petunjuk pengiriman...',
+                'title' => 'Catatan Pesanan',
             ],
 
             'payment' => [

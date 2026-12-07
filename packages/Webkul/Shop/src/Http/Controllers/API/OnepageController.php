@@ -141,19 +141,19 @@ class OnepageController extends APIController
      * Store the note the customer leaves for the order on the cart, which every payment method
      * places the order from.
      */
-    public function storeCustomerNote(): JsonResource|JsonResponse
+    public function storeOrderNote(): JsonResource|JsonResponse
     {
-        if (! core()->getConfigData('sales.checkout.shopping_cart.customer_note')) {
+        if (! core()->getConfigData('sales.checkout.shopping_cart.order_note')) {
             abort(Response::HTTP_FORBIDDEN, trans('shop::app.errors.403.title'));
         }
 
         $validatedData = $this->validate(request(), [
-            'customer_note' => 'present|nullable|string|max:'.BaseCart::CUSTOMER_NOTE_MAX_LENGTH,
+            'order_note' => 'present|nullable|string|max:'.BaseCart::ORDER_NOTE_MAX_LENGTH,
         ]);
 
         if (
             Cart::hasError()
-            || ! Cart::saveCustomerNote($validatedData['customer_note'])
+            || ! Cart::saveOrderNote($validatedData['order_note'])
         ) {
             return response()->json([
                 'redirect_url' => route('shop.checkout.cart.index'),
@@ -161,7 +161,7 @@ class OnepageController extends APIController
         }
 
         return new JsonResource([
-            'customer_note' => Cart::getCart()->customer_note,
+            'order_note' => Cart::getCart()->order_note,
         ]);
     }
 

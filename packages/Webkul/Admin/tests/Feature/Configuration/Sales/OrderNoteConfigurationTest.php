@@ -14,8 +14,8 @@ it('should display the order note field on the checkout configuration page', fun
 
     get(route('admin.configuration.index', ['sales', 'checkout']))
         ->assertOk()
-        ->assertSeeText(trans('admin::app.configuration.index.sales.checkout.shopping-cart.customer-note'))
-        ->assertSee('name="sales[checkout][shopping_cart][customer_note]"', false);
+        ->assertSee('label="'.trans('admin::app.configuration.index.sales.checkout.shopping-cart.order-note').'"', false)
+        ->assertSee('name="sales[checkout][shopping_cart][order_note]"', false);
 });
 
 // ============================================================================
@@ -33,7 +33,7 @@ it('should save the order note setting per channel and keep it off elsewhere', f
         'sales' => [
             'checkout' => [
                 'shopping_cart' => [
-                    'customer_note' => '1',
+                    'order_note' => '1',
                 ],
             ],
         ],
@@ -42,11 +42,11 @@ it('should save the order note setting per channel and keep it off elsewhere', f
         ->assertSessionHas('success', trans('admin::app.configuration.index.save-message'));
 
     $this->assertDatabaseHas('core_config', [
-        'code' => 'sales.checkout.shopping_cart.customer_note',
+        'code' => 'sales.checkout.shopping_cart.order_note',
         'channel_code' => $channel->code,
         'value' => '1',
     ]);
 
-    expect(core()->getConfigData('sales.checkout.shopping_cart.customer_note', $channel->code))->toBe('1')
-        ->and(core()->getConfigData('sales.checkout.shopping_cart.customer_note', Channel::factory()->create()->code))->toBeFalsy();
+    expect(core()->getConfigData('sales.checkout.shopping_cart.order_note', $channel->code))->toBe('1')
+        ->and(core()->getConfigData('sales.checkout.shopping_cart.order_note', Channel::factory()->create()->code))->toBeFalsy();
 });

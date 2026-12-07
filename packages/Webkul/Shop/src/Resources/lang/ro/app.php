@@ -1224,14 +1224,14 @@ return [
                 'vat-id' => 'Cod TVA',
             ],
 
-            'customer-note' => [
-                'placeholder' => 'Adaugă o notă despre comanda ta, cum ar fi instrucțiuni de livrare',
-                'title' => 'Notă pentru comandă',
-            ],
-
             'index' => [
                 'checkout' => 'Finalizare comandă',
                 'home' => 'Acasă',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Adaugă o notă despre comanda ta, cum ar fi instrucțiuni de livrare...',
+                'title' => 'Notă pentru comandă',
             ],
 
             'payment' => [

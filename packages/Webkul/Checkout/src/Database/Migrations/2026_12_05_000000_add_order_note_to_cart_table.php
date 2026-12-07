@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('orders', function (Blueprint $table) {
-            $table->text('customer_note')->nullable()->after('coupon_code');
+        Schema::table('cart', function (Blueprint $table) {
+            $table->text('order_note')->nullable()->after('coupon_code');
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('orders', function (Blueprint $table) {
-            $table->dropColumn('customer_note');
+        Schema::table('cart', function (Blueprint $table) {
+            $table->dropColumn('order_note');
         });
     }
 };
