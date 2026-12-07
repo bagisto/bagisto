@@ -56,7 +56,7 @@ it('should drop a locale deleted later in the same request', function () {
     expect(app(Locales::class)->has($locale->code))->toBeFalse();
 });
 
-it('should refresh the helper of the application copy an octane request runs in', function () {
+it('should refresh the helper of the application copy an Octane request runs in', function () {
     $application = app();
 
     $sandbox = clone $application;

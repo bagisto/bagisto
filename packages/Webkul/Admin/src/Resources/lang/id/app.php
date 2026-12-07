@@ -5430,13 +5430,13 @@ return [
                     ],
 
                     'category-view-page' => [
-                        'bottom' => 'Di bawah produk',
+                        'bottom' => 'Di Bawah Produk',
                         'collapsible-description' => 'Deskripsi yang Dapat Diciutkan',
                         'collapsible-description-info' => 'Menampilkan baris pertama deskripsi yang panjang dengan tombol Baca Selengkapnya untuk membuka sisanya.',
                         'description-position' => 'Posisi Deskripsi',
                         'title' => 'Konfigurasi halaman tampilan kategori',
                         'title-info' => 'Di mana deskripsi kategori ditampilkan pada halaman kategori, dan apakah deskripsi yang panjang diciutkan.',
-                        'top' => 'Di atas produk',
+                        'top' => 'Di Atas Produk',
                     ],
 
                     'product-view-page' => [

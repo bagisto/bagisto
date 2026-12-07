@@ -361,7 +361,7 @@ it('should refuse a payment the gateway has not taken money for', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should refuse a payment belonging to another razorpay order', function () {
+it('should refuse a payment belonging to another Razorpay order', function () {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpaySuccess(razorpayPaymentFor($cart, ['order_id' => 'order_somebody_else']), razorpayOrderFor($cart))
@@ -413,7 +413,7 @@ it('should place the order at the cart total when the payment carries a convenie
         ->toBe((float) $order->base_grand_total);
 });
 
-it('should refuse a payment whose razorpay order was made for a different cart total', function (int $difference) {
+it('should refuse a payment whose Razorpay order was made for a different cart total', function (int $difference) {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     $orderAmount = (int) round($cart->base_grand_total * 100) + $difference;
@@ -431,7 +431,7 @@ it('should refuse a payment whose razorpay order was made for a different cart t
     'cart shrunk since' => [1000],
 ]);
 
-it('should refuse a payment whose razorpay order was made for another cart', function () {
+it('should refuse a payment whose Razorpay order was made for another cart', function () {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpaySuccess(razorpayPaymentFor($cart), razorpayOrderFor($cart, ['cart_id' => $cart->id + 1000]))
@@ -531,7 +531,7 @@ it('should place the order when the browser returns without its session', functi
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeTrue();
 });
 
-it('should not place an order from a webhook whose razorpay order no longer matches the cart total', function () {
+it('should not place an order from a webhook whose Razorpay order no longer matches the cart total', function () {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     $orderAmount = (int) round($cart->base_grand_total * 100) + 1000;
@@ -550,7 +550,7 @@ it('should not place an order from a webhook whose razorpay order no longer matc
 // Order Amount Rounding
 // ============================================================================
 
-it('should place the order when the payment matches the amount the razorpay order was created for', function (float $price) {
+it('should place the order when the payment matches the amount the Razorpay order was created for', function (float $price) {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR'], [
         'price' => ['float_value' => $price],
     ]);

@@ -1,8 +1,14 @@
 <!-- SEO Meta Content -->
 @push('meta')
-    <meta name="description" content="@lang('shop::app.checkout.onepage.index.checkout')"/>
+    <meta
+        name="description"
+        content="@lang('shop::app.checkout.onepage.index.checkout')"
+    />
 
-    <meta name="keywords" content="@lang('shop::app.checkout.onepage.index.checkout')"/>
+    <meta
+        name="keywords"
+        content="@lang('shop::app.checkout.onepage.index.checkout')"
+    />
 @endPush
 
 <x-shop::layouts

@@ -115,6 +115,9 @@
             },
 
             methods: {
+                /**
+                 * Load the categories the carousel shows.
+                 */
                 getCategories() {
                     this.$axios.get(this.src)
                         .then(response => {
@@ -126,12 +129,18 @@
                         });
                 },
 
+                /**
+                 * Scroll the carousel back by one step.
+                 */
                 swipeLeft() {
                     const container = this.$refs.swiperContainer;
 
                     container.scrollLeft -= this.offset;
                 },
 
+                /**
+                 * Scroll the carousel forward by one step.
+                 */
                 swipeRight() {
                     const container = this.$refs.swiperContainer;
 

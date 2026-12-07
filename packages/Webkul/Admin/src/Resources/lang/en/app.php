@@ -5430,13 +5430,13 @@ return [
                     ],
 
                     'category-view-page' => [
-                        'bottom' => 'Below the products',
+                        'bottom' => 'Below the Products',
                         'collapsible-description' => 'Collapsible Description',
                         'collapsible-description-info' => 'Shows the first lines of a long description with a Read More button that expands the rest.',
                         'description-position' => 'Description Position',
                         'title' => 'Category view page configuration',
                         'title-info' => 'Where the category description is shown on the category page, and whether a long one is collapsed.',
-                        'top' => 'Above the products',
+                        'top' => 'Above the Products',
                     ],
 
                     'product-view-page' => [

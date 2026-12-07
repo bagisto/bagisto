@@ -5430,13 +5430,13 @@ return [
                     ],
 
                     'category-view-page' => [
-                        'bottom' => 'Ürünlerin altında',
+                        'bottom' => 'Ürünlerin Altında',
                         'collapsible-description' => 'Daraltılabilir Açıklama',
                         'collapsible-description-info' => 'Uzun bir açıklamanın ilk satırlarını, kalanını açan bir Devamını Oku düğmesiyle gösterir.',
                         'description-position' => 'Açıklama Konumu',
                         'title' => 'Kategori görünüm sayfası yapılandırması',
                         'title-info' => 'Kategori açıklamasının kategori sayfasında nerede gösterileceği ve uzun bir açıklamanın daraltılıp daraltılmayacağı.',
-                        'top' => 'Ürünlerin üstünde',
+                        'top' => 'Ürünlerin Üstünde',
                     ],
 
                     'product-view-page' => [

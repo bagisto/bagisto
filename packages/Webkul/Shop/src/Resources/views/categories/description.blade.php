@@ -80,6 +80,9 @@
                 },
 
                 computed: {
+                    /**
+                     * Whether the description is cut to the collapsed height, as a long one is until expanded.
+                     */
                     isCollapsed() {
                         return this.isOverflowing && ! this.isExpanded;
                     },
@@ -98,6 +101,9 @@
                 },
 
                 methods: {
+                    /**
+                     * Check whether the description is taller than the collapsed height.
+                     */
                     measure() {
                         this.isOverflowing = this.$refs.content.offsetHeight > this.collapsedHeight;
                     },
