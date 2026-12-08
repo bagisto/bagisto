@@ -142,7 +142,7 @@ class CoreServiceProvider extends ServiceProvider
      */
     protected function registerLocalesHelper(): void
     {
-        $this->app->scoped(Locales::class);
+        $this->app->scopedIf(Locales::class);
     }
 
     /**
