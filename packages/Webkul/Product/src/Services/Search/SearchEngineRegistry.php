@@ -7,13 +7,22 @@ use Webkul\Product\Enums\SearchEngineEnum;
 class SearchEngineRegistry
 {
     /**
-     * Every registered search engine, keyed by code.
+     * Every registered search engine, keyed by code, and any SearchEngineEnum case nothing registers,
+     * which is labelled in the admin's own translations and resolved through its bindings alone.
      *
      * @return array<string, array<string, mixed>>
      */
     public function all(): array
     {
-        return config('search_engines', []);
+        $engines = config('search_engines', []);
+
+        foreach (SearchEngineEnum::cases() as $case) {
+            $engines[$case->value] ??= [
+                'title' => "admin::app.configuration.index.search-engines.engines.{$case->value}",
+            ];
+        }
+
+        return $engines;
     }
 
     /**

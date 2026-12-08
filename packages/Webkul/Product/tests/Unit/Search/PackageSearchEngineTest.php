@@ -9,6 +9,7 @@ use Webkul\Product\Enums\SearchContextEnum;
 use Webkul\Product\Enums\SearchEngineEnum;
 use Webkul\Product\Enums\SearchEngineStatusEnum;
 use Webkul\Product\Services\Search\Engines\DatabaseEngine;
+use Webkul\Product\Services\Search\Engines\ElasticSearchEngine;
 use Webkul\Product\Services\Search\Indexers\NullIndexer;
 use Webkul\Product\Services\Search\SearchEngineAvailability;
 use Webkul\Product\Services\Search\SearchEngineManager;
@@ -134,6 +135,22 @@ it('should search with a package engine chosen as the store default', function (
         ->and($manager->engine())->toBe($engine);
 });
 
+it('should still offer and search with an engine that is only an enum case and its bindings', function () {
+    config(['search_engines' => ['database' => config('search_engines.database')]]);
+
+    searchWithEngine(SearchEngineEnum::ELASTIC->value);
+
+    $manager = app(SearchEngineManager::class);
+
+    expect(app(SearchEngineOptions::class)->getEngineOptions())->toContain([
+        'title' => 'admin::app.configuration.index.search-engines.engines.elastic',
+        'value' => 'elastic',
+    ])
+        ->and($manager->masterEngineCode())->toBe(SearchEngineEnum::ELASTIC->value)
+        ->and($manager->engine())->toBeInstanceOf(ElasticSearchEngine::class)
+        ->and(app(SearchEngineAvailability::class)->isConnectable(SearchEngineEnum::ELASTIC))->toBeTrue();
+});
+
 it('should fall back to the database for a stored engine no package registers anymore', function () {
     searchWithEngine('retired');
 
@@ -206,4 +223,46 @@ it('should apply a package engine recorded settings once, before it is first use
     app(SearchEngineAvailability::class)->connection('acme');
 
     expect($connection->configured)->toBe(1);
+});
+
+// ============================================================================
+// Managers Overriding The Deprecated Readers
+// ============================================================================
+
+it('should keep choosing the engine a subclass returns from getMasterEngine', function () {
+    app()->instance(SearchEngineManager::class, new class(app()) extends SearchEngineManager
+    {
+        public function getMasterEngine(): SearchEngineEnum|string
+        {
+            return SearchEngineEnum::ELASTIC;
+        }
+    });
+
+    searchWithEngine(SearchEngineEnum::DATABASE->value);
+
+    $manager = app(SearchEngineManager::class);
+
+    expect($manager->masterEngineCode())->toBe(SearchEngineEnum::ELASTIC->value)
+        ->and($manager->isExternalEngineEnabled())->toBeTrue()
+        ->and($manager->engineCode(SearchContextEnum::STOREFRONT))->toBe(SearchEngineEnum::ELASTIC->value)
+        ->and($manager->engine())->toBeInstanceOf(ElasticSearchEngine::class);
+});
+
+it('should keep searching each context with the engine a subclass returns from resolveDriver', function () {
+    registerAcmeSearchEngine();
+
+    app()->instance(SearchEngineManager::class, new class(app()) extends SearchEngineManager
+    {
+        public function resolveDriver(SearchContextEnum $context = SearchContextEnum::STOREFRONT): SearchEngineEnum|string
+        {
+            return $context === SearchContextEnum::ADMIN ? SearchEngineEnum::DATABASE : 'acme';
+        }
+    });
+
+    searchWithEngine('acme');
+
+    $manager = app(SearchEngineManager::class);
+
+    expect($manager->engineCode(SearchContextEnum::ADMIN))->toBe(SearchEngineEnum::DATABASE->value)
+        ->and($manager->engineCode(SearchContextEnum::STOREFRONT))->toBe('acme');
 });

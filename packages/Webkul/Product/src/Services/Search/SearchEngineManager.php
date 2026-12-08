@@ -73,33 +73,21 @@ class SearchEngineManager
     }
 
     /**
-     * The code of the engine a context searches with.
+     * The code of the engine a context searches with, read through resolveDriver() so a subclass
+     * overriding it still decides.
      */
     public function engineCode(SearchContextEnum $context = SearchContextEnum::STOREFRONT): string
     {
-        $master = $this->masterEngineCode();
-
-        if ($master === SearchEngineEnum::DATABASE->value) {
-            return $master;
-        }
-
-        $modeKey = $context === SearchContextEnum::ADMIN
-            ? self::ADMIN_MODE_KEY
-            : self::STOREFRONT_MODE_KEY;
-
-        return $this->toCode(core()->getConfigData($modeKey), $master);
+        return SearchEngineRegistry::code($this->resolveDriver($context));
     }
 
     /**
-     * The code of the engine the store searches and indexes with by default.
+     * The code of the engine the store searches and indexes with by default, read through
+     * getMasterEngine() so a subclass overriding it still decides.
      */
     public function masterEngineCode(): string
     {
-        if (! core()->getConfigData(self::ENABLED_KEY)) {
-            return SearchEngineEnum::DATABASE->value;
-        }
-
-        return $this->toCode(core()->getConfigData(self::ENGINE_KEY));
+        return SearchEngineRegistry::code($this->getMasterEngine());
     }
 
     /**
@@ -109,7 +97,17 @@ class SearchEngineManager
      */
     public function resolveDriver(SearchContextEnum $context = SearchContextEnum::STOREFRONT): SearchEngineEnum|string
     {
-        $code = $this->engineCode($context);
+        $master = SearchEngineRegistry::code($this->getMasterEngine());
+
+        if ($master === SearchEngineEnum::DATABASE->value) {
+            return SearchEngineEnum::DATABASE;
+        }
+
+        $modeKey = $context === SearchContextEnum::ADMIN
+            ? self::ADMIN_MODE_KEY
+            : self::STOREFRONT_MODE_KEY;
+
+        $code = $this->toCode(core()->getConfigData($modeKey), $master);
 
         return SearchEngineEnum::tryFrom($code) ?? $code;
     }
@@ -121,7 +119,11 @@ class SearchEngineManager
      */
     public function getMasterEngine(): SearchEngineEnum|string
     {
-        $code = $this->masterEngineCode();
+        if (! core()->getConfigData(self::ENABLED_KEY)) {
+            return SearchEngineEnum::DATABASE;
+        }
+
+        $code = $this->toCode(core()->getConfigData(self::ENGINE_KEY));
 
         return SearchEngineEnum::tryFrom($code) ?? $code;
     }
