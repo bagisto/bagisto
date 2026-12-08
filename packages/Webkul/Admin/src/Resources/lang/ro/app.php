@@ -5653,9 +5653,9 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'Allow Email Verification',
-                        'title' => 'Email Verification',
-                        'title-info' => 'Cere unui client nou să își confirme adresa de e-mail înainte de a se putea autentifica.',
+                        'email-verification' => 'Activează verificarea',
+                        'title' => 'Verificare e-mail',
+                        'title-info' => 'Cere clienților noi să își confirme adresa de e-mail înainte de a se putea autentifica.',
                     ],
 
                     'social-login' => [
@@ -5663,7 +5663,7 @@ return [
                         'info' => 'Permite clienților să se autentifice cu un cont extern. Fiecare furnizor are nevoie de propriul ID și secret de client.',
 
                         'google' => [
-                            'enable-google' => 'Enable Google',
+                            'enable-google' => 'Activează Google',
 
                             'client-id' => [
                                 'title' => 'Client ID',
@@ -5682,7 +5682,7 @@ return [
                         ],
 
                         'facebook' => [
-                            'enable-facebook' => 'Enable Facebook',
+                            'enable-facebook' => 'Activează Facebook',
 
                             'client-id' => [
                                 'title' => 'Client ID',
@@ -5701,7 +5701,7 @@ return [
                         ],
 
                         'github' => [
-                            'enable-github' => 'Enable GitHub',
+                            'enable-github' => 'Activează GitHub',
 
                             'client-id' => [
                                 'title' => 'Client ID',
@@ -5720,7 +5720,7 @@ return [
                         ],
 
                         'linkedin' => [
-                            'enable-linkedin' => 'Enable LinkedIn',
+                            'enable-linkedin' => 'Activează LinkedIn',
 
                             'client-id' => [
                                 'title' => 'Client ID',
