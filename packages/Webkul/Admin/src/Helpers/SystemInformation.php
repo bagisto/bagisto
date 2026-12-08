@@ -5,6 +5,7 @@ namespace Webkul\Admin\Helpers;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Enums\SupportedFilesystemEnum;
 use Webkul\Core\Mail\Transport\DynamicMailTransport;
 use Webkul\Product\Enums\SearchEngineStatusEnum;
@@ -285,7 +286,7 @@ class SystemInformation
             return $entries;
         }
 
-        $inEffect = config('filesystems.default') === $chosen->value;
+        $inEffect = Storage::getDefaultDriver() === $chosen->value;
 
         $this->health['storage.status'] = $inEffect ? 'good' : 'bad';
 

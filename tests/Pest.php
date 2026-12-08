@@ -79,7 +79,7 @@ uses(ThemeTestCase::class)->in('../packages/Webkul/Theme/tests');
 */
 
 uses()->beforeEach(function () {
-    foreach ([config('filesystems.default'), 'private'] as $disk) {
+    foreach ([Storage::getDefaultDriver(), 'private'] as $disk) {
         Storage::fake($disk, config("filesystems.disks.{$disk}", []));
     }
 })->in('../packages/Webkul');

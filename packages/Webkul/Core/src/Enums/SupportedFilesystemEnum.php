@@ -2,6 +2,7 @@
 
 namespace Webkul\Core\Enums;
 
+use Illuminate\Support\Facades\Storage;
 use League\Flysystem\AwsS3V3\AwsS3V3Adapter;
 
 enum SupportedFilesystemEnum: string
@@ -52,7 +53,7 @@ enum SupportedFilesystemEnum: string
      */
     public static function currentDriver(): self
     {
-        return self::fromConfig(config('filesystems.default'));
+        return self::fromConfig(Storage::getDefaultDriver());
     }
 
     /**
