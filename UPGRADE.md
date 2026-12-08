@@ -191,6 +191,8 @@ A 2.5 patch release keeps the routes, methods, columns, signatures, translations
 
 **Razorpay.** `RazorpayController::paymentCoversCart()` and `handlePaymentSuccess()` are removed. Call `paymentSettlesCart($paymentId, $razorpayOrderId, $cart)`, which takes the ids rather than the request, and `placeOrder($razorpayOrderId, $razorpayPaymentId, $signature)`, which finds the cart from the Razorpay order and returns the order, or null, rather than a redirect.
 
+**Search engines.** `SearchEngineManager::resolveDriver()` and `getMasterEngine()` are removed, with the protected `toEngine()`. Call `engineCode()` and `masterEngineCode()`, which return the engine's code as a string, and override those to change which engine is used. `SearchEngineAvailability`, `SearchEngineConfigurator::configureOnce()`, `SearchEngineOptions::option()` and `SearchEngineRegistry` take that code as a `string` rather than a `SearchEngineEnum` case, so pass `SearchEngineEnum::ELASTIC->value`, and a subclass overriding one of them declares a `string` parameter. `SearchEngineRegistry::code()` is removed. An engine is offered and chosen only when an entry under the `search_engines` config key registers it: a case added to `SearchEngineEnum` with its bindings alone is no longer listed, and a store set to it searches the database. `SearchEngineController::TESTABLE` and `submitted()` are removed too, as each engine lists the settings its connection test may try as its `testable_settings`.
+
 **Signatures.** These have their return types back, so a subclass overriding one without the same type fails to load:
 
 | Method | Returns |

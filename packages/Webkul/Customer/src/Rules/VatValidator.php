@@ -30,7 +30,7 @@ class VatValidator
         'EL' => '\d{9}',
         'ES' => '[A-Z]\d{7}[A-Z]|\d{8}[A-Z]|[A-Z]\d{8}',
         'FI' => '\d{8}',
-        'FR' => '([A-Z]{2}|\d{2})\d{9}',
+        'FR' => '[0-9A-HJ-NP-Z]{2}\d{9}',
         'GB' => '\d{9}|\d{12}|(GD|HA)\d{3}',
         'HR' => '\d{11}',
         'HU' => '\d{8}',
@@ -50,7 +50,7 @@ class VatValidator
         'MX' => '[A-Z&Ñ]{3,4}\d{6}[A-Z\d]{3}',
         'MY' => '\d{12}',
         'NL' => '\d{9}B\d{2}',
-        'NO' => '\d{9}',
+        'NO' => '\d{9}(MVA)?',
         'NZ' => '\d{8,9}',
         'PH' => '\d{12}',
         'PL' => '\d{10}',
@@ -72,9 +72,8 @@ class VatValidator
     ];
 
     /**
-     * Validate a VAT number format.
-     *
-     * @param  ?string  $formCountry  country code from the input form - used as backup if the VAT number does not contain a country code
+     * Validate a VAT number format, also against the form country's pattern when its first two
+     * characters are no country code or do not fit theirs, as with a Mexican RFC starting with SA.
      */
     public function validate(string $vatNumber, ?string $formCountry = null): bool
     {
@@ -91,21 +90,34 @@ class VatValidator
                 return true;
             }
 
-            $country = $formCountry;
-            $number = $vatNumber;
+            return $this->matchesCountry($vatNumber, $formCountry);
         }
 
-        return preg_match('/^'.self::$pattern_expression[$country].'$/', $number) > 0;
+        if ($this->matchesCountry($number, $country)) {
+            return true;
+        }
+
+        return $formCountry
+            && isset(self::$pattern_expression[$formCountry])
+            && $this->matchesCountry($vatNumber, $formCountry);
     }
 
     /**
-     * Vat number cleaner.
+     * Check that the whole number matches the given country's pattern, every alternative included.
+     */
+    private function matchesCountry(string $number, string $country): bool
+    {
+        return preg_match('/^(?:'.self::$pattern_expression[$country].')$/u', $number) > 0;
+    }
+
+    /**
+     * Vat number cleaner, keeping the ampersand and Ñ that a Mexican RFC may contain.
      */
     private function vatCleaner(string $vatNumber): string
     {
-        $vatNumberClean = preg_replace('/[^A-Z0-9]/i', '', $vatNumber);
+        $vatNumberClean = preg_replace('/[^A-Za-z0-9&Ññ]/u', '', mb_scrub($vatNumber));
 
-        return strtoupper($vatNumberClean);
+        return mb_strtoupper($vatNumberClean);
     }
 
     /**

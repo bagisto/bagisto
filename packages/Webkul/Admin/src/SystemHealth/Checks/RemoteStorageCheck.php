@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\SystemHealth\Checks;
 
+use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Enums\SupportedFilesystemEnum;
 
 class RemoteStorageCheck extends AbstractCheck
@@ -20,7 +21,7 @@ class RemoteStorageCheck extends AbstractCheck
     public function failing(): bool
     {
         return $this->applies()
-            && config('filesystems.default') !== $this->chosen()->value;
+            && Storage::getDefaultDriver() !== $this->chosen()->value;
     }
 
     /**

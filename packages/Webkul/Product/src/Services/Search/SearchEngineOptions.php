@@ -3,7 +3,6 @@
 namespace Webkul\Product\Services\Search;
 
 use Webkul\Product\Enums\ElasticAuthEnum;
-use Webkul\Product\Enums\SearchEngineEnum;
 
 class SearchEngineOptions
 {
@@ -13,13 +12,13 @@ class SearchEngineOptions
     const INHERIT = '';
 
     /**
-     * The engines a store may choose as its default.
+     * The engines a store may choose as its default, its packages' engines included.
      */
     public function getEngineOptions(): array
     {
         return array_map(
-            fn (SearchEngineEnum $engine) => $this->option($engine),
-            SearchEngineEnum::cases(),
+            fn (string $code) => $this->option($code),
+            app(SearchEngineRegistry::class)->codes(),
         );
     }
 
@@ -46,13 +45,13 @@ class SearchEngineOptions
     }
 
     /**
-     * Build one option.
+     * Build one option, titled with the translation key the engine's registry entry names.
      */
-    protected function option(SearchEngineEnum $engine): array
+    protected function option(string $engine): array
     {
         return [
-            'title' => "admin::app.configuration.index.search-engines.engines.{$engine->value}",
-            'value' => $engine->value,
+            'title' => app(SearchEngineRegistry::class)->title($engine),
+            'value' => $engine,
         ];
     }
 }

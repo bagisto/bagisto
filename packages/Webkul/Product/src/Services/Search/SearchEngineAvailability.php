@@ -5,7 +5,6 @@ namespace Webkul\Product\Services\Search;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
 use Webkul\Product\Contracts\SearchEngineConnection;
-use Webkul\Product\Enums\SearchEngineEnum;
 use Webkul\Product\Enums\SearchEngineStatusEnum;
 
 class SearchEngineAvailability
@@ -38,31 +37,31 @@ class SearchEngineAvailability
     ) {}
 
     /**
-     * Whether the engine answers to a connection at all.
-     *
+     * Whether the engine answers to a connection at all, bound for it or named by its registry entry.
      * An engine that needs nothing to reach, such as the database, has none.
      */
-    public function isConnectable(SearchEngineEnum $engine): bool
+    public function isConnectable(string $engine): bool
     {
-        return $this->app->bound($this->binding($engine));
+        return $this->app->bound($this->binding($engine))
+            || $this->registry()->service($engine, 'connection') !== null;
     }
 
     /**
      * Read the engine's last recorded verdict without touching the network.
      */
-    public function cached(SearchEngineEnum $engine): ?array
+    public function cached(string $engine): ?array
     {
-        if (array_key_exists($engine->value, $this->memoized)) {
-            return $this->memoized[$engine->value];
+        if (array_key_exists($engine, $this->memoized)) {
+            return $this->memoized[$engine];
         }
 
-        return $this->memoized[$engine->value] = Cache::get($this->cacheKey($engine));
+        return $this->memoized[$engine] = Cache::get($this->cacheKey($engine));
     }
 
     /**
      * Whether the engine's last recorded verdict says it is usable.
      */
-    public function isAvailable(SearchEngineEnum $engine): bool
+    public function isAvailable(string $engine): bool
     {
         $status = $this->cached($engine)['status'] ?? null;
 
@@ -73,7 +72,7 @@ class SearchEngineAvailability
      * Ask the engine where it stands. The verdict is recorded only when it describes
      * the saved settings.
      */
-    public function probe(SearchEngineEnum $engine, array $overrides = []): array
+    public function probe(string $engine, array $overrides = []): array
     {
         if (! $this->isConnectable($engine)) {
             return $this->record($engine, ['status' => SearchEngineStatusEnum::AVAILABLE->value]);
@@ -89,36 +88,49 @@ class SearchEngineAvailability
     }
 
     /**
-     * Resolve the engine's connection.
+     * Resolve the engine's connection once its recorded settings are applied, from its binding when
+     * it has one, or else from what its registry entry names.
      */
-    public function connection(SearchEngineEnum $engine): SearchEngineConnection
+    public function connection(string $engine): SearchEngineConnection
     {
-        return $this->app->make($this->binding($engine));
+        $this->app->make(SearchEngineConfigurator::class)->configureOnce($engine);
+
+        return $this->app->bound($this->binding($engine))
+            ? $this->app->make($this->binding($engine))
+            : $this->app->make($this->registry()->service($engine, 'connection'));
     }
 
     /**
      * The cache key an engine's verdict is held under.
      */
-    public function cacheKey(SearchEngineEnum $engine): string
+    public function cacheKey(string $engine): string
     {
-        return sprintf(self::CACHE_KEY, $engine->value);
+        return sprintf(self::CACHE_KEY, $engine);
     }
 
     /**
      * Record a verdict for later reads.
      */
-    protected function record(SearchEngineEnum $engine, array $verdict): array
+    protected function record(string $engine, array $verdict): array
     {
         Cache::put($this->cacheKey($engine), $verdict, self::CACHE_TTL);
 
-        return $this->memoized[$engine->value] = $verdict;
+        return $this->memoized[$engine] = $verdict;
     }
 
     /**
      * The container alias an engine's connection is bound at.
      */
-    protected function binding(SearchEngineEnum $engine): string
+    protected function binding(string $engine): string
     {
-        return sprintf(self::CONNECTION_BINDING, $engine->value);
+        return sprintf(self::CONNECTION_BINDING, $engine);
+    }
+
+    /**
+     * The search engines the store and its packages register.
+     */
+    protected function registry(): SearchEngineRegistry
+    {
+        return $this->app->make(SearchEngineRegistry::class);
     }
 }

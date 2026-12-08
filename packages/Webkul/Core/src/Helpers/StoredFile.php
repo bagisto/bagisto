@@ -30,7 +30,7 @@ class StoredFile
      */
     public function move(string $path, string $target, string $targetDisk): bool
     {
-        foreach (['private', config('filesystems.default')] as $name) {
+        foreach (['private', Storage::getDefaultDriver()] as $name) {
             $disk = Storage::disk($name);
 
             if (! $disk->exists($path)) {
@@ -54,7 +54,7 @@ class StoredFile
      */
     public function delete(string $path): bool
     {
-        foreach (['private', config('filesystems.default')] as $name) {
+        foreach (['private', Storage::getDefaultDriver()] as $name) {
             $disk = Storage::disk($name);
 
             if ($disk->exists($path)) {
@@ -70,7 +70,7 @@ class StoredFile
      */
     public function disk(string $path): Filesystem
     {
-        foreach (['private', config('filesystems.default')] as $name) {
+        foreach (['private', Storage::getDefaultDriver()] as $name) {
             $disk = Storage::disk($name);
 
             if ($disk->exists($path)) {

@@ -5,11 +5,13 @@ namespace Webkul\Admin\Helpers;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Enums\SupportedFilesystemEnum;
 use Webkul\Core\Mail\Transport\DynamicMailTransport;
 use Webkul\Product\Enums\SearchEngineStatusEnum;
 use Webkul\Product\Services\Search\SearchEngineAvailability;
 use Webkul\Product\Services\Search\SearchEngineManager;
+use Webkul\Product\Services\Search\SearchEngineRegistry;
 
 class SystemInformation
 {
@@ -212,9 +214,9 @@ class SystemInformation
      */
     protected function search(): array
     {
-        $engine = $this->searchEngines->getMasterEngine();
+        $engine = $this->searchEngines->masterEngineCode();
 
-        $name = trans("admin::app.configuration.index.search-engines.engines.{$engine->value}");
+        $name = trans(app(SearchEngineRegistry::class)->title($engine));
 
         if (! $this->searchAvailability->isConnectable($engine)) {
             return ['engine' => $name];
@@ -285,7 +287,7 @@ class SystemInformation
             return $entries;
         }
 
-        $inEffect = config('filesystems.default') === $chosen->value;
+        $inEffect = Storage::getDefaultDriver() === $chosen->value;
 
         $this->health['storage.status'] = $inEffect ? 'good' : 'bad';
 

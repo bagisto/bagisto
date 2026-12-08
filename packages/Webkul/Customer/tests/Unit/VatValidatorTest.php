@@ -26,3 +26,119 @@ it('should reject a malformed Indian GSTIN', function (string $gstin) {
     'missing Z at position 14' => '29AAGCB7383J1A4',
     'entity code 0' => '29AAGCB7383J0Z4',
 ]);
+
+// ============================================================================
+// Numbers Starting With Another Country's Code
+// ============================================================================
+
+it('should accept a Mexican RFC whose first letters match another country code', function (string $rfc) {
+    expect((new VatValidator)->validate($rfc, 'MX'))->toBeTrue();
+})->with([
+    'starts with SA' => 'SAHM800101AB1',
+    'starts with ME' => 'MEJA800101XY2',
+    'starts with DE, company' => 'DEM8001015H3',
+]);
+
+it('should still reject a malformed number when the prefix and the form country both fail', function (string $number, string $country) {
+    expect((new VatValidator)->validate($number, $country))->toBeFalse();
+})->with([
+    'short Mexican RFC' => ['SAHM800101', 'MX'],
+    'short German number' => ['DE12345678', 'DE'],
+    'short Saudi number, Mexican form' => ['SA12345', 'MX'],
+]);
+
+// ============================================================================
+// Patterns With Alternatives
+// ============================================================================
+
+it('should accept a number that matches any alternative of its country pattern', function (string $number) {
+    expect((new VatValidator)->validate($number))->toBeTrue();
+})->with([
+    'Russian, 10 digits' => 'RU1234567890',
+    'Russian, 12 digits' => 'RU123456789012',
+    'British, 9 digits' => 'GB123456789',
+    'British, government department' => 'GBGD123',
+]);
+
+it('should reject a number that only matches the start or the end of a pattern with alternatives', function (string $number, ?string $country) {
+    expect((new VatValidator)->validate($number, $country))->toBeFalse();
+})->with([
+    'Russian number with trailing letters' => ['RU1234567890XYZ', null],
+    'German prefix, Russian form' => ['DE12345678901234', 'RU'],
+    'French prefix, British form' => ['FRXX999999999999', 'GB'],
+    'Spanish prefix, Vietnamese form' => ['ES999999999999999', 'VN'],
+]);
+
+// ============================================================================
+// French VAT Numbers
+// ============================================================================
+
+it('should accept a French VAT number whatever the mix of letters and digits in its key', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'FR'))->toBeTrue();
+})->with([
+    'numeric key' => 'FR40303265045',
+    'letter then digit' => 'FRK7399859412',
+    'digit then letter' => 'FR4Z123456824',
+    'two letters' => 'FRXX999999999',
+    'without country prefix' => 'K7399859412',
+]);
+
+it('should reject a malformed French VAT number', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'FR'))->toBeFalse();
+})->with([
+    'too short' => 'FRK739985941',
+    'letter in the SIREN' => 'FRK739985941A',
+    'I in the key' => 'FRI1399859412',
+    'O in the key' => 'FRO7399859412',
+]);
+
+// ============================================================================
+// Mexican RFC With & Or Ñ
+// ============================================================================
+
+it('should accept a Mexican RFC that contains an ampersand or an Ñ', function (string $rfc) {
+    expect((new VatValidator)->validate($rfc, 'MX'))->toBeTrue();
+})->with([
+    'ampersand, company' => 'A&B850101AB1',
+    'Ñ, company' => 'PEÑ850101AB1',
+    'Ñ, person' => 'MUÑO800101AB1',
+    'leading Ñ' => 'ÑAA850101AB1',
+    'lowercase ñ' => 'muño800101ab1',
+    'country prefix and separators' => 'MX A&B-850101-AB1',
+    'stray invalid byte' => "A&B\xFF850101AB1",
+]);
+
+it('should reject a malformed Mexican RFC that contains an ampersand or an Ñ', function (string $rfc) {
+    expect((new VatValidator)->validate($rfc, 'MX'))->toBeFalse();
+})->with([
+    'short' => 'A&B850101',
+    'Ñ in the homoclave' => 'ABC850101AÑ1',
+    'letter in the date' => 'A&B85O101AB1',
+]);
+
+it('should reject another country number that contains an ampersand or an Ñ', function (string $number, string $country) {
+    expect((new VatValidator)->validate($number, $country))->toBeFalse();
+})->with([
+    'German number with an ampersand' => ['DE123&456789', 'DE'],
+    'German number with an Ñ' => ['DEÑ123456789', 'DE'],
+]);
+
+// ============================================================================
+// Norwegian VAT Numbers
+// ============================================================================
+
+it('should accept a Norwegian VAT number with or without the MVA suffix', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'NO'))->toBeTrue();
+})->with([
+    'official format' => 'NO 995 525 828 MVA',
+    'suffix without country prefix' => '995525828MVA',
+    'digits only' => '995525828',
+    'country prefix, no suffix' => 'NO995525828',
+]);
+
+it('should reject a malformed Norwegian VAT number', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'NO'))->toBeFalse();
+})->with([
+    'too short' => 'NO99552582MVA',
+    'unknown suffix' => 'NO995525828ABC',
+]);

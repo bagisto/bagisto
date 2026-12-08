@@ -19,7 +19,7 @@ class StorageSynchronizer
     {
         $source ??= SupportedFilesystemEnum::default()->value;
 
-        $target ??= config('filesystems.default');
+        $target ??= Storage::getDefaultDriver();
 
         $progress ??= fn () => null;
 

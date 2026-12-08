@@ -8,6 +8,8 @@ use Webkul\Core\Facades\ElasticSearch;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Marketing\Repositories\SearchSynonymRepository;
 use Webkul\Product\Contracts\SearchEngine;
+use Webkul\Product\Enums\SearchEngineEnum;
+use Webkul\Product\Services\Search\SearchEngineConfigurator;
 
 class ElasticSearchEngine implements SearchEngine
 {
@@ -152,10 +154,13 @@ class ElasticSearchEngine implements SearchEngine
     }
 
     /**
-     * Format the elastic search index name, which Elasticsearch requires to be lowercase.
+     * Format the elastic search index name, which Elasticsearch requires to be lowercase, once the
+     * recorded settings are applied, as a caller naming an index may not have resolved any of its services.
      */
     public static function formatIndexName(string $channelCode, string $localeCode): string
     {
+        app(SearchEngineConfigurator::class)->configureOnce(SearchEngineEnum::ELASTIC->value);
+
         $prefix = config('elasticsearch.index_prefix');
 
         return $prefix.'products_'.strtolower($channelCode).'_'.strtolower($localeCode).'_index';
