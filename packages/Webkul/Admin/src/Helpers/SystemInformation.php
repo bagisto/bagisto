@@ -11,6 +11,7 @@ use Webkul\Core\Mail\Transport\DynamicMailTransport;
 use Webkul\Product\Enums\SearchEngineStatusEnum;
 use Webkul\Product\Services\Search\SearchEngineAvailability;
 use Webkul\Product\Services\Search\SearchEngineManager;
+use Webkul\Product\Services\Search\SearchEngineRegistry;
 
 class SystemInformation
 {
@@ -213,9 +214,9 @@ class SystemInformation
      */
     protected function search(): array
     {
-        $engine = $this->searchEngines->getMasterEngine();
+        $engine = $this->searchEngines->masterEngineCode();
 
-        $name = trans("admin::app.configuration.index.search-engines.engines.{$engine->value}");
+        $name = trans(app(SearchEngineRegistry::class)->title($engine));
 
         if (! $this->searchAvailability->isConnectable($engine)) {
             return ['engine' => $name];

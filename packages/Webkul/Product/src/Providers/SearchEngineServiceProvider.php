@@ -11,6 +11,7 @@ use Webkul\Product\Services\Search\Engines\ElasticSearchEngine;
 use Webkul\Product\Services\Search\Indexers\ElasticSearchIndexer;
 use Webkul\Product\Services\Search\SearchEngineConfigurator;
 use Webkul\Product\Services\Search\SearchEngineManager;
+use Webkul\Product\Services\Search\SearchEngineRegistry;
 
 class SearchEngineServiceProvider extends ServiceProvider
 {
@@ -19,16 +20,20 @@ class SearchEngineServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/Config/search-engines.php', 'search_engines');
+
         $this->registerBindings();
 
         $this->configureElasticsearchOnFirstUse();
     }
 
     /**
-     * Register the search engine manager and configurator, and each engine's services.
+     * Register the search engine registry, manager and configurator, and the built-in engines' services.
      */
     protected function registerBindings(): void
     {
+        $this->app->singletonIf(SearchEngineRegistry::class);
+
         $this->app->scopedIf(SearchEngineConfigurator::class);
 
         $this->app->singleton(SearchEngineManager::class);

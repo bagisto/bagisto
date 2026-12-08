@@ -26,6 +26,7 @@
 - [Storefront Paths That Are No Slug Answer 404](#storefront-paths-that-are-no-slug-answer-404)
 - [Overridden Checkout And Category Views Miss The New Options](#overridden-checkout-and-category-views-miss-the-new-options)
 - [A Deleted Product's Media Is Removed Once The Deletion Commits](#a-deleted-products-media-is-removed-once-the-deletion-commits)
+- [A Package Can Add Its Own Search Engine](#a-package-can-add-its-own-search-engine)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -98,6 +99,41 @@ A theme or package that overrides one of these views keeps working, but does not
 **Impact Probability: Low**
 
 `Webkul\Product\Observers\ProductObserver` removes a deleted product's `products/{id}` directory, and now waits for the surrounding database transaction to commit, so a deletion that is rolled back keeps the product's files. Outside a transaction it still runs at once. Code that deletes a product inside a transaction and checks the disk before committing, a test among them, finds the files still there.
+
+---
+
+### A Package Can Add Its Own Search Engine
+
+**Impact Probability: Low**
+
+Search engines were listed by `Webkul\Product\Enums\SearchEngineEnum`, so a package could not add one, such as Algolia, without replacing that enum. They are now registered under the `search_engines` config key, which the Product package fills with `database` and `elastic`, and everything that lists, chooses, connects to or configures an engine reads it: the engine options at Configuration → Search Engines, the search engine manager, the connection test, System Health and System Information.
+
+A package registers its engine from its service provider:
+
+```php
+$this->mergeConfigFrom(dirname(__DIR__).'/Config/search-engines.php', 'search_engines');
+```
+
+```php
+return [
+    'algolia' => [
+        'title' => 'algolia::app.title',
+        'engine' => \Acme\Algolia\Engine::class,
+        'indexer' => \Acme\Algolia\Indexer::class,
+        'connection' => \Acme\Algolia\Connection::class,
+        'testable_settings' => ['application_id', 'api_key', 'index_prefix'],
+    ],
+];
+```
+
+Only `engine` is required, a class implementing `Webkul\Product\Contracts\SearchEngine`. The `indexer` implements `SearchIndexer`, and without one no products are indexed for the engine. The `connection` implements `SearchEngineConnection`: `configure()` applies the engine's recorded settings, once in each request or queued job before the engine, indexer or connection is first used, and `probe()` answers the connection test, which may try the fields in `testable_settings` before they are saved. The engine's settings are an ordinary configuration section, `search_engines.algolia.settings`, merged into `core` like any other, and a `blade` field whose path is `admin::configuration.custom-views.search-engine-connection` adds the connection test panel to it.
+
+What this changes for custom code:
+
+- **`SearchEngineManager::engineCode()` and `masterEngineCode()` answer with an engine's code,** replacing `resolveDriver()` and `getMasterEngine()`, which are deprecated. Those still return the `SearchEngineEnum` case for the database and Elasticsearch, and the code of a package's engine as a string.
+- **The methods of `SearchEngineAvailability` and `SearchEngineOptions::option()` take `SearchEngineEnum|string`.** A subclass that overrides one of them with a `SearchEngineEnum` parameter has to widen it to match.
+- **`SearchEngineController::TESTABLE` is deprecated,** as Elasticsearch now lists those settings as its `testable_settings`.
+- **The admin product grid runs its Elasticsearch query only when the admin searches with Elasticsearch,** and lists products from the database for any other engine.
 
 ---
 

@@ -19,39 +19,41 @@ class SearchEngineConfigurator
     ) {}
 
     /**
-     * Point every connectable engine at the settings the admin recorded.
+     * Point every registered engine that has a connection at the settings the admin recorded.
      */
     public function configure(): void
     {
-        foreach (SearchEngineEnum::cases() as $engine) {
-            $this->configureEngine($engine);
+        foreach (app(SearchEngineRegistry::class)->codes() as $code) {
+            $this->configureEngine($code);
         }
     }
 
     /**
      * Point the engine at its recorded settings unless this instance already has.
      */
-    public function configureOnce(SearchEngineEnum $engine): void
+    public function configureOnce(SearchEngineEnum|string $engine): void
     {
-        if (isset($this->configured[$engine->value])) {
+        $code = SearchEngineRegistry::code($engine);
+
+        if (isset($this->configured[$code])) {
             return;
         }
 
-        $this->configureEngine($engine);
+        $this->configureEngine($code);
     }
 
     /**
      * Point one engine at its recorded settings, marking it first, because resolving its
      * connection asks for it to be configured again.
      */
-    protected function configureEngine(SearchEngineEnum $engine): void
+    protected function configureEngine(string $code): void
     {
-        $this->configured[$engine->value] = true;
+        $this->configured[$code] = true;
 
-        if (! $this->availability->isConnectable($engine)) {
+        if (! $this->availability->isConnectable($code)) {
             return;
         }
 
-        $this->availability->connection($engine)->configure();
+        $this->availability->connection($code)->configure();
     }
 }
