@@ -22,6 +22,10 @@
 ### Low Impact Changes
 
 - [Storage And Search Settings Are Applied On First Use](#storage-and-search-settings-are-applied-on-first-use)
+- [Tax IDs Are Checked More Strictly](#tax-ids-are-checked-more-strictly)
+- [Storefront Paths That Are No Slug Answer 404](#storefront-paths-that-are-no-slug-answer-404)
+- [Overridden Checkout And Category Views Miss The New Options](#overridden-checkout-and-category-views-miss-the-new-options)
+- [A Deleted Product's Media Is Removed Once The Deletion Commits](#a-deleted-products-media-is-removed-once-the-deletion-commits)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -42,6 +46,58 @@ What this changes for custom code:
 - **In console code, take the default disk from `Storage`, not from config.** In a command, a scheduled callback or a queued job, `config('filesystems.default')` and `config('filesystems.disks.s3.*')` hold the `.env` values until something has used `Storage`, so with S3 or R2 chosen in the admin, code that picks a disk from config can write to the local disk instead. `Storage::getDefaultDriver()` and `Storage::disk()` called without a name apply the chosen disk first. Web requests are unchanged.
 - **Reach Elasticsearch through Bagisto's services, not through config.** `config('elasticsearch.*')`, the index prefix included, holds the `.env` values until one of the services above has been resolved, in web requests too. Resolve one first, or call `app(\Webkul\Product\Services\Search\SearchEngineConfigurator::class)->configure()`, which still applies the recorded settings every time it is called.
 - **The search engine bindings are registered by `Webkul\Product\Providers\SearchEngineServiceProvider`**, which `ProductServiceProvider` registers in place of binding them itself. They keep their names and are still in place before any provider boots, so an extension that replaces one from its own service provider is unaffected. `SearchEngineConfigurator` is now bound, scoped to the request or queued job, unless something has bound it already.
+
+---
+
+### Tax IDs Are Checked More Strictly
+
+**Impact Probability: Low**
+
+The Tax ID field, labelled Vat ID before, is checked at checkout, in the customer's address book and on the admin's customer addresses. Three changes make the check stricter:
+
+- **An Indian GSTIN needs `Z` as its 14th character and anything but `0` as its 13th,** as every issued GSTIN has. A letter in the 13th place and a digit in the 15th, both refused before, are now accepted.
+- **A French number's two-character key can mix a letter and a digit, but no longer uses `I` or `O`,** which are never issued.
+- **The whole number has to match its country's pattern.** A pattern with alternatives, as China's, Spain's, the United Kingdom's, Indonesia's, Ireland's, Japan's, Russia's, Ukraine's, Vietnam's and Northern Ireland's have, matched when only the start or the end of the number fitted, so `RU1234567890XYZ` passed.
+
+The check also accepts more in one case: a number whose first two letters are another country's code, such as the Mexican RFC `SAHM800101AB1`, is now checked against the address's country as well.
+
+A saved address is checked again whenever it is edited or chosen at checkout, where the error shows under the saved addresses, so a customer whose Tax ID was stored under the old rules has to correct it before that address can be used to place an order.
+
+---
+
+### Storefront Paths That Are No Slug Answer 404
+
+**Impact Probability: Low**
+
+A storefront path that is not a category or product slug, such as `/promo.html` or `/wp-login.php`, showed the home page and now answers 404, as does a path under `/api/` or `/booking-slots/` that no route matches. The root, `/`, still shows the home page.
+
+These routes take only a numeric id, so a non-numeric one answers 404 where it raised a 500:
+
+- `/api/categories/attributes/{attribute_id}/options`
+- `/api/product/{id}/reviews`, `/api/product/{id}/review` and `/api/product/{id}/reviews/{review_id}/translate`
+- `/booking-slots/{id}`
+
+A link or campaign URL pointing at such a path, which used to land on the home page, has to point at the page itself, or be redirected by the web server. A URL rewrite does not help, as these paths are answered before rewrites are looked up.
+
+---
+
+### Overridden Checkout And Category Views Miss The New Options
+
+**Impact Probability: Low**
+
+A theme or package that overrides one of these views keeps working, but does not show what this release adds to it:
+
+- **`shop::checkout.onepage.index`** misses the order note field, switched on at Configuration → Sales → Checkout → Shopping Cart → Order Note and off by default. To offer it, compare the override with the shipped view: the `shop::checkout.onepage.order-note` include, the `orderNote`, `savedOrderNote` and `orderNoteRequest` data, the lines in `getCart()` that load the saved note, the `saveOrderNote()` and `settleOrderNote()` methods, the `provide()` block and the `placeOrder()` that waits for `settleOrderNote()`. The PayPal Smart Button keeps working without them.
+- **`shop::categories.view`** misses the description position and collapsible description set at Configuration → Catalog → Products → Category View Page. The shipped view renders the description through the new `shop::categories.description`, included above or below the products.
+- **`admin::sales.orders.view`, `admin::emails.orders.created` and `shop::customers.account.orders.view`** miss the order note, which they show only when the customer left one.
+
+---
+
+### A Deleted Product's Media Is Removed Once The Deletion Commits
+
+**Impact Probability: Low**
+
+`Webkul\Product\Observers\ProductObserver` removes a deleted product's `products/{id}` directory, and now waits for the surrounding database transaction to commit, so a deletion that is rolled back keeps the product's files. Outside a transaction it still runs at once. Code that deletes a product inside a transaction and checks the disk before committing, a test among them, finds the files still there.
 
 ---
 
