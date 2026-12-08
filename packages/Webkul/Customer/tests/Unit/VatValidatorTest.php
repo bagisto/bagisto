@@ -91,3 +91,26 @@ it('should reject a malformed French VAT number', function (string $vat) {
     'I in the key' => 'FRI1399859412',
     'O in the key' => 'FRO7399859412',
 ]);
+
+// ============================================================================
+// Mexican RFC With & Or Ñ
+// ============================================================================
+
+it('should accept a Mexican RFC that contains an ampersand or an Ñ', function (string $rfc) {
+    expect((new VatValidator)->validate($rfc, 'MX'))->toBeTrue();
+})->with([
+    'ampersand, company' => 'A&B850101AB1',
+    'Ñ, company' => 'PEÑ850101AB1',
+    'Ñ, person' => 'MUÑO800101AB1',
+    'leading Ñ' => 'ÑAA850101AB1',
+    'lowercase ñ' => 'muño800101ab1',
+    'country prefix and separators' => 'MX A&B-850101-AB1',
+]);
+
+it('should reject a malformed Mexican RFC that contains an ampersand or an Ñ', function (string $rfc) {
+    expect((new VatValidator)->validate($rfc, 'MX'))->toBeFalse();
+})->with([
+    'short' => 'A&B850101',
+    'Ñ in the homoclave' => 'ABC850101AÑ1',
+    'letter in the date' => 'A&B85O101AB1',
+]);
