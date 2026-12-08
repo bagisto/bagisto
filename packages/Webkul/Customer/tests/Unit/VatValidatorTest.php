@@ -68,3 +68,26 @@ it('should reject a number that only matches the start or the end of a pattern w
     'French prefix, British form' => ['FRXX999999999999', 'GB'],
     'Spanish prefix, Vietnamese form' => ['ES999999999999999', 'VN'],
 ]);
+
+// ============================================================================
+// French VAT Numbers
+// ============================================================================
+
+it('should accept a French VAT number whatever the mix of letters and digits in its key', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'FR'))->toBeTrue();
+})->with([
+    'numeric key' => 'FR40303265045',
+    'letter then digit' => 'FRK7399859412',
+    'digit then letter' => 'FR4Z123456824',
+    'two letters' => 'FRXX999999999',
+    'without country prefix' => 'K7399859412',
+]);
+
+it('should reject a malformed French VAT number', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'FR'))->toBeFalse();
+})->with([
+    'too short' => 'FRK739985941',
+    'letter in the SIREN' => 'FRK739985941A',
+    'I in the key' => 'FRI1399859412',
+    'O in the key' => 'FRO7399859412',
+]);
