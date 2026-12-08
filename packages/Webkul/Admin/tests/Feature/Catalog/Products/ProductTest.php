@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Webkul\Admin\SystemHealth\SystemHealth;
 use Webkul\BookingProduct\Models\BookingProduct;
 use Webkul\Core\Facades\ElasticSearch;
 use Webkul\Core\Helpers\CacheGeneration;
@@ -186,6 +188,36 @@ it('should page the product grid in Elasticsearch, listing each product once in 
     expect(array_column($records, 'product_id'))->toBe([$second->id, $first->id])
         ->and($body['collapse'])->toBe(['field' => 'id'])
         ->and($body['aggs']['total']['cardinality']['field'])->toBe('id');
+});
+
+it('should search the indices named with the recorded prefix from the Elasticsearch product grid', function () {
+    useElasticSearchAdminGrid();
+
+    ElasticSearch::shouldReceive('search')->once()->andReturnUsing(function (array $params) use (&$indices) {
+        $indices = $params['index'];
+
+        return [
+            'hits' => ['hits' => []],
+            'aggregations' => ['total' => ['value' => 0]],
+        ];
+    });
+
+    $this->setConfig('search_engines.elastic.settings.index_prefix', 'recorded_');
+
+    app()->forgetScopedInstances();
+
+    config(['elasticsearch.index_prefix' => '']);
+
+    Cache::put(SystemHealth::INSPECTED_KEY, true, 300);
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.catalog.products.index'), [
+        'X-Requested-With' => 'XMLHttpRequest',
+    ])->assertOk();
+
+    expect($indices)->not->toBeEmpty()
+        ->each->toStartWith('recorded_products_');
 });
 
 it('should deny guest access to the product index page', function () {

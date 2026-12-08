@@ -58,6 +58,14 @@ it('should apply the recorded settings before the service that reads them is res
     'indexer' => 'product.search.indexer.elastic',
 ]);
 
+it('should apply the recorded index prefix before an index is named', function () {
+    $this->setConfig('search_engines.elastic.settings.index_prefix', 'recorded_');
+
+    config(['elasticsearch.index_prefix' => '']);
+
+    expect(ElasticSearchEngine::formatIndexName('default', 'en'))->toBe('recorded_products_default_en_index');
+});
+
 it('should read the recorded settings once however many Elasticsearch services are resolved', function () {
     DB::enableQueryLog();
 
