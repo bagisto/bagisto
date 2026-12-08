@@ -28,7 +28,7 @@ it('should reject a malformed Indian GSTIN', function (string $gstin) {
 ]);
 
 // ============================================================================
-// French VAT number
+// French VAT Numbers
 // ============================================================================
 
 it('should accept a French VAT number whatever the mix of letters and digits in its key', function (string $vat) {
@@ -46,4 +46,6 @@ it('should reject a malformed French VAT number', function (string $vat) {
 })->with([
     'too short' => 'FRK739985941',
     'letter in the SIREN' => 'FRK739985941A',
+    'I in the key' => 'FRI1399859412',
+    'O in the key' => 'FRO7399859412',
 ]);
