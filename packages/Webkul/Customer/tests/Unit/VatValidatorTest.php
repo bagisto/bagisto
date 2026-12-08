@@ -122,3 +122,23 @@ it('should reject another country number that contains an ampersand or an Ñ', f
     'German number with an ampersand' => ['DE123&456789', 'DE'],
     'German number with an Ñ' => ['DEÑ123456789', 'DE'],
 ]);
+
+// ============================================================================
+// Norwegian VAT Numbers
+// ============================================================================
+
+it('should accept a Norwegian VAT number with or without the MVA suffix', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'NO'))->toBeTrue();
+})->with([
+    'official format' => 'NO 995 525 828 MVA',
+    'suffix without country prefix' => '995525828MVA',
+    'digits only' => '995525828',
+    'country prefix, no suffix' => 'NO995525828',
+]);
+
+it('should reject a malformed Norwegian VAT number', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'NO'))->toBeFalse();
+})->with([
+    'too short' => 'NO99552582MVA',
+    'unknown suffix' => 'NO995525828ABC',
+]);
