@@ -27,6 +27,10 @@
 - [Overridden Checkout And Category Views Miss The New Options](#overridden-checkout-and-category-views-miss-the-new-options)
 - [A Deleted Product's Media Is Removed Once The Deletion Commits](#a-deleted-products-media-is-removed-once-the-deletion-commits)
 - [A Package Can Add Its Own Search Engine](#a-package-can-add-its-own-search-engine)
+- [CMS Pages On Different Channels Can Share A URL Key](#cms-pages-on-different-channels-can-share-a-url-key)
+- [Razorpay Orders Are Placed From A Webhook As Well](#razorpay-orders-are-placed-from-a-webhook-as-well)
+- [The Product Import Refuses A Bundle Option Quantity Below 1](#the-product-import-refuses-a-bundle-option-quantity-below-1)
+- [The Exchange Rate Grid Shows Each Rate Against The Base Currency](#the-exchange-rate-grid-shows-each-rate-against-the-base-currency)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -45,7 +49,7 @@ The disk chosen at Configuration → File Management and the settings recorded a
 What this changes for custom code:
 
 - **In console code, take the default disk from `Storage`, not from config.** In a command, a scheduled callback or a queued job, `config('filesystems.default')` and `config('filesystems.disks.s3.*')` hold the `.env` values until something has used `Storage`, so with S3 or R2 chosen in the admin, code that picks a disk from config can write to the local disk instead. `Storage::getDefaultDriver()` and `Storage::disk()` called without a name apply the chosen disk first. Web requests are unchanged.
-- **Reach Elasticsearch through Bagisto's services, not through config.** `config('elasticsearch.*')`, the index prefix included, holds the `.env` values until one of the services above has been resolved, in web requests too. Resolve one first, or call `app(\Webkul\Product\Services\Search\SearchEngineConfigurator::class)->configure()`, which still applies the recorded settings every time it is called.
+- **Reach Elasticsearch through Bagisto's services, not through config.** `config('elasticsearch.*')`, the index prefix included, holds the `.env` values until one of the services above has been resolved, in web requests too. Name an index with `ElasticSearchEngine::formatIndexName()`, which applies the recorded settings before it reads the prefix, and resolve one of the services before reading anything else, or call `app(\Webkul\Product\Services\Search\SearchEngineConfigurator::class)->configure()`, which still applies the recorded settings every time it is called.
 - **The search engine bindings are registered by `Webkul\Product\Providers\SearchEngineServiceProvider`**, which `ProductServiceProvider` registers in place of binding them itself. They keep their names and are still in place before any provider boots, so an extension that replaces one from its own service provider is unaffected. `SearchEngineConfigurator` is now bound, scoped to the request or queued job, unless something has bound it already.
 
 ---
@@ -130,10 +134,52 @@ Only `engine` is required, a class implementing `Webkul\Product\Contracts\Search
 
 What this changes for custom code:
 
-- **`SearchEngineManager::engineCode()` and `masterEngineCode()` answer with an engine's code,** replacing `resolveDriver()` and `getMasterEngine()`, which are deprecated. Those still return the `SearchEngineEnum` case for the database and Elasticsearch, and the code of a package's engine as a string.
+- **An engine added as a case of `SearchEngineEnum`, as the v2.5.0 section describes, keeps working.** A case nothing registers is still offered, labelled at `admin::app.configuration.index.search-engines.engines.{code}`, and resolved through its `product.search.*` bindings. Registering it under `search_engines` instead lets the package drop its change to the enum.
+- **`SearchEngineManager::engineCode()` and `masterEngineCode()` answer with an engine's code,** replacing `resolveDriver()` and `getMasterEngine()`, which are deprecated. Those still return the `SearchEngineEnum` case for the database and Elasticsearch, and the code of a package's engine as a string, and the new methods read through them, so a subclass overriding either still decides which engine is used. The protected `toEngine()` is no longer called, so an override of it has no effect.
 - **The methods of `SearchEngineAvailability` and `SearchEngineOptions::option()` take `SearchEngineEnum|string`.** A subclass that overrides one of them with a `SearchEngineEnum` parameter has to widen it to match.
-- **`SearchEngineController::TESTABLE` is deprecated,** as Elasticsearch now lists those settings as its `testable_settings`.
+- **`SearchEngineController::TESTABLE` and `submitted()` are deprecated and no longer read,** as each engine now lists the settings its connection test may try as its `testable_settings`, so an override of either has no effect. Change the engine's `testable_settings` instead.
 - **The admin product grid runs its Elasticsearch query only when the admin searches with Elasticsearch,** and lists products from the database for any other engine.
+
+---
+
+### CMS Pages On Different Channels Can Share A URL Key
+
+**Impact Probability: Low**
+
+A URL key was refused when any other CMS page used it, whatever its channels. It is now refused only when another page uses it on one of the channels the page is saved for, so each channel can have its own page at the same path, and the storefront shows each channel its own.
+
+`Webkul\CMS\Repositories\PageRepository::isUrlKeyUnique($id, $urlKey)` still works when called and still checks every channel, but is deprecated, and the admin no longer calls it, so an override of it has no effect. Call or override `isUrlKeyUniqueInChannels(?int $id, string $urlKey, array $channelIds)`, which checks only the given channels, or every channel when none are given.
+
+---
+
+### Razorpay Orders Are Placed From A Webhook As Well
+
+**Impact Probability: Low**
+
+A Razorpay payment placed its order only when the shopper's browser came back to the store with its session intact, so a payment made in an in-app browser, such as Facebook's or Instagram's, could leave no order. The order is now placed by whichever arrives first, the returning browser or Razorpay's `order.paid` webhook, and only once. The browser no longer needs its session, as the cart is read from the Razorpay order. A payment carrying the convenience fee Razorpay charges the shopper is accepted too, and the order is recorded at the cart total.
+
+To receive the webhook, add an endpoint in the Razorpay dashboard at your store URL followed by `/razorpay/payment/webhook`, sending the `order.paid` event, and enter its signing secret at Configuration → Sales → Payment Methods → Razorpay → Webhook Signing Secret, or Webhook Test Signing Secret for test mode. Until a secret is entered, every webhook is refused and orders are placed from the returning browser alone, as before.
+
+What this changes for custom code:
+
+- **`RazorpayController::paymentCoversCart()` and `handlePaymentSuccess()` still work when called, but are deprecated, and the controller no longer calls them,** so an override of either has no effect. Override `paymentSettlesCart()`, `placeOrder()` or `storeOrder()` instead, which both the returning browser and the webhook go through.
+- **The controller's constructor takes an optional `CartRepository`** after its existing arguments, so a subclass calling the parent constructor with the old arguments keeps working.
+
+---
+
+### The Product Import Refuses A Bundle Option Quantity Below 1
+
+**Impact Probability: Low**
+
+A bundle option's quantity in a product import, `bundle_options.*.qty`, now has to be at least 1. A file whose bundle options carry a quantity of 0 or less was imported before, and those bundles could then not be added to the cart; such a row now fails validation instead, so set each option's quantity to 1 or more before importing.
+
+---
+
+### The Exchange Rate Grid Shows Each Rate Against The Base Currency
+
+**Impact Probability: Low**
+
+The admin's exchange rate grid, at `admin/settings/exchange-rates`, lists each rate as `1 USD = 90.56 INR` rather than the stored `90.560000000000`, and filters the rate as a decimal. Code reading the grid's JSON, such as an integration or a test, finds `currency_rate` as that text, so read the stored rate through `Webkul\Core\Repositories\ExchangeRateRepository` instead.
 
 ---
 
