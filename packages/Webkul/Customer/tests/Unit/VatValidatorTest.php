@@ -142,3 +142,24 @@ it('should reject a malformed Norwegian VAT number', function (string $vat) {
     'too short' => 'NO99552582MVA',
     'unknown suffix' => 'NO995525828ABC',
 ]);
+
+// ============================================================================
+// Swiss VAT Numbers
+// ============================================================================
+
+it('should accept a Swiss VAT number with or without the tax suffix', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'CH'))->toBeTrue();
+})->with([
+    'German suffix' => 'CHE-107.787.577 MWST',
+    'French suffix' => 'CHE-107.787.577 TVA',
+    'Italian suffix' => 'CHE-107.787.577 IVA',
+    'Romansh suffix' => 'CHE-107.787.577 TPV',
+    'no suffix' => 'CHE-107.787.577',
+]);
+
+it('should reject a malformed Swiss VAT number', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'CH'))->toBeFalse();
+})->with([
+    'too short' => 'CHE-107.787.57 MWST',
+    'unknown suffix' => 'CHE-107.787.577 ABC',
+]);
