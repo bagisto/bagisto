@@ -50,7 +50,7 @@ class VatValidator
         'MX' => '[A-Z&Ñ]{3,4}\d{6}[A-Z\d]{3}',
         'MY' => '\d{12}',
         'NL' => '\d{9}B\d{2}',
-        'NO' => '\d{9}',
+        'NO' => '\d{9}(MVA)?',
         'NZ' => '\d{8,9}',
         'PH' => '\d{12}',
         'PL' => '\d{10}',
@@ -107,17 +107,17 @@ class VatValidator
      */
     private function matchesCountry(string $number, string $country): bool
     {
-        return preg_match('/^(?:'.self::$pattern_expression[$country].')$/', $number) > 0;
+        return preg_match('/^(?:'.self::$pattern_expression[$country].')$/u', $number) > 0;
     }
 
     /**
-     * Vat number cleaner.
+     * Vat number cleaner, keeping the ampersand and Ñ that a Mexican RFC may contain.
      */
     private function vatCleaner(string $vatNumber): string
     {
-        $vatNumberClean = preg_replace('/[^A-Z0-9]/i', '', $vatNumber);
+        $vatNumberClean = preg_replace('/[^A-Za-z0-9&Ññ]/u', '', mb_scrub($vatNumber));
 
-        return strtoupper($vatNumberClean);
+        return mb_strtoupper($vatNumberClean);
     }
 
     /**

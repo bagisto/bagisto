@@ -91,3 +91,54 @@ it('should reject a malformed French VAT number', function (string $vat) {
     'I in the key' => 'FRI1399859412',
     'O in the key' => 'FRO7399859412',
 ]);
+
+// ============================================================================
+// Mexican RFC With & Or Ñ
+// ============================================================================
+
+it('should accept a Mexican RFC that contains an ampersand or an Ñ', function (string $rfc) {
+    expect((new VatValidator)->validate($rfc, 'MX'))->toBeTrue();
+})->with([
+    'ampersand, company' => 'A&B850101AB1',
+    'Ñ, company' => 'PEÑ850101AB1',
+    'Ñ, person' => 'MUÑO800101AB1',
+    'leading Ñ' => 'ÑAA850101AB1',
+    'lowercase ñ' => 'muño800101ab1',
+    'country prefix and separators' => 'MX A&B-850101-AB1',
+    'stray invalid byte' => "A&B\xFF850101AB1",
+]);
+
+it('should reject a malformed Mexican RFC that contains an ampersand or an Ñ', function (string $rfc) {
+    expect((new VatValidator)->validate($rfc, 'MX'))->toBeFalse();
+})->with([
+    'short' => 'A&B850101',
+    'Ñ in the homoclave' => 'ABC850101AÑ1',
+    'letter in the date' => 'A&B85O101AB1',
+]);
+
+it('should reject another country number that contains an ampersand or an Ñ', function (string $number, string $country) {
+    expect((new VatValidator)->validate($number, $country))->toBeFalse();
+})->with([
+    'German number with an ampersand' => ['DE123&456789', 'DE'],
+    'German number with an Ñ' => ['DEÑ123456789', 'DE'],
+]);
+
+// ============================================================================
+// Norwegian VAT Numbers
+// ============================================================================
+
+it('should accept a Norwegian VAT number with or without the MVA suffix', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'NO'))->toBeTrue();
+})->with([
+    'official format' => 'NO 995 525 828 MVA',
+    'suffix without country prefix' => '995525828MVA',
+    'digits only' => '995525828',
+    'country prefix, no suffix' => 'NO995525828',
+]);
+
+it('should reject a malformed Norwegian VAT number', function (string $vat) {
+    expect((new VatValidator)->validate($vat, 'NO'))->toBeFalse();
+})->with([
+    'too short' => 'NO99552582MVA',
+    'unknown suffix' => 'NO995525828ABC',
+]);
