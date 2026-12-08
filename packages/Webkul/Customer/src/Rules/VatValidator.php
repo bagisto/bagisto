@@ -72,9 +72,8 @@ class VatValidator
     ];
 
     /**
-     * Validate a VAT number format.
-     *
-     * @param  ?string  $formCountry  country code from the input form - used as backup if the VAT number does not contain a country code
+     * Validate a VAT number format, also against the form country's pattern when its first two
+     * characters are no country code or do not fit theirs, as with a Mexican RFC starting with SA.
      */
     public function validate(string $vatNumber, ?string $formCountry = null): bool
     {
@@ -91,11 +90,24 @@ class VatValidator
                 return true;
             }
 
-            $country = $formCountry;
-            $number = $vatNumber;
+            return $this->matchesCountry($vatNumber, $formCountry);
         }
 
-        return preg_match('/^'.self::$pattern_expression[$country].'$/', $number) > 0;
+        if ($this->matchesCountry($number, $country)) {
+            return true;
+        }
+
+        return $formCountry
+            && isset(self::$pattern_expression[$formCountry])
+            && $this->matchesCountry($vatNumber, $formCountry);
+    }
+
+    /**
+     * Check that the whole number matches the given country's pattern, every alternative included.
+     */
+    private function matchesCountry(string $number, string $country): bool
+    {
+        return preg_match('/^(?:'.self::$pattern_expression[$country].')$/', $number) > 0;
     }
 
     /**
