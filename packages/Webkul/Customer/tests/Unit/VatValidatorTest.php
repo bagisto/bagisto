@@ -28,7 +28,7 @@ it('should reject a malformed Indian GSTIN', function (string $gstin) {
 ]);
 
 // ============================================================================
-// Numbers that start with another country's code
+// Numbers Starting With Another Country's Code
 // ============================================================================
 
 it('should accept a Mexican RFC whose first letters match another country code', function (string $rfc) {
@@ -45,4 +45,26 @@ it('should still reject a malformed number when the prefix and the form country 
     'short Mexican RFC' => ['SAHM800101', 'MX'],
     'short German number' => ['DE12345678', 'DE'],
     'short Saudi number, Mexican form' => ['SA12345', 'MX'],
+]);
+
+// ============================================================================
+// Patterns With Alternatives
+// ============================================================================
+
+it('should accept a number that matches any alternative of its country pattern', function (string $number) {
+    expect((new VatValidator)->validate($number))->toBeTrue();
+})->with([
+    'Russian, 10 digits' => 'RU1234567890',
+    'Russian, 12 digits' => 'RU123456789012',
+    'British, 9 digits' => 'GB123456789',
+    'British, government department' => 'GBGD123',
+]);
+
+it('should reject a number that only matches the start or the end of a pattern with alternatives', function (string $number, ?string $country) {
+    expect((new VatValidator)->validate($number, $country))->toBeFalse();
+})->with([
+    'Russian number with trailing letters' => ['RU1234567890XYZ', null],
+    'German prefix, Russian form' => ['DE12345678901234', 'RU'],
+    'French prefix, British form' => ['FRXX999999999999', 'GB'],
+    'Spanish prefix, Vietnamese form' => ['ES999999999999999', 'VN'],
 ]);
