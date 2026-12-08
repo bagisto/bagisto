@@ -3,6 +3,7 @@
 > [!NOTE]
 > We aim to keep modules working across every release, but 100% compatibility with every module cannot be guaranteed. If something breaks after an upgrade, check the section below for each version between the one you ran and the one you upgraded to.
 
+- [Upgrading To v2.5.3 From v2.5.2](#upgrading-to-v253-from-v252)
 - [Upgrading To v2.5.2 From v2.5.1](#upgrading-to-v252-from-v251)
   - [Before You Start](#before-you-start)
   - [The Upgrade Itself](#the-upgrade-itself)
@@ -12,6 +13,37 @@
 - [Upgrading To v2.5.0 From v2.4](#upgrading-to-v250-from-v24)
   - [Before You Start](#before-you-start-2)
   - [The Upgrade Itself](#the-upgrade-itself-2)
+
+## Upgrading To v2.5.3 From v2.5.2
+
+> [!IMPORTANT]
+> **Upcoming release.** v2.5.3 is not out yet — this section covers changes already merged into the `2.5` branch and is still being added to.
+
+### Low Impact Changes
+
+- [Storage And Search Settings Are Applied On First Use](#storage-and-search-settings-are-applied-on-first-use)
+
+> [!NOTE]
+> We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
+
+---
+
+### Storage And Search Settings Are Applied On First Use
+
+**Impact Probability: Low**
+
+The disk chosen at Configuration → File Management and the settings recorded at Configuration → Search Engines → Elasticsearch were read from the database and applied to `filesystems.*` and `elasticsearch.*` while the application booted. Every artisan command paid for that, `php artisan list` and the `package:discover` run after `composer install` included, and on a host with no database each one waited for the connection to time out. They are now applied when they are first needed:
+
+- **Storage.** A web request, Octane's included, still applies the chosen disk while booting. An artisan command, the scheduler and a queue worker apply it the first time they resolve the `Storage` manager.
+- **Elasticsearch.** The recorded settings are applied the first time a request, command or queued job resolves the `Webkul\Core\Facades\ElasticSearch` client or the `product.search.connection.elastic`, `product.search.engine.elastic` or `product.search.indexer.elastic` binding, once in each request or job. A request that never searches reads none of them.
+
+What this changes for custom code:
+
+- **In console code, take the default disk from `Storage`, not from config.** In a command, a scheduled callback or a queued job, `config('filesystems.default')` and `config('filesystems.disks.s3.*')` hold the `.env` values until something has used `Storage`, so with S3 or R2 chosen in the admin, code that picks a disk from config can write to the local disk instead. `Storage::getDefaultDriver()` and `Storage::disk()` called without a name apply the chosen disk first. Web requests are unchanged.
+- **Reach Elasticsearch through Bagisto's services, not through config.** `config('elasticsearch.*')`, the index prefix included, holds the `.env` values until one of the services above has been resolved, in web requests too. Resolve one first, or call `app(\Webkul\Product\Services\Search\SearchEngineConfigurator::class)->configure()`, which still applies the recorded settings every time it is called.
+- **The search engine bindings are registered by `Webkul\Product\Providers\SearchEngineServiceProvider`**, which `ProductServiceProvider` registers in place of binding them itself. They keep their names and are still in place before any provider boots, so an extension that replaces one from its own service provider is unaffected. `SearchEngineConfigurator` is now bound, scoped to the request or queued job, unless something has bound it already.
+
+---
 
 ## Upgrading To v2.5.2 From v2.5.1
 
