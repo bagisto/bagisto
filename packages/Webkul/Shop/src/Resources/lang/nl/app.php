@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'Instellen als Standaard',
                     'state' => 'Provincie',
                     'street-address' => 'Straatnaam en Huisnummer',
+                    'street-address-line' => 'Straatnaam en Huisnummer, regel :line',
                     'title' => 'Adres',
-                    'vat-id' => 'BTW-nummer',
+                    'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'Selecteer Land',
                     'state' => 'Provincie',
                     'street-address' => 'Straatnaam en Huisnummer',
+                    'street-address-line' => 'Straatnaam en Huisnummer, regel :line',
                     'title' => 'Adres',
                     'update-btn' => 'Bijwerken',
-                    'vat-id' => 'BTW-nummer',
+                    'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'Item besteld',
                     'order' => 'Bestelling',
                     'order-id' => 'Bestelnummer',
+                    'order-note' => 'Bestelnotitie',
                     'page-title' => 'Bestelling #:order_id',
                     'payment-method' => 'Betaalmethode',
                     'reorder-booking-skipped' => 'Boekingsproducten zijn overgeslagen tijdens het opnieuw bestellen. Boek ze opnieuw met nieuwe datums en tijdsloten.',
@@ -464,7 +467,7 @@ return [
                         'postcode' => 'Postcode',
                         'state' => 'Staat',
                         'title' => 'Adresgegevens',
-                        'vat-id' => 'BTW-ID',
+                        'vat-id' => 'Belastingnummer',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'Bijlagen toevoegen',
                 'add-image' => 'Afbeelding/Video toevoegen',
-                'invalid-file-type' => 'Het geselecteerde bestandstype is niet toegestaan.',
+                'invalid-file-type' => 'Alleen :types-bestanden zijn toegestaan.',
+                'size-limit-error' => 'Het bestand overschrijdt de maximale uploadgrootte van :size.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'Geen producten beschikbaar in deze categorie',
             'load-more' => 'Meer laden',
+            'read-less' => 'Lees minder',
+            'read-more' => 'Lees meer',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'Verzendadres',
                 'state' => 'Provincie',
                 'street-address' => 'Straatadres',
+                'street-address-line' => 'Straatadres, regel :line',
                 'title' => 'Adres',
-                'vat-id' => 'BTW-nummer',
+                'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
             ],
 
             'index' => [
                 'checkout' => 'Afrekenen',
                 'home' => 'Home',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Voeg een notitie over je bestelling toe, zoals bezorginstructies...',
+                'title' => 'Bestelnotitie',
             ],
 
             'payment' => [

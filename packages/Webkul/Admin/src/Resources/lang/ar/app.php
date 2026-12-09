@@ -46,14 +46,35 @@ return [
     ],
 
     'notifications' => [
+        'all' => 'الكل',
+        'description' => 'تابع الطلبات والعملاء وكل ما يحتاج إلى انتباهك.',
         'description-text' => 'قائمة جميع الإشعارات',
+        'empty-description' => 'ستظهر الإشعارات الجديدة هنا فور وصولها.',
+        'empty-title' => 'لا توجد إشعارات جديدة',
+        'mark-all-read' => 'تعيين الكل كمقروء',
+        'mark-read' => 'تعيين كمقروء',
+        'mark-unread' => 'تعيين كغير مقروء',
+        'marked-all-read' => 'تم تعيين جميع الإشعارات كمقروءة.',
         'marked-success' => 'تم وضع علامة على جميع الإشعارات كمقروءة',
         'no-record' => 'لم يتم العثور على سجلات',
         'of' => 'من',
         'per-page' => 'في الصفحة',
         'read-all' => 'وضع علامة كمقروء',
         'title' => 'الإشعارات',
-        'view-all' => 'عرض الكل',
+        'today' => 'اليوم',
+        'unread' => 'غير مقروء',
+        'view-all' => 'عرض كل الإشعارات',
+        'yesterday' => 'الأمس',
+
+        'groups' => [
+            'customers' => 'العملاء',
+            'gdpr' => 'طلبات بيانات GDPR',
+            'imports' => 'الاستيرادات',
+            'orders' => 'الطلبات',
+            'returns' => 'طلبات RMA',
+            'reviews' => 'التقييمات',
+            'system' => 'النظام',
+        ],
 
         'order-status-messages' => [
             'all' => 'الكل',
@@ -63,6 +84,111 @@ return [
             'pending' => 'الطلب معلق',
             'pending-payment' => 'انتظار الدفع',
             'processing' => 'جاري معالجة الطلب',
+        ],
+
+        'types' => [
+            'app-url-mismatch' => [
+                'message' => 'قيمة APP_URL هي :url، لكن المتجر يعمل على :host. ستكون الروابط في رسائل البريد خاطئة.',
+                'title' => 'APP_URL لا يطابق عنوان المتجر',
+            ],
+
+            'broadcast-unreachable' => [
+                'message' => 'لم يستجب خادم البث، لذلك لن تتحدث الإشعارات مباشرة.',
+                'title' => 'الإشعارات الفورية غير متاحة',
+            ],
+
+            'customer-registered' => [
+                'message' => ':name · :email',
+                'title' => 'تسجيل عميل جديد',
+            ],
+
+            'debug-mode-enabled' => [
+                'message' => 'صفحات الخطأ تعرض تفاصيل داخلية للزوار. اضبط APP_DEBUG=false.',
+                'title' => 'وضع التصحيح مفعّل في بيئة الإنتاج',
+            ],
+
+            'exchange-rates-stale' => [
+                'message' => 'لم تُحدَّث الأسعار في موعدها. تحقق من خدمة أسعار الصرف ومفتاح API الخاص بها.',
+                'title' => 'أسعار الصرف غير محدّثة',
+            ],
+
+            'failed-jobs' => [
+                'message' => 'هناك :count مهمة فاشلة بانتظار المراجعة. راجعها باستخدام php artisan queue:failed.',
+                'title' => 'المهام في قائمة الانتظار تفشل',
+            ],
+
+            'gdpr-requested' => [
+                'delete-title' => 'طلب جديد لحذف البيانات',
+                'message' => 'من :customer',
+                'update-title' => 'طلب جديد لتحديث البيانات',
+            ],
+
+            'import-completed' => [
+                'message' => 'تمت معالجة :processed صف',
+                'message-skipped' => 'تمت معالجة :processed صف، وتم تخطي :skipped',
+                'title' => 'اكتمل استيراد :type',
+            ],
+
+            'index-incomplete' => [
+                'message' => 'بعض المنتجات ليس لها فهرس أسعار. شغّل php artisan indexer:index.',
+                'title' => 'فهرس المنتجات غير مكتمل',
+            ],
+
+            'mail-not-configured' => [
+                'message' => 'لا يمكن للمتجر إرسال البريد الإلكتروني حتى يتم إعداد SMTP أو Brevo.',
+                'title' => 'البريد الإلكتروني غير مُعَدّ',
+            ],
+
+            'order' => [
+                'message' => ':total من :customer',
+            ],
+
+            'order-canceled' => [
+                'title' => 'تم إلغاء الطلب #:order',
+            ],
+
+            'order-placed' => [
+                'title' => 'طلب جديد #:order',
+            ],
+
+            'order-refunded' => [
+                'message' => 'تم استرداد :amount',
+                'title' => 'تم إصدار استرداد للطلب #:order',
+            ],
+
+            'queue-worker-stopped' => [
+                'message' => 'المهام في قائمة الانتظار :connection بانتظار المعالجة. شغّله باستخدام php artisan queue:work.',
+                'title' => 'عامل قائمة الانتظار لا يعمل',
+            ],
+
+            'return-requested' => [
+                'message' => 'الطلب #:order من :customer',
+                'title' => 'طلب إرجاع جديد #:id',
+            ],
+
+            'review-created' => [
+                'message' => 'قيّم :customer المنتج :product بـ :rating من 5',
+                'title' => 'تقييم جديد بانتظار الموافقة',
+            ],
+
+            'scheduler-stopped' => [
+                'message' => 'المهام المجدولة لا تعمل. أضف مهمة cron الخاصة بـ schedule:run إلى خادمك.',
+                'title' => 'المُجدوِل لا يعمل',
+            ],
+
+            'search-unreachable' => [
+                'message' => 'لم يستجب محرك البحث. تحقق من إعدادات الاتصال.',
+                'title' => 'محرك البحث غير متاح',
+            ],
+
+            'storage-unreachable' => [
+                'message' => 'تعذّر وصول الملفات المرفوعة إلى التخزين المحدد. تحقق من بيانات الاعتماد.',
+                'title' => 'التخزين البعيد غير متاح',
+            ],
+
+            'system' => [
+                'resolved-title' => 'تم الحل: :title',
+            ],
         ],
     ],
 
@@ -338,10 +464,12 @@ return [
                         'search' => [
                             'add-to-cart' => 'أضف إلى السلة',
                             'available-qty' => ':qty متاح',
+                            'empty-channel-info' => 'لا توجد منتجات متاحة في قناة :channel لمصطلح البحث.',
                             'empty-info' => 'لا توجد منتجات متاحة لمصطلح البحث.',
                             'empty-title' => 'لم يتم العثور على منتجات',
                             'product-image' => 'صورة المنتج',
                             'qty' => 'الكمية',
+                            'search-info' => 'ابحث عن المنتجات المتاحة في قناة :channel.',
                             'sku' => 'SKU - :sku',
                             'title' => 'البحث عن المنتجات',
                         ],
@@ -376,8 +504,9 @@ return [
                         'shipping-address' => 'عنوان الشحن',
                         'state' => 'المنطقة',
                         'street-address' => 'عنوان الشارع',
+                        'street-address-line' => 'عنوان الشارع، السطر :line',
                         'title' => 'العنوان',
-                        'vat-id' => 'الرقم الضريبي',
+                        'vat-id' => 'الرقم الضريبي (ضريبة القيمة المضافة، GSTIN، إلخ)',
                     ],
 
                     'payment' => [
@@ -490,6 +619,7 @@ return [
                 'notify-customer' => 'إعلام العميل',
                 'order-date' => 'تاريخ الطلب',
                 'order-information' => 'معلومات الطلب',
+                'order-note' => 'ملاحظة الطلب',
                 'order-status' => 'حالة الطلب',
                 'payment-and-shipping' => 'الدفع والشحن',
                 'payment-method' => 'طريقة الدفع',
@@ -565,6 +695,7 @@ return [
                 'item-ordered' => 'تم الطلب (:qty_ordered)',
                 'item-refunded' => 'تم استرداد المبلغ (:qty_refunded)',
                 'item-shipped' => 'تم الشحن (:qty_shipped)',
+                'not-tracked' => 'غير متتبع',
                 'order-error' => 'الشحنة غير صالحة',
                 'per-unit' => 'لكل وحدة',
                 'qty-available' => 'الكمية المتاحة',
@@ -572,6 +703,8 @@ return [
                 'quantity-invalid' => 'الكمية غير صالحة',
                 'sku' => 'رمز SKU - :sku',
                 'source' => 'المصدر',
+                'stock-not-managed' => 'المخزون غير مُدار',
+                'stock-not-managed-info' => 'لا يُدار مخزون هذا المنتج، لذا يمكن شحنه من أي مصدر دون تغيير مستويات المخزون.',
                 'success' => 'تم إنشاء الشحنة بنجاح',
                 'title' => 'إنشاء شحنة جديدة',
                 'tracking-number' => 'رقم التتبع',
@@ -1366,6 +1499,7 @@ return [
 
                     'configurable' => [
                         'add-btn' => 'إضافة متغير',
+                        'default' => 'افتراضي',
                         'delete-btn' => 'حذف',
                         'edit-btn' => 'تعديل',
                         'empty-info' => 'لإنشاء مجموعات متنوعة من المنتجات بسرعة.',
@@ -2058,12 +2192,17 @@ return [
                 'code' => 'الكود',
                 'column' => 'العمود',
                 'delete-group-btn' => 'حذف المجموعة',
+                'drop-attributes-here' => 'اسحب السمات إلى هنا',
+                'edit-group-btn' => 'تعديل المجموعة',
                 'edit-group-info' => 'انقر مرتين لتعديل المجموعة',
+                'edit-group-title' => 'تعديل المجموعة',
                 'enter-code' => 'أدخل الكود',
                 'enter-name' => 'أدخل الاسم',
                 'general' => 'عام',
                 'group-code-already-exists' => 'رمز مجموعة السمة موجود بالفعل.',
                 'group-contains-system-attributes' => 'هذه المجموعة تحتوي على سمات النظام. قم أولاً بنقل سمات النظام إلى مجموعة أخرى وحاول مرة أخرى.',
+                'group-labels' => 'الاسم في كل لغة',
+                'group-labels-info' => 'اترك اللغة فارغة لاستخدام الاسم أعلاه.',
                 'group-name-already-exists' => 'اسم مجموعة السمات موجود بالفعل.',
                 'groups' => 'مجموعات',
                 'groups-info' => 'إدارة مجموعات عائلة السمات',
@@ -2072,6 +2211,7 @@ return [
                 'removal-not-possible' => 'لا يمكنك إزالة سمات النظام من عائلة السمات.',
                 'right-column' => 'العمود الجانبي الأيمن',
                 'save-btn' => 'حفظ عائلة السمات',
+                'save-group-btn' => 'حفظ المجموعة',
                 'select-group' => 'الرجاء تحديد مجموعة السمات.',
                 'title' => 'إنشاء عائلة السمات',
                 'unassigned-attributes' => 'السمات غير المخصصة',
@@ -2085,12 +2225,17 @@ return [
                 'code' => 'الكود',
                 'column' => 'العمود',
                 'delete-group-btn' => 'حذف المجموعة',
+                'drop-attributes-here' => 'اسحب السمات إلى هنا',
+                'edit-group-btn' => 'تعديل المجموعة',
                 'edit-group-info' => 'انقر مرتين لتعديل المجموعة',
+                'edit-group-title' => 'تعديل المجموعة',
                 'enter-code' => 'أدخل الكود',
                 'enter-name' => 'أدخل الاسم',
                 'general' => 'عام',
                 'group-code-already-exists' => 'رمز مجموعة السمة موجود بالفعل.',
                 'group-contains-system-attributes' => 'هذه المجموعة تحتوي على سمات النظام. قم أولاً بنقل سمات النظام إلى مجموعة أخرى وحاول مرة أخرى.',
+                'group-labels' => 'الاسم في كل لغة',
+                'group-labels-info' => 'اترك اللغة فارغة لاستخدام الاسم أعلاه.',
                 'group-name-already-exists' => 'اسم مجموعة السمات موجود بالفعل.',
                 'groups' => 'مجموعات',
                 'groups-info' => 'إدارة مجموعات عائلة السمات',
@@ -2099,6 +2244,7 @@ return [
                 'removal-not-possible' => 'لا يمكنك إزالة سمات النظام من عائلة السمات.',
                 'right-column' => 'العمود الجانبي الأيمن',
                 'save-btn' => 'حفظ عائلة السمات',
+                'save-group-btn' => 'حفظ المجموعة',
                 'select-group' => 'الرجاء تحديد مجموعة السمات.',
                 'title' => 'تعديل عائلة السمات',
                 'unassigned-attributes' => 'السمات غير المخصصة',
@@ -2218,8 +2364,9 @@ return [
                         'select-country' => 'اختر البلد',
                         'state' => 'الولاية',
                         'street-address' => 'عنوان الشارع',
+                        'street-address-line' => 'عنوان الشارع، السطر :line',
                         'title' => 'إنشاء عنوان',
-                        'vat-id' => 'رقم الضريبة القيمة المضافة',
+                        'vat-id' => 'الرقم الضريبي (ضريبة القيمة المضافة، GSTIN، إلخ)',
                     ],
 
                     'edit' => [
@@ -2237,8 +2384,9 @@ return [
                         'select-country' => 'اختر البلد',
                         'state' => 'الولاية',
                         'street-address' => 'عنوان الشارع',
+                        'street-address-line' => 'عنوان الشارع، السطر :line',
                         'title' => 'تحرير العنوان',
-                        'vat-id' => 'رقم الضريبة القيمة المضافة',
+                        'vat-id' => 'الرقم الضريبي (ضريبة القيمة المضافة، GSTIN، إلخ)',
                     ],
 
                     'address-delete-success' => 'تم حذف العنوان بنجاح',
@@ -4488,6 +4636,78 @@ return [
                         'yes' => 'نعم',
                     ],
                 ],
+
+                'system-health' => [
+                    'info' => 'ما يحتاجه المتجر ليعمل، وما يتطلب انتباهك.',
+                    'open-settings' => 'فتح الإعدادات',
+                    'summary-attention' => ':count من أصل :total فحوصات تحتاج إلى انتباه.',
+                    'summary-healthy' => 'كل ما يحتاجه المتجر يعمل.',
+                    'title' => 'صحة النظام',
+
+                    'checks' => [
+                        'application-url' => [
+                            'info' => 'يجب أن يطابق APP_URL العنوان الذي يُقدَّم منه المتجر.',
+                            'title' => 'عنوان المتجر',
+                        ],
+
+                        'broadcasting' => [
+                            'info' => 'ترسل الإشعارات الجديدة إلى لوحة الإدارة دون إعادة تحميل.',
+                            'title' => 'الإشعارات الفورية',
+                        ],
+
+                        'debug-mode' => [
+                            'info' => 'يجب إيقافه في بيئة الإنتاج حتى لا تكشف صفحات الخطأ أي شيء.',
+                            'title' => 'وضع التصحيح',
+                        ],
+
+                        'exchange-rates' => [
+                            'info' => 'تُبقي أسعار العملات محدّثة في متجر متعدد العملات.',
+                            'title' => 'أسعار الصرف',
+                        ],
+
+                        'failed-jobs' => [
+                            'info' => 'مهام خلفية توقفت بسبب خطأ وتنتظر إعادة المحاولة.',
+                            'title' => 'المهام الفاشلة',
+                        ],
+
+                        'mail' => [
+                            'info' => 'يرسل رسائل الطلبات والحسابات والإدارة.',
+                            'title' => 'البريد الإلكتروني',
+                        ],
+
+                        'product-index' => [
+                            'info' => 'يحتفظ بالأسعار التي تُعرض بها المنتجات في واجهة المتجر.',
+                            'title' => 'فهرس المنتجات',
+                        ],
+
+                        'queue-worker' => [
+                            'info' => 'يعالج الرسائل والاستيراد والفهرسة في الخلفية.',
+                            'title' => 'عامل قائمة الانتظار',
+                        ],
+
+                        'remote-storage' => [
+                            'info' => 'يخزّن صور المنتجات والملفات المرفوعة الأخرى.',
+                            'title' => 'تخزين الملفات',
+                        ],
+
+                        'scheduler' => [
+                            'info' => 'يشغّل المهام الموقوتة مثل قواعد الأسعار وأسعار الصرف وتذكيرات الفواتير.',
+                            'title' => 'المُجدوِل',
+                        ],
+
+                        'search-engine' => [
+                            'info' => 'يخدم البحث في واجهة المتجر وقوائم التصنيفات.',
+                            'title' => 'محرك البحث',
+                        ],
+                    ],
+
+                    'states' => [
+                        'failing' => 'يحتاج إلى انتباه',
+                        'healthy' => 'يعمل',
+                        'idle' => 'غير مستخدم',
+                        'unconfirmed' => 'لم يتم التأكد بعد',
+                    ],
+                ],
             ],
 
             'add-file' => 'إضافة ملف',
@@ -4503,6 +4723,7 @@ return [
             'save-message' => 'تم حفظ الإعدادات بنجاح',
             'search' => 'يبحث',
             'select-country' => 'اختر البلد',
+            'select-options' => 'اختر الخيارات',
             'select-state' => 'اختر الولاية',
             'title' => 'الإعدادات',
 
@@ -4932,6 +5153,8 @@ return [
                     'public-key-id' => 'معرف المفتاح العام',
                     'razorpay' => 'رازورباي',
                     'razorpay-info' => 'قبول المدفوعات عبر Razorpay.',
+                    'razorpay-webhook-secret-info' => 'سر التوقيع لنقطة Webhook في لوحة تحكم Razorpay لعنوان متجرك متبوعًا بـ /razorpay/payment/webhook، مع الأحداث: order.paid. ينطبق على وضع الإنتاج فقط.',
+                    'razorpay-webhook-test-secret-info' => 'سر التوقيع لنقطة Webhook في لوحة تحكم Razorpay لعنوان متجرك متبوعًا بـ /razorpay/payment/webhook، مع الأحداث: order.paid. ينطبق على وضع الاختبار فقط.',
                     'sandbox' => 'صندوق رملي',
                     'set-invoice-status' => 'تعيين حالة الفاتورة بعد إنشاء الفاتورة إلى',
                     'set-order-status' => 'تعيين حالة الطلب بعد إنشاء الفاتورة إلى',
@@ -5106,13 +5329,15 @@ return [
                     'shopping-cart' => [
                         'cart-page' => 'صفحة السلة',
                         'cart-page-info' => 'التحكم في ظهور صفحة السلة لتعزيز تجربة التسوق للمستخدم.',
-                        'cross-sell' => 'Cross sell المنتجات',
-                        'cross-sell-info' => 'تمكين cross-sell المنتجات لزيادة فرص البيع الإضافية.',
+                        'cross-sell' => 'منتجات البيع المتقاطع',
+                        'cross-sell-info' => 'تمكين منتجات البيع المتقاطع لزيادة فرص البيع الإضافية.',
                         'estimate-shipping' => 'تقدير التوصيل',
                         'estimate-shipping-info' => 'تمكين تقدير التوصيل لتوفير تكاليف الشحن المسبقة.',
                         'guest-checkout' => 'السماح بالدفع كضيف',
                         'guest-checkout-info' => 'تمكين الدفع كضيف لعملية شراء أسرع وأسهل.',
-                        'info' => 'الشراء كضيف، وصفحة السلة، ومنتجات البيع المتقاطع، والشحن التقديري.',
+                        'info' => 'الشراء كضيف، وصفحة السلة، ومنتجات البيع المتقاطع، والشحن التقديري، وملاحظات الطلب.',
+                        'order-note' => 'ملاحظة الطلب',
+                        'order-note-info' => 'السماح للعملاء بترك ملاحظة على طلبهم عند الدفع، مثل تعليمات التوصيل. تظهر الملاحظة في الطلب.',
                         'title' => 'سلة التسوق',
                     ],
 
@@ -5202,6 +5427,16 @@ return [
                         'allow-guest-checkout-hint' => 'تلميح: إذا تم تشغيله، يمكن تكوين هذا الخيار لكل منتج على وجه الخصوص.',
                         'title' => 'الخروج كضيف',
                         'title-info' => 'يتيح الخروج كضيف للعملاء شراء المنتجات دون إنشاء حساب، مما يبسط عملية الشراء للراحة والمعاملات الأسرع.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'أسفل المنتجات',
+                        'collapsible-description' => 'وصف قابل للطي',
+                        'collapsible-description-info' => 'يعرض الأسطر الأولى من الوصف الطويل مع زر "اقرأ المزيد" لعرض الباقي.',
+                        'description-position' => 'موضع الوصف',
+                        'title' => 'إعدادات صفحة عرض الفئة',
+                        'title-info' => 'مكان عرض وصف الفئة في صفحة الفئة، وما إذا كان الوصف الطويل يُطوى.',
+                        'top' => 'فوق المنتجات',
                     ],
 
                     'product-view-page' => [
@@ -5336,6 +5571,13 @@ return [
                         'street-lines' => 'الأسطر في عنوان الشارع',
                         'title' => 'المعلومات',
                         'title-info' => 'عدد أسطر العنوان التي يعرضها نموذج العنوان.',
+                    ],
+
+                    'countries' => [
+                        'allowed' => 'البلدان المسموح بها',
+                        'allowed-info' => 'اتركه فارغًا لعرض جميع البلدان.',
+                        'title' => 'البلدان',
+                        'title-info' => 'البلدان التي يمكن للعملاء اختيارها في المتجر.',
                     ],
                 ],
 
@@ -5679,6 +5921,7 @@ return [
                         'info' => 'اختر وحدة التخزين التي تُحفظ فيها الملفات وتُقدَّم منها.',
                         'default-driver' => 'مشغّل التخزين الافتراضي',
                         'default-driver-info' => 'ستُحفظ الملفات المرفوعة من الآن فصاعدًا هنا. أما الملفات المرفوعة سابقًا فتبقى في وحدة التخزين السابقة، لذا انسخها قبل التبديل وإلا فلن يتم العثور عليها.',
+                        'incomplete' => 'تم اختيار :driver، لكن إعداداته غير مكتملة، لذا لا تُحفظ الملفات المرفوعة فيه بعد.',
 
                         'drivers' => [
                             'local' => 'ملف (تخزين محلي)',
@@ -5832,6 +6075,7 @@ return [
                 'logout' => 'تسجيل الخروج',
                 'my-account' => 'حسابي',
                 'notifications' => 'الإشعارات',
+                'system-health' => 'صحة النظام',
                 'visit-shop' => 'زيارة المتجر',
 
                 'mega-search' => [
@@ -6062,7 +6306,8 @@ return [
                 'ai-btn-info' => 'إنشاء صورة',
                 'allowed-types' => 'png، jpeg، jpg',
                 'image' => 'صورة',
-                'not-allowed-error' => 'تُسمح فقط بملفات الصور (.jpeg، .jpg، .png، ...).',
+                'not-allowed-error' => 'تُسمح فقط بملفات الصور (:types).',
+                'size-limit-error' => 'يتجاوز الملف الحد الأقصى لحجم الرفع :size.',
 
                 'ai-generation' => [
                     'apply' => 'تطبيق',
@@ -6114,13 +6359,15 @@ return [
                 'add-image' => 'إضافة صورة',
                 'delete' => 'حذف',
                 'download' => 'تحميل',
+                'not-allowed-error' => 'يُسمح فقط بملفات :types.',
                 'replace' => 'استبدال',
+                'size-limit-error' => 'يتجاوز الملف الحد الأقصى لحجم الرفع :size.',
             ],
 
             'videos' => [
                 'add-video-btn' => 'إضافة فيديو',
-                'allowed-types' => 'mp4، webm، mkv',
-                'not-allowed-error' => 'يُسمح فقط بملفات الفيديو (.mp4، .mov، .ogg ..).',
+                'not-allowed-error' => 'يُسمح فقط بملفات الفيديو (:types).',
+                'size-limit-error' => 'يتجاوز الملف الحد الأقصى لحجم الرفع :size.',
                 'video' => 'فيديو',
 
                 'seo' => [
@@ -6404,6 +6651,7 @@ return [
             'excl-tax' => 'بدون ضريبة: ',
             'grand-total' => 'المجموع الكلي',
             'name' => 'الاسم',
+            'order-note' => 'ملاحظة الطلب',
             'payment' => 'الدفع',
             'price' => 'السعر',
             'qty' => 'الكمية',

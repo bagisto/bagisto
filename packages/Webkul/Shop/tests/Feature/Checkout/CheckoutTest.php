@@ -86,6 +86,28 @@ it('should still demand a shipping address when the cart holds a stockable item'
     $this->assertDatabaseMissing('addresses', ['cart_id' => $cartId]);
 })->with('shoppers');
 
+it('should refuse address fields longer than the address columns hold', function (bool $signedIn) {
+    $product = $this->createSimpleProduct();
+
+    if ($signedIn) {
+        $this->loginAsCustomer();
+    }
+
+    $cartId = $this->addProductToCart($product->id)->json('data.id');
+
+    postJson(route('shop.checkout.onepage.addresses.store'), [
+        'billing' => $this->storefrontAddress([
+            'first_name' => str_repeat('a', 256),
+            'address' => [str_repeat('b', 200), str_repeat('c', 60)],
+            'use_for_shipping' => true,
+        ]),
+    ])
+        ->assertUnprocessable()
+        ->assertOnlyJsonValidationErrors(['billing.first_name', 'billing.address']);
+
+    $this->assertDatabaseMissing('addresses', ['cart_id' => $cartId]);
+})->with('shoppers');
+
 // ============================================================================
 // Store Address
 // ============================================================================
@@ -542,6 +564,20 @@ it('should keep a guest on the checkout page when guest checkout is allowed', fu
 
     get(route('shop.checkout.onepage.index'))
         ->assertOk();
+});
+
+it('should fill every street line of an address edited at checkout', function () {
+    allowGuestCheckout(true);
+
+    $this->setConfig('customer.address.information.street_lines', 3);
+
+    $this->addProductToCart($this->createSimpleProduct()->id);
+
+    get(route('shop.checkout.onepage.index'))
+        ->assertOk()
+        ->assertSee('placeholder="'.trans('shop::app.checkout.onepage.address.street-address-line', ['line' => 3]).'"', false)
+        ->assertSee(':value="address.address[1]"', false)
+        ->assertSee(':value="address.address[2]"', false);
 });
 
 it('should send a guest to sign in when guest checkout is off and bring them back to checkout after signing in', function () {

@@ -48,82 +48,82 @@ class Importer extends AbstractImporter
     use DownloadsImages;
 
     /**
-     * Product type simple
+     * Product type simple.
      */
     const PRODUCT_TYPE_SIMPLE = 'simple';
 
     /**
-     * Product type virtual
+     * Product type virtual.
      */
     const PRODUCT_TYPE_VIRTUAL = 'virtual';
 
     /**
-     * Product type downloadable
+     * Product type downloadable.
      */
     const PRODUCT_TYPE_DOWNLOADABLE = 'downloadable';
 
     /**
-     * Product type configurable
+     * Product type configurable.
      */
     const PRODUCT_TYPE_CONFIGURABLE = 'configurable';
 
     /**
-     * Product type bundle
+     * Product type bundle.
      */
     const PRODUCT_TYPE_BUNDLE = 'bundle';
 
     /**
-     * Product type grouped
+     * Product type grouped.
      */
     const PRODUCT_TYPE_GROUPED = 'grouped';
 
     /**
-     * Product type booking
+     * Product type booking.
      */
     const PRODUCT_TYPE_BOOKING = 'booking';
 
     /**
-     * Error code for invalid product type
+     * Error code for invalid product type.
      */
     const ERROR_INVALID_TYPE = 'invalid_product_type';
 
     /**
-     * Error code for non existing SKU
+     * Error code for non existing SKU.
      */
     const ERROR_SKU_NOT_FOUND_FOR_DELETE = 'sku_not_found_to_delete';
 
     /**
-     * Error code for duplicate url key
+     * Error code for duplicate url key.
      */
     const ERROR_DUPLICATE_URL_KEY = 'duplicated_url_key';
 
     /**
-     * Error code for invalid attribute family code
+     * Error code for invalid attribute family code.
      */
     const ERROR_INVALID_ATTRIBUTE_FAMILY_CODE = 'attribute_family_code_not_found';
 
     /**
-     * Error code for super attribute code not found
+     * Error code for super attribute code not found.
      */
-    const ERROR_SUPER_ATTRIBUTE_CODE_NOT_FOUND = 'attribute_family_code_not_found';
+    const ERROR_SUPER_ATTRIBUTE_CODE_NOT_FOUND = 'super_attribute_code_not_found';
 
     /**
-     * Error code for an image named as a file while the import expects links
+     * Error code for an image named as a file while the import expects links.
      */
     const ERROR_IMAGE_NOT_URL = 'image_not_url';
 
     /**
-     * Error code for an image named as a link while the import expects files
+     * Error code for an image named as a link while the import expects files.
      */
     const ERROR_IMAGE_NOT_FILE = 'image_not_file';
 
     /**
-     * Error code for an image that is not where the import expects to find it
+     * Error code for an image that is not where the import expects to find it.
      */
     const ERROR_IMAGE_NOT_FOUND = 'image_not_found';
 
     /**
-     * Error message templates
+     * Error message templates.
      */
     protected array $messages = [
         self::ERROR_INVALID_TYPE => 'data_transfer::app.importers.products.validation.errors.invalid-type',
@@ -137,59 +137,58 @@ class Importer extends AbstractImporter
     ];
 
     /**
-     * Permanent entity columns
+     * Permanent entity columns.
      */
     protected array $permanentAttributes = ['sku'];
 
     /**
-     * Permanent entity column
+     * Permanent entity column.
      */
     protected string $masterAttributeCode = 'sku';
 
     /**
-     * Cached attribute families
+     * Cached attribute families.
      */
     protected mixed $attributeFamilies = [];
 
     /**
-     * Cached attributes
+     * Cached attributes.
      */
     protected mixed $attributes = [];
 
     /**
-     * Cached product type family attributes
+     * Cached product type family attributes.
      */
     protected array $typeFamilyAttributes = [];
 
     /**
-     * Product type family validation rules
+     * Product type family validation rules.
      */
     protected array $typeFamilyValidationRules = [];
 
     /**
-     * Cached categories
+     * Cached categories.
      */
     protected array $categories = [];
 
     /**
-     * Cached channels
+     * Cached channels.
      */
     protected Collection $channels;
 
     /**
-     * Cached categories
+     * Cached customer groups.
      */
     protected mixed $customerGroups = [];
 
     /**
-     * Urls keys storage
+     * Url keys storage.
      */
     protected array $urlKeys = [];
 
     /**
-     * How many of the accumulated url keys have already been cross-checked
-     * against the database. Url keys are recorded in row order, so this doubles
-     * as the offset of the first key a window still has to check.
+     * How many of the accumulated url keys have been checked against the database, which is also the
+     * offset of the first key a window still has to check, as url keys are recorded in row order.
      */
     protected int $checkedUrlKeys = 0;
 
@@ -199,27 +198,27 @@ class Importer extends AbstractImporter
     protected bool $chunkedValidationSupported = true;
 
     /**
-     * Urls keys storage
+     * Cached column names of the product flat table.
      */
     protected array $productFlatColumns = [];
 
     /**
-     * Default value of every attribute that is also a flat column, keyed by column
+     * Default value of every attribute that is also a flat column, keyed by column.
      */
     protected ?array $flatColumnDefaults = null;
 
     /**
-     * Is linking required
+     * Is linking required.
      */
     protected bool $linkingRequired = true;
 
     /**
-     * Is indexing required
+     * Is indexing required.
      */
     protected bool $indexingRequired = true;
 
     /**
-     * Valid csv columns
+     * Valid csv columns.
      */
     protected array $validColumnNames = [
         'locale',
@@ -443,7 +442,7 @@ class Importer extends AbstractImporter
                 'bundle_options.*.required' => 'sometimes|required|boolean',
                 'bundle_options.*.sku' => 'sometimes|required',
                 'bundle_options.*.price' => ['sometimes', 'required', new Decimal],
-                'bundle_options.*.qty' => 'sometimes|required|integer',
+                'bundle_options.*.qty' => 'sometimes|required|integer|min:1',
                 'bundle_options.*.default' => 'sometimes|required|boolean',
             ];
 
@@ -561,8 +560,8 @@ class Importer extends AbstractImporter
     public function getValidationRules(array $rowData): array
     {
         $rules = [
-            'sku' => ['required', new Slug],
-            'url_key' => ['required'],
+            'sku' => ['required', 'max:255', new Slug],
+            'url_key' => ['required', 'max:255', new Slug],
             'special_price_from' => ['nullable', 'date'],
             'special_price_to' => ['nullable', 'date', 'after_or_equal:special_price_from'],
             'special_price' => ['nullable', new Decimal, 'lt:price'],
@@ -581,6 +580,10 @@ class Importer extends AbstractImporter
                 $validations[] = $attribute->is_required ? 'required' : 'nullable';
             } else {
                 $validations = $rules[$attribute->code];
+            }
+
+            if (in_array($attribute->code, FlatIndexer::LENGTH_LIMITED_ATTRIBUTES)) {
+                $validations[] = 'max:255';
             }
 
             if (
@@ -1195,13 +1198,15 @@ class Importer extends AbstractImporter
             ->first()->id;
 
         if ($this->isSKUExist($rowData['sku'])) {
-            $products['update'][$rowData['sku']] = [
+            $sku = $this->skuStorage->get($rowData['sku'])['sku'];
+
+            $products['update'][$sku] = [
                 'type' => $rowData['type'],
-                'sku' => $rowData['sku'],
+                'sku' => $sku,
                 'attribute_family_id' => $attributeFamilyId,
             ];
         } else {
-            $products['insert'][$rowData['sku']] = [
+            $products['insert'][$this->skuStorage->key($rowData['sku'])] = [
                 'type' => $rowData['type'],
                 'sku' => $rowData['sku'],
                 'attribute_family_id' => $attributeFamilyId,
@@ -1235,7 +1240,7 @@ class Importer extends AbstractImporter
              */
             $newProducts = $this->productRepository->findWhereIn(
                 'sku',
-                array_keys($products['insert']),
+                array_column($products['insert'], 'sku'),
                 [
                     'id',
                     'type',
@@ -2267,7 +2272,10 @@ class Importer extends AbstractImporter
             'tickets_raw' => [],
         ];
 
-        if ($entry['type'] !== 'event' && ! empty($sections)) {
+        if (
+            $entry['type'] !== 'event'
+            && ! empty($sections)
+        ) {
             parse_str(str_replace(',', '&', array_shift($sections)), $typeConfig);
 
             $entry['type_config'] = $typeConfig;
@@ -2280,7 +2288,10 @@ class Importer extends AbstractImporter
                 continue;
             }
 
-            if ($entry['type'] === 'event' && isset($record['ticket'])) {
+            if (
+                $entry['type'] === 'event'
+                && isset($record['ticket'])
+            ) {
                 $entry['tickets_raw'][] = $record;
             } else {
                 $entry['slots_raw'][] = $record;

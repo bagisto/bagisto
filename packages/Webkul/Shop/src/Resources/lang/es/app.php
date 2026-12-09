@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'Establecer como Predeterminada',
                     'state' => 'Estado',
                     'street-address' => 'Dirección',
+                    'street-address-line' => 'Dirección, línea :line',
                     'title' => 'Dirección',
-                    'vat-id' => 'ID de IVA',
+                    'vat-id' => 'Número de Identificación Fiscal (IVA, GSTIN, etc.)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'Seleccionar País',
                     'state' => 'Estado',
                     'street-address' => 'Dirección',
+                    'street-address-line' => 'Dirección, línea :line',
                     'title' => 'Dirección',
                     'update-btn' => 'Actualizar',
-                    'vat-id' => 'ID de IVA',
+                    'vat-id' => 'Número de Identificación Fiscal (IVA, GSTIN, etc.)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'Producto Pedido',
                     'order' => 'Pedido',
                     'order-id' => 'ID de Pedido',
+                    'order-note' => 'Nota del pedido',
                     'page-title' => 'Pedido #:order_id',
                     'payment-method' => 'Método de Pago',
                     'reorder-booking-skipped' => 'Los productos de reserva se omitieron durante el reordenamiento. Por favor, resérvelos nuevamente con nuevas fechas y franjas horarias.',
@@ -464,7 +467,7 @@ return [
                         'postcode' => 'Código postal',
                         'state' => 'Estado',
                         'title' => 'Información de la dirección',
-                        'vat-id' => 'ID de IVA',
+                        'vat-id' => 'Número de Identificación Fiscal',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'Agregar adjuntos',
                 'add-image' => 'Agregar Imagen/Video',
-                'invalid-file-type' => 'El tipo de archivo seleccionado no está permitido.',
+                'invalid-file-type' => 'Solo se permiten archivos :types.',
+                'size-limit-error' => 'El archivo supera el tamaño máximo de subida de :size.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'No hay productos disponibles en esta categoría',
             'load-more' => 'Cargar más',
+            'read-less' => 'Leer menos',
+            'read-more' => 'Leer más',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'Dirección de envío',
                 'state' => 'Estado',
                 'street-address' => 'Dirección',
+                'street-address-line' => 'Dirección, línea :line',
                 'title' => 'Dirección',
-                'vat-id' => 'ID de IVA',
+                'vat-id' => 'Número de Identificación Fiscal (IVA, GSTIN, etc.)',
             ],
 
             'index' => [
                 'checkout' => 'Realizar Pedido',
                 'home' => 'Inicio',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Añade una nota sobre tu pedido, como instrucciones de entrega...',
+                'title' => 'Nota del pedido',
             ],
 
             'payment' => [

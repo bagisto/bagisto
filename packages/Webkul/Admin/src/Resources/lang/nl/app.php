@@ -46,14 +46,35 @@ return [
     ],
 
     'notifications' => [
+        'all' => 'Alles',
+        'description' => 'Houd bestellingen, klanten en alles wat uw aandacht nodig heeft in de gaten.',
         'description-text' => 'Alle meldingen weergeven',
+        'empty-description' => 'Nieuwe meldingen verschijnen hier zodra ze binnenkomen.',
+        'empty-title' => 'U bent helemaal bij',
+        'mark-all-read' => 'Alles als gelezen markeren',
+        'mark-read' => 'Als gelezen markeren',
+        'mark-unread' => 'Als ongelezen markeren',
+        'marked-all-read' => 'Alle meldingen zijn als gelezen gemarkeerd.',
         'marked-success' => 'Alle meldingen zijn gemarkeerd als gelezen',
         'no-record' => 'Geen Records Gevonden',
         'of' => 'van',
         'per-page' => 'Per pagina',
         'read-all' => 'Markeer als Gelezen',
         'title' => 'Meldingen',
-        'view-all' => 'Alles Bekijken',
+        'today' => 'Vandaag',
+        'unread' => 'Ongelezen',
+        'view-all' => 'Alle meldingen bekijken',
+        'yesterday' => 'Gisteren',
+
+        'groups' => [
+            'customers' => 'Klanten',
+            'gdpr' => 'GDPR Data Verzoeken',
+            'imports' => 'Imports',
+            'orders' => 'Bestellingen',
+            'returns' => 'RMA-verzoeken',
+            'reviews' => 'Beoordelingen',
+            'system' => 'Systeem',
+        ],
 
         'order-status-messages' => [
             'all' => 'Alles',
@@ -63,6 +84,111 @@ return [
             'pending' => 'Bestelling In Afwachting',
             'pending-payment' => 'In Afwachting van Betaling',
             'processing' => 'Bestelling In Verwerking',
+        ],
+
+        'types' => [
+            'app-url-mismatch' => [
+                'message' => 'APP_URL is :url, maar de winkel wordt geserveerd vanaf :host. Links in e-mails zullen onjuist zijn.',
+                'title' => 'APP_URL komt niet overeen met het winkeladres',
+            ],
+
+            'broadcast-unreachable' => [
+                'message' => 'De broadcastserver reageerde niet, dus meldingen worden niet live bijgewerkt.',
+                'title' => 'Realtime meldingen zijn niet bereikbaar',
+            ],
+
+            'customer-registered' => [
+                'message' => ':name · :email',
+                'title' => 'Nieuwe klant geregistreerd',
+            ],
+
+            'debug-mode-enabled' => [
+                'message' => 'Foutpagina\'s tonen interne details aan bezoekers. Stel APP_DEBUG=false in.',
+                'title' => 'Debugmodus staat aan in productie',
+            ],
+
+            'exchange-rates-stale' => [
+                'message' => 'De koersen zijn niet volgens schema bijgewerkt. Controleer de wisselkoersdienst en de API-sleutel.',
+                'title' => 'Wisselkoersen zijn verouderd',
+            ],
+
+            'failed-jobs' => [
+                'message' => ':count mislukte jobs wachten. Bekijk ze met php artisan queue:failed.',
+                'title' => 'Jobs in de wachtrij mislukken',
+            ],
+
+            'gdpr-requested' => [
+                'delete-title' => 'Nieuw verzoek om gegevens te verwijderen',
+                'message' => 'Van :customer',
+                'update-title' => 'Nieuw verzoek om gegevens bij te werken',
+            ],
+
+            'import-completed' => [
+                'message' => ':processed rijen verwerkt',
+                'message-skipped' => ':processed rijen verwerkt, :skipped overgeslagen',
+                'title' => 'Import van :type voltooid',
+            ],
+
+            'index-incomplete' => [
+                'message' => 'Sommige producten hebben geen prijsindex. Voer php artisan indexer:index uit.',
+                'title' => 'Productindex is onvolledig',
+            ],
+
+            'mail-not-configured' => [
+                'message' => 'De winkel kan geen e-mail verzenden totdat SMTP of Brevo is ingesteld.',
+                'title' => 'E-mail is niet geconfigureerd',
+            ],
+
+            'order' => [
+                'message' => ':total van :customer',
+            ],
+
+            'order-canceled' => [
+                'title' => 'Bestelling #:order geannuleerd',
+            ],
+
+            'order-placed' => [
+                'title' => 'Nieuwe bestelling #:order',
+            ],
+
+            'order-refunded' => [
+                'message' => ':amount terugbetaald',
+                'title' => 'Terugbetaling uitgevoerd voor bestelling #:order',
+            ],
+
+            'queue-worker-stopped' => [
+                'message' => 'Jobs in de wachtrij :connection wachten. Start hem met php artisan queue:work.',
+                'title' => 'Queue worker draait niet',
+            ],
+
+            'return-requested' => [
+                'message' => 'Bestelling #:order van :customer',
+                'title' => 'Nieuw retourverzoek #:id',
+            ],
+
+            'review-created' => [
+                'message' => ':customer gaf :product :rating van de 5',
+                'title' => 'Nieuwe review wacht op goedkeuring',
+            ],
+
+            'scheduler-stopped' => [
+                'message' => 'Geplande taken worden niet uitgevoerd. Voeg de cron-regel voor schedule:run toe aan uw server.',
+                'title' => 'Scheduler draait niet',
+            ],
+
+            'search-unreachable' => [
+                'message' => 'De zoekmachine reageerde niet. Controleer de verbindingsinstellingen.',
+                'title' => 'Zoekmachine is niet bereikbaar',
+            ],
+
+            'storage-unreachable' => [
+                'message' => 'Uploads bereiken de gekozen opslag niet. Controleer de inloggegevens.',
+                'title' => 'Externe opslag is niet beschikbaar',
+            ],
+
+            'system' => [
+                'resolved-title' => 'Opgelost: :title',
+            ],
         ],
     ],
 
@@ -338,10 +464,12 @@ return [
                         'search' => [
                             'add-to-cart' => 'Toevoegen aan winkelwagen',
                             'available-qty' => ':qty beschikbaar',
+                            'empty-channel-info' => 'Geen producten beschikbaar op kanaal :channel voor zoekterm.',
                             'empty-info' => 'Geen producten beschikbaar voor zoekterm.',
                             'empty-title' => 'Geen producten gevonden',
                             'product-image' => 'Productafbeelding',
                             'qty' => 'Aantal',
+                            'search-info' => 'Zoek naar producten die beschikbaar zijn op kanaal :channel.',
                             'sku' => 'SKU - :sku',
                             'title' => 'Producten zoeken',
                         ],
@@ -376,8 +504,9 @@ return [
                         'shipping-address' => 'Verzendadres',
                         'state' => 'Provincie',
                         'street-address' => 'Straatnaam en huisnummer',
+                        'street-address-line' => 'Straatnaam en huisnummer, regel :line',
                         'title' => 'Adres',
-                        'vat-id' => 'BTW-nummer',
+                        'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                     ],
 
                     'payment' => [
@@ -490,6 +619,7 @@ return [
                 'notify-customer' => 'Klant informeren',
                 'order-date' => 'Besteldatum',
                 'order-information' => 'Bestelinformatie',
+                'order-note' => 'Bestelnotitie',
                 'order-status' => 'Bestelstatus',
                 'payment-and-shipping' => 'Betaling en Verzending',
                 'payment-method' => 'Betalingsmethode',
@@ -565,6 +695,7 @@ return [
                 'item-ordered' => 'Besteld (:qty_ordered)',
                 'item-refunded' => 'Terugbetaald (:qty_refunded)',
                 'item-shipped' => 'Verzonden (:qty_shipped)',
+                'not-tracked' => 'Niet bijgehouden',
                 'order-error' => 'Verzending is niet geldig',
                 'per-unit' => 'Per Eenheid',
                 'qty-available' => 'Beschikbaar Aantal',
@@ -572,6 +703,8 @@ return [
                 'quantity-invalid' => 'Aantal Ongeldig',
                 'sku' => 'Artikelnummer - :sku',
                 'source' => 'Bron',
+                'stock-not-managed' => 'Voorraad niet beheerd',
+                'stock-not-managed-info' => 'De voorraad van dit product wordt niet beheerd, dus het kan vanuit elke bron worden verzonden zonder dat de voorraadniveaus veranderen.',
                 'success' => 'Verzending succesvol aangemaakt',
                 'title' => 'Nieuwe Verzending aanmaken',
                 'tracking-number' => 'Tracking Nummer',
@@ -1366,6 +1499,7 @@ return [
 
                     'configurable' => [
                         'add-btn' => 'Variant Toevoegen',
+                        'default' => 'Standaard',
                         'delete-btn' => 'Verwijderen',
                         'edit-btn' => 'Bewerken',
                         'empty-info' => 'Om verschillende combinaties van producten snel te maken.',
@@ -2058,12 +2192,17 @@ return [
                 'code' => 'Code',
                 'column' => 'Kolom',
                 'delete-group-btn' => 'Groep Verwijderen',
+                'drop-attributes-here' => 'Sleep attributen hierheen',
+                'edit-group-btn' => 'Groep bewerken',
                 'edit-group-info' => 'Dubbelklik om Groep te bewerken',
+                'edit-group-title' => 'Groep bewerken',
                 'enter-code' => 'Voer Code In',
                 'enter-name' => 'Voer Naam In',
                 'general' => 'Algemeen',
                 'group-code-already-exists' => 'Een attribuutgroepcode bestaat al.',
                 'group-contains-system-attributes' => 'Deze groep bevat systeemattributen. Verplaats eerst systeemattributen naar een andere groep en probeer opnieuw.',
+                'group-labels' => 'Naam in elke taal',
+                'group-labels-info' => 'Laat een taal leeg om de bovenstaande naam te gebruiken.',
                 'group-name-already-exists' => 'Er bestaat al een attribuutgroepnaam.',
                 'groups' => 'Groepen',
                 'groups-info' => 'Beheer attribuutfamiliegroepen',
@@ -2072,6 +2211,7 @@ return [
                 'removal-not-possible' => 'U kunt systeemattributen niet uit de attribuutfamilie verwijderen.',
                 'right-column' => 'Rechterzijkolom',
                 'save-btn' => 'Attribuutfamilie Opslaan',
+                'save-group-btn' => 'Groep opslaan',
                 'select-group' => 'Selecteer een attribuutgroep, alstublieft.',
                 'title' => 'Attribuutfamilie Aanmaken',
                 'unassigned-attributes' => 'Niet-toegewezen Attributen',
@@ -2085,12 +2225,17 @@ return [
                 'code' => 'Code',
                 'column' => 'Kolom',
                 'delete-group-btn' => 'Groep Verwijderen',
+                'drop-attributes-here' => 'Sleep attributen hierheen',
+                'edit-group-btn' => 'Groep bewerken',
                 'edit-group-info' => 'Dubbelklik om Groep te bewerken',
+                'edit-group-title' => 'Groep bewerken',
                 'enter-code' => 'Voer Code In',
                 'enter-name' => 'Voer Naam In',
                 'general' => 'Algemeen',
                 'group-code-already-exists' => 'Een attribuutgroepcode bestaat al.',
                 'group-contains-system-attributes' => 'Deze groep bevat systeemattributen. Verplaats eerst systeemattributen naar een andere groep en probeer opnieuw.',
+                'group-labels' => 'Naam in elke taal',
+                'group-labels-info' => 'Laat een taal leeg om de bovenstaande naam te gebruiken.',
                 'group-name-already-exists' => 'Er bestaat al een attribuutgroepnaam.',
                 'groups' => 'Groepen',
                 'groups-info' => 'Beheer attribuutfamiliegroepen',
@@ -2099,6 +2244,7 @@ return [
                 'removal-not-possible' => 'U kunt systeemattributen niet uit de attribuutfamilie verwijderen.',
                 'right-column' => 'Rechterzijkolom',
                 'save-btn' => 'Attribuutfamilie Opslaan',
+                'save-group-btn' => 'Groep opslaan',
                 'select-group' => 'Selecteer een attribuutgroep, alstublieft.',
                 'title' => 'Attribuutfamilie Bewerken',
                 'unassigned-attributes' => 'Niet-toegewezen Attributen',
@@ -2218,8 +2364,9 @@ return [
                         'select-country' => 'Selecteer Land',
                         'state' => 'Provincie',
                         'street-address' => 'Straatadres',
+                        'street-address-line' => 'Straatadres, regel :line',
                         'title' => 'Adres Aanmaken',
-                        'vat-id' => 'BTW-nummer',
+                        'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                     ],
 
                     'edit' => [
@@ -2237,8 +2384,9 @@ return [
                         'select-country' => 'Selecteer Land',
                         'state' => 'Provincie',
                         'street-address' => 'Straatadres',
+                        'street-address-line' => 'Straatadres, regel :line',
                         'title' => 'Adres Bewerken',
-                        'vat-id' => 'BTW-nummer',
+                        'vat-id' => 'Belastingnummer (BTW, GSTIN, enz.)',
                     ],
 
                     'address-delete-success' => 'Adres succesvol verwijderd',
@@ -4488,6 +4636,78 @@ return [
                         'yes' => 'Ja',
                     ],
                 ],
+
+                'system-health' => [
+                    'info' => 'Wat de winkel nodig heeft om te draaien en wat uw aandacht vraagt.',
+                    'open-settings' => 'Instellingen openen',
+                    'summary-attention' => ':count van :total controles vragen aandacht.',
+                    'summary-healthy' => 'Alles wat de winkel nodig heeft werkt.',
+                    'title' => 'Systeemstatus',
+
+                    'checks' => [
+                        'application-url' => [
+                            'info' => 'APP_URL moet overeenkomen met het adres waarop de winkel wordt geserveerd.',
+                            'title' => 'Winkeladres',
+                        ],
+
+                        'broadcasting' => [
+                            'info' => 'Stuurt nieuwe meldingen naar het beheerpaneel zonder te herladen.',
+                            'title' => 'Realtime meldingen',
+                        ],
+
+                        'debug-mode' => [
+                            'info' => 'Moet uit staan in productie, zodat foutpagina\'s niets prijsgeven.',
+                            'title' => 'Debugmodus',
+                        ],
+
+                        'exchange-rates' => [
+                            'info' => 'Houdt de koersen actueel in een winkel met meerdere valuta\'s.',
+                            'title' => 'Wisselkoersen',
+                        ],
+
+                        'failed-jobs' => [
+                            'info' => 'Achtergrondjobs die met een fout zijn gestopt en op een nieuwe poging wachten.',
+                            'title' => 'Mislukte jobs',
+                        ],
+
+                        'mail' => [
+                            'info' => 'Verstuurt bestel-, account- en beheer-e-mails.',
+                            'title' => 'E-mail',
+                        ],
+
+                        'product-index' => [
+                            'info' => 'Bevat de prijzen waarmee de winkel producten toont.',
+                            'title' => 'Productindex',
+                        ],
+
+                        'queue-worker' => [
+                            'info' => 'Verwerkt e-mails, imports en indexering op de achtergrond.',
+                            'title' => 'Queue worker',
+                        ],
+
+                        'remote-storage' => [
+                            'info' => 'Slaat productafbeeldingen en andere uploads op.',
+                            'title' => 'Bestandsopslag',
+                        ],
+
+                        'scheduler' => [
+                            'info' => 'Voert geplande taken uit, zoals prijsregels, wisselkoersen en factuurherinneringen.',
+                            'title' => 'Scheduler',
+                        ],
+
+                        'search-engine' => [
+                            'info' => 'Beantwoordt zoekopdrachten in de winkel en categorielijsten.',
+                            'title' => 'Zoekmachine',
+                        ],
+                    ],
+
+                    'states' => [
+                        'failing' => 'Vraagt aandacht',
+                        'healthy' => 'Werkt',
+                        'idle' => 'Niet in gebruik',
+                        'unconfirmed' => 'Nog niet bevestigd',
+                    ],
+                ],
             ],
 
             'add-file' => 'Bestand Toevoegen',
@@ -4503,6 +4723,7 @@ return [
             'save-message' => 'Configuratie succesvol opgeslagen',
             'search' => 'Zoeken',
             'select-country' => 'Selecteer land',
+            'select-options' => 'Selecteer opties',
             'select-state' => 'Selecteer provincie',
             'title' => 'Configuratie',
 
@@ -4932,6 +5153,8 @@ return [
                     'public-key-id' => 'ID van de openbare sleutel',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Betalingen via Razorpay accepteren.',
+                    'razorpay-webhook-secret-info' => 'Het ondertekeningsgeheim van het webhook-endpoint in het Razorpay-dashboard voor uw winkel-URL gevolgd door /razorpay/payment/webhook, met de events: order.paid. Alleen voor productiemodus.',
+                    'razorpay-webhook-test-secret-info' => 'Het ondertekeningsgeheim van het webhook-endpoint in het Razorpay-dashboard voor uw winkel-URL gevolgd door /razorpay/payment/webhook, met de events: order.paid. Alleen voor testmodus.',
                     'sandbox' => 'Sandbox',
                     'set-invoice-status' => 'Stel de factuurstatus in na het aanmaken van de factuur op',
                     'set-order-status' => 'Stel de bestellingsstatus in na het aanmaken van de factuur op',
@@ -5112,7 +5335,9 @@ return [
                         'estimate-shipping-info' => 'Schakel geschatte verzendkosten in om vooraf verzendkosten weer te geven.',
                         'guest-checkout' => 'Gastafrekening toestaan',
                         'guest-checkout-info' => 'Schakel gastafrekening in voor een sneller, probleemloos aankoopproces.',
-                        'info' => 'Afrekenen als gast, winkelwagenpagina, cross-sellproducten en geschatte verzendkosten.',
+                        'info' => 'Afrekenen als gast, winkelwagenpagina, cross-sellproducten, geschatte verzendkosten en bestelnotities.',
+                        'order-note' => 'Bestelnotitie',
+                        'order-note-info' => 'Laat klanten bij het afrekenen een notitie bij hun bestelling achterlaten, zoals bezorginstructies. De notitie wordt bij de bestelling getoond.',
                         'title' => 'Winkelwagen',
                     ],
 
@@ -5202,6 +5427,16 @@ return [
                         'allow-guest-checkout-hint' => 'Hint: Als dit is ingeschakeld, kan deze optie specifiek worden geconfigureerd voor elk product.',
                         'title' => 'Gastafrekening',
                         'title-info' => 'Gastafrekening stelt klanten in staat producten te kopen zonder een account aan te maken, waardoor het aankoopproces wordt gestroomlijnd voor gemak en snellere transacties.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Onder de producten',
+                        'collapsible-description' => 'Inklapbare beschrijving',
+                        'collapsible-description-info' => 'Toont de eerste regels van een lange beschrijving met een knop Lees meer die de rest uitklapt.',
+                        'description-position' => 'Positie van de beschrijving',
+                        'title' => 'Configuratie categorieweergavepagina',
+                        'title-info' => 'Waar de categoriebeschrijving op de categoriepagina wordt getoond, en of een lange beschrijving wordt ingeklapt.',
+                        'top' => 'Boven de producten',
                     ],
 
                     'product-view-page' => [
@@ -5336,6 +5571,13 @@ return [
                         'street-lines' => 'Regels in een straatadres',
                         'title' => 'Informatie',
                         'title-info' => 'Hoeveel adresregels het adresformulier toont.',
+                    ],
+
+                    'countries' => [
+                        'allowed' => 'Toegestane landen',
+                        'allowed-info' => 'Laat leeg om alle landen aan te bieden.',
+                        'title' => 'Landen',
+                        'title-info' => 'Welke landen klanten in de winkel kunnen kiezen.',
                     ],
                 ],
 
@@ -5679,6 +5921,7 @@ return [
                         'info' => 'Kies de opslag waarin bestanden worden bewaard en van waaruit ze worden geleverd.',
                         'default-driver' => 'Standaard opslagstuurprogramma',
                         'default-driver-info' => 'Bestanden die vanaf nu worden geüpload, worden hier opgeslagen. Reeds geüploade bestanden blijven op de vorige opslag staan: kopieer ze vóór het wisselen, anders worden ze niet gevonden.',
+                        'incomplete' => ':driver is geselecteerd, maar de instellingen zijn onvolledig, dus geüploade bestanden worden er nog niet in opgeslagen.',
 
                         'drivers' => [
                             'local' => 'Bestand (lokale opslag)',
@@ -5832,6 +6075,7 @@ return [
                 'logout' => 'Uitloggen',
                 'my-account' => 'Mijn Account',
                 'notifications' => 'Meldingen',
+                'system-health' => 'Systeemstatus',
                 'visit-shop' => 'Bezoek Winkel',
 
                 'mega-search' => [
@@ -6062,7 +6306,8 @@ return [
                 'ai-btn-info' => 'Afbeelding genereren',
                 'allowed-types' => 'png, jpeg, jpg',
                 'image' => 'Afbeelding',
-                'not-allowed-error' => 'Alleen afbeeldingsbestanden (.jpeg, .jpg, .png, ..) zijn toegestaan.',
+                'not-allowed-error' => 'Alleen afbeeldingsbestanden (:types) zijn toegestaan.',
+                'size-limit-error' => 'Het bestand overschrijdt de maximale uploadgrootte van :size.',
 
                 'ai-generation' => [
                     'apply' => 'Toepassen',
@@ -6114,13 +6359,15 @@ return [
                 'add-image' => 'Afbeelding Toevoegen',
                 'delete' => 'Verwijderen',
                 'download' => 'Downloaden',
+                'not-allowed-error' => 'Alleen :types-bestanden zijn toegestaan.',
                 'replace' => 'Vervangen',
+                'size-limit-error' => 'Het bestand overschrijdt de maximale uploadgrootte van :size.',
             ],
 
             'videos' => [
                 'add-video-btn' => 'Video Toevoegen',
-                'allowed-types' => 'mp4, webm, mkv',
-                'not-allowed-error' => 'Alleen videobestanden (.mp4, .mov, .ogg ..) zijn toegestaan.',
+                'not-allowed-error' => 'Alleen videobestanden (:types) zijn toegestaan.',
+                'size-limit-error' => 'Het bestand overschrijdt de maximale uploadgrootte van :size.',
                 'video' => 'Video',
 
                 'seo' => [
@@ -6404,6 +6651,7 @@ return [
             'excl-tax' => 'Excl. BTW: ',
             'grand-total' => 'Totaalbedrag',
             'name' => 'Naam',
+            'order-note' => 'Bestelnotitie',
             'payment' => 'Betaling',
             'price' => 'Prijs',
             'qty' => 'Aantal',

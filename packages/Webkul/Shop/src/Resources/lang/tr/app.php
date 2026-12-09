@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'Varsayılan Olarak Ayarla',
                     'state' => 'Şehir / Bölge',
                     'street-address' => 'Adres Detayı',
+                    'street-address-line' => 'Adres Detayı, :line. Satır',
                     'title' => 'Adres',
-                    'vat-id' => 'Vergi/KDV No',
+                    'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'Ülke Seçin',
                     'state' => 'Şehir / Bölge',
                     'street-address' => 'Adres Detayı',
+                    'street-address-line' => 'Adres Detayı, :line. Satır',
                     'title' => 'Adresi Düzenle',
                     'update-btn' => 'Güncelle',
-                    'vat-id' => 'Vergi/KDV No',
+                    'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'Sipariş Edildi',
                     'order' => 'Sipariş',
                     'order-id' => 'Sipariş ID',
+                    'order-note' => 'Sipariş Notu',
                     'page-title' => 'Sipariş #:order_id',
                     'payment-method' => 'Ödeme Yöntemi',
                     'reorder-booking-skipped' => 'Yeniden sipariş sırasında rezervasyon ürünleri atlandı. Lütfen yeni tarih ve zaman dilimleriyle tekrar rezerve edin.',
@@ -464,7 +467,7 @@ return [
                         'postcode' => 'Posta Kodu',
                         'state' => 'Şehir / Bölge',
                         'title' => 'Adres Bilgileri',
-                        'vat-id' => 'Vergi/KDV No',
+                        'vat-id' => 'Vergi Kimlik Numarası',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'Dosya Ekle',
                 'add-image' => 'Resim/Video Ekle',
-                'invalid-file-type' => 'Seçilen dosya türüne izin verilmiyor.',
+                'invalid-file-type' => 'Yalnızca :types dosyalarına izin verilir.',
+                'size-limit-error' => 'Dosya, :size olan en yüksek yükleme boyutunu aşıyor.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'Bu kategoride ürün bulunamadı.',
             'load-more' => 'Daha Fazla Yükle',
+            'read-less' => 'Daha Az Göster',
+            'read-more' => 'Devamını Oku',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'Teslimat Adresi',
                 'state' => 'Şehir',
                 'street-address' => 'Adres Detayı',
+                'street-address-line' => 'Adres Detayı, :line. Satır',
                 'title' => 'Adres Bilgileri',
-                'vat-id' => 'Vergi/KDV No',
+                'vat-id' => 'Vergi Kimlik Numarası (KDV, GSTIN vb.)',
             ],
 
             'index' => [
                 'checkout' => 'Ödeme',
                 'home' => 'Anasayfa',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Teslimat talimatları gibi siparişinizle ilgili bir not ekleyin...',
+                'title' => 'Sipariş Notu',
             ],
 
             'payment' => [

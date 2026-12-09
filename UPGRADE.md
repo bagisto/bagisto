@@ -1,19 +1,241 @@
 # UPGRADE Guide
 
-- [Upgrading To v2.5.1 From v2.5.0](#upgrading-to-v251-from-v250)
-- [Upgrading To v2.5.0 From v2.4](#upgrading-to-v250-from-v24)
+> [!NOTE]
+> We aim to keep modules working across every release, but 100% compatibility with every module cannot be guaranteed. If something breaks after an upgrade, check the section below for each version between the one you ran and the one you upgraded to.
+
+- [Upgrading To v2.5.2 From v2.5.1](#upgrading-to-v252-from-v251)
   - [Before You Start](#before-you-start)
   - [The Upgrade Itself](#the-upgrade-itself)
+- [Upgrading To v2.5.1 From v2.5.0](#upgrading-to-v251-from-v250)
+  - [Before You Start](#before-you-start-1)
+  - [The Upgrade Itself](#the-upgrade-itself-1)
+- [Upgrading To v2.5.0 From v2.4](#upgrading-to-v250-from-v24)
+  - [Before You Start](#before-you-start-2)
+  - [The Upgrade Itself](#the-upgrade-itself-2)
+
+## Upgrading To v2.5.2 From v2.5.1
+
+v2.5.2 keeps the classes, routes, columns and translations that code written against v2.5.1 relies on, so that code should keep working. Everything named below as deprecated still works in the 2.5 line and is removed in the next major release; the few changes custom code has to follow are listed with each section.
+
+### Low Impact Changes
+
+- [Admin Notifications Are Typed And Read Per Admin](#admin-notifications-are-typed-and-read-per-admin)
+- [Attribute Groups Are Named In Each Locale](#attribute-groups-are-named-in-each-locale)
+- [Editor Formatting Needs The Updated Purify Config](#editor-formatting-needs-the-updated-purify-config)
+- [The Storefront Can Be Limited To Some Countries](#the-storefront-can-be-limited-to-some-countries)
+- [Address Settings Moved To The Customer Package](#address-settings-moved-to-the-customer-package)
+- [A Multiselect Setting Is Cleared When Everything Is Deselected](#a-multiselect-setting-is-cleared-when-everything-is-deselected)
+- [A Shipment's Source Must Serve The Order's Channel](#a-shipments-source-must-serve-the-orders-channel)
+- [The Exchange Rate Command Reports A Failure](#the-exchange-rate-command-reports-a-failure)
+
+> [!NOTE]
+> We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
+
+### Before You Start
+
+v2.5.2 is a patch release on the 2.5 line, so it asks nothing new of the platform: PHP 8.4 or 8.5 as before. `composer.json` and every `package.json` are unchanged, and `composer.lock` takes only minor and patch updates, Laravel 13.40 among them.
+
+1. **Back up the database.** Both of the release's migrations rewrite existing rows. One turns every admin notification into a typed `order.placed` one, records who had read it in the new `notification_reads` table and makes `notifications.order_id` nullable. The other adds `attribute_groups.admin_name`, copies each group's name into it and names the group in every locale in the new `attribute_group_translations` table.
+
+2. **Take the store down while it migrates.** The notification migration rewrites the rows the admin bell reads, so the sequence below brackets the work with `php artisan down` and `php artisan up`.
+
+3. **Check what you override.** Code written for v2.5.1 should keep loading, and each section below says what changes for custom code. Code still written for v2.5.0 follows [Upgrading To v2.5.1 From v2.5.0](#upgrading-to-v251-from-v250) first.
+
+> [!WARNING]
+> Do not run `php artisan bagisto:install` on an existing store. It is the fresh-install command and calls `db:wipe` followed by `migrate:fresh` — it will destroy your data. An upgrade only ever runs `php artisan migrate`.
+
+### The Upgrade Itself
+
+Start by bringing your application files up to the new release, reconciling anything you changed. The root files that carry changes are `composer.lock`, `config/purify.php` and the production images under `docker/production/`. [Editor Formatting Needs The Updated Purify Config](#editor-formatting-needs-the-updated-purify-config) covers what a store keeping its own `config/purify.php` merges in.
+
+Then run:
+
+```bash
+# Take the store down
+php artisan down
+
+# Install the dependency tree
+composer install
+
+# Run the migrations
+php artisan migrate --force
+
+# Rebuild the Admin and Shop bundles, each from its own package directory
+(cd packages/Webkul/Admin && npm install && npm run build)
+(cd packages/Webkul/Shop && npm install && npm run build)
+
+# Clear every cached config, route, view and compiled service, and the page cache
+php artisan optimize:clear
+php artisan responsecache:clear
+
+# Bring the store back up
+php artisan up
+```
+
+The Admin and Shop bundles have to be rebuilt because both carry new styles: the notification feed, the System Health page and the attribute family panel in the admin, and editor content on the storefront. The Installer's bundle is unchanged. The dependency set is too, so `npm install` over the existing `node_modules` is enough.
+
+While an admin is signed in, the panel now checks the store's health at most every five minutes and raises a notification while a check fails. The checks cover:
+
+- a stopped queue worker or scheduler, and failed jobs;
+- unconfigured mail, and debug mode left on;
+- an `APP_URL` whose host is neither the one the admin is using nor any channel's;
+- a search engine, remote disk or broadcaster that cannot be reached;
+- stale exchange rates, and products missing from the price index.
+
+Configure → About → System Health lists every check. Keep Laravel's scheduler running every minute from cron, `php artisan schedule:run`, and, when `QUEUE_CONNECTION` is anything but `sync`, a `php artisan queue:work`, or the bell reports them stopped. The images in `docker/production/` run both, and now also run Reverb behind the web server, so the bell updates live without a port of its own; `docker/production/README.md` lists the settings.
+
+Then verify:
+
+```bash
+php artisan bagisto:version
+php artisan migrate:status
+```
+
+`bagisto:version` should report 2.5.2, and every migration should read `Ran`. Finally load the storefront home page, a product page, the admin dashboard with its notification bell, and an attribute family.
+
+---
+
+### Admin Notifications Are Typed And Read Per Admin
+
+**Impact Probability: Low**
+
+Admin notifications were order-only: the `notifications` table held an `order_id` and one `read` flag the whole store shared, and the bell and the Notifications screen showed each order's current status. A notification now has a type, the data that type keeps and the audience it is for, each reader has their own read state, and every admin sees the types their role allows. Orders placed, canceled and refunded, new customers, reviews awaiting approval, return requests, GDPR requests and finished imports are raised out of the box.
+
+The Notification package is now panel-neutral, so another panel, such as a seller's, can raise and list notifications of its own on it. A notification goes to its type's whole audience, or to the users the type addresses it to, and anyone can read it: `notification_reads` records each read against a `reader_type` and `reader_id`. Everything particular to the admin panel lives in the Admin package — its types, the permission check, reading as the signed in admin, and the broadcast.
+
+The migration adds `audience`, `data` and a nullable `notifiable` recipient to `notifications`, rewrites each existing notification as an admin `order.placed` one carrying the order's number, customer and total, keeps one already read as read for every admin, and makes `order_id` nullable. The `order_id` and `read` columns stay, so a query on them still runs: a placed order notification still carries its order, but `read` keeps the value it had at the upgrade and is no longer written. Read state lives in `notification_reads`, per reader.
+
+What this changes for custom code:
+
+- **An existing notification's `type` changes from `order` to `order.placed`.** A query filtering on `type = 'order'` matches nothing after the upgrade; filter on `order_id` being set instead.
+- **`Webkul\Notification\Events\CreateOrderNotification`, `UpdateOrderNotification` and the `Webkul\Notification\Listeners\Order` listener are gone.** The Admin package broadcasts `Webkul\Admin\Events\NotificationCreated` as `notification-created` on the `admin.notifications` channel with an empty payload, so an Echo listener on `.create-notification` or `.update-notification` listens for `.notification-created` and fetches the feed. The Notification package itself fires `notification.create.before` and `notification.create.after`.
+- **The earlier routes are deprecated and still answer in their earlier shape**, listing placed orders only: `admin.notification.get_notification` (`get-notifications`), `admin.notification.viewed_notification` (`viewed-notifications/{orderId}`) and the `read-all-notifications` path, now named `admin.notification.read_all_notifications`. Their replacements are `admin.notification.list`, `admin.notification.open`, which takes the notification's id, `admin.notification.mark_read` and `admin.notification.mark_unread`. `admin.notification.read_all` now points at `notifications/read-all` and answers with `unread` and `message` in place of `search_results`, `total_unread` and `success_message`, so a bell override posting to it reads the new keys.
+- **`NotificationRepository::getParamsData()` and `getAll()` are deprecated** and list placed orders as before, their `read` filter now meaning read by any admin. Their replacements are `paginateFor()`, `unreadCountsFor()`, `findFor()`, `markRead()`, `markUnread()` and `markAllRead()`, each taking the reader model it acts for and, where it lists, the audience. The repository's constructor is unchanged.
+- **`Notification::order()` is deprecated.** Read the order's id from the notification's `data`.
+- **The `admin::app.notifications.order-status-messages.*` keys, `description-text`, `marked-success`, `no-record` and `read-all` are deprecated** and still translated. A Blade override of the bell or the Notifications screen keeps working, showing placed orders only until it is rebuilt against the new views.
+- **The screen's render events are renamed** from `bagisto.admin.marketing.notifications.create.before` and `.after` to `bagisto.admin.notifications.index.before` and `.after`, so a listener injecting markup there listens under the new names.
+- **The bell shows for every admin**, no longer only those holding `sales.orders`. What it lists is narrowed by each type's permission.
+
+A package raises notifications of its own by registering a type, and the group it is listed under, from its service provider:
+
+```php
+$this->mergeConfigFrom(__DIR__.'/../Config/notification-groups.php', 'notification_groups');
+
+$this->mergeConfigFrom(__DIR__.'/../Config/notification-types.php', 'notification_types');
+```
+
+```php
+return [
+    'marketing.campaign-sent' => [
+        'audience' => 'admin',
+        'group' => 'marketing',
+        'class' => \Acme\Marketing\Notifications\CampaignSent::class,
+        'permission' => 'marketing.campaigns',
+        'events' => ['marketing.campaign.sent.after'],
+    ],
+];
+```
+
+The class extends `Webkul\Notification\Types\AbstractType`: `data()` builds what is kept from the subject, `shouldNotify()` lets it pass on some of the events it listens to, `shouldMarkReadForCauser()` decides whether the admin whose own action raised it sees it already read, `title()`, `message()`, `url()`, `icon()` and `tone()` render it in the language of the user reading it, and `recipients()` addresses it to particular users rather than the whole audience. Without `events`, raise it by name with `notifier()->notify('marketing.campaign-sent', $campaign)`. The Notification package's `Config/notification-groups.php` and `Config/notification-types.php` document every key, and the Admin package registers the built-in types the same way.
+
+A type raised from `events` is notified after the transaction the event fired in commits, and a failure is reported rather than thrown, so a notification cannot roll back the order or refund that raised it. `notifier()->notify()` called directly notifies at once and throws to its caller.
+
+---
+
+### Attribute Groups Are Named In Each Locale
+
+**Impact Probability: Low**
+
+An attribute group had one `name`. It now has an `admin_name`, shown in the admin, and a `name` in each locale, kept in the new `attribute_group_translations` table and shown on the product form in the admin's language. The migration adds `attribute_groups.admin_name`, copies each group's name into it and into every locale.
+
+What this changes for custom code:
+
+- **`attribute_groups.name` stays and always holds the admin name**, so a query or a join on it keeps working. It is deprecated: read `admin_name`.
+- **A group created or updated with a `name` and no `admin_name`**, through the model, `AttributeFamilyRepository` or the admin family form, takes the name as its admin name and as its name in the current locale. A row inserted with only a `name` reads back with that as its `admin_name`.
+- **`$group->name` is the name in the current locale**, falling back to the admin name where the group has no name in that locale.
+- **An override of the family create or edit view** keeps saving groups by `attribute_groups[...][name]`. To name a group per locale, post `attribute_groups[...][admin_name]` and `attribute_groups[...][<locale>][name]`, as the `admin::catalog.families.attributes-panel` component does.
+
+---
+
+### Editor Formatting Needs The Updated Purify Config
+
+**Impact Probability: Low**
+
+`config/purify.php` now allows a link's `target` and `rel`, a floated image and a table column's width, so content formatted in the admin editor shows the same on the storefront. A store that keeps its own copy of the file merges those entries in; without them nothing breaks, and that formatting is still stripped.
+
+---
+
+### The Storefront Can Be Limited To Some Countries
+
+**Impact Probability: Low**
+
+Configuration → Customer → Address has a new Countries group whose Allowed Countries setting, saved per channel, limits the countries the storefront offers. Left empty, as it is after the upgrade, every country is offered and nothing changes.
+
+Once a limit is set, the account address forms, the checkout address form and the cart's shipping estimate list only the allowed countries, and the server refuses an address or an estimate for any other country with a validation error. An address a customer saved in a country that is later removed is refused at checkout until it is moved to an allowed one.
+
+In the admin, a customer's address forms and Create Order follow the customer's channel rather than the default one: its allowed countries and its number of street lines, and in Create Order its required fields too.
+
+What this changes for custom code:
+
+- **Two storefront endpoints are new.** `shop.api.customers.addresses.allowed_countries` (`api/customer/addresses/allowed-countries`) and `shop.api.customers.addresses.allowed_states` (`api/customer/addresses/allowed-states`) answer in the shape of `shop.api.core.countries` and `shop.api.core.states`, narrowed to the limit. The two existing endpoints are unchanged and still list every country.
+- **A theme overriding the checkout address form or the cart's shipping estimate** still calls the unlimited endpoints, so it lists countries the server will refuse. Point it at the two new routes.
+- **A theme overriding the account address create or edit view** lists `core()->countries()` and `core()->groupedStatesByCountries()`. Use `\Webkul\Customer\Facades\AddressSettings::allowedCountries()` and `allowedGroupedStates()` in their place.
+- **A custom form request validating a storefront address** adds `new \Webkul\Customer\Rules\AllowedCountry` to its country rule to enforce the limit. An admin one passes the customer's channel code, `new AllowedCountry($channelCode)`, as `AddressRequest` and `CartAddressRequest` do; every `AddressSettings` reader takes the same optional channel code.
+
+---
+
+### Address Settings Moved To The Customer Package
+
+**Impact Probability: Low**
+
+`core()->isCountryRequired()`, `core()->isStateRequired()` and `core()->isPostCodeRequired()` read settings that belong to the customer's address, so they now live on `Webkul\Customer\AddressSettings`, reached through the `Webkul\Customer\Facades\AddressSettings` facade, beside the new allowed-country readers.
+
+What this changes for custom code:
+
+- **The three `core()` methods still work** and answer the same, but are deprecated. Call `AddressSettings::isCountryRequired()`, `AddressSettings::isStateRequired()` and `AddressSettings::isPostCodeRequired()` instead.
+- **A class overriding one of the three on a bound `Core` subclass** is no longer consulted by core's own views and form requests, which read the facade. Bind a subclass of `Webkul\Customer\AddressSettings` instead.
+
+---
+
+### A Multiselect Setting Is Cleared When Everything Is Deselected
+
+**Impact Probability: Low**
+
+A multiselect field in Admin → Configuration posted nothing once every option was deselected, so the save kept the value it had. The field now posts an empty value of its own, which the chosen options replace, so deselecting everything stores an empty value.
+
+What this changes for custom code:
+
+- **A multiselect setting of your own can now be saved empty.** Mark it `'validation' => 'required'` if it must keep at least one option, as the return settings do.
+- **Code reading such a setting** should treat an empty string as no selection.
+
+---
+
+### A Shipment's Source Must Serve The Order's Channel
+
+**Impact Probability: Low**
+
+The admin's shipment form posts the inventory source to ship from, which is now checked against the sources of the order's channel, refusing any other with a validation error. A product that does not manage its stock now ships from any of those sources, whatever quantity the source holds, so its order can complete (#11575).
+
+What this changes for custom code:
+
+- **A script or module creating shipments through the admin route** posts a `shipment.source` that belongs to the order's channel.
+- **An override of `ShipmentController::isInventoryValidate()`** skips the stock check for a product whose `manage_stock` is off, as core's now does.
+
+---
+
+### The Exchange Rate Command Reports A Failure
+
+**Impact Probability: Low**
+
+`php artisan exchange-rate:update` exits with status 1 when the rate provider fails, where it exited 0 after printing the error, so a cron job or deployment step watching the exit code now sees the failure. The command and the admin's Update Rates button both fire `core.exchange_rate.update_rates.before` and `core.exchange_rate.update_rates.after` around the update, which the System Health page uses to tell when rates were last refreshed.
+
+---
 
 ## Upgrading To v2.5.1 From v2.5.0
 
-> [!IMPORTANT]
-> **Upcoming release.** v2.5.1 is not out yet — this section covers changes already merged into the `2.5` branch and is still being added to.
->
-> We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
-
 ### Medium Impact Changes
 
+- [Laravel Excel 4 And PhpSpreadsheet 5](#laravel-excel-4-and-phpspreadsheet-5)
 - [The Cart Facade Delegates Its Tax And Address Work](#the-cart-facade-delegates-its-tax-and-address-work)
 - [Two New Cart Events, And Two That Now Fire More Often](#two-new-cart-events-and-two-that-now-fire-more-often)
 - [The Minimum Order Amount No Longer Subtracts Untaxed Tax](#the-minimum-order-amount-no-longer-subtracts-untaxed-tax)
@@ -24,7 +246,15 @@
 
 ### Low Impact Changes
 
+- [Concord No Longer Binds Route Parameters Named After Models](#concord-no-longer-binds-route-parameters-named-after-models)
+- [Text Inputs Are Checked Against Their Column Length](#text-inputs-are-checked-against-their-column-length)
+- [Product Import Matches SKUs Regardless Of Case](#product-import-matches-skus-regardless-of-case)
+- [Overlays Follow One Stacking Scale](#overlays-follow-one-stacking-scale)
+- [Upload Pickers Check A File Before Sending It](#upload-pickers-check-a-file-before-sending-it)
+- [The MySQL SSL Option Uses PHP 8.5's Constant](#the-mysql-ssl-option-uses-php-85s-constant)
+- [Datagrid Actions Check The Permission They Belong To](#datagrid-actions-check-the-permission-they-belong-to)
 - [Unreadable SVG Uploads Are Refused](#unreadable-svg-uploads-are-refused)
+- [An Incomplete Remote Disk Is Not Selected](#an-incomplete-remote-disk-is-not-selected)
 - [An SVG That Uses A Custom DTD Entity Is Refused](#an-svg-that-uses-a-custom-dtd-entity-is-refused)
 - [ProductReviewRepository Reads Reviews By Customer](#productreviewrepository-reads-reviews-by-customer)
 - [The Invoice Payment Transaction Is Created By The Controller](#the-invoice-payment-transaction-is-created-by-the-controller)
@@ -51,6 +281,206 @@
 - [The Image Cache Reports A Disk It Cannot Read](#the-image-cache-reports-a-disk-it-cannot-read)
 - [The Appearance Preview Names Its Theme In Image Urls](#the-appearance-preview-names-its-theme-in-image-urls)
 - [Image Search Uploads Are Filed By Day And Pruned](#image-search-uploads-are-filed-by-day-and-pruned)
+- [The Maximum Upload Size Helper Returns Kilobytes](#the-maximum-upload-size-helper-returns-kilobytes)
+
+> [!NOTE]
+> We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
+
+### Before You Start
+
+v2.5.1 is a patch release on the 2.5 line, so it asks nothing new of the platform: PHP 8.4 as before, and it now runs on PHP 8.5 as well.
+
+1. **Back up the database.** One of the release's two migrations makes a search term unique within its channel and locale, and it folds the rows a term had already accumulated into one before adding the index — summing their uses and keeping the earliest row. That cannot be undone from the index alone. The other adds a nullable `is_buy_now` column to `cart`.
+
+2. **Check the packages you have added.** This release moves `maatwebsite/excel` to `^4.0` and `enshrined/svg-sanitize` to `^1.0`, so a package that still requires an older major of either stops `composer install` until its constraint is widened. [Laravel Excel 4 And PhpSpreadsheet 5](#laravel-excel-4-and-phpspreadsheet-5) covers what an export of your own has to change.
+
+3. **Maintenance mode is optional.** Neither migration rewrites anything a request reads, so a short window while the files are replaced is enough. The sequence below still brackets the work with `php artisan down` and `php artisan up`, which is the safer default.
+
+> [!WARNING]
+> Do not run `php artisan bagisto:install` on an existing store. It is the fresh-install command and calls `db:wipe` followed by `migrate:fresh` — it will destroy your data. An upgrade only ever runs `php artisan migrate`.
+
+### The Upgrade Itself
+
+Start by bringing your application files up to the new release, reconciling anything you changed. The root files that carry changes are `composer.json`, `composer.lock`, `bootstrap/app.php`, `phpunit.xml`, `config/concord.php`, `config/database.php`, `config/imagecache.php` and the new `lang/sw/`, and `routes/console.php` is deleted. [Concord No Longer Binds Route Parameters Named After Models](#concord-no-longer-binds-route-parameters-named-after-models) and [The MySQL SSL Option Uses PHP 8.5's Constant](#the-mysql-ssl-option-uses-php-85s-constant) cover the two configuration changes a store keeping its own copy has to carry across.
+
+Then run:
+
+```bash
+# Take the store down
+php artisan down
+
+# Install the dependency tree
+composer install
+
+# Run the migrations
+php artisan migrate --force
+
+# Rebuild the Admin, Shop and Installer bundles, each from its own package directory
+(cd packages/Webkul/Admin && npm install && npm run build)
+(cd packages/Webkul/Shop && npm install && npm run build)
+(cd packages/Webkul/Installer && npm install && npm run build)
+
+# Clear every cached config, route, view and compiled service, and the page cache
+php artisan optimize:clear
+php artisan responsecache:clear
+
+# Bring the store back up
+php artisan up
+```
+
+The bundles have to be rebuilt because this release changes the frontend of all three: Swahili validation messages, the upload pickers and the stacking order of overlays. The dependency set itself is unchanged, so `npm install` over the existing `node_modules` is enough — no clean reinstall.
+
+Run Laravel's scheduler every minute from cron, `php artisan schedule:run`, or the image search uploads are never pruned, and if `QUEUE_CONNECTION` is anything but `sync`, keep a `php artisan queue:work` running for the order mail and reindexing it takes off the request. The images in `docker/production/` run both.
+
+Then verify:
+
+```bash
+php artisan bagisto:version
+php artisan migrate:status
+```
+
+`bagisto:version` should report 2.5.1, and every migration should read `Ran`. Finally load the storefront home page, a category, a product page and the admin dashboard.
+
+---
+
+### Laravel Excel 4 And PhpSpreadsheet 5
+
+**Impact Probability: Medium**
+
+`maatwebsite/excel` is now `^4.0`, up from `^3.1.46`, and it brings `phpoffice/phpspreadsheet` from 1.30 to 5. Laravel Excel 4 declares native types on every concern, so an export or import class written for 3.1 that leaves a return type off is a fatal error the moment PHP loads it, rather than when something exports. Bagisto's own exports declare their types now — `DataGridExport::query()` and `ReportingExport::collection()` gained theirs — and the data grid exports, the reporting exports and the importer behave as before.
+
+What this changes for custom code:
+
+- **A class implementing a Laravel Excel concern has to declare the interface's types**, such as `collection(): Enumerable` (a `Collection` satisfies it), `query(): Builder|EloquentBuilder|Relation`, `array(): array`, `headings(): array`, `map(mixed $row): array` and `title(): string`.
+- **A package that requires `maatwebsite/excel` `^3.1` in its own `composer.json`** cannot be installed beside this release. Widen its constraint to `^4.0`.
+- **Code that touches PhpSpreadsheet objects directly** — an `AfterSheet` listener styling `$event->sheet->getDelegate()`, a custom value binder, `NumberFormat` or `Coordinate` calls — has to be checked against PhpSpreadsheet's 2.0 to 5.0 breaking changes. `vendor/maatwebsite/excel/UPGRADE-4.x.md` lists the rest, including the narrowed return types of `Exportable::store()` and `queue()`.
+
+---
+
+### Concord No Longer Binds Route Parameters Named After Models
+
+**Impact Probability: Low**
+
+Concord registers `Route::model()` for the short name of every model it knows unless `concord.register_route_models` is `false`, so a web route parameter that happened to share a name, such as `{template}` or `{product}`, was looked up as that model and answered not found when no row matched (#11546). Bagisto's own routes use none of these names, so the shipped `config/concord.php` turns the bindings off:
+
+```php
+'register_route_models' => false,
+```
+
+What this changes for custom code:
+
+- **Add the key to your own `config/concord.php`.** Concord's default is `true`, so a store that keeps its existing file keeps the bindings.
+- **A route that relied on the binding**, receiving a model for a parameter named after it without type-hinting it, now receives the raw value. Type-hint the model class so Laravel's implicit binding resolves it, or register the binding yourself, as in `Route::model('product', ProductProxy::modelClass())`.
+
+---
+
+### Text Inputs Are Checked Against Their Column Length
+
+**Impact Probability: Low**
+
+Most admin and storefront forms accepted a text value of any length, while the columns behind them hold 255 characters. A longer value was cut short without a word on MySQL outside strict mode, and failed the save with a database error on PostgreSQL and strict MySQL. The requests now carry the column's limit, so a value that cannot fit is refused with a validation error on its field and nothing is written.
+
+The limits cover the codes, names, titles, url keys, emails, phone numbers and similar fields of the catalog, customer, sales, marketing, CMS, settings and RMA forms, the admin account, the storefront's registration, profile and address forms, and the customer, tax rate and product importers, which report an over-long cell as a row error. Street lines are stored in one column, so the new `Webkul\Core\Rules\AddressLines` rule refuses an address whose lines, joined with `PHP_EOL` as they are stored, run past 255 characters; the admin and storefront address forms and both checkout address requests use it.
+
+What this changes for custom code:
+
+- **An integration that posts to these routes** receives a 422 naming the field, where MySQL used to store a shortened value and PostgreSQL answered with a 500.
+- **A form request subclass that replaces `rules()`** without merging the parent's keeps the old, unbounded rules.
+- **`AddressLines` is available to a custom address form.**
+
+---
+
+### Product Import Matches SKUs Regardless Of Case
+
+**Impact Probability: Low**
+
+The catalogue treats `ABC-1` and `abc-1` as one SKU, but the product importer compared them as written. On PostgreSQL a row whose SKU differed from an existing product's only in case created a second product beside it, and on MySQL the update rewrote the stored SKU to the file's spelling. The importer now matches SKUs regardless of case, against the catalogue and between the rows of a file: such a row updates the product it matches and keeps that product's stored SKU.
+
+Three more kinds of row are now handled rather than imported as given or failing the import:
+
+- **A url key that is not a slug**, such as one holding a space, a slash or a dot, fails `Webkul\Core\Rules\Slug` with a row error. It used to be imported, leaving a product the storefront could not route to.
+- **A row naming an attribute family that does not exist** is reported as such. `Importer::ERROR_SUPER_ATTRIBUTE_CODE_NOT_FOUND` held `attribute_family_code_not_found`, the value of `ERROR_INVALID_ATTRIBUTE_FAMILY_CODE`, so one message replaced the other and an unknown family crashed validation; it now holds `super_attribute_code_not_found`.
+- **A step that fails partway is rolled back.** `Webkul\DataTransfer\Helpers\Import::start()`, `link()` and `index()` commit only once the step completes. They used to commit in a `finally` block, so a step that failed with a PHP error kept whatever it had written before failing.
+
+What this changes for custom code:
+
+- **`SKUStorage` keys its entries by the lower-cased SKU**, through the now public `key()`, and `get()` returns the stored spelling under `sku`. A subclass that read `$items` by the raw SKU has to go through `key()`.
+- **Two rows whose SKUs differ only in case describe one product**, as two rows with the same SKU always did.
+
+---
+
+### Overlays Follow One Stacking Scale
+
+**Impact Probability: Low**
+
+The `z-index` of each overlay in the admin panel and the storefront had grown one value at a time — the admin header at `10001`, its flash messages at `10003`, the AI image dialog at `10007` — so a new overlay could only be placed by guessing a number above the rest. Both now share one scale:
+
+| Layer | Admin | Storefront |
+|---|---|---|
+| Header | `10001` → `50` | `10`, unchanged |
+| Dropdowns and menus | `10` → `20` | `20`, unchanged |
+| Drawer backdrop and panel | `10001` and `10002` → `60` and `70` | `20` and `1000` → `60` and `70` |
+| Modal, command palette and image zoomer | `10001` to `10002` → `80` | `10` → `80` |
+| Confirmation dialog | `10002` → `90` | `20` → `90` |
+| Cookie banner | — | `999` → `50` |
+| Flash messages | `10003` → `110` | `1001` → `110` |
+| Skip-to-content link | — | `999` → `120` |
+
+What this changes for custom code:
+
+- **An overlay of your own that used a number to clear the old admin header**, such as `z-[10001]`, now sits above dialogs and flash messages as well. Place it on the scale: a drawer at `60` and `70`, a modal at `80`, a confirmation at `90`.
+- **Drawers and modals render where they are declared**, not moved to `<body>`, so one inside an ancestor that sets its own `z-index` is held to that ancestor's layer. The storefront's mobile filter bar sits at `5` and raises itself to `60` while one of its drawers is open, through `has-[.z-70:not([style*='display:_none'])]:z-60`; keep that variant in a theme that copies the bar.
+- **A theme that overrides one of these components** keeps its own values, and may now stack against the shipped ones differently.
+
+---
+
+### Upload Pickers Check A File Before Sending It
+
+**Impact Probability: Low**
+
+The admin image and video pickers, the admin upload tile and the storefront file picker sent whatever was chosen and left the refusal to the server, which the storefront then showed as a toast. Each now checks the type and size it accepts before the form is sent, and shows that refusal, or the server's, under the field. Every image picker declares the types its field accepts, so an SVG is refused up front wherever the server refuses one, and accepted for locale logos and review attachments, which the server sanitizes.
+
+What this changes for custom code:
+
+- **Review attachments accept a fixed list of types.** The storefront review API took any `image/*` or `video/*`; it now takes BMP, JPEG, PNG, WebP, GIF, SVG, MP4, WebM and QuickTime, so a HEIC or AVIF photo or an Ogg video is refused with a validation error.
+- **The admin image and video pickers take `accepted-types` and `max-size`, and the storefront picker `max-size`.** Each is optional and defaults to what the component accepted before — `image/*` for admin images, the product video formats for videos and no size limit — so an existing call keeps working.
+- **`admin::app.components.media.videos.allowed-types` is gone.** The videos panel builds its hint from the accepted extensions, so a view that printed the key now shows it raw.
+- **`Webkul\Product\ProductVideo` declares its types.** `getVideos(?Product $product): array` replaces the untyped `getVideos($product)`, so a subclass bound in its place has to match. `ProductVideo::FORMATS` maps each accepted extension to its MIME type, read through `getAllowedExtensions()` and `getAllowedMimeTypes()`, which return collections.
+
+---
+
+### The MySQL SSL Option Uses PHP 8.5's Constant
+
+**Impact Probability: Low**
+
+PHP 8.5 deprecates `PDO::MYSQL_ATTR_SSL_CA` in favour of `Pdo\Mysql::ATTR_SSL_CA`, so the shipped `config/database.php` uses the new constant where it exists and falls back to the old one on PHP 8.4:
+
+```php
+// Before
+PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+
+// After, with `use Pdo\Mysql;` at the top of the file
+(defined('Pdo\Mysql::ATTR_SSL_CA') ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+```
+
+A store that keeps its own `config/database.php` should make the same change to its `mysql` and `mariadb` connections, or PHP 8.5 reports a deprecation each time the configuration is loaded.
+
+---
+
+### Datagrid Actions Check The Permission They Belong To
+
+**Impact Probability: Low**
+
+Four datagrid actions asked for the wrong permission:
+
+| Action | Asked for | Now asks for |
+|---|---|---|
+| Mass delete on the search terms listing | `marketing.search_terms.delete`, which does not exist | `marketing.search_seo.search_terms.delete` |
+| Mass delete on the search synonyms listing | `marketing.search_synonyms.delete`, which does not exist | `marketing.search_seo.search_synonyms.delete` |
+| View on the RMA requests listing | `sales.rma.requests.create` | `sales.rma.requests` |
+| View on the transactions listing | `sales.shipments.view` | `sales.transactions.view` |
+
+A role granted only some permissions may see one of these actions appear or disappear after the upgrade. Review custom roles under Settings → Roles if a user reports a missing button.
 
 ---
 
@@ -68,6 +498,19 @@ What this changes for custom code:
 - **Review attachments are recorded as a batch.** `ProductReviewAttachmentRepository::upload()` stores every file first and records them only once all of them are readable, so one unreadable file leaves neither rows nor files behind.
 - **`ProductReviewRepository` takes `ProductReviewAttachmentRepository` in its constructor**, so resolve it through the container rather than building it by hand. Its new `createWithAttachments()` writes the review and its attachments in one transaction, and `Webkul\Shop\Http\Controllers\API\ReviewController` calls that instead of creating the review and uploading the attachments itself — the controller no longer injects `ProductReviewAttachmentRepository`.
 - **Configuration saves, locale saves and product updates run in a transaction**, so a refused file rolls the rest of the save back.
+
+---
+
+### An Incomplete Remote Disk Is Not Selected
+
+**Impact Probability: Low**
+
+Choosing Amazon S3 or Cloudflare R2 as the storage driver switched the store onto it straight away, even without the settings it needs, so any page that built a file URL either failed or linked to a file that did not exist. The chosen disk is now selected only once it is complete: a region and bucket for S3, a bucket and endpoint for R2, and an access key and secret for both. Until then the store keeps saving to and serving from the local disk, and the file management screen says the chosen disk is not in use yet. A remote disk that `FILESYSTEM_DISK` names in `.env` is held to the same settings.
+
+What this changes for custom code:
+
+- **A store that reached S3 through an instance role with the key and secret left blank** now stays on the local disk. Enter the access key and secret in the configuration panel.
+- **`SupportedFilesystemEnum::requiredDiskSettings()`** names the settings each driver must carry before it is selected.
 
 ---
 
@@ -514,7 +957,7 @@ What this changes for custom code:
 - **`TemplateRegistry::isAdminRequest()` is gone.** A subclass that called it calls the helper instead; one that overrode it to change which requests use only the core image templates overrides `currentTheme()`.
 - **A route that nests the admin segment further down its path is a storefront request**, such as `/api/admin/...`, where the theme loader and the view finder used to treat it as an admin one. Register a route that needs the admin theme under the admin URL itself.
 - **`Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance` no longer adds `{admin_url}*` to `$except`**, and no longer overrides the constructor. It returns `{admin_url}` and `{admin_url}/*` from `getExcludedPaths()`, which `php artisan down` also writes into the down file, so the page `down --render` serves before the application boots lets the admin panel through as well. A subclass that read the pattern from `$except` reads `getExcludedPaths()` instead, and one that overrides that method calls the parent, or the admin panel answers 503 during maintenance. With `APP_ADMIN_URL` empty, maintenance mode used to let every request through; it now holds back the storefront and the panel alike, so list the admin's address under the channel's allowed IPs.
-- **A product whose url key falls under the admin URL cannot be shown**, such as one imported as `admin/office-chair`: its storefront link answers not found, since every path there belongs to the admin panel. The importer accepts such a key, so look for one in `product_flat.url_key` and change it. Run `php artisan responsecache:clear` after upgrading too, or the page cache keeps serving what it stored for those paths until it expires.
+- **A product whose url key falls under the admin URL cannot be shown**, such as one imported as `admin/office-chair`: its storefront link answers not found, since every path there belongs to the admin panel. The importer now refuses such a key, since a slash is not part of a slug, but one imported earlier is still there, so look for one in `product_flat.url_key` and change it. Run `php artisan responsecache:clear` after upgrading too, or the page cache keeps serving what it stored for those paths until it expires.
 
 ```php
 // Before
@@ -601,6 +1044,20 @@ What this changes for custom code:
 
 - **Run Laravel's scheduler**, `php artisan schedule:run` every minute from cron, or the uploads are never pruned; the images in `docker/production/` run it already. Run `php artisan search-images:prune` yourself to prune them by hand.
 - **Code that read uploads from `product-search/`** reads them from `Webkul\Product\Repositories\SearchRepository::SEARCH_IMAGES_DIRECTORY` and the day's subfolder instead.
+
+---
+
+### The Maximum Upload Size Helper Returns Kilobytes
+
+**Impact Probability: Low**
+
+`core()->getMaxUploadSize()` returned PHP's `upload_max_filesize` as `php.ini` spells it, such as `2M`, and ignored `post_max_size`, so it could name a size PHP would refuse. It now returns the largest upload PHP accepts as an integer number of kilobytes, whichever of the two settings is lower.
+
+What this changes for custom code:
+
+- **Code that displays the value** adds its own unit, because `2M` is now `2048`.
+- **Code that parsed the shorthand** uses the number directly.
+- **The product videos panel** no longer reads this helper for its hint. It shows `product_video()->getMaxUploadSize()`, the limit the upload is actually held to.
 
 ## Upgrading To v2.5.0 From v2.4
 
@@ -1847,7 +2304,7 @@ If you maintain a custom Bagisto theme, extension, or admin package with its own
 
 4. **Rewrite `app.css`** — replace `@tailwind` directives with `@import "tailwindcss" source("...");`, pointing at the directory your class names are written under, and translate any `theme.extend.*` values from your old JS config into `@theme` blocks. If you overrode Bagisto's colors, breakpoints, or fonts, register them in `@theme` with `--color-*`, `--breakpoint-*`, `--font-*` variables.
 
-5. **Rebuild frontend assets** as shown in [The Upgrade Itself](#the-upgrade-itself).
+5. **Rebuild frontend assets** as shown in [The Upgrade Itself](#the-upgrade-itself-2).
 
 6. **Visually verify** the storefront, admin panel, and installer flow. Common regression spots after a v4 upgrade:
 

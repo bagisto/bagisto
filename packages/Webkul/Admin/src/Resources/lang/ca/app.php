@@ -46,14 +46,35 @@ return [
     ],
 
     'notifications' => [
+        'all' => 'Tots',
+        'description' => 'Estigueu al dia de les comandes, els clients i tot allò que requereix la vostra atenció.',
         'description-text' => 'Llistar totes les notificacions',
+        'empty-description' => 'Les notificacions noves apareixeran aquí quan arribin.',
+        'empty-title' => 'Ho teniu tot al dia',
+        'mark-all-read' => 'Marca-ho tot com a llegit',
+        'mark-read' => 'Marca com a llegida',
+        'mark-unread' => 'Marca com a no llegida',
+        'marked-all-read' => 'Totes les notificacions s\'han marcat com a llegides.',
         'marked-success' => 'Totes les notificacions s’han marcat com a llegides',
         'no-record' => 'No s’han trobat registres',
         'of' => 'de',
         'per-page' => 'Per pàgina',
         'read-all' => 'Marcar com a llegit',
         'title' => 'Notificacions',
-        'view-all' => 'Veure totes',
+        'today' => 'Avui',
+        'unread' => 'No llegides',
+        'view-all' => 'Mostra totes les notificacions',
+        'yesterday' => 'Ahir',
+
+        'groups' => [
+            'customers' => 'Clients',
+            'gdpr' => 'Sol·licituds de dades GDPR',
+            'imports' => 'Importacions',
+            'orders' => 'Ordres',
+            'returns' => 'Sol·licituds RMA',
+            'reviews' => 'Ressenyes',
+            'system' => 'Sistema',
+        ],
 
         'order-status-messages' => [
             'all' => 'Tots',
@@ -63,6 +84,111 @@ return [
             'pending' => 'Comanda pendent',
             'pending-payment' => 'Pagament pendent',
             'processing' => 'Comanda en procés',
+        ],
+
+        'types' => [
+            'app-url-mismatch' => [
+                'message' => 'APP_URL és :url, però la botiga se serveix des de :host. Els enllaços dels correus seran incorrectes.',
+                'title' => 'APP_URL no coincideix amb l\'adreça de la botiga',
+            ],
+
+            'broadcast-unreachable' => [
+                'message' => 'El servidor de difusió no ha respost, de manera que les notificacions no s\'actualitzaran en directe.',
+                'title' => 'Les notificacions en temps real no estan disponibles',
+            ],
+
+            'customer-registered' => [
+                'message' => ':name · :email',
+                'title' => 'Nou client registrat',
+            ],
+
+            'debug-mode-enabled' => [
+                'message' => 'Les pàgines d\'error mostren detalls interns als visitants. Establiu APP_DEBUG=false.',
+                'title' => 'El mode de depuració està activat a producció',
+            ],
+
+            'exchange-rates-stale' => [
+                'message' => 'Els tipus no s\'han actualitzat segons la planificació. Comproveu el servei de tipus de canvi i la seva clau API.',
+                'title' => 'Els tipus de canvi no estan actualitzats',
+            ],
+
+            'failed-jobs' => [
+                'message' => 'Hi ha :count tasques fallides en espera. Reviseu-les amb php artisan queue:failed.',
+                'title' => 'Les tasques de la cua estan fallant',
+            ],
+
+            'gdpr-requested' => [
+                'delete-title' => 'Nova sol·licitud d\'eliminació de dades',
+                'message' => 'De :customer',
+                'update-title' => 'Nova sol·licitud d\'actualització de dades',
+            ],
+
+            'import-completed' => [
+                'message' => ':processed files processades',
+                'message-skipped' => ':processed files processades, :skipped omeses',
+                'title' => 'Importació de :type completada',
+            ],
+
+            'index-incomplete' => [
+                'message' => 'Alguns productes no tenen índex de preus. Executeu php artisan indexer:index.',
+                'title' => 'L\'índex de productes és incomplet',
+            ],
+
+            'mail-not-configured' => [
+                'message' => 'La botiga no pot enviar correus fins que es configuri SMTP o Brevo.',
+                'title' => 'El correu electrònic no està configurat',
+            ],
+
+            'order' => [
+                'message' => ':total de :customer',
+            ],
+
+            'order-canceled' => [
+                'title' => 'Comanda #:order cancel·lada',
+            ],
+
+            'order-placed' => [
+                'title' => 'Nova comanda #:order',
+            ],
+
+            'order-refunded' => [
+                'message' => ':amount reemborsat',
+                'title' => 'Reemborsament emès per a la comanda #:order',
+            ],
+
+            'queue-worker-stopped' => [
+                'message' => 'Les tasques de la cua :connection estan en espera. Inicieu-lo amb php artisan queue:work.',
+                'title' => 'El treballador de la cua no s\'està executant',
+            ],
+
+            'return-requested' => [
+                'message' => 'Comanda #:order de :customer',
+                'title' => 'Nova sol·licitud de devolució #:id',
+            ],
+
+            'review-created' => [
+                'message' => ':customer ha valorat :product amb :rating de 5',
+                'title' => 'Nova ressenya pendent d\'aprovació',
+            ],
+
+            'scheduler-stopped' => [
+                'message' => 'Les tasques programades no s\'executen. Afegiu l\'entrada cron de schedule:run al servidor.',
+                'title' => 'El planificador no s\'està executant',
+            ],
+
+            'search-unreachable' => [
+                'message' => 'El motor de cerca no ha respost. Comproveu la configuració de connexió.',
+                'title' => 'El motor de cerca no és accessible',
+            ],
+
+            'storage-unreachable' => [
+                'message' => 'Les pujades no poden arribar a l\'emmagatzematge seleccionat. Comproveu-ne les credencials.',
+                'title' => 'L\'emmagatzematge remot no està disponible',
+            ],
+
+            'system' => [
+                'resolved-title' => 'Resolt: :title',
+            ],
         ],
     ],
 
@@ -338,10 +464,12 @@ return [
                         'search' => [
                             'add-to-cart' => 'Afegir a la cistella',
                             'available-qty' => ':qty disponible',
+                            'empty-channel-info' => 'No hi ha productes disponibles al canal :channel per al terme de cerca.',
                             'empty-info' => 'No hi ha productes disponibles per al terme de cerca.',
                             'empty-title' => 'No s\'han trobat productes',
                             'product-image' => 'Imatge del producte',
                             'qty' => 'Quantitat',
+                            'search-info' => 'Cerqueu els productes disponibles al canal :channel.',
                             'sku' => 'SKU - :sku',
                             'title' => 'Cercar productes',
                         ],
@@ -376,8 +504,9 @@ return [
                         'shipping-address' => 'Adreça d\'enviament',
                         'state' => 'Estat',
                         'street-address' => 'Adreça',
+                        'street-address-line' => 'Adreça, línia :line',
                         'title' => 'Adreça',
-                        'vat-id' => 'NIF',
+                        'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
                     ],
 
                     'payment' => [
@@ -490,6 +619,7 @@ return [
                 'notify-customer' => 'Notificar al Client',
                 'order-date' => 'Data de la Comanda',
                 'order-information' => 'Informació de la Comanda',
+                'order-note' => 'Nota de la comanda',
                 'order-status' => 'Estat de la Comanda',
                 'payment-and-shipping' => 'Pagament i Enviament',
                 'payment-method' => 'Mètode de Pagament',
@@ -565,6 +695,7 @@ return [
                 'item-ordered' => 'Comanda (:qty_ordered)',
                 'item-refunded' => 'Reemborsat (:qty_refunded)',
                 'item-shipped' => 'Enviat (:qty_shipped)',
+                'not-tracked' => 'Sense seguiment',
                 'order-error' => 'L\'enviament no és vàlid',
                 'per-unit' => 'Per Unitat',
                 'qty-available' => 'Quantitat Disponible',
@@ -572,6 +703,8 @@ return [
                 'quantity-invalid' => 'Quantitat no vàlida',
                 'sku' => 'SKU - :sku',
                 'source' => 'Font',
+                'stock-not-managed' => 'Stock no gestionat',
+                'stock-not-managed-info' => 'El stock d\'aquest producte no es gestiona, de manera que es pot enviar des de qualsevol font sense canviar els nivells de stock.',
                 'success' => 'Enviament creat amb éxit',
                 'title' => 'Crear nou Enviament',
                 'tracking-number' => 'Número de Seguiment',
@@ -1366,6 +1499,7 @@ return [
 
                     'configurable' => [
                         'add-btn' => 'Afegir variant',
+                        'default' => 'Per Defecte',
                         'delete-btn' => 'Eliminar',
                         'edit-btn' => 'Editar',
                         'empty-info' => 'Per crear diverses combinacions de productes sobre la marxa.',
@@ -2058,12 +2192,17 @@ return [
                 'code' => 'Codi',
                 'column' => 'Columna',
                 'delete-group-btn' => 'Eliminar Grup',
+                'drop-attributes-here' => 'Arrossega els atributs aquí',
+                'edit-group-btn' => 'Edita el grup',
                 'edit-group-info' => 'Feu doble clic per editar el Grup',
+                'edit-group-title' => 'Edita el grup',
                 'enter-code' => 'Introduïu el Codi',
                 'enter-name' => 'Introduïu el Nom',
                 'general' => 'General',
                 'group-code-already-exists' => 'Ja existeix un codi de grup d\'atributs.',
                 'group-contains-system-attributes' => 'Aquest grup conté atributs del sistema. Primer moveu els atributs del sistema a un altre grup i després torneu-ho a provar.',
+                'group-labels' => 'Nom en cada idioma',
+                'group-labels-info' => 'Deixeu un idioma buit per utilitzar el nom de dalt.',
                 'group-name-already-exists' => 'Ja existeix un nom de grup d\'atributs.',
                 'groups' => 'Grups',
                 'groups-info' => 'Gestiona els grups de famílies d\'atributs',
@@ -2072,6 +2211,7 @@ return [
                 'removal-not-possible' => 'No pots eliminar atributs del sistema de la família d\'atributs.',
                 'right-column' => 'Columna de la Dreta',
                 'save-btn' => 'Desar Família d\'Atributs',
+                'save-group-btn' => 'Desa el grup',
                 'select-group' => 'Si us plau, selecciona un grup d\'atributs.',
                 'title' => 'Crear Família d\'Atributs',
                 'unassigned-attributes' => 'Atributs no assignats',
@@ -2085,12 +2225,17 @@ return [
                 'code' => 'Codi',
                 'column' => 'Columna',
                 'delete-group-btn' => 'Eliminar Grup',
+                'drop-attributes-here' => 'Arrossega els atributs aquí',
+                'edit-group-btn' => 'Edita el grup',
                 'edit-group-info' => 'Feu doble clic per editar el Grup',
+                'edit-group-title' => 'Edita el grup',
                 'enter-code' => 'Introduïu el Codi',
                 'enter-name' => 'Introduïu el Nom',
                 'general' => 'General',
                 'group-code-already-exists' => 'Ja existeix un codi de grup d\'atributs.',
                 'group-contains-system-attributes' => 'Aquest grup conté atributs del sistema. Primer moveu els atributs del sistema a un altre grup i després torneu-ho a provar.',
+                'group-labels' => 'Nom en cada idioma',
+                'group-labels-info' => 'Deixeu un idioma buit per utilitzar el nom de dalt.',
                 'group-name-already-exists' => 'Ja existeix un nom de grup d\'atributs.',
                 'groups' => 'Grups',
                 'groups-info' => 'Gestiona els grups de famílies d\'atributs',
@@ -2099,6 +2244,7 @@ return [
                 'removal-not-possible' => 'No pots eliminar atributs del sistema de la família d\'atributs.',
                 'right-column' => 'Columna de la Dreta',
                 'save-btn' => 'Desar Família d\'Atributs',
+                'save-group-btn' => 'Desa el grup',
                 'select-group' => 'Si us plau, selecciona un grup d\'atributs.',
                 'title' => 'Editar Família d\'Atributs',
                 'unassigned-attributes' => 'Atributs no assignats',
@@ -2218,8 +2364,9 @@ return [
                         'select-country' => 'Seleccionar país',
                         'state' => 'Estat',
                         'street-address' => 'Adreça',
+                        'street-address-line' => 'Adreça, línia :line',
                         'title' => 'Crear adreça',
-                        'vat-id' => 'ID d\'IVA',
+                        'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
                     ],
 
                     'edit' => [
@@ -2237,8 +2384,9 @@ return [
                         'select-country' => 'Seleccionar país',
                         'state' => 'Estat',
                         'street-address' => 'Adreça',
+                        'street-address-line' => 'Adreça, línia :line',
                         'title' => 'Editar adreça',
-                        'vat-id' => 'ID d\'IVA',
+                        'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
                     ],
 
                     'address-delete-success' => 'Adreça eliminada amb éxit',
@@ -4488,6 +4636,78 @@ return [
                         'yes' => 'Sí',
                     ],
                 ],
+
+                'system-health' => [
+                    'info' => 'El que la botiga necessita per funcionar i el que requereix la vostra atenció.',
+                    'open-settings' => 'Obre la configuració',
+                    'summary-attention' => ':count de :total comprovacions requereixen atenció.',
+                    'summary-healthy' => 'Tot el que la botiga necessita funciona.',
+                    'title' => 'Estat del sistema',
+
+                    'checks' => [
+                        'application-url' => [
+                            'info' => 'APP_URL ha de coincidir amb l\'adreça des d\'on se serveix la botiga.',
+                            'title' => 'Adreça de la botiga',
+                        ],
+
+                        'broadcasting' => [
+                            'info' => 'Envia les notificacions noves al panell d\'administració sense recarregar.',
+                            'title' => 'Notificacions en temps real',
+                        ],
+
+                        'debug-mode' => [
+                            'info' => 'Ha d\'estar desactivat a producció perquè les pàgines d\'error no revelin res.',
+                            'title' => 'Mode de depuració',
+                        ],
+
+                        'exchange-rates' => [
+                            'info' => 'Manté actualitzats els tipus en una botiga amb diverses monedes.',
+                            'title' => 'Tipus de canvi',
+                        ],
+
+                        'failed-jobs' => [
+                            'info' => 'Tasques en segon pla que s\'han aturat amb un error i esperen un reintent.',
+                            'title' => 'Tasques fallides',
+                        ],
+
+                        'mail' => [
+                            'info' => 'Envia els correus de comandes, comptes i administració.',
+                            'title' => 'Correu electrònic',
+                        ],
+
+                        'product-index' => [
+                            'info' => 'Conté els preus amb què la botiga llista els productes.',
+                            'title' => 'Índex de productes',
+                        ],
+
+                        'queue-worker' => [
+                            'info' => 'Processa correus, importacions i indexació en segon pla.',
+                            'title' => 'Treballador de la cua',
+                        ],
+
+                        'remote-storage' => [
+                            'info' => 'Desa les imatges de producte i altres pujades.',
+                            'title' => 'Emmagatzematge de fitxers',
+                        ],
+
+                        'scheduler' => [
+                            'info' => 'Executa tasques programades com regles de preus, tipus de canvi i recordatoris de factures.',
+                            'title' => 'Planificador',
+                        ],
+
+                        'search-engine' => [
+                            'info' => 'Respon a la cerca de la botiga i als llistats de categories.',
+                            'title' => 'Motor de cerca',
+                        ],
+                    ],
+
+                    'states' => [
+                        'failing' => 'Requereix atenció',
+                        'healthy' => 'Funciona',
+                        'idle' => 'No s\'utilitza',
+                        'unconfirmed' => 'Encara no confirmat',
+                    ],
+                ],
             ],
 
             'add-file' => 'Afegir Fitxer',
@@ -4503,6 +4723,7 @@ return [
             'save-message' => 'Configuració desada correctament',
             'search' => 'Cerca',
             'select-country' => 'Selecciona el país',
+            'select-options' => 'Selecciona opcions',
             'select-state' => 'Selecciona l\'estat',
             'title' => 'Configuració',
 
@@ -4932,6 +5153,8 @@ return [
                     'public-key-id' => 'ID de la clau pública',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Accepta pagaments a través de Razorpay.',
+                    'razorpay-webhook-secret-info' => 'El secret de signatura del webhook del tauler de Razorpay per a l\'URL de la botiga seguida de /razorpay/payment/webhook, amb els esdeveniments: order.paid. Només en mode de producció.',
+                    'razorpay-webhook-test-secret-info' => 'El secret de signatura del webhook del tauler de Razorpay per a l\'URL de la botiga seguida de /razorpay/payment/webhook, amb els esdeveniments: order.paid. Només en mode de prova.',
                     'sandbox' => 'Entorn de proves',
                     'set-invoice-status' => 'Establir l\'estat de la factura després de crear-la a',
                     'set-order-status' => 'Establir l\'estat de la comanda després de crear la factura a',
@@ -5104,7 +5327,7 @@ return [
                     'info' => 'Compra com a convidat, pàgina del cistell i mini cistell.',
 
                     'shopping-cart' => [
-                        'cart-page' => 'Pàgina del Carret',
+                        'cart-page' => 'Pàgina del carret',
                         'cart-page-info' => 'Controla la visibilitat de la pàgina del carret per millorar l\'experiència de compra de l\'usuari.',
                         'cross-sell' => 'Productes de venda creuada',
                         'cross-sell-info' => 'Habilita els productes de venda creuada per augmentar les oportunitats de vendes addicionals.',
@@ -5112,7 +5335,9 @@ return [
                         'estimate-shipping-info' => 'Habilita l\'enviament estimat per proporcionar costos d\'enviament anticipats.',
                         'guest-checkout' => 'Permetre el pagament per a convidats',
                         'guest-checkout-info' => 'Habilita el pagament per a convidats per a un procés de compra més ràpid i sense complicacions.',
-                        'info' => 'Compra com a convidat, pàgina del cistell, productes de venda creuada i enviament estimat.',
+                        'info' => 'Compra com a convidat, pàgina del cistell, productes de venda creuada, enviament estimat i notes de la comanda.',
+                        'order-note' => 'Nota de la comanda',
+                        'order-note-info' => 'Permet que els clients deixin una nota per a la seva comanda al pagament, com ara instruccions de lliurament. La nota es mostra a la comanda.',
                         'title' => 'Carret de la compra',
                     ],
 
@@ -5202,6 +5427,16 @@ return [
                         'allow-guest-checkout-hint' => 'Suggeriment: si està activat, aquesta opció es pot configurar per a cada producte específicament.',
                         'title' => 'Pagament per a convidats',
                         'title-info' => 'El pagament per a convidats permet als clients comprar productes sense crear un compte, agilitzant el procés de compra per a més comoditat i transaccions més ràpides.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Sota els productes',
+                        'collapsible-description' => 'Descripció plegable',
+                        'collapsible-description-info' => 'Mostra les primeres línies d\'una descripció llarga amb un botó Llegeix-ne més que desplega la resta.',
+                        'description-position' => 'Posició de la descripció',
+                        'title' => 'Configuració de la pàgina de categoria',
+                        'title-info' => 'On es mostra la descripció de la categoria a la pàgina de categoria i si una descripció llarga es plega.',
+                        'top' => 'Sobre els productes',
                     ],
 
                     'product-view-page' => [
@@ -5336,6 +5571,13 @@ return [
                         'street-lines' => 'Línies en una adreça de carrer',
                         'title' => 'Informació',
                         'title-info' => 'Quantes línies d\'adreça mostra el formulari.',
+                    ],
+
+                    'countries' => [
+                        'allowed' => 'Països permesos',
+                        'allowed-info' => 'Deixeu-ho buit per oferir tots els països.',
+                        'title' => 'Països',
+                        'title-info' => 'Quins països poden triar els clients a la botiga.',
                     ],
                 ],
 
@@ -5679,6 +5921,7 @@ return [
                         'info' => 'Trieu l\'emmagatzematge on es desen els fitxers i des d\'on se serveixen.',
                         'default-driver' => 'Controlador d\'emmagatzematge per defecte',
                         'default-driver-info' => 'Els fitxers pujats a partir d\'ara es desaran aquí. Els fitxers ja pujats es queden a l\'emmagatzematge anterior: copieu-los abans de canviar o no es trobaran.',
+                        'incomplete' => 'S\'ha seleccionat :driver, però la seva configuració és incompleta, de manera que els fitxers pujats encara no s\'hi desen.',
 
                         'drivers' => [
                             'local' => 'Fitxer (emmagatzematge local)',
@@ -5832,6 +6075,7 @@ return [
                 'logout' => 'Tancar sessió',
                 'my-account' => 'El meu compte',
                 'notifications' => 'Notificacions',
+                'system-health' => 'Estat del sistema',
                 'visit-shop' => 'Visitar botiga',
 
                 'mega-search' => [
@@ -6062,7 +6306,8 @@ return [
                 'ai-btn-info' => 'Generar Imatge',
                 'allowed-types' => 'png, jpeg, jpg',
                 'image' => 'Imatge',
-                'not-allowed-error' => 'Només es permeten arxius d\'imatge (.jpeg, .jpg, .png, ..)',
+                'not-allowed-error' => 'Només es permeten arxius d\'imatge (:types.',
+                'size-limit-error' => 'El fitxer supera la mida màxima de pujada de :size.',
 
                 'ai-generation' => [
                     'apply' => 'Aplicar',
@@ -6114,13 +6359,15 @@ return [
                 'add-image' => 'Afegir Imatge',
                 'delete' => 'Esborrar',
                 'download' => 'Descarregar',
+                'not-allowed-error' => 'Només es permeten fitxers :types.',
                 'replace' => 'Substituir',
+                'size-limit-error' => 'El fitxer supera la mida màxima de pujada de :size.',
             ],
 
             'videos' => [
                 'add-video-btn' => 'Afegir Vídeo',
-                'allowed-types' => 'mp4, webm, mkv',
-                'not-allowed-error' => 'Només es permeten arxius de vídeo (.mp4, .mov, .ogg ..).',
+                'not-allowed-error' => 'Només es permeten arxius de vídeo (:types).',
+                'size-limit-error' => 'El fitxer supera la mida màxima de pujada de :size.',
                 'video' => 'Vídeo',
 
                 'seo' => [
@@ -6404,6 +6651,7 @@ return [
             'excl-tax' => 'Excl. Impostos: ',
             'grand-total' => 'Total General',
             'name' => 'Nom',
+            'order-note' => 'Nota de la comanda',
             'payment' => 'Pagament',
             'price' => 'Preu',
             'qty' => 'Quantitat',

@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'Setează ca implicită',
                     'state' => 'Județ',
                     'street-address' => 'Adresa străzii',
+                    'street-address-line' => 'Adresa străzii, rândul :line',
                     'title' => 'Adresă',
-                    'vat-id' => 'Cod TVA',
+                    'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'Selectează țara',
                     'state' => 'Județ',
                     'street-address' => 'Adresa străzii',
+                    'street-address-line' => 'Adresa străzii, rândul :line',
                     'title' => 'Adresă',
                     'update-btn' => 'Actualizează',
-                    'vat-id' => 'Cod TVA',
+                    'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'Articol comandat',
                     'order' => 'order',
                     'order-id' => 'ID comandă',
+                    'order-note' => 'Notă pentru comandă',
                     'page-title' => 'Comanda #:order_id',
                     'payment-method' => 'Metodă de plată',
                     'reorder-booking-skipped' => 'Produsele de rezervare au fost omise în timpul recomandării. Vă rugăm să le rezervați din nou cu date și intervale de timp noi.',
@@ -464,7 +467,7 @@ return [
                         'postcode' => 'Cod poștal',
                         'state' => 'Județ',
                         'title' => 'Informații adresă',
-                        'vat-id' => 'Cod TVA',
+                        'vat-id' => 'Cod fiscal',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'Adaugă atașamente',
                 'add-image' => 'Adaugă imagine/video',
-                'invalid-file-type' => 'Tipul de fișier selectat nu este permis.',
+                'invalid-file-type' => 'Sunt permise doar fișiere :types.',
+                'size-limit-error' => 'Fișierul depășește dimensiunea maximă de încărcare de :size.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'Nu sunt produse disponibile în această categorie',
             'load-more' => 'Încarcă mai multe',
+            'read-less' => 'Citește mai puțin',
+            'read-more' => 'Citește mai mult',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'Adresa de livrare',
                 'state' => 'Județ',
                 'street-address' => 'Adresa străzii',
+                'street-address-line' => 'Adresa străzii, rândul :line',
                 'title' => 'Adresă',
-                'vat-id' => 'Cod TVA',
+                'vat-id' => 'Cod fiscal (TVA, GSTIN etc.)',
             ],
 
             'index' => [
                 'checkout' => 'Finalizare comandă',
                 'home' => 'Acasă',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Adaugă o notă despre comanda ta, cum ar fi instrucțiuni de livrare...',
+                'title' => 'Notă pentru comandă',
             ],
 
             'payment' => [

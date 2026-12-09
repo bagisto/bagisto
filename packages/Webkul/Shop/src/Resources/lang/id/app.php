@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'Jadikan Alamat Utama',
                     'state' => 'Provinsi',
                     'street-address' => 'Alamat Jalan',
+                    'street-address-line' => 'Alamat Jalan, Baris :line',
                     'title' => 'Alamat',
-                    'vat-id' => 'ID Pajak (NPWP)',
+                    'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'Pilih Negara',
                     'state' => 'Provinsi',
                     'street-address' => 'Alamat Jalan',
+                    'street-address-line' => 'Alamat Jalan, Baris :line',
                     'title' => 'Alamat',
                     'update-btn' => 'Perbarui',
-                    'vat-id' => 'ID Pajak (NPWP)',
+                    'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'Item Dipesan',
                     'order' => 'Pesanan',
                     'order-id' => 'ID Pesanan',
+                    'order-note' => 'Catatan Pesanan',
                     'page-title' => 'Pesanan #:order_id',
                     'payment-method' => 'Metode Pembayaran',
                     'reorder-booking-skipped' => 'Produk pemesanan dilewati saat memesan ulang. Silakan pesan ulang dengan tanggal dan slot waktu baru.',
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'Tambahkan Lampiran',
                 'add-image' => 'Tambahkan Gambar/Video',
-                'invalid-file-type' => 'Tipe file yang dipilih tidak diizinkan.',
+                'invalid-file-type' => 'Hanya file :types yang diperbolehkan.',
+                'size-limit-error' => 'File melebihi ukuran unggah maksimum :size.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'Tidak ada produk dalam kategori ini',
             'load-more' => 'Muat Lebih Banyak',
+            'read-less' => 'Tampilkan Lebih Sedikit',
+            'read-more' => 'Baca Selengkapnya',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'Alamat Pengiriman',
                 'state' => 'Provinsi',
                 'street-address' => 'Alamat Jalan',
+                'street-address-line' => 'Alamat Jalan, Baris :line',
                 'title' => 'Alamat',
-                'vat-id' => 'Nomor NPWP',
+                'vat-id' => 'ID Pajak (PPN, GSTIN, dll.)',
             ],
 
             'index' => [
                 'checkout' => 'Pembayaran',
                 'home' => 'Beranda',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Tambahkan catatan tentang pesanan Anda, seperti petunjuk pengiriman...',
+                'title' => 'Catatan Pesanan',
             ],
 
             'payment' => [

@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'קבע כברירת מחדל',
                     'state' => 'מדינה',
                     'street-address' => 'כתובת',
+                    'street-address-line' => 'כתובת, שורה :line',
                     'title' => 'כתובת',
-                    'vat-id' => 'מספר עוסק מורשה',
+                    'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'בחר מדינה',
                     'state' => 'מדינה',
                     'street-address' => 'כתובת',
+                    'street-address-line' => 'כתובת, שורה :line',
                     'title' => 'כתובת',
                     'update-btn' => 'עדכון',
-                    'vat-id' => 'מספר עוסק מורשה',
+                    'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'פריט הוזמן',
                     'order' => 'הזמנה',
                     'order-id' => 'מספר הזמנה',
+                    'order-note' => 'הערה להזמנה',
                     'page-title' => 'הזמנה #:order_id',
                     'payment-method' => 'אמצעי תשלום',
                     'reorder-booking-skipped' => 'מוצרי הזמנה דולגו במהלך ההזמנה מחדש. אנא הזמינו אותם שוב עם תאריכים ומשבצות זמן חדשות.',
@@ -464,7 +467,7 @@ return [
                         'postcode' => 'מיקוד',
                         'state' => 'מדינה',
                         'title' => 'פרטי כתובת',
-                        'vat-id' => 'מספר מע"מ',
+                        'vat-id' => 'מספר זיהוי מס',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'הוסף קבצים מצורפים',
                 'add-image' => 'הוסף תמונה/וידאו',
-                'invalid-file-type' => 'סוג הקובץ שנבחר אינו מותר.',
+                'invalid-file-type' => 'ניתן להעלות רק קבצי :types.',
+                'size-limit-error' => 'הקובץ חורג מגודל ההעלאה המרבי של :size.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'אין מוצרים זמינים בקטגוריה זו',
             'load-more' => 'טען עוד',
+            'read-less' => 'קרא פחות',
+            'read-more' => 'קרא עוד',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'כתובת למשלוח',
                 'state' => 'מדינה',
                 'street-address' => 'כתובת',
+                'street-address-line' => 'כתובת, שורה :line',
                 'title' => 'כתובת',
-                'vat-id' => 'מספר עוסק מורשה',
+                'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
             ],
 
             'index' => [
                 'checkout' => 'תשלום',
                 'home' => 'דף הבית',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'הוסיפו הערה לגבי ההזמנה שלכם, כמו הוראות משלוח...',
+                'title' => 'הערה להזמנה',
             ],
 
             'payment' => [

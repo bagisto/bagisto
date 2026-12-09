@@ -51,6 +51,7 @@ class CartResource extends JsonResource
             'formatted_sub_total_incl_tax' => core()->formatPrice($this->sub_total_incl_tax),
             'formatted_sub_total' => core()->formatPrice($this->sub_total),
             'coupon_code' => $this->coupon_code,
+            'order_note' => $this->order_note,
             'discount_amount' => $this->discount_amount,
             'formatted_discount_amount' => core()->formatPrice($this->discount_amount),
             'items_discount_amount' => $itemsDiscount = (float) $this->items->sum('discount_amount'),

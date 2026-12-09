@@ -104,9 +104,6 @@ class Configurable extends AbstractType
             return $product;
         }
 
-        /**
-         * Load fillable variant attributes.
-         */
         $this->fillableVariantAttributes = $this->attributeRepository->findWhereIn('code', $this->fillableVariantAttributeCodes);
 
         $superAttributes = [];
@@ -146,21 +143,24 @@ class Configurable extends AbstractType
             return $product;
         }
 
-        /**
-         * Load fillable variant attributes.
-         */
         $this->fillableVariantAttributes = $this->attributeRepository->findWhereIn('code', $this->fillableVariantAttributeCodes);
 
-        $previousVariantIds = $product->variants->pluck('id');
+        $variants = $data['variants'] ?? [];
 
-        foreach ($data['variants'] ?? [] as $variantId => $variantData) {
+        foreach ($product->variants->pluck('id')->diff(array_keys($variants)) as $removedVariantId) {
+            $this->productRepository->delete($removedVariantId);
+        }
+
+        foreach ($variants as $variantId => $variantData) {
             if (Str::contains($variantId, 'variant_')) {
                 $superAttributes = [];
 
                 foreach ($product->super_attributes as $superAttribute) {
                     $superAttributes[$superAttribute->id] = $variantData[$superAttribute->code];
 
-                    $this->fillableVariantAttributes->push($superAttribute);
+                    if (! $this->fillableVariantAttributes->contains('id', $superAttribute->id)) {
+                        $this->fillableVariantAttributes->push($superAttribute);
+                    }
                 }
 
                 $this->createVariant($product, $superAttributes, array_merge($variantData, [
@@ -168,20 +168,12 @@ class Configurable extends AbstractType
                     'locale' => $data['locale'] ?? core()->getDefaultLocaleCodeFromDefaultChannel(),
                 ]));
             } else {
-                if (is_numeric($index = $previousVariantIds->search($variantId))) {
-                    $previousVariantIds->forget($index);
-                }
-
                 $this->updateVariant(array_merge($variantData, [
                     'channel' => $data['channel'] ?? core()->getDefaultChannelCode(),
                     'locale' => $data['locale'] ?? core()->getDefaultLocaleCodeFromDefaultChannel(),
                     'tax_category_id' => $data['tax_category_id'] ?? null,
                 ]), $variantId);
             }
-        }
-
-        foreach ($previousVariantIds as $variantId) {
-            $this->productRepository->delete($variantId);
         }
 
         return $product;
@@ -214,7 +206,7 @@ class Configurable extends AbstractType
 
         $variant = parent::create([
             'type' => 'simple',
-            'sku' => $sku,
+            'sku' => $data['sku'],
             'attribute_family_id' => $product->attribute_family_id,
             'parent_id' => $product->id,
         ]);
@@ -291,6 +283,7 @@ class Configurable extends AbstractType
             ],
             'variants.*.price' => 'required',
             'variants.*.weight' => 'required',
+            'variants.*.images.files.*' => ['nullable', 'mimes:bmp,jpeg,jpg,png,webp'],
         ];
     }
 

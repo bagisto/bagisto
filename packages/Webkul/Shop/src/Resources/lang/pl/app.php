@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'Ustaw jako domyślny',
                     'state' => 'Województwo',
                     'street-address' => 'Adres',
+                    'street-address-line' => 'Adres, linia :line',
                     'title' => 'Adres',
-                    'vat-id' => 'Numer VAT',
+                    'vat-id' => 'NIP (VAT, GSTIN itp.)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'Wybierz kraj',
                     'state' => 'Województwo',
                     'street-address' => 'Adres',
+                    'street-address-line' => 'Adres, linia :line',
                     'title' => 'Adres',
                     'update-btn' => 'Aktualizuj',
-                    'vat-id' => 'Numer VAT',
+                    'vat-id' => 'NIP (VAT, GSTIN itp.)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'Pozycja zamówiona',
                     'order' => 'Zamówienie',
                     'order-id' => 'Identyfikator zamówienia',
+                    'order-note' => 'Uwagi do zamówienia',
                     'page-title' => 'Zamówienie #:order_id',
                     'payment-method' => 'Metoda płatności',
                     'reorder-booking-skipped' => 'Produkty rezerwacyjne zostały pominięte podczas ponownego zamawiania. Zarezerwuj je ponownie z nowymi datami i przedziałami czasowymi.',
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'Dodaj załączniki',
                 'add-image' => 'Dodaj Obraz/Wideo',
-                'invalid-file-type' => 'Wybrany typ pliku jest niedozwolony.',
+                'invalid-file-type' => 'Dozwolone są tylko pliki :types.',
+                'size-limit-error' => 'Plik przekracza maksymalny rozmiar przesyłania :size.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'Brak dostępnych produktów w tej kategorii',
             'load-more' => 'Wczytaj więcej',
+            'read-less' => 'Czytaj mniej',
+            'read-more' => 'Czytaj więcej',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'Adres dostawy',
                 'state' => 'Województwo',
                 'street-address' => 'Adres ulicy',
+                'street-address-line' => 'Adres ulicy, linia :line',
                 'title' => 'Adres',
-                'vat-id' => 'Numer VAT',
+                'vat-id' => 'NIP (VAT, GSTIN itp.)',
             ],
 
             'index' => [
                 'checkout' => 'Zamówienie',
                 'home' => 'Strona główna',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Dodaj uwagi do swojego zamówienia, np. instrukcje dostawy...',
+                'title' => 'Uwagi do zamówienia',
             ],
 
             'payment' => [

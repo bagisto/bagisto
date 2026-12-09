@@ -35,9 +35,9 @@
                             <x-shop::media.images.lazy
                                 ::src="category.logo?.small_image_url || fallback"
                                 ::srcset="`
-                                    ${(category.logo?.small_image_url || fallback)} 60w,
+                                    ${(category.logo?.small_image_url || fallback)} 80w,
                                     ${(category.logo?.medium_image_url || fallback)} 110w,
-                                    ${(category.logo?.large_image_url || fallback)} 300w
+                                    ${(category.logo?.large_image_url || fallback)} 220w
                                 `"
                                 sizes="(max-width: 640px) 60px, 110px"
                                 width="110"
@@ -52,7 +52,8 @@
                             class=""
                         >
                             <p
-                                class="text-center text-lg text-black max-md:text-base max-md:font-normal max-sm:text-sm"
+                                class="line-clamp-2 text-center text-lg text-black wrap-anywhere max-md:text-base max-md:font-normal max-sm:text-sm"
+                                :title="category.name"
                                 v-text="category.name"
                             >
                             </p>
@@ -114,6 +115,9 @@
             },
 
             methods: {
+                /**
+                 * Load the categories the carousel shows.
+                 */
                 getCategories() {
                     this.$axios.get(this.src)
                         .then(response => {
@@ -125,12 +129,18 @@
                         });
                 },
 
+                /**
+                 * Scroll the carousel back by one step.
+                 */
                 swipeLeft() {
                     const container = this.$refs.swiperContainer;
 
                     container.scrollLeft -= this.offset;
                 },
 
+                /**
+                 * Scroll the carousel forward by one step.
+                 */
                 swipeRight() {
                     const container = this.$refs.swiperContainer;
 

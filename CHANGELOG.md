@@ -4,6 +4,62 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The storefront no longer waits for Google Fonts before its first paint, and screen readers now name the image search control "Search".
+
+- A translated value, such as an attribute, category or product name, no longer reloads every locale each time it is read; the locales are read once per request.
+
+- A queue worker or Octane worker now picks up locales, configuration and other cached settings changed elsewhere when its next job or request starts, instead of keeping its own copy until it restarts.
+
+- A storefront path that is not a product or category slug, such as `/wp-login.php`, now answers 404 instead of showing the home page.
+
+- Added `PageRepository::isUrlKeyUniqueInChannels()`, which checks a CMS page's URL key only among the given channels. `isUrlKeyUnique()` still works and is deprecated.
+
+- #11498 [feature] - Configuration > Catalog > Products > Category View Page can now show the category description below the products, and collapse a long one behind a Read More button. Both are set per channel, and the defaults keep the current layout.
+
+- #11495 [feature] - CMS pages on different channels can now share a URL key, so each channel can have its own page at the same path. A URL key is still refused when another page already uses it on one of the same channels.
+
+- #9834 [feature] - Customers can now leave an order note at checkout, such as delivery instructions, once Configuration > Sales > Checkout > Shopping Cart > Order Note is on for the channel. It shows on the admin order page, in the admin's new order mail and on the customer's order page.
+
+- #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
+
+- #11609 [fixed] - A valid Indian GSTIN is now accepted at checkout and in address forms, where one ending in a digit was refused. The Vat ID field is now labelled Tax ID (VAT, GSTIN, etc.).
+
+- #11607 [fixed] - Saving a configurable product that added two or more variants at once, or added back a variant it was removing, failed with a 500. A new variant also now keeps the SKU entered for it.
+
+- #11606 [fixed] - A Razorpay payment whose browser never came back to the store, as in Facebook and Instagram's in-app browsers, left no order. An order.paid webhook now places it, and a returning browser no longer needs its session.
+
+- #11593 [fixed] - The admin two-factor QR code is now drawn with `bacon/bacon-qr-code` directly instead of `simplesoftwareio/simple-qrcode`. simple-qrcode stays installed for modules that use the `QrCode` facade; a store without such modules can remove it, which moves Bacon to 3 and clears its PHP 8.4 deprecations.
+
+- #11592 [fixed] - A bundle with an optional option left on None could not be added to the cart or to an admin order, failing with "field must be at least 1". The product import also now refuses a bundle option quantity below 1.
+
+- #11591 [fixed] - A Razorpay payment carrying the convenience fee Razorpay charges the shopper was refused, so no order was created. It is now accepted, and the order is recorded at the cart total.
+
+- #11590 [fixed] - Product cards loaded images smaller than they are shown on phones and high-density screens, so photos looked soft. They now load a large enough image, and category icons are sharp on high-density screens.
+
+- #11589 [fixed] - Search engines crawling the review and booking slot URLs printed on product pages got a 500, as did any non-numeric product, review, attribute or booking product id. These now answer 404.
+
+## **v2.5.2 (18th of November 2026)** - *Release*
+
+- The admin customer address forms and Create Order now follow the street lines and allowed countries of the customer's channel, not the default channel's.
+
+- Fixed the extra street address lines looking detached and unlabelled, and being emptied when an address was edited at checkout or in admin Create Order.
+
+- Reworked admin notifications into a feed any package can add to, filtered by type and read per admin, covering orders, customers, reviews, returns, GDPR requests and imports.
+
+- Moved `core()->isCountryRequired()`, `isStateRequired()` and `isPostCodeRequired()` to `Webkul\Customer\Facades\AddressSettings`. The `core()` methods still work and are deprecated.
+
+- #11580 [feature] - Attribute groups can now be named in each locale from the attribute family screen, with existing names carried over. The group's admin name is kept in a new `attribute_groups.admin_name` column, and `name` stays.
+
+- #11500 [feature] - Customer > Address > Countries now limits the countries the storefront offers, per channel. The address forms, the country and state lists the storefront loads, and the address and shipping estimate validation all follow it, and leaving it empty keeps every country.
+
+- #11343 [feature] - Admin notifications now report system problems, such as a stopped queue worker or scheduler and unconfigured mail, and say when each is resolved. A System Health page under Configure → About lists every check.
+
+- #11575 [fixed] - An order for a product that does not manage its stock could not be shipped, so it never completed. It now ships whatever the inventory source holds.
+
+- #11574 [fixed] - Content written in the editor lost its formatting on the storefront, with lists showing no bullets or numbers and headings, tables and rules flattened. Product, category, CMS and GDPR pages now show it as the editor did, floated images, column widths and new-tab links included.
+
+## **v2.5.1 (6th of November 2026)** - *Release*
+
 - Fixed the nginx production image answering every resized image with a 404 status, though the image itself was served.
 
 - Image urls now follow the path set in `imagecache.route` instead of always `cache/`, and setting it to null or empty turns the image cache off rather than breaking the images it serves; product, category and section images then link their full-size stored files.

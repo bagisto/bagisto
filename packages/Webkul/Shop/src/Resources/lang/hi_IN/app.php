@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'डिफ़ॉल्ट के रूप में सेट करें',
                     'state' => 'राज्य',
                     'street-address' => 'सड़क का पता',
+                    'street-address-line' => 'सड़क का पता, पंक्ति :line',
                     'title' => 'पता',
-                    'vat-id' => 'वैट आईडी',
+                    'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'देश चुनें',
                     'state' => 'राज्य',
                     'street-address' => 'सड़क का पता',
+                    'street-address-line' => 'सड़क का पता, पंक्ति :line',
                     'title' => 'पता',
                     'update-btn' => 'अपडेट करें',
-                    'vat-id' => 'वैट आईडी',
+                    'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'आइटम आदेश दिया गया',
                     'order' => 'आदेश',
                     'order-id' => 'आदेश आईडी',
+                    'order-note' => 'ऑर्डर नोट',
                     'page-title' => 'आदेश #:order_id',
                     'payment-method' => 'भुगतान विधि',
                     'reorder-booking-skipped' => 'पुनः ऑर्डर के दौरान बुकिंग उत्पादों को छोड़ दिया गया। कृपया उन्हें नई तारीख और समय स्लॉट के साथ फिर से बुक करें।',
@@ -464,7 +467,7 @@ return [
                         'postcode' => 'CAP',
                         'state' => 'Stato',
                         'title' => 'Informazioni sull\'indirizzo',
-                        'vat-id' => 'Partita IVA',
+                        'vat-id' => 'कर आईडी',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'अटैचमेंट जोड़ें',
                 'add-image' => 'चित्र/वीडियो जोड़ें',
-                'invalid-file-type' => 'चयनित फ़ाइल प्रकार की अनुमति नहीं है।',
+                'invalid-file-type' => 'केवल :types फ़ाइलें अनुमत हैं।',
+                'size-limit-error' => 'फ़ाइल अधिकतम अपलोड आकार :size से अधिक है।',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'इस श्रेणी में कोई उत्पाद उपलब्ध नहीं है',
             'load-more' => 'और लोड करें',
+            'read-less' => 'कम पढ़ें',
+            'read-more' => 'और पढ़ें',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'शिपिंग पता',
                 'state' => 'राज्य',
                 'street-address' => 'स्ट्रीट पता',
+                'street-address-line' => 'स्ट्रीट पता, पंक्ति :line',
                 'title' => 'पता',
-                'vat-id' => 'वैट आईडी',
+                'vat-id' => 'कर आईडी (वैट, GSTIN आदि)',
             ],
 
             'index' => [
                 'checkout' => 'चेकआउट',
                 'home' => 'होम',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'अपने ऑर्डर के बारे में एक नोट जोड़ें, जैसे डिलीवरी के निर्देश...',
+                'title' => 'ऑर्डर नोट',
             ],
 
             'payment' => [

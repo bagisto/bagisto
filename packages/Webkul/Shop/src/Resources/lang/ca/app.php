@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'Establir com a Predeterminada',
                     'state' => 'Estat',
                     'street-address' => 'Adreça',
+                    'street-address-line' => 'Adreça, línia :line',
                     'title' => 'Adreça',
-                    'vat-id' => 'ID de l\'IVA',
+                    'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'Seleccionar País',
                     'state' => 'Estat',
                     'street-address' => 'Adreça',
+                    'street-address-line' => 'Adreça, línia :line',
                     'title' => 'Adreça',
                     'update-btn' => 'Actualitzar',
-                    'vat-id' => 'ID de l\'IVA',
+                    'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'Producte Comandat',
                     'order' => 'Comanda',
                     'order-id' => 'ID de la Comanda',
+                    'order-note' => 'Nota de la comanda',
                     'page-title' => 'Comanda #:order_id',
                     'payment-method' => 'Mètode de Pagament',
                     'reorder-booking-skipped' => 'Els productes de reserva s\'han omès durant la nova comanda. Si us plau, reserveu-los de nou amb noves dates i franges horàries.',
@@ -464,7 +467,7 @@ return [
                         'postcode' => 'Codi postal',
                         'state' => 'Estat',
                         'title' => 'Informació d\'adreça',
-                        'vat-id' => 'ID d\'IVA',
+                        'vat-id' => 'Número d\'Identificació Fiscal',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'Afegir adjunts',
                 'add-image' => 'Afegir Imatge/Vídeo',
-                'invalid-file-type' => 'El tipus de fitxer seleccionat no està permès.',
+                'invalid-file-type' => 'Només es permeten fitxers :types.',
+                'size-limit-error' => 'El fitxer supera la mida màxima de pujada de :size.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'No hi ha productes disponibles en aquesta categoria',
             'load-more' => 'Carregar més',
+            'read-less' => 'Llegeix-ne menys',
+            'read-more' => 'Llegeix-ne més',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'Adreça d\'enviament',
                 'state' => 'Estat',
                 'street-address' => 'Adreça',
+                'street-address-line' => 'Adreça, línia :line',
                 'title' => 'Adreça',
-                'vat-id' => 'Número d\'Identificació Fiscal',
+                'vat-id' => 'Número d\'Identificació Fiscal (IVA, GSTIN, etc.)',
             ],
 
             'index' => [
                 'checkout' => 'Fer Comanda',
                 'home' => 'Inici',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Afegeix una nota sobre la teva comanda, com ara instruccions de lliurament...',
+                'title' => 'Nota de la comanda',
             ],
 
             'payment' => [

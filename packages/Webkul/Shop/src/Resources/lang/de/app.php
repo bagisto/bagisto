@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'Als Standard festlegen',
                     'state' => 'Bundesland',
                     'street-address' => 'Straße und Hausnummer',
+                    'street-address-line' => 'Straße und Hausnummer, Zeile :line',
                     'title' => 'Adresse',
-                    'vat-id' => 'USt-IdNr.',
+                    'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'Land auswählen',
                     'state' => 'Bundesland',
                     'street-address' => 'Straße und Hausnummer',
+                    'street-address-line' => 'Straße und Hausnummer, Zeile :line',
                     'title' => 'Adresse',
                     'update-btn' => 'Aktualisieren',
-                    'vat-id' => 'USt-IdNr.',
+                    'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'Artikel bestellt',
                     'order' => 'Bestellung',
                     'order-id' => 'Bestellnummer',
+                    'order-note' => 'Bestellnotiz',
                     'page-title' => 'Bestellung #:order_id',
                     'payment-method' => 'Zahlungsmethode',
                     'reorder-booking-skipped' => 'Buchungsprodukte wurden bei der Nachbestellung übersprungen. Bitte buchen Sie sie erneut mit neuen Daten und Zeitfenstern.',
@@ -464,7 +467,7 @@ return [
                         'postcode' => 'Postleitzahl',
                         'state' => 'Bundesland',
                         'title' => 'Adressinformationen',
-                        'vat-id' => 'USt-IdNr.',
+                        'vat-id' => 'Steuer-ID',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'Anhänge hinzufügen',
                 'add-image' => 'Bild/Video hinzufügen',
-                'invalid-file-type' => 'Der ausgewählte Dateityp ist nicht zulässig.',
+                'invalid-file-type' => 'Nur :types-Dateien sind erlaubt.',
+                'size-limit-error' => 'Die Datei überschreitet die maximale Uploadgröße von :size.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'Keine Produkte in dieser Kategorie verfügbar',
             'load-more' => 'Mehr laden',
+            'read-less' => 'Weniger lesen',
+            'read-more' => 'Mehr lesen',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'Versandadresse',
                 'state' => 'Bundesland',
                 'street-address' => 'Straßenadresse',
+                'street-address-line' => 'Straßenadresse, Zeile :line',
                 'title' => 'Adresse',
-                'vat-id' => 'USt-IdNr.',
+                'vat-id' => 'Steuer-ID (USt-IdNr., GSTIN usw.)',
             ],
 
             'index' => [
                 'checkout' => 'Zur Kasse',
                 'home' => 'Startseite',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Fügen Sie eine Notiz zu Ihrer Bestellung hinzu, z. B. Lieferhinweise...',
+                'title' => 'Bestellnotiz',
             ],
 
             'payment' => [

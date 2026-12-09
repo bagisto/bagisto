@@ -40,17 +40,13 @@
 
     {!! view_render_event('bagisto.shop.categories.view.banner_path.after') !!}
 
-    {!! view_render_event('bagisto.shop.categories.view.description.before') !!}
+    @php
+        $isDescriptionBelowProducts = core()->getConfigData('catalog.products.category_view_page.description_position') === 'bottom';
+    @endphp
 
-    @if (in_array($category->display_mode, [null, 'description_only', 'products_and_description']))
-        @if ($category->description)
-            <div class="container mt-8.5 px-15 max-lg:px-8 max-md:mt-4 max-md:px-4 max-md:text-sm max-sm:text-xs">
-                {!! $category->description !!}
-            </div>
-        @endif
+    @if (! $isDescriptionBelowProducts)
+        @include('shop::categories.description')
     @endif
-
-    {!! view_render_event('bagisto.shop.categories.view.description.after') !!}
 
     @if (in_array($category->display_mode, [null, 'products_only', 'products_and_description']))
         <!-- Category Vue Component -->
@@ -58,6 +54,10 @@
             <!-- Category Shimmer Effect -->
             <x-shop::shimmer.categories.view />
         </v-category>
+    @endif
+
+    @if ($isDescriptionBelowProducts)
+        @include('shop::categories.description')
     @endif
 
     @pushOnce('scripts')
@@ -232,12 +232,18 @@
                 },
 
                 computed: {
+                    /**
+                     * The applied filters and toolbar options, without the empty ones, as request parameters.
+                     */
                     queryParams() {
                         let queryParams = Object.assign({}, this.filters.filter, this.filters.toolbar.applied);
 
                         return this.removeJsonEmptyValues(queryParams);
                     },
 
+                    /**
+                     * The request parameters as a query string, which the page url follows.
+                     */
                     queryString() {
                         return this.jsonToQueryString(this.queryParams);
                     },
@@ -254,14 +260,23 @@
                 },
 
                 methods: {
+                    /**
+                     * Apply the filters a filter or toolbar component chose.
+                     */
                     setFilters(type, filters) {
                         this.filters[type] = filters;
                     },
 
+                    /**
+                     * Clear the filters a filter or toolbar component had applied.
+                     */
                     clearFilters(type, filters) {
                         this.filters[type] = {};
                     },
 
+                    /**
+                     * Load the first page of products for the applied filters, ignoring a response for an older query.
+                     */
                     getProducts() {
                         this.isDrawerActive = {
                             toolbar: false,
@@ -293,6 +308,9 @@
                             });
                     },
 
+                    /**
+                     * Append the next page of products, ignoring a response for an older query.
+                     */
                     loadMoreProducts() {
                         if (! this.links.next) {
                             return;
@@ -318,6 +336,9 @@
                             });
                     },
 
+                    /**
+                     * Drop the empty parameters and join array values with commas.
+                     */
                     removeJsonEmptyValues(params) {
                         Object.keys(params).forEach(function (key) {
                             if ((! params[key] && params[key] !== undefined)) {
@@ -332,6 +353,9 @@
                         return params;
                     },
 
+                    /**
+                     * Build a query string from the parameters.
+                     */
                     jsonToQueryString(params) {
                         let parameters = new URLSearchParams();
 

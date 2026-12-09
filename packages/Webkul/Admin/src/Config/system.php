@@ -1127,6 +1127,15 @@ return [
                 'channel_based' => true,
                 'locale_based' => false,
             ], [
+                'name' => 'webhook_secret',
+                'title' => 'admin::app.configuration.index.sales.payment-methods.webhook-secret',
+                'info' => 'admin::app.configuration.index.sales.payment-methods.razorpay-webhook-secret-info',
+                'type' => 'password',
+                'depends' => 'active:1',
+                'validation' => 'max:200',
+                'channel_based' => true,
+                'locale_based' => false,
+            ], [
                 'name' => 'sandbox',
                 'title' => 'admin::app.configuration.index.sales.payment-methods.sandbox',
                 'type' => 'boolean',
@@ -1147,6 +1156,15 @@ return [
                 'title' => 'admin::app.configuration.index.sales.payment-methods.test-client-secret',
                 'type' => 'password',
                 'info' => 'admin::app.configuration.index.sales.payment-methods.test-mode-info',
+                'depends' => 'active:1',
+                'validation' => 'max:200',
+                'channel_based' => true,
+                'locale_based' => false,
+            ], [
+                'name' => 'webhook_test_secret',
+                'title' => 'admin::app.configuration.index.sales.payment-methods.webhook-test-secret',
+                'info' => 'admin::app.configuration.index.sales.payment-methods.razorpay-webhook-test-secret-info',
+                'type' => 'password',
                 'depends' => 'active:1',
                 'validation' => 'max:200',
                 'channel_based' => true,
@@ -1781,6 +1799,13 @@ return [
                 'info' => 'admin::app.configuration.index.sales.checkout.shopping-cart.estimate-shipping-info',
                 'type' => 'boolean',
                 'default' => 1,
+            ], [
+                'name' => 'order_note',
+                'title' => 'admin::app.configuration.index.sales.checkout.shopping-cart.order-note',
+                'info' => 'admin::app.configuration.index.sales.checkout.shopping-cart.order-note-info',
+                'type' => 'boolean',
+                'default' => 0,
+                'channel_based' => true,
             ],
         ],
     ], [
@@ -2530,10 +2555,40 @@ return [
             ],
         ],
     ], [
+        'key' => 'catalog.products.category_view_page',
+        'name' => 'admin::app.configuration.index.catalog.products.category-view-page.title',
+        'info' => 'admin::app.configuration.index.catalog.products.category-view-page.title-info',
+        'sort' => 3,
+        'fields' => [
+            [
+                'name' => 'description_position',
+                'title' => 'admin::app.configuration.index.catalog.products.category-view-page.description-position',
+                'type' => 'select',
+                'default' => 'top',
+                'options' => [
+                    [
+                        'title' => 'admin::app.configuration.index.catalog.products.category-view-page.top',
+                        'value' => 'top',
+                    ], [
+                        'title' => 'admin::app.configuration.index.catalog.products.category-view-page.bottom',
+                        'value' => 'bottom',
+                    ],
+                ],
+                'channel_based' => true,
+            ], [
+                'name' => 'collapsible_description',
+                'title' => 'admin::app.configuration.index.catalog.products.category-view-page.collapsible-description',
+                'info' => 'admin::app.configuration.index.catalog.products.category-view-page.collapsible-description-info',
+                'type' => 'boolean',
+                'default' => 0,
+                'channel_based' => true,
+            ],
+        ],
+    ], [
         'key' => 'catalog.products.product_view_page',
         'name' => 'admin::app.configuration.index.catalog.products.product-view-page.title',
         'info' => 'admin::app.configuration.index.catalog.products.product-view-page.title-info',
-        'sort' => 3,
+        'sort' => 4,
         'fields' => [
             [
                 'name' => 'no_of_related_products',
@@ -2555,7 +2610,7 @@ return [
         'key' => 'catalog.products.review',
         'name' => 'admin::app.configuration.index.catalog.products.review.title',
         'info' => 'admin::app.configuration.index.catalog.products.review.title-info',
-        'sort' => 4,
+        'sort' => 5,
         'fields' => [
             [
                 'name' => 'customer_review',
@@ -2591,7 +2646,7 @@ return [
         'key' => 'catalog.products.social_share',
         'name' => 'admin::app.configuration.index.catalog.products.social-share.title',
         'info' => 'admin::app.configuration.index.catalog.products.social-share.title-info',
-        'sort' => 5,
+        'sort' => 6,
         'fields' => [
             [
                 'name' => 'enabled',
@@ -2632,7 +2687,7 @@ return [
         'key' => 'catalog.products.cart_view_page',
         'name' => 'admin::app.configuration.index.catalog.products.cart-view-page.title',
         'info' => 'admin::app.configuration.index.catalog.products.cart-view-page.title-info',
-        'sort' => 6,
+        'sort' => 7,
         'fields' => [
             [
                 'name' => 'no_of_cross_sells_products',
@@ -2645,7 +2700,7 @@ return [
         'key' => 'catalog.products.attribute',
         'name' => 'admin::app.configuration.index.catalog.products.attribute.title',
         'info' => 'admin::app.configuration.index.catalog.products.attribute.title-info',
-        'sort' => 7,
+        'sort' => 8,
         'fields' => [
             [
                 'name' => 'image_attribute_upload_size',
@@ -2663,7 +2718,7 @@ return [
         'key' => 'catalog.products.omnibus',
         'name' => 'admin::app.configuration.index.catalog.products.omnibus.title',
         'info' => 'admin::app.configuration.index.catalog.products.omnibus.title-info',
-        'sort' => 8,
+        'sort' => 9,
         'fields' => [
             [
                 'name' => 'is_enabled',
@@ -3053,6 +3108,21 @@ return [
                 'validation' => 'between:1,4|integer',
                 'channel_based' => true,
                 'default' => 1,
+            ],
+        ],
+    ], [
+        'key' => 'customer.address.countries',
+        'name' => 'admin::app.configuration.index.customer.address.countries.title',
+        'info' => 'admin::app.configuration.index.customer.address.countries.title-info',
+        'sort' => 3,
+        'fields' => [
+            [
+                'name' => 'allowed',
+                'title' => 'admin::app.configuration.index.customer.address.countries.allowed',
+                'info' => 'admin::app.configuration.index.customer.address.countries.allowed-info',
+                'type' => 'multiselect',
+                'options' => 'Webkul\Core\Repositories\CountryRepository@getConfigOptions',
+                'channel_based' => true,
             ],
         ],
     ], [
@@ -3737,6 +3807,31 @@ return [
                 'title' => 'admin::app.configuration.index.about.general.title',
                 'type' => 'blade',
                 'path' => 'admin::configuration.custom-views.about',
+            ],
+        ],
+    ], [
+        'key' => 'about.system_health',
+        'name' => 'admin::app.configuration.index.about.system-health.title',
+        'info' => 'admin::app.configuration.index.about.system-health.info',
+        'icon' => 'settings/system-health.svg',
+        'sort' => 2,
+        'layout' => [
+            'title_section' => false,
+            'save_button' => false,
+            'channel_switcher' => false,
+            'locale_switcher' => false,
+        ],
+    ], [
+        'key' => 'about.system_health.checks',
+        'name' => 'admin::app.configuration.index.about.system-health.title',
+        'info' => 'admin::app.configuration.index.about.system-health.info',
+        'sort' => 1,
+        'fields' => [
+            [
+                'name' => 'checks',
+                'title' => 'admin::app.configuration.index.about.system-health.title',
+                'type' => 'blade',
+                'path' => 'admin::configuration.custom-views.system-health',
             ],
         ],
     ],

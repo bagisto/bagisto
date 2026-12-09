@@ -46,14 +46,35 @@ return [
     ],
 
     'notifications' => [
+        'all' => 'הכל',
+        'description' => 'עקבו אחר הזמנות, לקוחות וכל מה שדורש את תשומת לבכם.',
         'description-text' => 'לרשום את כל ההתראות',
+        'empty-description' => 'התראות חדשות יופיעו כאן ברגע שיגיעו.',
+        'empty-title' => 'אין התראות חדשות',
+        'mark-all-read' => 'סמן הכול כנקרא',
+        'mark-read' => 'סמן כנקרא',
+        'mark-unread' => 'סמן כלא נקרא',
+        'marked-all-read' => 'כל ההתראות סומנו כנקראו.',
         'marked-success' => 'כל ההתראות סומנו כנקראו',
         'no-record' => 'לא נמצאו רשומות',
         'of' => 'מתוך',
         'per-page' => 'לעמוד',
         'read-all' => 'סמן כנקרא',
         'title' => 'התראות',
-        'view-all' => 'הצג הכל',
+        'today' => 'היום',
+        'unread' => 'לא נקראו',
+        'view-all' => 'הצג את כל ההתראות',
+        'yesterday' => 'אתמול',
+
+        'groups' => [
+            'customers' => 'לקוחות',
+            'gdpr' => 'בקשות נתוני GDPR',
+            'imports' => 'ייבואים',
+            'orders' => 'הזמנות',
+            'returns' => 'בקשות RMA',
+            'reviews' => 'ביקורות',
+            'system' => 'מערכת',
+        ],
 
         'order-status-messages' => [
             'all' => 'הכל',
@@ -63,6 +84,111 @@ return [
             'pending' => 'הזמנה ממתינה',
             'pending-payment' => 'הזמנה ממתינה לתשלום',
             'processing' => 'הזמנה בעיבוד',
+        ],
+
+        'types' => [
+            'app-url-mismatch' => [
+                'message' => 'הערך של APP_URL הוא :url, אך החנות מוגשת מ-:host. הקישורים בהודעות הדוא"ל יהיו שגויים.',
+                'title' => 'APP_URL אינו תואם לכתובת החנות',
+            ],
+
+            'broadcast-unreachable' => [
+                'message' => 'שרת השידור לא הגיב, ולכן ההתראות לא יתעדכנו בזמן אמת.',
+                'title' => 'התראות בזמן אמת אינן זמינות',
+            ],
+
+            'customer-registered' => [
+                'message' => ':name · :email',
+                'title' => 'לקוח חדש נרשם',
+            ],
+
+            'debug-mode-enabled' => [
+                'message' => 'דפי השגיאה מציגים פרטים פנימיים למבקרים. הגדירו APP_DEBUG=false.',
+                'title' => 'מצב דיבוג פעיל בסביבת הייצור',
+            ],
+
+            'exchange-rates-stale' => [
+                'message' => 'השערים לא עודכנו לפי לוח הזמנים. בדקו את שירות שערי החליפין ואת מפתח ה-API שלו.',
+                'title' => 'שערי החליפין אינם מעודכנים',
+            ],
+
+            'failed-jobs' => [
+                'message' => ':count משימות שנכשלו ממתינות. בדקו אותן באמצעות php artisan queue:failed.',
+                'title' => 'משימות בתור נכשלות',
+            ],
+
+            'gdpr-requested' => [
+                'delete-title' => 'בקשה חדשה למחיקת נתונים',
+                'message' => 'מאת :customer',
+                'update-title' => 'בקשה חדשה לעדכון נתונים',
+            ],
+
+            'import-completed' => [
+                'message' => ':processed שורות עובדו',
+                'message-skipped' => ':processed שורות עובדו, :skipped דולגו',
+                'title' => 'ייבוא :type הושלם',
+            ],
+
+            'index-incomplete' => [
+                'message' => 'לחלק מהמוצרים אין אינדקס מחירים. הריצו php artisan indexer:index.',
+                'title' => 'אינדקס המוצרים אינו שלם',
+            ],
+
+            'mail-not-configured' => [
+                'message' => 'החנות אינה יכולה לשלוח דוא"ל עד שיוגדר SMTP או Brevo.',
+                'title' => 'הדוא"ל אינו מוגדר',
+            ],
+
+            'order' => [
+                'message' => ':total מאת :customer',
+            ],
+
+            'order-canceled' => [
+                'title' => 'הזמנה #:order בוטלה',
+            ],
+
+            'order-placed' => [
+                'title' => 'הזמנה חדשה #:order',
+            ],
+
+            'order-refunded' => [
+                'message' => 'הוחזרו :amount',
+                'title' => 'הונפק החזר עבור הזמנה #:order',
+            ],
+
+            'queue-worker-stopped' => [
+                'message' => 'משימות בתור :connection ממתינות. הפעילו אותו באמצעות php artisan queue:work.',
+                'title' => 'עובד התור אינו פועל',
+            ],
+
+            'return-requested' => [
+                'message' => 'הזמנה #:order מאת :customer',
+                'title' => 'בקשת החזרה חדשה #:id',
+            ],
+
+            'review-created' => [
+                'message' => ':customer דירג/ה את :product ב-:rating מתוך 5',
+                'title' => 'ביקורת חדשה ממתינה לאישור',
+            ],
+
+            'scheduler-stopped' => [
+                'message' => 'משימות מתוזמנות אינן רצות. הוסיפו את רשומת ה-cron של schedule:run לשרת שלכם.',
+                'title' => 'המתזמן אינו פועל',
+            ],
+
+            'search-unreachable' => [
+                'message' => 'מנוע החיפוש לא הגיב. בדקו את הגדרות החיבור שלו.',
+                'title' => 'מנוע החיפוש אינו זמין',
+            ],
+
+            'storage-unreachable' => [
+                'message' => 'העלאות אינן מגיעות לאחסון שנבחר. בדקו את פרטי הגישה שלו.',
+                'title' => 'האחסון המרוחק אינו זמין',
+            ],
+
+            'system' => [
+                'resolved-title' => 'נפתר: :title',
+            ],
         ],
     ],
 
@@ -338,10 +464,12 @@ return [
                         'search' => [
                             'add-to-cart' => 'הוסף לעגלה',
                             'available-qty' => ':qty זמין',
+                            'empty-channel-info' => 'אין מוצרים זמינים בערוץ :channel עבור מונח החיפוש.',
                             'empty-info' => 'אין מוצרים זמינים עבור מונח החיפוש.',
                             'empty-title' => 'לא נמצאו מוצרים',
                             'product-image' => 'תמונת מוצר',
                             'qty' => 'כמות',
+                            'search-info' => 'חפשו מוצרים הזמינים בערוץ :channel.',
                             'sku' => 'SKU - :sku',
                             'title' => 'חיפוש מוצרים',
                         ],
@@ -376,8 +504,9 @@ return [
                         'shipping-address' => 'כתובת למשלוח',
                         'state' => 'מדינה',
                         'street-address' => 'כתובת',
+                        'street-address-line' => 'כתובת, שורה :line',
                         'title' => 'כתובת',
-                        'vat-id' => 'מספר ת.מ.',
+                        'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                     ],
 
                     'payment' => [
@@ -490,6 +619,7 @@ return [
                 'notify-customer' => 'הודע ללקוח',
                 'order-date' => 'תאריך הזמנה',
                 'order-information' => 'מידע על הזמנה',
+                'order-note' => 'הערה להזמנה',
                 'order-status' => 'סטטוס הזמנה',
                 'payment-and-shipping' => 'תשלום ומשלוח',
                 'payment-method' => 'אמצעי תשלום',
@@ -565,6 +695,7 @@ return [
                 'item-ordered' => 'הוזמן (:qty_ordered)',
                 'item-refunded' => 'הוחזר (:qty_refunded)',
                 'item-shipped' => 'נשלח (:qty_shipped)',
+                'not-tracked' => 'לא במעקב',
                 'order-error' => 'המשלוח אינו תקין',
                 'per-unit' => 'ליחידה',
                 'qty-available' => 'כמות זמינה',
@@ -572,6 +703,8 @@ return [
                 'quantity-invalid' => 'כמות לא תקינה',
                 'sku' => 'מ.ק. - :sku',
                 'source' => 'מקור',
+                'stock-not-managed' => 'המלאי אינו מנוהל',
+                'stock-not-managed-info' => 'המלאי של מוצר זה אינו מנוהל, ולכן ניתן לשלוח אותו מכל מקור מבלי לשנות את רמות המלאי.',
                 'success' => 'המשלוח נוצר בהצלחה',
                 'title' => 'צור משלוח חדש',
                 'tracking-number' => 'מספר מעקב',
@@ -1366,6 +1499,7 @@ return [
 
                     'configurable' => [
                         'add-btn' => 'הוסף נציג',
+                        'default' => 'ברירת מחדל',
                         'delete-btn' => 'מחק',
                         'edit-btn' => 'ערוך',
                         'empty-info' => 'כדי ליצור שילובים שונים של מוצר בצעדה.',
@@ -2058,12 +2192,17 @@ return [
                 'code' => 'קוד',
                 'column' => 'עמודה',
                 'delete-group-btn' => 'מחק קבוצה',
+                'drop-attributes-here' => 'גרור תכונות לכאן',
+                'edit-group-btn' => 'עריכת קבוצה',
                 'edit-group-info' => 'לחיצה כפולה לעריכת קבוצה',
+                'edit-group-title' => 'עריכת קבוצה',
                 'enter-code' => 'הזן קוד',
                 'enter-name' => 'הזן שם',
                 'general' => 'כללי',
                 'group-code-already-exists' => 'קוד קבוצת המאפיינים כבר קיים.',
                 'group-contains-system-attributes' => 'קבוצה זו מכילה מאפיינים מערכתיים. תחילה העבר את המאפיינים המערכתיים לקבוצה אחרת ונסה שוב.',
+                'group-labels' => 'שם בכל שפה',
+                'group-labels-info' => 'השאירו שפה ריקה כדי להשתמש בשם שלמעלה.',
                 'group-name-already-exists' => 'שם קבוצת מאפיינים כבר קיים.',
                 'groups' => 'קבוצות',
                 'groups-info' => 'ניהול קבוצות משפחת המאפיינים',
@@ -2072,6 +2211,7 @@ return [
                 'removal-not-possible' => 'אי אפשר להסיר מאפיינים מערכתיים ממשפחת המאפיינים.',
                 'right-column' => 'עמוד ימני',
                 'save-btn' => 'שמור משפחת מאפיינים',
+                'save-group-btn' => 'שמירת קבוצה',
                 'select-group' => 'אנא בחר קבוצת מאפיינים.',
                 'title' => 'צור משפחת מאפיינים',
                 'unassigned-attributes' => 'מאפיינים לא משויכים',
@@ -2085,12 +2225,17 @@ return [
                 'code' => 'קוד',
                 'column' => 'עמודה',
                 'delete-group-btn' => 'מחק קבוצה',
+                'drop-attributes-here' => 'גרור תכונות לכאן',
+                'edit-group-btn' => 'עריכת קבוצה',
                 'edit-group-info' => 'לחיצה כפולה לעריכת קבוצה',
+                'edit-group-title' => 'עריכת קבוצה',
                 'enter-code' => 'הזן קוד',
                 'enter-name' => 'הזן שם',
                 'general' => 'כללי',
                 'group-code-already-exists' => 'קוד קבוצת המאפיינים כבר קיים.',
                 'group-contains-system-attributes' => 'קבוצה זו מכילה מאפיינים מערכתיים. תחילה העבר את המאפיינים המערכתיים לקבוצה אחרת ונסה שוב.',
+                'group-labels' => 'שם בכל שפה',
+                'group-labels-info' => 'השאירו שפה ריקה כדי להשתמש בשם שלמעלה.',
                 'group-name-already-exists' => 'שם קבוצת מאפיינים כבר קיים.',
                 'groups' => 'קבוצות',
                 'groups-info' => 'ניהול קבוצות משפחת המאפיינים',
@@ -2099,6 +2244,7 @@ return [
                 'removal-not-possible' => 'אי אפשר להסיר מאפיינים מערכתיים ממשפחת המאפיינים.',
                 'right-column' => 'עמוד ימני',
                 'save-btn' => 'שמור משפחת מאפיינים',
+                'save-group-btn' => 'שמירת קבוצה',
                 'select-group' => 'אנא בחר קבוצת מאפיינים.',
                 'title' => 'ערוך משפחת מאפיינים',
                 'unassigned-attributes' => 'מאפיינים לא משויכים',
@@ -2218,8 +2364,9 @@ return [
                         'select-country' => 'בחר מדינה',
                         'state' => 'מדינה',
                         'street-address' => 'כתובת',
+                        'street-address-line' => 'כתובת, שורה :line',
                         'title' => 'צור כתובת',
-                        'vat-id' => 'מספר ת.מ',
+                        'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                     ],
 
                     'edit' => [
@@ -2237,8 +2384,9 @@ return [
                         'select-country' => 'בחר מדינה',
                         'state' => 'מדינה',
                         'street-address' => 'כתובת',
+                        'street-address-line' => 'כתובת, שורה :line',
                         'title' => 'ערוך כתובת',
-                        'vat-id' => 'מספר ת.מ',
+                        'vat-id' => 'מספר זיהוי מס (מע"מ, GSTIN וכו\')',
                     ],
 
                     'address-delete-success' => 'הכתובת נמחקה בהצלחה',
@@ -4488,6 +4636,78 @@ return [
                         'yes' => 'כן',
                     ],
                 ],
+
+                'system-health' => [
+                    'info' => 'מה החנות צריכה כדי לפעול, ומה דורש את תשומת לבכם.',
+                    'open-settings' => 'פתיחת ההגדרות',
+                    'summary-attention' => ':count מתוך :total בדיקות דורשות תשומת לב.',
+                    'summary-healthy' => 'כל מה שהחנות צריכה פועל.',
+                    'title' => 'בריאות המערכת',
+
+                    'checks' => [
+                        'application-url' => [
+                            'info' => 'APP_URL חייב להתאים לכתובת שממנה החנות מוגשת.',
+                            'title' => 'כתובת החנות',
+                        ],
+
+                        'broadcasting' => [
+                            'info' => 'שולח התראות חדשות ללוח הניהול ללא רענון.',
+                            'title' => 'התראות בזמן אמת',
+                        ],
+
+                        'debug-mode' => [
+                            'info' => 'חייב להיות כבוי בסביבת הייצור כדי שדפי השגיאה לא יחשפו דבר.',
+                            'title' => 'מצב דיבוג',
+                        ],
+
+                        'exchange-rates' => [
+                            'info' => 'שומר על שערי המטבע מעודכנים בחנות עם כמה מטבעות.',
+                            'title' => 'שערי חליפין',
+                        ],
+
+                        'failed-jobs' => [
+                            'info' => 'משימות רקע שנעצרו בשגיאה וממתינות לניסיון חוזר.',
+                            'title' => 'משימות שנכשלו',
+                        ],
+
+                        'mail' => [
+                            'info' => 'שולח הודעות דוא"ל של הזמנות, חשבונות וניהול.',
+                            'title' => 'דוא"ל',
+                        ],
+
+                        'product-index' => [
+                            'info' => 'מחזיק את המחירים שלפיהם החנות מציגה מוצרים.',
+                            'title' => 'אינדקס מוצרים',
+                        ],
+
+                        'queue-worker' => [
+                            'info' => 'מעבד דוא"ל, ייבוא ואינדוקס ברקע.',
+                            'title' => 'עובד התור',
+                        ],
+
+                        'remote-storage' => [
+                            'info' => 'מאחסן תמונות מוצרים והעלאות אחרות.',
+                            'title' => 'אחסון קבצים',
+                        ],
+
+                        'scheduler' => [
+                            'info' => 'מריץ משימות מתוזמנות כגון כללי מחיר, שערי חליפין ותזכורות חשבוניות.',
+                            'title' => 'מתזמן',
+                        ],
+
+                        'search-engine' => [
+                            'info' => 'עונה לחיפוש בחנות ולרשימות הקטגוריות.',
+                            'title' => 'מנוע חיפוש',
+                        ],
+                    ],
+
+                    'states' => [
+                        'failing' => 'דורש תשומת לב',
+                        'healthy' => 'פועל',
+                        'idle' => 'לא בשימוש',
+                        'unconfirmed' => 'טרם אושר',
+                    ],
+                ],
             ],
 
             'add-file' => 'הוסף קובץ',
@@ -4503,6 +4723,7 @@ return [
             'save-message' => 'הגדרות נשמרו בהצלחה',
             'search' => 'חיפוש',
             'select-country' => 'בחר מדינה',
+            'select-options' => 'בחר אפשרויות',
             'select-state' => 'בחר מדינה',
             'title' => 'הגדרות',
 
@@ -4932,6 +5153,8 @@ return [
                     'public-key-id' => 'מזהה המפתח הציבורי',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'קבל תשלומים באמצעות Razorpay.',
+                    'razorpay-webhook-secret-info' => 'סוד החתימה של נקודת ה-Webhook בלוח הבקרה של Razorpay עבור כתובת החנות שלך ואחריה ‎/razorpay/payment/webhook, עם האירועים: order.paid. חל במצב ייצור בלבד.',
+                    'razorpay-webhook-test-secret-info' => 'סוד החתימה של נקודת ה-Webhook בלוח הבקרה של Razorpay עבור כתובת החנות שלך ואחריה ‎/razorpay/payment/webhook, עם האירועים: order.paid. חל במצב בדיקה בלבד.',
                     'sandbox' => 'סנדבוקס',
                     'set-invoice-status' => 'הגדר את מצב החשבונית לאחר יצירת החשבונית ל',
                     'set-order-status' => 'הגדר את מצב ההזמנה לאחר יצירת החשבונית ל',
@@ -5112,7 +5335,9 @@ return [
                         'estimate-shipping-info' => 'הפעל משלוח מוערך כדי לספק עלויות משלוח מראש.',
                         'guest-checkout' => 'אפשר תשלום כאורח',
                         'guest-checkout-info' => 'הפעל תשלום כאורח עבור תהליך רכישה מהיר ונוח.',
-                        'info' => 'תשלום כאורח, עמוד העגלה, מוצרי מכירה צולבת ומשלוח משוער.',
+                        'info' => 'תשלום כאורח, עמוד העגלה, מוצרי מכירה צולבת, משלוח משוער והערות להזמנה.',
+                        'order-note' => 'הערה להזמנה',
+                        'order-note-info' => 'אפשר ללקוחות להשאיר הערה להזמנה שלהם בתשלום, כמו הוראות משלוח. ההערה מוצגת בהזמנה.',
                         'title' => 'עגלת הקניות',
                     ],
 
@@ -5202,6 +5427,16 @@ return [
                         'allow-guest-checkout-hint' => 'רמז: אם מופעל, אפשרות זו ניתנת להגדרה עבור כל מוצר בפרט.',
                         'title' => 'קניית אורח',
                         'title-info' => 'קניית אורח מאפשרת ללקוחות לרכוש מוצרים בלי ליצור חשבון, מקלה על תהליך הרכישה לצורך נוחות ועסקאות מהירות יותר.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'מתחת למוצרים',
+                        'collapsible-description' => 'תיאור מתקפל',
+                        'collapsible-description-info' => 'מציג את השורות הראשונות של תיאור ארוך עם כפתור "קרא עוד" שפותח את השאר.',
+                        'description-position' => 'מיקום התיאור',
+                        'title' => 'הגדרות עמוד תצוגת קטגוריה',
+                        'title-info' => 'היכן מוצג תיאור הקטגוריה בעמוד הקטגוריה, והאם תיאור ארוך מקופל.',
+                        'top' => 'מעל המוצרים',
                     ],
 
                     'product-view-page' => [
@@ -5336,6 +5571,13 @@ return [
                         'street-lines' => 'שורות בכתובת רחוב',
                         'title' => 'מידע',
                         'title-info' => 'כמה שורות כתובת מציג טופס הכתובת.',
+                    ],
+
+                    'countries' => [
+                        'allowed' => 'מדינות מותרות',
+                        'allowed-info' => 'השאירו ריק כדי להציע את כל המדינות.',
+                        'title' => 'מדינות',
+                        'title-info' => 'אילו מדינות הלקוחות יכולים לבחור בחנות.',
                     ],
                 ],
 
@@ -5679,6 +5921,7 @@ return [
                         'info' => 'בחרו את האחסון שאליו הקבצים נשמרים וממנו הם מוגשים.',
                         'default-driver' => 'מנהל התקן אחסון ברירת מחדל',
                         'default-driver-info' => 'קבצים שיועלו מעכשיו יישמרו כאן. קבצים שכבר הועלו יישארו באחסון הקודם, לכן העתיקו אותם לפני המעבר אחרת לא יימצאו.',
+                        'incomplete' => ':driver נבחר, אך ההגדרות שלו אינן שלמות, ולכן קבצים שהועלו עדיין אינם נשמרים בו.',
 
                         'drivers' => [
                             'local' => 'קובץ (אחסון מקומי)',
@@ -5832,6 +6075,7 @@ return [
                 'logout' => 'התנתק',
                 'my-account' => 'החשבון שלי',
                 'notifications' => 'התראות',
+                'system-health' => 'בריאות המערכת',
                 'visit-shop' => 'בקר בחנות',
 
                 'mega-search' => [
@@ -6062,7 +6306,8 @@ return [
                 'ai-btn-info' => 'יצירת תמונה',
                 'allowed-types' => 'png, jpeg, jpg',
                 'image' => 'תמונה',
-                'not-allowed-error' => 'ניתן להעלות רק קבצי תמונה (.jpeg, .jpg, .png, ..)',
+                'not-allowed-error' => 'ניתן להעלות רק קבצי תמונה (:types.',
+                'size-limit-error' => 'הקובץ חורג מגודל ההעלאה המרבי של :size.',
 
                 'ai-generation' => [
                     'apply' => 'החל',
@@ -6114,13 +6359,15 @@ return [
                 'add-image' => 'הוסף תמונה',
                 'delete' => 'מחק',
                 'download' => 'הורדה',
+                'not-allowed-error' => 'ניתן להעלות רק קבצי :types.',
                 'replace' => 'החלפה',
+                'size-limit-error' => 'הקובץ חורג מגודל ההעלאה המרבי של :size.',
             ],
 
             'videos' => [
                 'add-video-btn' => 'הוסף וידאו',
-                'allowed-types' => 'mp4, webm, mkv',
-                'not-allowed-error' => 'ניתן להעלות רק קבצי וידאו (.mp4, .mov, .ogg ..)',
+                'not-allowed-error' => 'ניתן להעלות רק קבצי וידאו (:types.',
+                'size-limit-error' => 'הקובץ חורג מגודל ההעלאה המרבי של :size.',
                 'video' => 'וידאו',
 
                 'seo' => [
@@ -6404,6 +6651,7 @@ return [
             'excl-tax' => 'לא כולל מס: ',
             'grand-total' => 'סכום כולל',
             'name' => 'שם',
+            'order-note' => 'הערה להזמנה',
             'payment' => 'תשלום',
             'price' => 'מחיר',
             'qty' => 'כמות',

@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'Set as Default',
                     'state' => 'State',
                     'street-address' => 'Street Address',
+                    'street-address-line' => 'Street Address Line :line',
                     'title' => 'Address',
-                    'vat-id' => 'Vat ID',
+                    'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'Select Country',
                     'state' => 'State',
                     'street-address' => 'Street Address',
+                    'street-address-line' => 'Street Address Line :line',
                     'title' => 'Address',
                     'update-btn' => 'Update',
-                    'vat-id' => 'Vat ID',
+                    'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'Item Ordered',
                     'order' => 'order',
                     'order-id' => 'Order Id',
+                    'order-note' => 'Order Note',
                     'page-title' => 'Order #:order_id',
                     'payment-method' => 'Payment Method',
                     'reorder-booking-skipped' => 'Booking products were skipped during reorder. Please book them again with fresh date and time slots.',
@@ -464,7 +467,7 @@ return [
                         'postcode' => 'Postcode',
                         'state' => 'State',
                         'title' => 'Address Information',
-                        'vat-id' => 'Vat ID',
+                        'vat-id' => 'Tax ID',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'Add attachments',
                 'add-image' => 'Add Image/Video',
-                'invalid-file-type' => 'The selected file type is not allowed.',
+                'invalid-file-type' => 'Only :types files are allowed.',
+                'size-limit-error' => 'The file exceeds the maximum upload size of :size.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'No products available in this category',
             'load-more' => 'Load More',
+            'read-less' => 'Read Less',
+            'read-more' => 'Read More',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'Shipping Address',
                 'state' => 'State',
                 'street-address' => 'Street Address',
+                'street-address-line' => 'Street Address Line :line',
                 'title' => 'Address',
-                'vat-id' => 'Vat ID',
+                'vat-id' => 'Tax ID (VAT, GSTIN, etc.)',
             ],
 
             'index' => [
                 'checkout' => 'Checkout',
                 'home' => 'Home',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Add a note about your order, such as delivery instructions...',
+                'title' => 'Order Note',
             ],
 
             'payment' => [

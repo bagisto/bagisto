@@ -46,14 +46,35 @@ return [
     ],
 
     'notifications' => [
+        'all' => 'Wszystko',
+        'description' => 'Śledź zamówienia, klientów i wszystko, co wymaga Twojej uwagi.',
         'description-text' => 'Wszystkie powiadomienia',
+        'empty-description' => 'Nowe powiadomienia pojawią się tutaj, gdy tylko nadejdą.',
+        'empty-title' => 'Wszystko przeczytane',
+        'mark-all-read' => 'Oznacz wszystkie jako przeczytane',
+        'mark-read' => 'Oznacz jako przeczytane',
+        'mark-unread' => 'Oznacz jako nieprzeczytane',
+        'marked-all-read' => 'Wszystkie powiadomienia zostały oznaczone jako przeczytane.',
         'marked-success' => 'Wszystkie powiadomienia zostały oznaczone jako przeczytane',
         'no-record' => 'Brak dostępnych powiadomień',
         'of' => 'z',
         'per-page' => 'na stronę',
         'read-all' => 'Oznacz jako przeczytane',
         'title' => 'Powiadomienia',
-        'view-all' => 'Zobacz wszystkie',
+        'today' => 'Dziś',
+        'unread' => 'Nieprzeczytane',
+        'view-all' => 'Zobacz wszystkie powiadomienia',
+        'yesterday' => 'Wczoraj',
+
+        'groups' => [
+            'customers' => 'Klienci',
+            'gdpr' => 'Żądania danych GDPR',
+            'imports' => 'Importy',
+            'orders' => 'Zamówienia',
+            'returns' => 'Żądania RMA',
+            'reviews' => 'Recenzje',
+            'system' => 'System',
+        ],
 
         'order-status-messages' => [
             'all' => 'Wszystko',
@@ -63,6 +84,111 @@ return [
             'pending' => 'Zamówienie w trakcie',
             'pending-payment' => 'Oczekuje na płatność',
             'processing' => 'Zamówienie w trakcie realizacji',
+        ],
+
+        'types' => [
+            'app-url-mismatch' => [
+                'message' => 'APP_URL to :url, ale sklep jest serwowany z :host. Linki w wiadomościach e-mail będą nieprawidłowe.',
+                'title' => 'APP_URL nie zgadza się z adresem sklepu',
+            ],
+
+            'broadcast-unreachable' => [
+                'message' => 'Serwer rozgłaszania nie odpowiedział, więc powiadomienia nie będą aktualizowane na żywo.',
+                'title' => 'Powiadomienia w czasie rzeczywistym są niedostępne',
+            ],
+
+            'customer-registered' => [
+                'message' => ':name · :email',
+                'title' => 'Zarejestrowano nowego klienta',
+            ],
+
+            'debug-mode-enabled' => [
+                'message' => 'Strony błędów pokazują odwiedzającym wewnętrzne szczegóły. Ustaw APP_DEBUG=false.',
+                'title' => 'Tryb debugowania jest włączony na produkcji',
+            ],
+
+            'exchange-rates-stale' => [
+                'message' => 'Kursy nie zostały zaktualizowane zgodnie z harmonogramem. Sprawdź usługę kursów walut i jej klucz API.',
+                'title' => 'Kursy walut są nieaktualne',
+            ],
+
+            'failed-jobs' => [
+                'message' => ':count nieudanych zadań oczekuje. Przejrzyj je poleceniem php artisan queue:failed.',
+                'title' => 'Zadania w kolejce kończą się niepowodzeniem',
+            ],
+
+            'gdpr-requested' => [
+                'delete-title' => 'Nowa prośba o usunięcie danych',
+                'message' => 'Od :customer',
+                'update-title' => 'Nowa prośba o aktualizację danych',
+            ],
+
+            'import-completed' => [
+                'message' => 'Przetworzone wiersze: :processed',
+                'message-skipped' => 'Przetworzone wiersze: :processed, pominięte: :skipped',
+                'title' => 'Import :type zakończony',
+            ],
+
+            'index-incomplete' => [
+                'message' => 'Niektóre produkty nie mają indeksu cen. Uruchom php artisan indexer:index.',
+                'title' => 'Indeks produktów jest niekompletny',
+            ],
+
+            'mail-not-configured' => [
+                'message' => 'Sklep nie może wysyłać wiadomości e-mail, dopóki nie zostanie skonfigurowany SMTP lub Brevo.',
+                'title' => 'Poczta e-mail nie jest skonfigurowana',
+            ],
+
+            'order' => [
+                'message' => ':total od :customer',
+            ],
+
+            'order-canceled' => [
+                'title' => 'Zamówienie #:order anulowane',
+            ],
+
+            'order-placed' => [
+                'title' => 'Nowe zamówienie #:order',
+            ],
+
+            'order-refunded' => [
+                'message' => 'Zwrócono :amount',
+                'title' => 'Wystawiono zwrot dla zamówienia #:order',
+            ],
+
+            'queue-worker-stopped' => [
+                'message' => 'Zadania w kolejce :connection oczekują. Uruchom go poleceniem php artisan queue:work.',
+                'title' => 'Worker kolejki nie działa',
+            ],
+
+            'return-requested' => [
+                'message' => 'Zamówienie #:order od :customer',
+                'title' => 'Nowa prośba o zwrot #:id',
+            ],
+
+            'review-created' => [
+                'message' => ':customer ocenił(a) :product na :rating z 5',
+                'title' => 'Nowa opinia czeka na zatwierdzenie',
+            ],
+
+            'scheduler-stopped' => [
+                'message' => 'Zaplanowane zadania nie są uruchamiane. Dodaj wpis cron dla schedule:run na swoim serwerze.',
+                'title' => 'Harmonogram nie działa',
+            ],
+
+            'search-unreachable' => [
+                'message' => 'Wyszukiwarka nie odpowiedziała. Sprawdź ustawienia połączenia.',
+                'title' => 'Wyszukiwarka jest nieosiągalna',
+            ],
+
+            'storage-unreachable' => [
+                'message' => 'Przesyłane pliki nie docierają do wybranego magazynu. Sprawdź dane uwierzytelniające.',
+                'title' => 'Zdalny magazyn plików jest niedostępny',
+            ],
+
+            'system' => [
+                'resolved-title' => 'Rozwiązano: :title',
+            ],
         ],
     ],
 
@@ -338,10 +464,12 @@ return [
                         'search' => [
                             'add-to-cart' => 'Dodaj do koszyka',
                             'available-qty' => ':qty dostępne',
+                            'empty-channel-info' => 'Brak produktów dostępnych w kanale :channel dla podanego terminu wyszukiwania.',
                             'empty-info' => 'Brak produktów dostępnych dla podanego terminu wyszukiwania.',
                             'empty-title' => 'Nie znaleziono produktów',
                             'product-image' => 'Obraz produktu',
                             'qty' => 'Ilość',
+                            'search-info' => 'Wyszukaj produkty dostępne w kanale :channel.',
                             'sku' => 'SKU - :sku',
                             'title' => 'Wyszukiwanie produktów',
                         ],
@@ -376,8 +504,9 @@ return [
                         'shipping-address' => 'Adres dostawy',
                         'state' => 'Stan',
                         'street-address' => 'Adres ulicy',
+                        'street-address-line' => 'Adres ulicy, linia :line',
                         'title' => 'Adres',
-                        'vat-id' => 'NIP',
+                        'vat-id' => 'NIP (VAT, GSTIN itp.)',
                     ],
 
                     'payment' => [
@@ -490,6 +619,7 @@ return [
                 'notify-customer' => 'Powiadom klienta',
                 'order-date' => 'Data zamówienia',
                 'order-information' => 'Informacje o zamówieniu',
+                'order-note' => 'Uwagi do zamówienia',
                 'order-status' => 'Status zamówienia',
                 'payment-and-shipping' => 'Płatność i dostawa',
                 'payment-method' => 'Metoda płatności',
@@ -565,6 +695,7 @@ return [
                 'item-ordered' => 'Zamówione (:qty_ordered)',
                 'item-refunded' => 'Zwrócone (:qty_refunded)',
                 'item-shipped' => 'Wysłane (:qty_shipped)',
+                'not-tracked' => 'Nieśledzona',
                 'order-error' => 'Przesyłka jest nieprawidłowa',
                 'per-unit' => 'Za jednostkę',
                 'qty-available' => 'Ilość dostępna',
@@ -572,6 +703,8 @@ return [
                 'quantity-invalid' => 'Ilość jest nieprawidłowa',
                 'sku' => 'SKU - :sku',
                 'source' => 'Źródło',
+                'stock-not-managed' => 'Zapasy niezarządzane',
+                'stock-not-managed-info' => 'Zapasy tego produktu nie są zarządzane, więc można go wysłać z dowolnego źródła bez zmiany stanów magazynowych.',
                 'success' => 'Przesyłka utworzona pomyślnie',
                 'title' => 'Utwórz nową przesyłkę',
                 'tracking-number' => 'Numer śledzenia',
@@ -1366,6 +1499,7 @@ return [
 
                     'configurable' => [
                         'add-btn' => 'Dodaj wariant',
+                        'default' => 'Domyślny',
                         'delete-btn' => 'Usuń',
                         'edit-btn' => 'Edytuj',
                         'empty-info' => 'Aby tworzyć różne kombinacje produktów, wystarczy to zrobić.',
@@ -2058,12 +2192,17 @@ return [
                 'code' => 'Kod',
                 'column' => 'Kolumna',
                 'delete-group-btn' => 'Usuń grupę',
+                'drop-attributes-here' => 'Przeciągnij atrybuty tutaj',
+                'edit-group-btn' => 'Edytuj grupę',
                 'edit-group-info' => 'Kliknij dwukrotnie, aby edytować nazwę grupy',
+                'edit-group-title' => 'Edytuj grupę',
                 'enter-code' => 'Wprowadź kod',
                 'enter-name' => 'Wprowadź nazwę',
                 'general' => 'Ogólne',
                 'group-code-already-exists' => 'Kod grupy atrybutów już istnieje.',
                 'group-contains-system-attributes' => 'Ta grupa zawiera atrybuty systemowe. Przed usunięciem przenieś je do innej grupy.',
+                'group-labels' => 'Nazwa w każdym języku',
+                'group-labels-info' => 'Pozostaw język pusty, aby użyć powyższej nazwy.',
                 'group-name-already-exists' => 'Nazwa grupy atrybutów już istnieje.',
                 'groups' => 'Grupy',
                 'groups-info' => 'Zarządzaj grupami w tym zestawie atrybutów',
@@ -2072,6 +2211,7 @@ return [
                 'removal-not-possible' => 'Operacja niedozwolona. Nie można usunąć atrybutów systemowych z zestawu.',
                 'right-column' => 'Prawa kolumna (Boczna)',
                 'save-btn' => 'Zapisz zestaw atrybutów',
+                'save-group-btn' => 'Zapisz grupę',
                 'select-group' => 'Wybierz grupę atrybutów.',
                 'title' => 'Utwórz zestaw atrybutów',
                 'unassigned-attributes' => 'Nieprzypisane atrybuty',
@@ -2085,12 +2225,17 @@ return [
                 'code' => 'Kod',
                 'column' => 'Kolumna',
                 'delete-group-btn' => 'Usuń grupę',
+                'drop-attributes-here' => 'Przeciągnij atrybuty tutaj',
+                'edit-group-btn' => 'Edytuj grupę',
                 'edit-group-info' => 'Kliknij dwukrotnie, aby edytować nazwę grupy',
+                'edit-group-title' => 'Edytuj grupę',
                 'enter-code' => 'Wprowadź kod',
                 'enter-name' => 'Wprowadź nazwę',
                 'general' => 'Ogólne',
                 'group-code-already-exists' => 'Kod grupy atrybutów już istnieje.',
                 'group-contains-system-attributes' => 'Ta grupa zawiera atrybuty systemowe. Przed usunięciem przenieś je do innej grupy.',
+                'group-labels' => 'Nazwa w każdym języku',
+                'group-labels-info' => 'Pozostaw język pusty, aby użyć powyższej nazwy.',
                 'group-name-already-exists' => 'Nazwa grupy atrybutów już istnieje.',
                 'groups' => 'Grupy',
                 'groups-info' => 'Zarządzaj grupami w tym zestawie atrybutów',
@@ -2099,6 +2244,7 @@ return [
                 'removal-not-possible' => 'Operacja niedozwolona. Nie można usunąć atrybutów systemowych z zestawu.',
                 'right-column' => 'Prawa kolumna (Boczna)',
                 'save-btn' => 'Zapisz zestaw atrybutów',
+                'save-group-btn' => 'Zapisz grupę',
                 'select-group' => 'Wybierz grupę atrybutów.',
                 'title' => 'Edytuj zestaw atrybutów',
                 'unassigned-attributes' => 'Nieprzypisane atrybuty',
@@ -2218,8 +2364,9 @@ return [
                         'select-country' => 'Wybierz kraj',
                         'state' => 'Stan',
                         'street-address' => 'Adres ulicy',
+                        'street-address-line' => 'Adres ulicy, linia :line',
                         'title' => 'Utwórz adres',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => 'NIP (VAT, GSTIN itp.)',
                     ],
 
                     'edit' => [
@@ -2237,8 +2384,9 @@ return [
                         'select-country' => 'Wybierz kraj',
                         'state' => 'Stan',
                         'street-address' => 'Adres ulicy',
+                        'street-address-line' => 'Adres ulicy, linia :line',
                         'title' => 'Edytuj adres',
-                        'vat-id' => 'VAT ID',
+                        'vat-id' => 'NIP (VAT, GSTIN itp.)',
                     ],
 
                     'address-delete-success' => 'Adres pomyślnie usunięty',
@@ -4488,6 +4636,78 @@ return [
                         'yes' => 'Tak',
                     ],
                 ],
+
+                'system-health' => [
+                    'info' => 'Czego sklep potrzebuje do działania i co wymaga Twojej uwagi.',
+                    'open-settings' => 'Otwórz ustawienia',
+                    'summary-attention' => ':count z :total kontroli wymaga uwagi.',
+                    'summary-healthy' => 'Wszystko, czego sklep potrzebuje, działa.',
+                    'title' => 'Stan systemu',
+
+                    'checks' => [
+                        'application-url' => [
+                            'info' => 'APP_URL musi odpowiadać adresowi, pod którym serwowany jest sklep.',
+                            'title' => 'Adres sklepu',
+                        ],
+
+                        'broadcasting' => [
+                            'info' => 'Wysyła nowe powiadomienia do panelu administracyjnego bez przeładowania.',
+                            'title' => 'Powiadomienia w czasie rzeczywistym',
+                        ],
+
+                        'debug-mode' => [
+                            'info' => 'Musi być wyłączony na produkcji, aby strony błędów niczego nie ujawniały.',
+                            'title' => 'Tryb debugowania',
+                        ],
+
+                        'exchange-rates' => [
+                            'info' => 'Utrzymuje aktualne kursy w sklepie z wieloma walutami.',
+                            'title' => 'Kursy walut',
+                        ],
+
+                        'failed-jobs' => [
+                            'info' => 'Zadania w tle, które zatrzymały się z błędem i czekają na ponowną próbę.',
+                            'title' => 'Nieudane zadania',
+                        ],
+
+                        'mail' => [
+                            'info' => 'Wysyła wiadomości dotyczące zamówień, kont i administracji.',
+                            'title' => 'E-mail',
+                        ],
+
+                        'product-index' => [
+                            'info' => 'Przechowuje ceny, według których sklep wyświetla produkty.',
+                            'title' => 'Indeks produktów',
+                        ],
+
+                        'queue-worker' => [
+                            'info' => 'Przetwarza wiadomości e-mail, importy i indeksowanie w tle.',
+                            'title' => 'Worker kolejki',
+                        ],
+
+                        'remote-storage' => [
+                            'info' => 'Przechowuje zdjęcia produktów i inne przesłane pliki.',
+                            'title' => 'Magazyn plików',
+                        ],
+
+                        'scheduler' => [
+                            'info' => 'Uruchamia zaplanowane zadania, takie jak reguły cenowe, kursy walut i przypomnienia o fakturach.',
+                            'title' => 'Harmonogram',
+                        ],
+
+                        'search-engine' => [
+                            'info' => 'Obsługuje wyszukiwanie w sklepie i listy kategorii.',
+                            'title' => 'Wyszukiwarka',
+                        ],
+                    ],
+
+                    'states' => [
+                        'failing' => 'Wymaga uwagi',
+                        'healthy' => 'Działa',
+                        'idle' => 'Nieużywane',
+                        'unconfirmed' => 'Jeszcze niepotwierdzone',
+                    ],
+                ],
             ],
 
             'add-file' => 'Dodaj plik',
@@ -4503,6 +4723,7 @@ return [
             'save-message' => 'Konfiguracja zapisana pomyślnie',
             'search' => 'Szukaj',
             'select-country' => 'Wybierz kraj',
+            'select-options' => 'Wybierz opcje',
             'select-state' => 'Wybierz stan',
             'title' => 'Konfiguracja',
 
@@ -4932,6 +5153,8 @@ return [
                     'public-key-id' => 'Identyfikator klucza publicznego',
                     'razorpay' => 'Razorpay',
                     'razorpay-info' => 'Przyjmuj płatności przez Razorpay.',
+                    'razorpay-webhook-secret-info' => 'Sekret podpisu punktu webhooka dodanego w panelu Razorpay dla adresu sklepu z dopiskiem /razorpay/payment/webhook, ze zdarzeniami: order.paid. Dotyczy tylko trybu produkcyjnego.',
+                    'razorpay-webhook-test-secret-info' => 'Sekret podpisu punktu webhooka dodanego w panelu Razorpay dla adresu sklepu z dopiskiem /razorpay/payment/webhook, ze zdarzeniami: order.paid. Dotyczy tylko trybu testowego.',
                     'sandbox' => 'Piaskownica',
                     'set-invoice-status' => 'Ustaw status faktury po utworzeniu faktury na',
                     'set-order-status' => 'Ustaw status zamówienia po utworzeniu faktury na',
@@ -5112,7 +5335,9 @@ return [
                         'estimate-shipping-info' => 'Włącz szacowaną wysyłkę, aby podać koszty wysyłki z góry.',
                         'guest-checkout' => 'Zezwalaj na zakupy gościom',
                         'guest-checkout-info' => 'Włącz zakupy gościom, aby przyspieszyć i uprościć proces zakupów.',
-                        'info' => 'Zakupy bez rejestracji, strona koszyka, produkty sprzedaży krzyżowej i szacowana wysyłka.',
+                        'info' => 'Zakupy bez rejestracji, strona koszyka, produkty sprzedaży krzyżowej, szacowana wysyłka i uwagi do zamówienia.',
+                        'order-note' => 'Uwagi do zamówienia',
+                        'order-note-info' => 'Pozwól klientom zostawić uwagi do zamówienia przy jego składaniu, np. instrukcje dostawy. Uwagi są widoczne w zamówieniu.',
                         'title' => 'Koszyk',
                     ],
 
@@ -5202,6 +5427,16 @@ return [
                         'allow-guest-checkout-hint' => 'Wskazówka: Jeśli jest włączone, tę opcję można skonfigurować dla każdego produktu.',
                         'title' => 'Zamówienie gościa',
                         'title-info' => 'Zamówienie gościa umożliwia klientom zakup produktów bez tworzenia konta, upraszczając proces zakupu dla wygody i szybszych transakcji.',
+                    ],
+
+                    'category-view-page' => [
+                        'bottom' => 'Pod produktami',
+                        'collapsible-description' => 'Zwijany opis',
+                        'collapsible-description-info' => 'Pokazuje pierwsze wiersze długiego opisu z przyciskiem Czytaj więcej, który rozwija resztę.',
+                        'description-position' => 'Położenie opisu',
+                        'title' => 'Konfiguracja strony widoku kategorii',
+                        'title-info' => 'Gdzie na stronie kategorii wyświetlany jest opis kategorii i czy długi opis jest zwijany.',
+                        'top' => 'Nad produktami',
                     ],
 
                     'product-view-page' => [
@@ -5336,6 +5571,13 @@ return [
                         'street-lines' => 'Linie w adresie ulicy',
                         'title' => 'Informacje',
                         'title-info' => 'Ile wierszy adresu pokazuje formularz adresu.',
+                    ],
+
+                    'countries' => [
+                        'allowed' => 'Dozwolone kraje',
+                        'allowed-info' => 'Pozostaw puste, aby udostępnić wszystkie kraje.',
+                        'title' => 'Kraje',
+                        'title-info' => 'Które kraje klienci mogą wybrać w sklepie.',
                     ],
                 ],
 
@@ -5679,6 +5921,7 @@ return [
                         'info' => 'Wybierz magazyn, w którym pliki są zapisywane i z którego są udostępniane.',
                         'default-driver' => 'Domyślny sterownik magazynu',
                         'default-driver-info' => 'Pliki przesłane od teraz będą zapisywane tutaj. Pliki przesłane wcześniej pozostają w poprzednim magazynie, więc skopiuj je przed zmianą, w przeciwnym razie nie zostaną odnalezione.',
+                        'incomplete' => 'Wybrano :driver, ale jego ustawienia są niekompletne, więc przesłane pliki nie są jeszcze w nim zapisywane.',
 
                         'drivers' => [
                             'local' => 'Plik (magazyn lokalny)',
@@ -5832,6 +6075,7 @@ return [
                 'logout' => 'Wyloguj',
                 'my-account' => 'Moje Konto',
                 'notifications' => 'Powiadomienia',
+                'system-health' => 'Stan systemu',
                 'visit-shop' => 'Odwiedź Sklep',
 
                 'mega-search' => [
@@ -6062,7 +6306,8 @@ return [
                 'ai-btn-info' => 'Generuj obraz',
                 'allowed-types' => 'png, jpeg, jpg',
                 'image' => 'Obraz',
-                'not-allowed-error' => 'Dozwolone są tylko pliki graficzne (.jpeg, .jpg, .png, ..).',
+                'not-allowed-error' => 'Dozwolone są tylko pliki graficzne (:types).',
+                'size-limit-error' => 'Plik przekracza maksymalny rozmiar przesyłania :size.',
 
                 'ai-generation' => [
                     'apply' => 'Zastosuj',
@@ -6114,13 +6359,15 @@ return [
                 'add-image' => 'Dodaj obraz',
                 'delete' => 'Usuń',
                 'download' => 'Pobierz',
+                'not-allowed-error' => 'Dozwolone są tylko pliki :types.',
                 'replace' => 'Zamień',
+                'size-limit-error' => 'Plik przekracza maksymalny rozmiar przesyłania :size.',
             ],
 
             'videos' => [
                 'add-video-btn' => 'Dodaj film',
-                'allowed-types' => 'mp4, webm, mkv',
-                'not-allowed-error' => 'Dozwolone są tylko pliki wideo (.mp4, .mov, .ogg ..).',
+                'not-allowed-error' => 'Dozwolone są tylko pliki wideo (:types).',
+                'size-limit-error' => 'Plik przekracza maksymalny rozmiar przesyłania :size.',
                 'video' => 'Wideo',
 
                 'seo' => [
@@ -6404,6 +6651,7 @@ return [
             'excl-tax' => 'Bez podatku: ',
             'grand-total' => 'Suma ogólna',
             'name' => 'Nazwa',
+            'order-note' => 'Uwagi do zamówienia',
             'payment' => 'Płatność',
             'price' => 'Cena',
             'qty' => 'Ilość',

@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'Definir como Padrão',
                     'state' => 'Estado',
                     'street-address' => 'Endereço',
+                    'street-address-line' => 'Endereço, linha :line',
                     'title' => 'Endereço',
-                    'vat-id' => 'ID do IVA',
+                    'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'Selecionar País',
                     'state' => 'Estado',
                     'street-address' => 'Endereço',
+                    'street-address-line' => 'Endereço, linha :line',
                     'title' => 'Endereço',
                     'update-btn' => 'Atualizar',
-                    'vat-id' => 'ID do IVA',
+                    'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'Item Pedido',
                     'order' => 'Pedido',
                     'order-id' => 'ID do Pedido',
+                    'order-note' => 'Observação do Pedido',
                     'page-title' => 'Pedido #:order_id',
                     'payment-method' => 'Método de Pagamento',
                     'reorder-booking-skipped' => 'Os produtos de reserva foram ignorados durante o novo pedido. Reserve-os novamente com novas datas e horários.',
@@ -464,7 +467,7 @@ return [
                         'postcode' => 'CEP',
                         'state' => 'Estado',
                         'title' => 'Informações de endereço',
-                        'vat-id' => 'ID do IVA',
+                        'vat-id' => 'Número de Identificação Fiscal',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'Adicionar Anexos',
                 'add-image' => 'Adicionar Imagem/Vídeo',
-                'invalid-file-type' => 'O tipo de arquivo selecionado não é permitido.',
+                'invalid-file-type' => 'Apenas arquivos :types são permitidos.',
+                'size-limit-error' => 'O arquivo excede o tamanho máximo de envio de :size.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'Nenhum produto disponível nesta categoria',
             'load-more' => 'Carregar Mais',
+            'read-less' => 'Ler menos',
+            'read-more' => 'Ler mais',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'Endereço de envio',
                 'state' => 'Estado',
                 'street-address' => 'Endereço',
+                'street-address-line' => 'Endereço, linha :line',
                 'title' => 'Endereço',
-                'vat-id' => 'ID do IVA',
+                'vat-id' => 'Número de Identificação Fiscal (IVA, GSTIN etc.)',
             ],
 
             'index' => [
                 'checkout' => 'Checkout',
                 'home' => 'Página Inicial',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'Adicione uma observação sobre o seu pedido, como instruções de entrega...',
+                'title' => 'Observação do Pedido',
             ],
 
             'payment' => [

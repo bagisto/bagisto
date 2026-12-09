@@ -147,8 +147,9 @@ return [
                     'set-as-default' => 'පෙරනිමි ලිපිනයක් ලැබෙන්න',
                     'state' => 'පළාත',
                     'street-address' => 'වීදි ලිපිනය',
+                    'street-address-line' => 'වීදි ලිපිනය, රේඛාව :line',
                     'title' => 'ලිපිනය',
-                    'vat-id' => 'වැට් අංකය',
+                    'vat-id' => 'බදු හැඳුනුම් අංකය (VAT, GSTIN ආදිය)',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => 'රටක් තෝරන්න',
                     'state' => 'පළාත',
                     'street-address' => 'වීදි ලිපිනය',
+                    'street-address-line' => 'වීදි ලිපිනය, රේඛාව :line',
                     'title' => 'ලිපිනය',
                     'update-btn' => 'යාවත්කාල කරන්න',
-                    'vat-id' => 'වැට් අංකය',
+                    'vat-id' => 'බදු හැඳුනුම් අංකය (VAT, GSTIN ආදිය)',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => 'අයිතමය ඇනවුම් කරන්නේදී',
                     'order' => 'ඇනවුම',
                     'order-id' => 'ඇනවුම් අංකය',
+                    'order-note' => 'ඇණවුම් සටහන',
                     'page-title' => 'ඇනවුම #:order_id',
                     'payment-method' => 'ගෙවීමේ ක්රමය',
                     'reorder-booking-skipped' => 'නැවත ඇණවුම් කිරීමේදී වෙන්කිරීම් නිෂ්පාදන මඟහරිනු ලැබීය. කරුණාකර නව දින සහ කාල පරාස සමඟ ඒවා නැවත වෙන්කරවා ගන්න.',
@@ -464,7 +467,7 @@ return [
                         'postcode' => 'තැපැල් කේතය',
                         'state' => 'රාජ්‍යය',
                         'title' => 'ලිපිනයේ තොරතුරු',
-                        'vat-id' => 'VAT හැඳුනුම් අංකය',
+                        'vat-id' => 'බදු හැඳුනුම් අංකය',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => 'ඇඩෙක්මෙන්ට් එකක් එක්කරන්න',
                 'add-image' => 'රූපයක්/වීඩියෝ එකතු කරන්න',
-                'invalid-file-type' => 'තෝරාගත් ගොනු වර්ගය අවසර නැත.',
+                'invalid-file-type' => ':types ගොනු පමණක් අවසර ඇත.',
+                'size-limit-error' => 'ගොනුව උපරිම උඩුගත කිරීමේ ප්‍රමාණය :size ඉක්මවයි.',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => 'මෙම ප්‍රභේදයේ කිසිවක් නොපවතී',
             'load-more' => 'අලවන්න',
+            'read-less' => 'අඩුවෙන් කියවන්න',
+            'read-more' => 'තවත් කියවන්න',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => 'සහිත ලිපිනය',
                 'state' => 'රාජ්‍යය',
                 'street-address' => 'වීදි ලිපිනය',
+                'street-address-line' => 'වීදි ලිපිනය, රේඛාව :line',
                 'title' => 'ලිපිනය',
-                'vat-id' => 'වැට් අංකය',
+                'vat-id' => 'බදු හැඳුනුම් අංකය (VAT, GSTIN ආදිය)',
             ],
 
             'index' => [
                 'checkout' => 'පරියේෂය',
                 'home' => 'මුල් පිටවර',
+            ],
+
+            'order-note' => [
+                'placeholder' => 'බෙදාහැරීමේ උපදෙස් වැනි, ඔබගේ ඇණවුම ගැන සටහනක් එක් කරන්න...',
+                'title' => 'ඇණවුම් සටහන',
             ],
 
             'payment' => [

@@ -147,8 +147,9 @@ return [
                     'set-as-default' => '设为默认',
                     'state' => '州/省',
                     'street-address' => '街道地址',
+                    'street-address-line' => '街道地址（第:line行）',
                     'title' => '地址',
-                    'vat-id' => 'VAT号码',
+                    'vat-id' => '税号（增值税、GSTIN 等）',
                 ],
 
                 'edit' => [
@@ -164,9 +165,10 @@ return [
                     'select-country' => '选择国家',
                     'state' => '州/省',
                     'street-address' => '街道地址',
+                    'street-address-line' => '街道地址（第:line行）',
                     'title' => '地址',
                     'update-btn' => '更新',
-                    'vat-id' => 'VAT号码',
+                    'vat-id' => '税号（增值税、GSTIN 等）',
                 ],
             ],
 
@@ -224,6 +226,7 @@ return [
                     'item-ordered' => '已下单商品',
                     'order' => '订单',
                     'order-id' => '订单编号',
+                    'order-note' => '订单备注',
                     'page-title' => '订单 #:order_id',
                     'payment-method' => '付款方式',
                     'reorder-booking-skipped' => '重新下单时已跳过预订产品。请使用新的日期和时间段重新预订。',
@@ -464,7 +467,7 @@ return [
                         'postcode' => '邮编',
                         'state' => '州',
                         'title' => '地址信息',
-                        'vat-id' => '增值税号',
+                        'vat-id' => '税号',
                     ],
 
                     'order-info' => [
@@ -564,7 +567,8 @@ return [
             'index' => [
                 'add-attachments' => '添加附件',
                 'add-image' => '添加图片/视频',
-                'invalid-file-type' => '不允许所选的文件类型。',
+                'invalid-file-type' => '仅允许 :types 文件。',
+                'size-limit-error' => '文件超过最大上传大小 :size。',
             ],
         ],
 
@@ -1050,6 +1054,8 @@ return [
         'view' => [
             'empty' => '此类别中没有可用产品',
             'load-more' => '加载更多',
+            'read-less' => '收起',
+            'read-more' => '阅读更多',
         ],
     ],
 
@@ -1213,13 +1219,19 @@ return [
                 'shipping-address' => '送货地址',
                 'state' => '省份',
                 'street-address' => '街道地址',
+                'street-address-line' => '街道地址（第:line行）',
                 'title' => '地址',
-                'vat-id' => 'VAT号码',
+                'vat-id' => '税号（增值税、GSTIN 等）',
             ],
 
             'index' => [
                 'checkout' => '结帐',
                 'home' => '主页',
+            ],
+
+            'order-note' => [
+                'placeholder' => '添加关于您订单的备注，例如配送说明...',
+                'title' => '订单备注',
             ],
 
             'payment' => [

@@ -1,9 +1,12 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductFlat;
+use Webkul\Product\Models\ProductImage;
 
 use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\get;
@@ -17,6 +20,41 @@ use function Pest\Laravel\putJson;
 function configurableAttribute(string $code): Attribute
 {
     return Attribute::query()->where('code', $code)->firstOrFail();
+}
+
+/**
+ * The payload that updates a configurable product, sending the given files as its first variant's images.
+ */
+function configurablePayloadWithVariantImages(Product $product, array $files): array
+{
+    $variants = [];
+
+    foreach ($product->variants as $variant) {
+        $variants[$variant->id] = [
+            'sku' => $variant->sku,
+            'name' => $variant->name ?? 'Variant',
+            'price' => 50,
+            'weight' => 2,
+            'status' => 1,
+            'inventories' => [1 => 50],
+        ];
+    }
+
+    $variants[$product->variants->first()->id]['images'] = ['files' => $files];
+
+    return [
+        'sku' => $product->sku,
+        'url_key' => $product->url_key,
+        'name' => $product->name,
+        'short_description' => $product->short_description,
+        'description' => $product->description,
+        'channel' => core()->getDefaultChannelCode(),
+        'locale' => app()->getLocale(),
+        'status' => 1,
+        'visible_individually' => 1,
+        'guest_checkout' => 1,
+        'variants' => $variants,
+    ];
 }
 
 // ============================================================================
@@ -261,6 +299,163 @@ it('should update variant values and reflect changes in product_flat', function 
     expect($flat->name)->toBe('Updated Variant Name')
         ->and((float) $flat->price)->toBe(79.99)
         ->and((float) $flat->weight)->toBe(3.0);
+});
+
+// ============================================================================
+// Update — Add Variants
+// ============================================================================
+
+it('should replace every variant with several new ones in one save', function () {
+    $product = $this->storeAndUpdateConfigurableProduct();
+
+    $previousVariantIds = $product->variants->pluck('id')->all();
+
+    $color = configurableAttribute('color');
+
+    $size = configurableAttribute('size');
+
+    $variants = [];
+
+    foreach ([0, 1] as $index) {
+        $variants["variant_{$index}"] = [
+            'sku' => $product->sku.'-new-'.$index,
+            'name' => 'New Variant '.$index,
+            'price' => 40 + $index,
+            'weight' => 1,
+            'status' => 1,
+            'color' => $color->options[$index]->id,
+            'size' => $size->options[$index]->id,
+            'inventories' => [1 => 10],
+        ];
+    }
+
+    putJson(route('admin.catalog.products.update', $product->id), [
+        'sku' => $product->sku,
+        'url_key' => $product->url_key,
+        'name' => $product->name,
+        'short_description' => $product->short_description,
+        'description' => $product->description,
+        'channel' => core()->getDefaultChannelCode(),
+        'locale' => app()->getLocale(),
+        'status' => 1,
+        'visible_individually' => 1,
+        'guest_checkout' => 1,
+        'variants' => $variants,
+    ])->assertRedirect(route('admin.catalog.products.index'));
+
+    $newVariants = $product->fresh()->variants;
+
+    expect($newVariants)->toHaveCount(2)
+        ->and($newVariants->pluck('id')->intersect($previousVariantIds))->toBeEmpty();
+
+    foreach ([0, 1] as $index) {
+        $variant = $newVariants->firstWhere('sku', $product->sku.'-new-'.$index);
+
+        expect($variant)->not->toBeNull()
+            ->and($variant->attribute_values->where('attribute_id', $color->id))->toHaveCount(1)
+            ->and($variant->attribute_values->where('attribute_id', $size->id))->toHaveCount(1)
+            ->and($variant->attribute_values->firstWhere('attribute_id', $color->id)->integer_value)->toBe($color->options[$index]->id);
+    }
+});
+
+it('should add back a variant whose option combination and sku the same save removes', function () {
+    $product = $this->storeAndUpdateConfigurableProduct();
+
+    $color = configurableAttribute('color');
+
+    $size = configurableAttribute('size');
+
+    $removedVariant = $product->variants->first();
+
+    putJson(route('admin.catalog.products.update', $product->id), [
+        'sku' => $product->sku,
+        'url_key' => $product->url_key,
+        'name' => $product->name,
+        'short_description' => $product->short_description,
+        'description' => $product->description,
+        'channel' => core()->getDefaultChannelCode(),
+        'locale' => app()->getLocale(),
+        'status' => 1,
+        'visible_individually' => 1,
+        'guest_checkout' => 1,
+        'variants' => [
+            'variant_0' => [
+                'sku' => $removedVariant->sku,
+                'name' => 'Added Back',
+                'price' => 45,
+                'weight' => 1,
+                'status' => 1,
+                'color' => $removedVariant->attribute_values->firstWhere('attribute_id', $color->id)->integer_value,
+                'size' => $removedVariant->attribute_values->firstWhere('attribute_id', $size->id)->integer_value,
+                'inventories' => [1 => 10],
+            ],
+        ],
+    ])->assertRedirect(route('admin.catalog.products.index'));
+
+    $variants = $product->fresh()->variants;
+
+    expect($variants)->toHaveCount(1)
+        ->and($variants->first()->sku)->toBe($removedVariant->sku)
+        ->and($variants->first()->id)->not->toBe($removedVariant->id);
+});
+
+// ============================================================================
+// Variant Images
+// ============================================================================
+
+it('should reject a file on a variant that is not an image and store nothing', function () {
+    $product = $this->storeAndUpdateConfigurableProduct();
+
+    Storage::fake();
+
+    $variant = $product->variants->first();
+
+    putJson(route('admin.catalog.products.update', $product->id), configurablePayloadWithVariantImages($product, [
+        UploadedFile::fake()->create('document.pdf', 10, 'application/pdf'),
+    ]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(["variants.{$variant->id}.images.files.0" => 'The Image field']);
+
+    expect(Storage::allFiles())->toBeEmpty();
+});
+
+it('should store a valid image on a variant', function () {
+    $product = $this->storeAndUpdateConfigurableProduct();
+
+    Storage::fake();
+
+    $variant = $product->variants->first();
+
+    putJson(route('admin.catalog.products.update', $product->id), configurablePayloadWithVariantImages($product, [
+        UploadedFile::fake()->image('photo.png'),
+    ]))->assertRedirect(route('admin.catalog.products.index'));
+
+    Storage::assertExists($variant->images()->sole()->path);
+});
+
+it('should keep a stored image of a variant when the form sends only its ID', function () {
+    $product = $this->storeAndUpdateConfigurableProduct();
+
+    Storage::fake();
+
+    $variant = $product->variants->first();
+
+    $image = ProductImage::query()->create([
+        'product_id' => $variant->id,
+        'type' => 'images',
+        'path' => 'products/'.$variant->id.'/hf83ndkq.webp',
+        'position' => 1,
+    ]);
+
+    Storage::put($image->path, 'image-contents');
+
+    putJson(route('admin.catalog.products.update', $product->id), configurablePayloadWithVariantImages($product, [
+        $image->id => '',
+    ]))->assertRedirect(route('admin.catalog.products.index'));
+
+    Storage::assertExists($image->path);
+
+    expect($variant->images()->sole()->id)->toBe($image->id);
 });
 
 // ============================================================================

@@ -66,6 +66,7 @@ class OrderResource extends JsonResource
             'shipping_tax_amount' => $this->selected_shipping_rate?->tax_amount ?? 0,
             'base_shipping_tax_amount' => $this->selected_shipping_rate?->base_tax_amount ?? 0,
             'coupon_code' => $this->coupon_code,
+            'order_note' => $this->order_note,
             'applied_cart_rule_ids' => $this->applied_cart_rule_ids,
             'discount_amount' => $this->discount_amount,
             'base_discount_amount' => $this->base_discount_amount,

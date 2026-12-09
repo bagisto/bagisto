@@ -11,7 +11,6 @@ use Webkul\Shop\Http\Controllers\API\OnepageController;
 use Webkul\Shop\Http\Controllers\API\ProductController;
 use Webkul\Shop\Http\Controllers\API\ReviewController;
 use Webkul\Shop\Http\Controllers\API\WishlistController;
-use Webkul\Shop\Http\Middleware\PreviewImageTheme;
 
 Route::group(['prefix' => 'api'], function () {
     Route::controller(CoreController::class)->prefix('core')->group(function () {
@@ -22,21 +21,23 @@ Route::group(['prefix' => 'api'], function () {
 
     Route::controller(CategoryController::class)->prefix('categories')->group(function () {
         Route::get('', 'index')
-            ->middleware(PreviewImageTheme::class)
+            ->middleware('preview')
             ->name('shop.api.categories.index');
 
         Route::get('tree', 'tree')->name('shop.api.categories.tree');
 
         Route::get('attributes', 'getAttributes')->name('shop.api.categories.attributes');
 
-        Route::get('attributes/{attribute_id}/options', 'getAttributeOptions')->name('shop.api.categories.attribute_options');
+        Route::get('attributes/{attribute_id}/options', 'getAttributeOptions')
+            ->whereNumber('attribute_id')
+            ->name('shop.api.categories.attribute_options');
 
         Route::get('max-price/{id?}', 'getProductMaxPrice')->name('shop.api.categories.max_price');
     });
 
     Route::controller(ProductController::class)->prefix('products')->group(function () {
         Route::get('', 'index')
-            ->middleware(PreviewImageTheme::class)
+            ->middleware('preview')
             ->name('shop.api.products.index');
 
         Route::get('{id}/related', 'relatedProducts')->name('shop.api.products.related.index');
@@ -44,7 +45,7 @@ Route::group(['prefix' => 'api'], function () {
         Route::get('{id}/up-sell', 'upSellProducts')->name('shop.api.products.up_sell.index');
     });
 
-    Route::controller(ReviewController::class)->prefix('product/{id}')->group(function () {
+    Route::controller(ReviewController::class)->prefix('product/{id}')->whereNumber('id')->group(function () {
         Route::get('reviews', 'index')->name('shop.api.products.reviews.index');
 
         Route::post('review', 'store')
@@ -52,6 +53,7 @@ Route::group(['prefix' => 'api'], function () {
             ->name('shop.api.products.reviews.store');
 
         Route::get('reviews/{review_id}/translate', 'translate')
+            ->whereNumber('review_id')
             ->middleware('throttle:10,1')
             ->name('shop.api.products.reviews.translate');
     });
@@ -99,6 +101,8 @@ Route::group(['prefix' => 'api'], function () {
 
         Route::post('payment-methods', 'storePaymentMethod')->name('shop.checkout.onepage.payment_methods.store');
 
+        Route::post('order-note', 'storeOrderNote')->name('shop.checkout.onepage.order_note.store');
+
         Route::post('orders', 'storeOrder')->name('shop.checkout.onepage.orders.store');
     });
 
@@ -107,6 +111,12 @@ Route::group(['prefix' => 'api'], function () {
      */
     Route::controller(CustomerController::class)->prefix('customer')->group(function () {
         Route::post('login', 'login')->name('shop.api.customers.session.create');
+    });
+
+    Route::controller(AddressController::class)->prefix('customer/addresses')->group(function () {
+        Route::get('allowed-countries', 'allowedCountries')->name('shop.api.customers.addresses.allowed_countries');
+
+        Route::get('allowed-states', 'allowedStates')->name('shop.api.customers.addresses.allowed_states');
     });
 
     Route::group(['middleware' => ['customer'], 'prefix' => 'customer'], function () {

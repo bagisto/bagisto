@@ -45,7 +45,8 @@ class RazorpayPayment extends Payment
      */
     public function isAvailable()
     {
-        return parent::isAvailable() && $this->hasValidCredentials();
+        return parent::isAvailable()
+            && $this->hasValidCredentials();
     }
 
     /**
@@ -115,6 +116,16 @@ class RazorpayPayment extends Payment
     }
 
     /**
+     * Get the secret Razorpay signs its webhooks with, for the mode the store runs in.
+     */
+    public function getWebhookSecret(): ?string
+    {
+        return $this->isSandbox()
+            ? $this->getConfigData('webhook_test_secret')
+            : $this->getConfigData('webhook_secret');
+    }
+
+    /**
      * Get merchant name.
      *
      * @return string|null
@@ -141,7 +152,8 @@ class RazorpayPayment extends Payment
      */
     public function hasValidCredentials()
     {
-        return $this->getApiKey() && $this->getApiSecret();
+        return $this->getApiKey()
+            && $this->getApiSecret();
     }
 
     /**
@@ -195,6 +207,28 @@ class RazorpayPayment extends Payment
             'amount' => isset($payment->amount) ? (int) $payment->amount : null,
             'currency' => $payment->currency ?? null,
             'status' => $payment->status ?? null,
+        ];
+    }
+
+    /**
+     * Fetch an order from Razorpay, so the cart and amount it was created for can be checked.
+     *
+     * @return array{amount: int|null, currency: string|null, cart_id: int|string|null}|null
+     */
+    public function fetchOrder(string $orderId): ?array
+    {
+        try {
+            $order = $this->getApi()->order->fetch($orderId);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+
+        return [
+            'amount' => isset($order->amount) ? (int) $order->amount : null,
+            'currency' => $order->currency ?? null,
+            'cart_id' => data_get($order, 'notes.cart_id'),
         ];
     }
 
@@ -280,7 +314,11 @@ class RazorpayPayment extends Payment
      */
     public function verifySignature($orderId, $paymentId, $signature)
     {
-        if (! $orderId || ! $paymentId || ! $signature) {
+        if (
+            ! $orderId
+            || ! $paymentId
+            || ! $signature
+        ) {
             return false;
         }
 
@@ -289,5 +327,22 @@ class RazorpayPayment extends Payment
         $generatedSignature = hash_hmac('sha256', $expectedSignature, $this->getApiSecret());
 
         return hash_equals($generatedSignature, $signature);
+    }
+
+    /**
+     * Verify that a webhook body was signed by Razorpay with the store's webhook secret.
+     */
+    public function verifyWebhookSignature(string $payload, ?string $signature): bool
+    {
+        $secret = $this->getWebhookSecret();
+
+        if (
+            ! $secret
+            || ! $signature
+        ) {
+            return false;
+        }
+
+        return hash_equals(hash_hmac('sha256', $payload, $secret), $signature);
     }
 }
