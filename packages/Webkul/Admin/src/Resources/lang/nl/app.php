@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count Verkopen',
             'sales' => 'Verkopen',
             'sku' => 'SKU - :sku',
+            'inventory' => 'Voorraad - :inv',
+            'channel' => 'Kanaal - :channel',
             'start-date' => 'Startdatum',
             'stock-threshold' => 'Voorraaddrempel',
             'store-stats' => 'Winkelstatistieken',

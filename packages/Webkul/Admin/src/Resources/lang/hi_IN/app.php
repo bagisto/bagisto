@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count बिक्री',
             'sales' => 'बिक्री',
             'sku' => 'SKU - :sku',
+            'inventory' => 'इन्वेंटरी - :inv',
+            'channel' => 'चैनल - :channel',
             'start-date' => 'प्रारंभ तिथि',
             'stock-threshold' => 'स्टॉक सीमा',
             'store-stats' => 'स्टोर आँकड़े',

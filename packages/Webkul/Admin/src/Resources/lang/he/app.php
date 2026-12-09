@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count מכירות',
             'sales' => 'מכירות',
             'sku' => 'SKU - :sku',
+            'inventory' => 'מלאי - :inv',
+            'channel' => 'ערוץ - :channel',
             'start-date' => 'תאריך התחלה',
             'stock-threshold' => 'סף מלאי',
             'store-stats' => 'סטטיסטיקות החנות',

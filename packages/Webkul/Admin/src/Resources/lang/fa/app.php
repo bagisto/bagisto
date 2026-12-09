@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count فروش',
             'sales' => 'فروش‌ها',
             'sku' => 'کد SKU - :sku',
+            'inventory' => 'موجودی - :inv',
+            'channel' => 'کانال - :channel',
             'start-date' => 'تاریخ شروع',
             'stock-threshold' => 'آستانه موجودی',
             'store-stats' => 'آمار فروشگاه',

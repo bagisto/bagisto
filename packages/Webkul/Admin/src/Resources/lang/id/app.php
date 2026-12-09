@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count Penjualan',
             'sales' => 'Penjualan',
             'sku' => 'SKU - :sku',
+            'inventory' => 'Inventaris - :inv',
+            'channel' => 'Saluran - :channel',
             'start-date' => 'Tanggal Mulai',
             'stock-threshold' => 'Batas Stok',
             'store-stats' => 'Statistik Toko',

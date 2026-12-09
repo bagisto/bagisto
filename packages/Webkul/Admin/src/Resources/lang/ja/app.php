@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count 販売',
             'sales' => '売上',
             'sku' => 'SKU - :sku',
+            'inventory' => '在庫 - :inv',
+            'channel' => 'チャネル - :channel',
             'start-date' => '開始日',
             'stock-threshold' => '在庫閾値',
             'store-stats' => 'ストア統計',

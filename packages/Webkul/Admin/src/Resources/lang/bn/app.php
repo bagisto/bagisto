@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count বিক্রয়',
             'sales' => 'বিক্রয়',
             'sku' => 'SKU - :sku',
+            'inventory' => 'ইনভেন্টরি - :inv',
+            'channel' => 'চ্যানেল - :channel',
             'start-date' => 'শুরুর তারিখ',
             'stock-threshold' => 'স্টক থ্রেশহোল্ড',
             'store-stats' => 'দোকানের পরিস্থিতি',

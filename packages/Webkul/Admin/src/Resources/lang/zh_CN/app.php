@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count 销售',
             'sales' => '销售',
             'sku' => 'SKU - :sku',
+            'inventory' => '库存 - :inv',
+            'channel' => '渠道 - :channel',
             'start-date' => '开始日期',
             'stock-threshold' => '库存阈值',
             'store-stats' => '商店统计',

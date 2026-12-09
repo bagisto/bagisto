@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count වාර්ෂික',
             'sales' => 'වාර්ෂික',
             'sku' => 'SKU - :sku',
+            'inventory' => 'ඉන්වෙන්ටරි - :inv',
+            'channel' => 'චැනලය - :channel',
             'start-date' => 'ආරම්භයේ දිනය',
             'stock-threshold' => 'අඩු ප්‍රමාණය',
             'store-stats' => 'අඩු විස්තර',

@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count مبيعة',
             'sales' => 'مبيعات',
             'sku' => 'رمز المنتج - :sku',
+            'inventory' => ':inv - المخزون',
+            'channel' => ':channel - القناة',
             'start-date' => 'تاريخ البدء',
             'stock-threshold' => 'عتبة المخزون',
             'store-stats' => 'إحصائيات المتجر',

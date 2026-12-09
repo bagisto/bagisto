@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count Sprzedaże',
             'sales' => 'Sprzedaże',
             'sku' => 'SKU - :sku',
+            'inventory' => 'Stan magazynowy - :inv',
+            'channel' => 'Kanał - :channel',
             'start-date' => 'Data rozpoczęcia',
             'stock-threshold' => 'Próg stanu magazynowego',
             'store-stats' => 'Statystyki sklepu',

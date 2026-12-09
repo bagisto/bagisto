@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count Продажів',
             'sales' => 'Продажі',
             'sku' => 'SKU - :sku',
+            'inventory' => 'Інвентар - :inv',
+            'channel' => 'Канал - :channel',
             'start-date' => 'Дата початку',
             'stock-threshold' => 'Поріг запасу',
             'store-stats' => 'Статистика магазину',

@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count Satış',
             'sales' => 'Satışlar',
             'sku' => 'Ürün Kodu - :sku',
+            'inventory' => 'Envanter - :inv',
+            'channel' => 'Kanal - :channel',
             'start-date' => 'Başlangıç Tarihi',
             'stock-threshold' => 'Stok Eşiği',
             'store-stats' => 'Mağaza İstatistikleri',

@@ -317,6 +317,8 @@ return [
             'sale-count' => ':count Mauzo',
             'sales' => 'Mauzo',
             'sku' => 'SKU - :sku',
+            'inventory' => 'Stoo - :inv',
+            'channel' => 'Chaneli - :channel',
             'start-date' => 'Tarehe ya Kuanza',
             'stock-threshold' => 'Kikomo cha Stoo',
             'store-stats' => 'Takwimu za Duka',
