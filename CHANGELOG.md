@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Core events that fired without the record or input they are about now pass it: `*.create.before` events receive the data about to be saved, `*.update.before` events the id, the `delete-all` wishlist and compare events the customer id, and `core.configuration.save.before` / `.after` the submitted configuration. A listener no longer needs `request()`, the session or the auth guard to find it.
+
 - The storefront no longer waits for Google Fonts before its first paint, and screen readers now name the image search control "Search".
 
 - A translated value, such as an attribute, category or product name, no longer reloads every locale each time it is read; the locales are read once per request.
