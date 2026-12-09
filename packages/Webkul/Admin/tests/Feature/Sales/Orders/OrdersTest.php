@@ -57,6 +57,19 @@ it('should return the order view page', function () {
         ->assertSeeText($order->customer_email);
 });
 
+it('should show the translated status label for an order awaiting payment', function () {
+    $order = $this->createOrder();
+
+    $order->update(['status' => Order::STATUS_PENDING_PAYMENT]);
+
+    $this->loginAsAdmin();
+
+    get(route('admin.sales.orders.view', $order->id))
+        ->assertOk()
+        ->assertSeeText(trans('admin::app.sales.orders.view.pending-payment'))
+        ->assertDontSeeText('admin::app.sales.orders.view.pending_payment');
+});
+
 it('should return not found for an order that does not exist', function () {
     $this->loginAsAdmin();
 
