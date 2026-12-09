@@ -1,6 +1,5 @@
 <?php
 
-use Webkul\Attribute\Enums\AttributeCodeEnum;
 use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
 
@@ -75,16 +74,12 @@ it('should return only products with active stock management', function () {
     $channel = Channel::factory()->create();
 
     $createProduct = function (bool $manageStock) use ($channel) {
-        $product = $this->createSimpleProduct([
+        return $this->createSimpleProduct([
             'manage_stock' => [
                 'boolean_value' => $manageStock,
                 'channel' => $channel->code,
             ],
         ]);
-
-        $product->channels()->attach($channel->id);
-
-        return $product;
     };
 
     $managedStockProducts = collect([
@@ -145,9 +140,7 @@ it('should return empty statistics when all products have inactive stock managem
                 'boolean_value' => false,
                 'channel' => $channel->code,
             ],
-        ])
-            ->channels()
-            ->attach($channel->id);
+        ]);
     }
 
     $this->loginAsAdmin();
@@ -163,7 +156,7 @@ it('should return empty statistics when all products have inactive stock managem
     $response->assertJsonCount(0, 'statistics');
 });
 
-it('should returns nothing when products have no stock management status', function () {
+it('should return top stock threshold products correctly by using default stock management value and without channel filter', function () {
     $channel = Channel::factory()->create();
 
     $product = $this->createSimpleProduct([
@@ -172,30 +165,24 @@ it('should returns nothing when products have no stock management status', funct
             'channel' => $channel->code,
         ],
     ]);
-    $product->channels()->attach($channel->id);
 
     $dbConnection = $this->getConnection();
 
     $stockManagementAttributeId = $dbConnection->table('attributes')
-        ->where('code', AttributeCodeEnum::MANAGE_STOCK->value)
+        ->where('code', 'manage_stock')
         ->value('id');
-
-    $this->assertDatabaseHas('product_attribute_values', [
-        'product_id' => $product->id,
-        'attribute_id' => $stockManagementAttributeId,
-    ]);
 
     $dbConnection->table('product_attribute_values')
         ->where('product_id', $product->id)
         ->where('attribute_id', $stockManagementAttributeId)
         ->delete();
 
-    $this->loginAsAdmin();
-
     $this->assertDatabaseMissing('product_attribute_values', [
         'product_id' => $product->id,
         'attribute_id' => $stockManagementAttributeId,
     ]);
+
+    $this->loginAsAdmin();
 
     $uri = route('admin.dashboard.stats', [
         'type' => 'stock-threshold-products',
@@ -205,7 +192,7 @@ it('should returns nothing when products have no stock management status', funct
     $response = get($uri);
 
     $response->assertOk();
-    $response->assertJsonCount(0, 'statistics');
+    $response->assertJsonCount(1, 'statistics');
 });
 
 it('should return only products belonging to the requested channel', function () {
@@ -219,16 +206,12 @@ it('should return only products belonging to the requested channel', function ()
         ],
     ]);
 
-    $productA->channels()->attach($channelA->id);
-
     $productB = $this->createSimpleProduct([
         'manage_stock' => [
             'boolean_value' => true,
             'channel' => $channelB->code,
         ],
     ]);
-
-    $productB->channels()->attach($channelB->id);
 
     $this->loginAsAdmin();
 

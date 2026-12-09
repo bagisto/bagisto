@@ -88,6 +88,9 @@ class Dashboard
                 'formatted_price' => core()->formatBasePrice($product->price),
                 'total_qty' => $product->total_qty,
                 'image' => $product->base_image_url,
+                'inventory_source_name' => $product->inventory_source_name,
+                'channel_id' => $product->channel_id,
+                'channel_translation_name' => $product->channel_translation_name,
             ];
         });
 

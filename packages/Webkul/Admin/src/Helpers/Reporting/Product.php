@@ -8,7 +8,6 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Webkul\Attribute\Enums\AttributeCodeEnum;
 use Webkul\Customer\Repositories\WishlistRepository;
 use Webkul\Marketing\Repositories\SearchTermRepository;
 use Webkul\Product\Repositories\ProductInventoryRepository;
@@ -191,27 +190,39 @@ class Product extends AbstractReporting
         return $this->productRepository
             ->resetModel()
             ->with([
-                'attribute_family',
-                'attribute_values',
-                'images',
+                'images:id,product_id,path',
             ])
             ->joinSub($productInventoryCountsQuery, 'product_inventory_counts', function (JoinClause $join) {
                 $join->on('products.id', '=', 'product_inventory_counts.product_id');
             })
+            ->join('inventory_sources', 'inventory_sources.id', '=', 'product_inventory_counts.inventory_source_id')
+            ->join('product_channels', function ($join) {
+                $join->on('product_channels.product_id', '=', 'products.id')
+                    ->whereIn('product_channels.channel_id', $this->channelIds);
+            })
+            ->join('channel_translations', 'channel_translations.channel_id', '=', 'product_channels.channel_id')
             ->whereExists(function (Builder $query) {
                 $query->select(DB::raw(1))
-                    ->from('product_attribute_values')
-                    ->join('attributes', 'attributes.id', '=', 'product_attribute_values.attribute_id')
-                    ->whereColumn('product_attribute_values.product_id', '=', 'products.id')
-                    ->where('attributes.code', '=', AttributeCodeEnum::MANAGE_STOCK->value)
-                    ->where('product_attribute_values.boolean_value', '=', 1);
+                    ->from('product_flat')
+                    ->join('channels', 'channels.code', '=', 'product_flat.channel')
+                    ->whereColumn('product_flat.product_id', 'products.id')
+                    ->whereIn('channels.id', $this->channelIds)
+                    ->where('product_flat.manage_stock', '=', 1);
             })
             ->select([
                 'products.id',
                 'products.sku',
                 'products.attribute_family_id',
                 'product_inventory_counts.inventory_source_id',
+                'inventory_sources.name AS inventory_source_name',
                 'product_inventory_counts.total_qty',
+                'channel_translations.channel_id AS channel_id',
+                'channel_translations.name AS channel_translation_name',
+            ])
+            ->groupBy([
+                'products.id',
+                'channel_translations.channel_id',
+                'product_inventory_counts.inventory_source_id',
             ])
             ->orderBy('product_inventory_counts.total_qty', 'ASC')
             ->limit($limit)
