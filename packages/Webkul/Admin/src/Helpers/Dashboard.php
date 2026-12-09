@@ -74,8 +74,10 @@ class Dashboard
 
     /**
      * Returns the today statistics.
+     *
+     * @return Collection
      */
-    public function getStockThresholdProducts(): Collection
+    public function getStockThresholdProducts()
     {
         $products = $this->productReporting->getStockThresholdProducts(5);
 
