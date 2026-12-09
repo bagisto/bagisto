@@ -104,7 +104,6 @@ it('should return only products with active stock management', function () {
     $response->assertOk();
     $response->assertJsonCount($managedStockProducts->count(), 'statistics');
 
-    // Make sure the response statistics are ordered by the product IDs
     $actualProducts = $response
         ->collect('statistics')
         ->sort(static fn ($a, $b) => $a['id'] - $b['id'])
@@ -121,12 +120,10 @@ it('should return only products with active stock management', function () {
     $actualProducts->each(static function ($stat, $index) use ($expectedProducts, $unmanagedIds) {
         $expectedProduct = $expectedProducts[$index];
 
-        // Check if products with active status may not appear
         expect($stat['id'])->toEqual($expectedProduct['id']);
         expect($stat['sku'])->toEqual($expectedProduct['sku']);
         expect($stat['total_qty'])->toEqual($expectedProduct['total_qty']);
 
-        // Check if products with inactive status may not appear
         expect(in_array($stat['id'], $unmanagedIds, false))->toBeFalse();
     });
 });
