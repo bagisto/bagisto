@@ -4,6 +4,12 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Order statuses now appear in the admin's language across the admin, and on the customer's order page on phones.
+
+- A double-click on Place Order in the admin no longer places several orders from one cart, and admin return requests can no longer claim more than an item has left.
+
+- Guest newsletter campaigns no longer go to guests who unsubscribed, and an unsubscribe link that no longer works now says so.
+
 - A double-click can no longer put a product in the cart twice, create a second cart, or sign up for the newsletter or add to the compare list twice.
 
 - Two shoppers can no longer book the last place on a booking slot or event ticket at the same moment, and two return requests at once can no longer claim more than an item's returnable quantity.
