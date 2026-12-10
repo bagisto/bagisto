@@ -4,6 +4,18 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A double-click can no longer put a product in the cart twice, create a second cart, or sign up for the newsletter or add to the compare list twice.
+
+- Two shoppers can no longer book the last place on a booking slot or event ticket at the same moment, and two return requests at once can no longer claim more than an item's returnable quantity.
+
+- Invoices, shipments, refunds and cancellations for the same product at the same moment no longer overwrite each other's stock change, and an order cancelled twice at once releases its stock only once.
+
+- A double-click on Place Order, or a payment return arriving with its webhook, no longer places two orders from one cart for cash on delivery, money transfer, PayPal Standard or PhonePe.
+
+- A coupon used again by the same customer while another of their orders was being placed no longer splits the customer's usage across several records.
+
+- Adding a product to the wishlist twice at the same moment, such as with a double-click, no longer lists it twice.
+
 - The storefront no longer waits for Google Fonts before its first paint, and screen readers now name the image search control "Search".
 
 - A translated value, such as an attribute, category or product name, no longer reloads every locale each time it is read; the locales are read once per request.
