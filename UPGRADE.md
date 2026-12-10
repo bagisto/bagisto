@@ -32,18 +32,9 @@
 - [The Product Import Refuses A Bundle Option Quantity Below 1](#the-product-import-refuses-a-bundle-option-quantity-below-1)
 - [The Exchange Rate Grid Shows Each Rate Against The Base Currency](#the-exchange-rate-grid-shows-each-rate-against-the-base-currency)
 - [The Stock Threshold Report Returns Products, Not Inventory Rows](#the-stock-threshold-report-returns-products-not-inventory-rows)
-- [Order And Invoice Numbers Are Reserved From A Counter](#order-and-invoice-numbers-are-reserved-from-a-counter)
-- [Wishlist Changes Take Turns For Each Customer](#wishlist-changes-take-turns-for-each-customer)
-- [Placing An Order Takes Turns For Each Cart](#placing-an-order-takes-turns-for-each-cart)
-- [Stock Changes And Order Cancellation Take Turns](#stock-changes-and-order-cancellation-take-turns)
-- [Bookings And Return Requests Take Turns](#bookings-and-return-requests-take-turns)
-- [Cart Requests Take Turns And Subscribers And Compare Items Are Unique](#cart-requests-take-turns-and-subscribers-and-compare-items-are-unique)
-- [Admin Orders And Return Requests Take Turns](#admin-orders-and-return-requests-take-turns)
-- [Order Statuses Are Shown In The Admin's Language](#order-statuses-are-shown-in-the-admins-language)
+- [Concurrent Requests Take Turns](#concurrent-requests-take-turns)
+- [Order And Invoice Statuses Are Translated](#order-and-invoice-statuses-are-translated)
 - [Campaign Emails Carry An Unsubscribe Link](#campaign-emails-carry-an-unsubscribe-link)
-- [Invoice Statuses Are Translated And Settled Invoices Keep Theirs](#invoice-statuses-are-translated-and-settled-invoices-keep-theirs)
-- [Paying An Invoice Works Out The Order Status](#paying-an-invoice-works-out-the-order-status)
-- [Reorder Follows Its Settings](#reorder-follows-its-settings)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -212,115 +203,34 @@ The admin's exchange rate grid, at `admin/settings/exchange-rates`, lists each r
 
 ---
 
-### Order And Invoice Numbers Are Reserved From A Counter
+### Concurrent Requests Take Turns
 
 **Impact Probability: Low**
 
-Two checkouts placed at the same moment could read the same newest order and take the same order number, so one of them failed on the unique index and, once its retries ran out, answered with a 500. Order and invoice numbers are now reserved from the new `sequence_counters` table, one row per sequence, in a single statement no concurrent request can share; run `php artisan migrate` to create it. A number is still the one after the newest order or invoice, so numbering carries on where it stands, with two differences:
+Requests arriving at the same moment could give two orders one number, place two orders from one cart, oversell stock or a booking, cancel an order twice, or store a cart line, wishlist item, coupon use, subscriber or compare item twice. The database or a lock now settles each of these. Run `php artisan migrate`, which:
 
-- **A number the counter has reserved is never reserved again,** so the number of a deleted newest order or invoice no longer goes to the next one.
-- **An order that fails to save leaves its number unused,** as `OrderRepository::createOrderIfNotThenRetry()` now reserves the number before its transaction and before `checkout.order.save.before` fires, so that a retry takes a fresh one. An invoice reserves its number inside its transaction, so a failed invoice hands its number back, and two invoices saved at the same moment take their numbers one after the other.
+- **creates `sequence_counters`,** the table order and invoice numbers are now reserved from;
+- **makes `subscribers_list` unique by `email` and `channel_id`,** first merging each email's rows on a channel into the oldest one, which stays subscribed only when every duplicate was;
+- **makes `compare_items` unique by `customer_id` and `product_id`,** first deleting every duplicate but the oldest.
 
-What this changes for custom code:
+What this changes for deployments and custom code:
 
-- **`OrderSequencer` and `InvoiceSequencer` reserve the number in `generate()`.** A class set at Configuration → Sales → Order Settings → Order Number Generator, or Invoice Settings → Invoice Number Generator, that overrides `generate()` is unaffected. One that overrides only `getLastId()` now sets the lowest number the counter may reserve, and the counter carries on from its own last number when that is higher.
+- **The cache store has to share atomic locks between every server: database, redis, memcached or dynamodb.** Placing an order holds a lock on its cart, and the storefront's cart and checkout routes and the admin's create order routes use Laravel's [session blocking](https://laravel.com/docs/session#session-blocking), both through the cache store. The file store locks within one server only.
+- **A reserved order or invoice number is never reserved again,** so the number of a deleted newest order is not reused, and an order that fails to save leaves a gap. A custom number generator that overrides `generate()` is unaffected; one that overrides only `getLastId()` now sets the lowest number the counter may reserve.
+- **A route of your own that changes the cart should call `->block()`,** and so should an override of one of the shipped routes. A request that waits more than ten seconds for the one before it fails with `Illuminate\Contracts\Cache\LockTimeoutException`.
+- **Inserting a subscriber or compare item that already exists now fails.** Add them through `Webkul\Core\Repositories\SubscribersListRepository::insertOrFirst()` and `Webkul\Customer\Repositories\CompareItemRepository::addIfMissing()`.
+- **More work runs inside a transaction.** A failure in a `sales.order.cancel.before` listener rolls the whole cancellation back, `customer.wishlist.*` listeners run while the customer's row is held, and `BookingRepository::create()` throws `Webkul\Sales\Exceptions\InsufficientInventoryException` for a booking with no room left, rolling the order back as a stock shortage does.
+- **Some flows moved into new protected methods, so an override of the public one keeps its own behaviour, without the lock:** `Webkul\Shop\Http\Controllers\API\OnepageController::storeOrder()` places the order in `placeOrderForCart()`, the storefront's and the admin's RMA `store()` create the request in `createRequest()`, and the booking helpers' `getBookedQuantity()` reads through `BookingRepository::bookedQuantity()`. `OnepageController`'s constructor takes an optional `CartRepository` after its existing arguments.
 
 ---
 
-### Wishlist Changes Take Turns For Each Customer
+### Order And Invoice Statuses Are Translated
 
 **Impact Probability: Low**
 
-Two requests from the same customer, such as a double-click on the wishlist button, could both find a product missing from the wishlist and both add it, listing it twice. Adding a product from the storefront, from the WebMCP wishlist route and by moving a cart item to the wishlist now runs through `Webkul\Customer\Repositories\WishlistRepository::withCustomerLock()`, which holds the customer's row in a transaction from the lookup to the write, so the second request sees the first one's result.
+The admin printed order and invoice statuses in English, from the models' `status_label`, everywhere but the order page's badge. Each admin view now reads `admin::app.sales.orders.view.<status>` or `admin::app.sales.invoices.view.<state>`, with underscores as hyphens, so a custom order status or invoice state needs those keys. The `status_label` the dashboard and the admin order search return is translated the same way, and the dashboard's `increment_id` is now the order's number, where it repeated the order's id.
 
-What this changes for custom code:
-
-- **Listeners run inside that transaction.** A listener on `customer.wishlist.create.*` or `customer.wishlist.update.*`, or on the `checkout.cart.delete.*` events a move to the wishlist fires, now runs while the customer's row is held, so slow work there delays that customer's other wishlist changes, and a write that fails rolls the whole change back.
-- **A guest's cart no longer moves items to a wishlist.** `Cart::moveToWishlist()` returns `false` for a cart with no customer, where the attempt failed with a server error before, and the item stays in the cart.
-
----
-
-### Placing An Order Takes Turns For Each Cart
-
-**Impact Probability: Low**
-
-A double-click on Place Order with a payment method settled outside a gateway, such as cash on delivery, money transfer or a free order, could place two orders from one cart. PayPal Standard's return and PhonePe's return and webhook could likewise each place an order for the same payment. Each of these now places the order under a lock on the cart, as Stripe, PayU, Razorpay, PayGlocal and PayPal's IPN already did, so a request that arrives while another is placing the order waits for it and places no second one. PayPal Standard's return takes the IPN's own lock through `Webkul\Paypal\Helpers\Ipn::withOrderLock()`, and PhonePe's return now shows the success page with the order it placed, where it passed no order to it before.
-
-What this changes for custom code:
-
-- **The locks are held in the cache store,** so `CACHE_STORE` has to be one that shares atomic locks between every server taking orders: database, redis, memcached or dynamodb. The file store locks within one server only, and the array store within one process.
-- **`Webkul\Shop\Http\Controllers\API\OnepageController`'s constructor takes an optional `CartRepository`** after its existing arguments, so a subclass calling the parent constructor with the old arguments keeps working. `storeOrder()` places the order through the new protected `placeOrderForCart()`, so a subclass that overrides `storeOrder()` keeps its own behaviour, without the lock.
-
----
-
-### Stock Changes And Order Cancellation Take Turns
-
-**Impact Probability: Low**
-
-Invoices, shipments, refunds and cancellations read a product's stock and reserved quantity and wrote back a figure worked out from them, so two of them at once, such as two payment webhooks invoicing the same product, could each overwrite the other's change and leave the stock too high. Cancelling the same order twice at once could also release its reservation twice. Now:
-
-- **Invoices and shipments read the stock and reserved rows under a lock,** the stock rows before the reserved row, the order placing an order already takes them in, so concurrent changes to one product take turns.
-- **Refunds and cancellations add stock back with an atomic increment,** and read the reserved row under a lock.
-- **`OrderRepository::cancel()` runs in one transaction holding the order's row,** so a second cancel waits and then finds nothing left to cancel and returns `false`.
-
-What this changes for custom code:
-
-- **A cancellation is all or nothing.** A failure partway through, in core or in a `sales.order.cancel.before` listener, now rolls the whole cancellation back, where the items cancelled before it stayed cancelled. `sales.order.cancel.after` fires once the cancellation has committed, so a listener failing there no longer undoes it, and its order is a fresh instance; an order passed to `cancel()` is refreshed before the method returns.
-- **`OrderItemRepository::returnQtyToProductInventory()` runs in its own transaction** and returns the shipped quantity to stock before it releases the reservation, where it released the reservation first.
-
----
-
-### Bookings And Return Requests Take Turns
-
-**Impact Probability: Low**
-
-A booking's slot or event ticket was only checked against the cart before the order was placed, so two shoppers at once could both book its last place, and two return requests at once could each claim all of an item's returnable quantity. Now:
-
-- **A booking is checked again as the order writes it,** with the booking product's row held and the booked quantity read under a lock, so the second order for the last place is refused and the shopper goes back to the cart.
-- **A customer's return request is created while the order item's row is held,** so a second request sees the quantity the first one claimed.
-
-What this changes for custom code:
-
-- **The booking helpers' `getBookedQuantity()` reads through the new `BookingRepository::bookedQuantity()`,** which locks the bookings it counts and adds them up in PHP, as PostgreSQL will not lock an aggregate. A subclass overriding `getBookedQuantity()` keeps its own query, without the lock.
-- **`BookingRepository::create()` throws `Webkul\Sales\Exceptions\InsufficientInventoryException`** for a booking with no room left, rolling the order back as a stock shortage does. The storefront's offline checkout now answers that exception, for a product or a booking, by sending the shopper to the cart rather than with a server error.
-- **`Webkul\Shop\Http\Controllers\Customer\Account\RMAController::store()` creates the request in the new protected `createRequest()`,** run under the new `OrderItemRepository::withItemLock()`.
-
----
-
-### Cart Requests Take Turns And Subscribers And Compare Items Are Unique
-
-**Impact Probability: Low**
-
-Two requests at once from the same browser, such as a double-click, could put one product in the cart as two lines or lose one of the additions, give a customer two active carts, sign one email up to the newsletter twice, or add a product to the compare list twice. A duplicate subscriber also outlived an unsubscribe, which removes only the row its link names. Now:
-
-- **The storefront routes that change a cart use Laravel's [session blocking](https://laravel.com/docs/session#session-blocking),** so the requests of one browser session take turns: adding, updating and removing items, coupons, the shipping estimate, moving items to and from the wishlist, every checkout step and reordering. The lock is held in the cache store, under the same conditions as the order locks above.
-- **`subscribers_list` is unique by `email` and `channel_id`.** The migration first merges each email's rows on a channel into the oldest one, which stays subscribed only when every duplicate was and keeps the first customer any of them named.
-- **`compare_items` is unique by `customer_id` and `product_id`.** The migration first deletes every duplicate but the oldest.
-
-What this changes for custom code:
-
-- **A route of your own that changes the cart should call `->block()`** to take turns with these, and an override of one of the routes above keeps the behaviour only if it calls it as well. A request that waits more than ten seconds for the one before it fails with `Illuminate\Contracts\Cache\LockTimeoutException`.
-- **Inserting a row that repeats an existing subscriber or compare item now fails.** Add them through `Webkul\Core\Repositories\SubscribersListRepository::insertOrFirst()` and `Webkul\Customer\Repositories\CompareItemRepository::addIfMissing()`, which leave the existing row in place.
-
----
-
-### Admin Orders And Return Requests Take Turns
-
-**Impact Probability: Low**
-
-A double-click on Place Order on the admin's create order page could place several orders from one cart, and adding an item there twice at once could put it in the cart twice. The admin could also open a return request for more of an item than other requests left of it, or for an item of another order. Now:
-
-- **The admin routes that change the cart of an order being created, and Place Order, use session blocking,** as the storefront's cart routes do, so a second click waits and finds the cart already turned into an order.
-- **`Webkul\Admin\Http\Controllers\Sales\RMA\RequestController::store()` creates the request in the new protected `createRequest()`,** run under `OrderItemRepository::withItemLock()`. It refuses an item that is not the order's, or that is outside its return window, with the create page's failure message, and caps the quantity at what other requests leave.
-- **The quantity rule lives in the new `Webkul\RMA\Helpers\Helper::requestableQuantity()`,** which the storefront's return request uses as well.
-
----
-
-### Order Statuses Are Shown In The Admin's Language
-
-**Impact Probability: Low**
-
-The admin printed an order's status in English, from the `Order` model's `status_label`, everywhere but the badge at the top of the order page: the order's information card, the invoice, refund and shipment pages, today's orders on the dashboard and the header search. Each now reads the same `admin::app.sales.orders.view.<status>` key the badge does, with underscores as hyphens, so a status of your own needs that key, as the badge already did. The `status_label` the dashboard and the order search return is translated the same way, and the dashboard's `increment_id` is now the order's number, where it repeated the order's id. The customer's order page on phones prints the status from `shop::app.customers.account.orders.status.options`, falling back to the raw status for one it has no key for.
+The invoice grid's Update Status mass action now answers `422` and changes none of the selection when it includes a refunded invoice, or one paid in full through its transactions, as `Webkul\Sales\Repositories\InvoiceRepository::isSettled()` decides.
 
 ---
 
@@ -328,37 +238,7 @@ The admin printed an order's status in English, from the `Order` model's `status
 
 **Impact Probability: Low**
 
-A campaign email went out as its template alone, with no way to unsubscribe, and the link in the sign-up confirmation removed only the subscriber row, so customer group campaigns, which go by the customer's own newsletter flag, kept arriving. Now:
-
-- **Every campaign email ends with an unsubscribe link and carries a `List-Unsubscribe` header.** `Webkul\Marketing\Mail\NewsletterMail` takes the link as an optional third constructor argument and places it before `</body>` where the template has one. A template that already prints its own link shows both.
-- **Every recipient gets a token.** The new `Webkul\Core\Repositories\SubscribersListRepository::tokenFor()` adds a subscriber row for an email subscribed only through its customer account, so the admin's subscriber list now shows those customers too.
-- **Unsubscribing clears the newsletter flag of every customer account with that email,** through the new `SubscribersListRepository::unsubscribeByToken()`, which the storefront's unsubscribe route now calls.
-
----
-
-### Invoice Statuses Are Translated And Settled Invoices Keep Theirs
-
-**Impact Probability: Low**
-
-The admin's invoice page printed the invoice's status in English, and the invoice grid printed a refunded invoice's raw state. Both now read translation keys: `admin::app.sales.invoices.view.<state>` on the page, with underscores as hyphens, and the new `admin::app.sales.invoices.index.datagrid.refunded` in the grid.
-
-The grid's Update Status mass action also refused nothing, so a refunded invoice, or one paid in full through its transactions, could be moved back to Pending or Overdue. It now answers `422` naming those invoices and changes none of the selection, through the new `Webkul\Sales\Repositories\InvoiceRepository::isSettled()`. An invoice marked paid by hand, with no transactions behind it, can still be moved back.
-
----
-
-### Paying An Invoice Works Out The Order Status
-
-**Impact Probability: Low**
-
-A transaction that pays an invoice in full set the order to Completed whenever the order had any shipment, so a partly shipped order was completed with items still to ship. `Webkul\Admin\Http\Controllers\Sales\TransactionController::store()` now lets `OrderRepository::updateOrderStatus()` work the status out from the order's items: a partly shipped order stays Processing, and an order of items that need no shipping is completed once paid, as invoicing it already did.
-
----
-
-### Reorder Follows Its Settings
-
-**Impact Probability: Low**
-
-Configuration → Sales → Order Settings → Reorder only hid the Reorder button, so the route still built a cart when opened directly. The admin's and the storefront's reorder routes now answer `404` while reorder is off for them.
+Every campaign email now ends with an unsubscribe link and carries a `List-Unsubscribe` header, so a template that prints its own link shows two. Unsubscribing clears the newsletter flag of every customer account with that email, and a customer subscribed only through their account gets a subscriber row the first time a campaign reaches them, so the admin's subscriber list shows them too. `Webkul\Marketing\Mail\NewsletterMail` takes the link as an optional third constructor argument.
 
 ---
 

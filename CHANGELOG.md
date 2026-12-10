@@ -4,23 +4,15 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Invoice statuses now appear in the admin's language, and the invoice list labels a refunded invoice instead of showing its raw state.
+
+- Campaign emails now carry an unsubscribe link, and unsubscribing stops every newsletter to that email, customer group campaigns included.
+
 - Order statuses now appear in the admin's language across the admin, and on the customer's order page on phones.
 
-- A double-click on Place Order in the admin no longer places several orders from one cart, and admin return requests can no longer claim more than an item has left.
+- Admin return requests can no longer claim more of an item than earlier requests have left.
 
 - Guest newsletter campaigns no longer go to guests who unsubscribed, and an unsubscribe link that no longer works now says so.
-
-- A double-click can no longer put a product in the cart twice, create a second cart, or sign up for the newsletter or add to the compare list twice.
-
-- Two shoppers can no longer book the last place on a booking slot or event ticket at the same moment, and two return requests at once can no longer claim more than an item's returnable quantity.
-
-- Invoices, shipments, refunds and cancellations for the same product at the same moment no longer overwrite each other's stock change, and an order cancelled twice at once releases its stock only once.
-
-- A double-click on Place Order, or a payment return arriving with its webhook, no longer places two orders from one cart for cash on delivery, money transfer, PayPal Standard or PhonePe.
-
-- A coupon used again by the same customer while another of their orders was being placed no longer splits the customer's usage across several records.
-
-- Adding a product to the wishlist twice at the same moment, such as with a double-click, no longer lists it twice.
 
 - The storefront no longer waits for Google Fonts before its first paint, and screen readers now name the image search control "Search".
 
@@ -40,7 +32,13 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
 
-- #11628 [fixed] - Orders placed at the same moment no longer clash on their order number and fail with a server error. Order and invoice numbers are now reserved one at a time.
+- #11634 [fixed] - Reorder no longer works by direct URL while it is turned off, in the admin or on the storefront.
+
+- #11633 [fixed] - Paying a partly shipped order's invoice in full no longer marks the order Completed.
+
+- #11632 [fixed] - The invoice list's Update Status no longer moves a refunded invoice, or one paid through its transactions, back to Pending or Overdue.
+
+- #11628 [fixed] - Requests arriving at the same moment no longer give two orders one number, place an order twice, oversell stock or a booking, or store a cart line, coupon use, wishlist item, subscriber or compare item twice.
 
 - #11627 [fixed] - The admin order view page now shows "Pending Payment" as the status of an order awaiting payment, instead of the raw translation key.
 
