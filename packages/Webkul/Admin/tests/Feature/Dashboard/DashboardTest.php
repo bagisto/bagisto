@@ -1,7 +1,10 @@
 <?php
 
+use Illuminate\Support\Facades\Event;
+use Webkul\Admin\Helpers\Reporting\Product as ProductReporting;
 use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
+use Webkul\Inventory\Repositories\InventorySourceRepository;
 
 use function Pest\Laravel\get;
 
@@ -153,43 +156,31 @@ it('should return empty statistics when all products have inactive stock managem
     $response->assertJsonCount(0, 'statistics');
 });
 
-it('should return top stock threshold products correctly by using default stock management value and without channel filter', function () {
+it('should list a product that relies on the default stock management value', function () {
     $channel = Channel::factory()->create();
 
     $product = $this->createSimpleProduct([
         'manage_stock' => [
-            'boolean_value' => true,
+            'boolean_value' => false,
             'channel' => $channel->code,
         ],
     ]);
 
-    $dbConnection = $this->getConnection();
-
-    $stockManagementAttributeId = $dbConnection->table('attributes')
-        ->where('code', 'manage_stock')
-        ->value('id');
-
-    $dbConnection->table('product_attribute_values')
-        ->where('product_id', $product->id)
-        ->where('attribute_id', $stockManagementAttributeId)
+    $product->attribute_values()
+        ->where('attribute_id', $this->getAttributeMap()['manage_stock']->id)
         ->delete();
 
-    $this->assertDatabaseMissing('product_attribute_values', [
-        'product_id' => $product->id,
-        'attribute_id' => $stockManagementAttributeId,
-    ]);
+    Event::dispatch('catalog.product.update.after', $product->fresh());
 
     $this->loginAsAdmin();
 
-    $uri = route('admin.dashboard.stats', [
+    get(route('admin.dashboard.stats', [
         'type' => 'stock-threshold-products',
         'channel' => $channel->code,
-    ]);
-
-    $response = get($uri);
-
-    $response->assertOk();
-    $response->assertJsonCount(1, 'statistics');
+    ]))
+        ->assertOk()
+        ->assertJsonCount(1, 'statistics')
+        ->assertJsonPath('statistics.0.id', $product->id);
 });
 
 it('should return only products belonging to the requested channel', function () {
@@ -219,6 +210,64 @@ it('should return only products belonging to the requested channel', function ()
         ->assertOk()
         ->assertJsonCount(1, 'statistics')
         ->assertJsonPath('statistics.0.id', $productA->id);
+});
+
+it('should list a product only in the channels its stock management is on in', function (bool $managedInRequestedChannel) {
+    $channelA = Channel::factory()->create();
+    $channelB = Channel::factory()->create();
+
+    $product = $this->createSimpleProduct([
+        'manage_stock' => [
+            'boolean_value' => false,
+            'channel' => $channelA->code,
+        ],
+    ]);
+
+    $manageStock = $this->getAttributeMap()['manage_stock'];
+
+    $product->attribute_values()->create([
+        'attribute_id' => $manageStock->id,
+        'channel' => $channelB->code,
+        'boolean_value' => true,
+        'unique_id' => implode('|', [$channelB->code, $product->id, $manageStock->id]),
+    ]);
+
+    $product->channels()->attach($channelB->id);
+
+    Event::dispatch('catalog.product.update.after', $product->fresh());
+
+    $this->loginAsAdmin();
+
+    get(route('admin.dashboard.stats', [
+        'type' => 'stock-threshold-products',
+        'channel' => ($managedInRequestedChannel ? $channelB : $channelA)->code,
+    ]))
+        ->assertOk()
+        ->assertJsonPath('statistics.*.id', $managedInRequestedChannel ? [$product->id] : []);
+})->with([
+    'the channel it is off in' => [false],
+    'the channel it is on in' => [true],
+]);
+
+it('should list a product once per inventory source, named, when the dashboard shows every channel', function () {
+    $channel = Channel::factory()->create();
+
+    $product = $this->createSimpleProduct([
+        'manage_stock' => [
+            'boolean_value' => true,
+            'channel' => $channel->code,
+        ],
+    ]);
+
+    $rows = app(ProductReporting::class)
+        ->setChannel()
+        ->getStockThresholdProducts()
+        ->where('id', $product->id);
+
+    expect($product->channels()->count())->toBe(2)
+        ->and($rows)->toHaveCount(1)
+        ->and($rows->first()->inventory_source_name)
+        ->toBe(app(InventorySourceRepository::class)->find($product->inventories()->value('inventory_source_id'))->name);
 });
 
 it('should return the total sales stats', function () {

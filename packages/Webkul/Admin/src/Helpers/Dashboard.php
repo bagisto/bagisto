@@ -73,7 +73,7 @@ class Dashboard
     }
 
     /**
-     * Returns the today statistics.
+     * Returns the five stock-managed products with the lowest stock, per inventory source.
      *
      * @return Collection
      */
@@ -91,8 +91,6 @@ class Dashboard
                 'total_qty' => $product->total_qty,
                 'image' => $product->base_image_url,
                 'inventory_source_name' => $product->inventory_source_name,
-                'channel_id' => $product->channel_id,
-                'channel_translation_name' => $product->channel_translation_name,
             ];
         });
 
