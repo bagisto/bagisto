@@ -303,6 +303,7 @@ return [
             'end-date' => 'End Date',
             'from' => 'From',
             'increased' => ':progress%',
+            'inventory' => 'Inventory - :source',
             'more-products' => ':product_count+ More Images',
             'order' => ':total_orders Orders',
             'order-count' => ':count Orders',

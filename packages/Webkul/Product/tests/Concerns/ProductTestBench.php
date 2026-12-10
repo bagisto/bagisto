@@ -84,7 +84,19 @@ trait ProductTestBench
 
         $this->syncUniqueIds($product);
 
-        $product->channels()->sync([$channel->id]);
+        $channelCodes = $product->attribute_values
+            ->pluck('channel')
+            ->push($channel->code)
+            ->whereNotNull()
+            ->unique()
+            ->toArray();
+
+        $channelIds = core()->getAllChannels()
+            ->whereIn('code', $channelCodes)
+            ->pluck('id')
+            ->toArray();
+
+        $product->channels()->sync($channelIds);
 
         if (in_array($type, ['simple', 'virtual'])) {
             ProductInventory::factory()->create([

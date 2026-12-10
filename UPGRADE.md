@@ -31,6 +31,7 @@
 - [Razorpay Orders Are Placed From A Webhook As Well](#razorpay-orders-are-placed-from-a-webhook-as-well)
 - [The Product Import Refuses A Bundle Option Quantity Below 1](#the-product-import-refuses-a-bundle-option-quantity-below-1)
 - [The Exchange Rate Grid Shows Each Rate Against The Base Currency](#the-exchange-rate-grid-shows-each-rate-against-the-base-currency)
+- [The Stock Threshold Report Returns Products, Not Inventory Rows](#the-stock-threshold-report-returns-products-not-inventory-rows)
 - [Order And Invoice Numbers Are Reserved From A Counter](#order-and-invoice-numbers-are-reserved-from-a-counter)
 - [Wishlist Changes Take Turns For Each Customer](#wishlist-changes-take-turns-for-each-customer)
 - [Placing An Order Takes Turns For Each Cart](#placing-an-order-takes-turns-for-each-cart)
@@ -192,6 +193,16 @@ A bundle option's quantity in a product import, `bundle_options.*.qty`, now has 
 **Impact Probability: Low**
 
 The admin's exchange rate grid, at `admin/settings/exchange-rates`, lists each rate as `1 USD = 90.56 INR` rather than the stored `90.560000000000`, and filters the rate as a decimal. Code reading the grid's JSON, such as an integration or a test, finds `currency_rate` as that text, so read the stored rate through `Webkul\Core\Repositories\ExchangeRateRepository` instead.
+
+---
+
+### The Stock Threshold Report Returns Products, Not Inventory Rows
+
+**Impact Probability: Low**
+
+`Webkul\Admin\Helpers\Reporting\Product::getStockThresholdProducts()`, behind the dashboard's Stock Threshold list, returned `ProductInventory` rows carrying `product_id`, `total_qty` and the `product` relation. It now returns products, one for each inventory source that stocks them, each carrying `total_qty`, `inventory_source_id` and `inventory_source_name`, and leaves out a product whose stock management is off in every channel the dashboard shows. Code that read `$row->product` or `$row->product_id` from it reads the product itself and `$row->id` instead.
+
+`Webkul\Admin\Helpers\Dashboard::getStockThresholdProducts()` keeps its keys and adds `inventory_source_name`, which the shipped `admin::dashboard.stock-threshold-products` view prints under the SKU. A theme overriding that view keeps working, without the source.
 
 ---
 
