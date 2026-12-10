@@ -303,6 +303,7 @@ return [
             'end-date' => 'تاریخ پایان',
             'from' => 'از',
             'increased' => ':progress%',
+            'inventory' => 'موجودی - :source',
             'more-products' => ':product_count+ تصویر دیگر',
             'order' => ':total_orders سفارش',
             'order-count' => ':count سفارش',

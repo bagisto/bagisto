@@ -12,7 +12,7 @@ use Webkul\Admin\Helpers\Reporting\Sale;
 class Dashboard
 {
     /**
-     * Create a controller instance.
+     * Create a helper instance.
      *
      * @return void
      */
@@ -73,9 +73,9 @@ class Dashboard
     }
 
     /**
-     * Returns the today statistics.
+     * Returns the five stock-managed products with the lowest stock, per inventory source.
      *
-     * @return EloquentCollection
+     * @return Collection
      */
     public function getStockThresholdProducts()
     {
@@ -83,13 +83,14 @@ class Dashboard
 
         $products = $products->map(function ($product) {
             return [
-                'id' => $product->product_id,
-                'sku' => $product->product->sku,
-                'name' => $product->product->name,
-                'price' => $product->product->price,
-                'formatted_price' => core()->formatBasePrice($product->product->price),
+                'id' => $product->id,
+                'sku' => $product->sku,
+                'name' => $product->name,
+                'price' => $product->price,
+                'formatted_price' => core()->formatBasePrice($product->price),
                 'total_qty' => $product->total_qty,
-                'image' => $product->product->base_image_url,
+                'image' => $product->base_image_url,
+                'inventory_source_name' => $product->inventory_source_name,
             ];
         });
 

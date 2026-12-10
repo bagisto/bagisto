@@ -303,6 +303,7 @@ return [
             'end-date' => 'समाप्ति तिथि',
             'from' => 'से',
             'increased' => ':progress%',
+            'inventory' => 'इन्वेंटरी - :source',
             'more-products' => ':product_count+ और छवियाँ',
             'order' => ':total_orders आदेश',
             'order-count' => ':count आदेश',

@@ -303,6 +303,7 @@ return [
             'end-date' => 'අවසාන දිනය',
             'from' => 'සිට',
             'increased' => ':progress%',
+            'inventory' => 'ඉන්වෙන්ටරි - :source',
             'more-products' => ':product_count+ අත්දැකීම්',
             'order' => ':total_orders ඇනවුම්',
             'order-count' => ':count ඇනවුම්',

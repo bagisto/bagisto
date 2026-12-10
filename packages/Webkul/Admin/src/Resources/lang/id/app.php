@@ -303,6 +303,7 @@ return [
             'end-date' => 'Tanggal Akhir',
             'from' => 'Dari',
             'increased' => 'Naik :progress%',
+            'inventory' => 'Inventaris - :source',
             'more-products' => ':product_count+ Gambar Lainnya',
             'order' => ':total_orders Pesanan',
             'order-count' => ':count Pesanan',

@@ -303,6 +303,7 @@ return [
             'end-date' => 'শেষ তারিখ',
             'from' => 'থেকে',
             'increased' => ':progress%',
+            'inventory' => 'ইনভেন্টরি - :source',
             'more-products' => ':product_count+ আরও পণ্য',
             'order' => ':total_orders অর্ডার',
             'order-count' => ':count অর্ডার',
