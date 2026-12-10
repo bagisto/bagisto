@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Webkul\Admin\Mail\Order\CreatedNotification;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Product\Models\ProductOrderedInventory;
@@ -64,10 +65,13 @@ it('should show the translated status label for an order awaiting payment', func
 
     $this->loginAsAdmin();
 
-    get(route('admin.sales.orders.view', $order->id))
+    $content = get(route('admin.sales.orders.view', $order->id))
         ->assertOk()
-        ->assertSeeText(trans('admin::app.sales.orders.view.pending-payment'))
-        ->assertDontSeeText('admin::app.sales.orders.view.pending_payment');
+        ->assertDontSeeText('admin::app.sales.orders.view.pending_payment')
+        ->getContent();
+
+    expect(Str::betweenFirst($content, 'class="label-pending_payment', '</span>'))
+        ->toContain(trans('admin::app.sales.orders.view.pending-payment'));
 });
 
 it('should return not found for an order that does not exist', function () {

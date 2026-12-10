@@ -4,8 +4,6 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
-- #11627 [fixed] - The admin order view page now shows "Pending Payment" as the status of an order awaiting payment, instead of the raw translation key.
-
 - The storefront no longer waits for Google Fonts before its first paint, and screen readers now name the image search control "Search".
 
 - A translated value, such as an attribute, category or product name, no longer reloads every locale each time it is read; the locales are read once per request.
@@ -23,6 +21,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 - #9834 [feature] - Customers can now leave an order note at checkout, such as delivery instructions, once Configuration > Sales > Checkout > Shopping Cart > Order Note is on for the channel. It shows on the admin order page, in the admin's new order mail and on the customer's order page.
 
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
+
+- #11627 [fixed] - The admin order view page now shows "Pending Payment" as the status of an order awaiting payment, instead of the raw translation key.
 
 - #11609 [fixed] - A valid Indian GSTIN is now accepted at checkout and in address forms, where one ending in a digit was refused. The Vat ID field is now labelled Tax ID (VAT, GSTIN, etc.).
 
