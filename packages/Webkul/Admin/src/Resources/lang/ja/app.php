@@ -5653,7 +5653,7 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'メールの確認を許可する',
+                        'email-verification' => 'メールの確認を有効にする',
                         'title' => 'メールの確認',
                         'title-info' => '新規顧客がサインインする前にメールアドレスの確認を求めます。',
                     ],

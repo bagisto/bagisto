@@ -5653,7 +5653,7 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'Consenti verifica via email',
+                        'email-verification' => 'Abilita verifica via email',
                         'title' => 'Verifica via email',
                         'title-info' => 'Chiedi a un nuovo cliente di confermare il proprio indirizzo e-mail prima di poter accedere.',
                     ],

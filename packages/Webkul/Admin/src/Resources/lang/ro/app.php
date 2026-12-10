@@ -5653,7 +5653,7 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'Activează verificarea',
+                        'email-verification' => 'Activează verificarea e-mailului',
                         'title' => 'Verificare e-mail',
                         'title-info' => 'Cere clienților noi să își confirme adresa de e-mail înainte de a se putea autentifica.',
                     ],

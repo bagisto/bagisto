@@ -5653,7 +5653,7 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'E-mailverificatie toestaan',
+                        'email-verification' => 'E-mailverificatie inschakelen',
                         'title' => 'E-mailverificatie',
                         'title-info' => 'Een nieuwe klant vragen zijn e-mailadres te bevestigen voordat hij kan inloggen.',
                     ],
