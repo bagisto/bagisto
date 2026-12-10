@@ -43,6 +43,7 @@
 - [Campaign Emails Carry An Unsubscribe Link](#campaign-emails-carry-an-unsubscribe-link)
 - [Invoice Statuses Are Translated And Settled Invoices Keep Theirs](#invoice-statuses-are-translated-and-settled-invoices-keep-theirs)
 - [Paying An Invoice Works Out The Order Status](#paying-an-invoice-works-out-the-order-status)
+- [Reorder Follows Its Settings](#reorder-follows-its-settings)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -350,6 +351,14 @@ The grid's Update Status mass action also refused nothing, so a refunded invoice
 **Impact Probability: Low**
 
 A transaction that pays an invoice in full set the order to Completed whenever the order had any shipment, so a partly shipped order was completed with items still to ship. `Webkul\Admin\Http\Controllers\Sales\TransactionController::store()` now lets `OrderRepository::updateOrderStatus()` work the status out from the order's items: a partly shipped order stays Processing, and an order of items that need no shipping is completed once paid, as invoicing it already did.
+
+---
+
+### Reorder Follows Its Settings
+
+**Impact Probability: Low**
+
+Configuration → Sales → Order Settings → Reorder only hid the Reorder button, so the route still built a cart when opened directly. The admin's and the storefront's reorder routes now answer `404` while reorder is off for them.
 
 ---
 

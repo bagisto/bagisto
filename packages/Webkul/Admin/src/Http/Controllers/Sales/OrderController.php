@@ -136,6 +136,8 @@ class OrderController extends Controller
      */
     public function reorder(int $id)
     {
+        abort_unless(core()->getConfigData('sales.order_settings.reorder.admin'), 404);
+
         $order = $this->orderRepository->findOrFail($id);
 
         if (! $order->customer) {

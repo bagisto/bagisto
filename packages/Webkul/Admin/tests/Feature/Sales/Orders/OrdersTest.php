@@ -298,6 +298,22 @@ it('should build an inactive cart holding the items of the order for its custome
     ]);
 });
 
+it('should refuse to reorder while reorder is turned off for the admin', function () {
+    $order = $this->createOrder(items: [['product' => $this->createSimpleProduct()]]);
+
+    $this->setConfig('sales.order_settings.reorder.admin', 0);
+
+    $this->loginAsAdmin();
+
+    get(route('admin.sales.orders.reorder', $order->id))
+        ->assertNotFound();
+
+    $this->assertDatabaseMissing('cart', [
+        'customer_id' => $order->customer_id,
+        'is_active' => 0,
+    ]);
+});
+
 it('should refuse to reorder a guest order', function () {
     $order = $this->createGuestOrder();
 
