@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Webkul\Core\Models\SubscribersList;
 use Webkul\Core\Repositories\SubscribersListRepository;
 use Webkul\Customer\Models\CompareItem;
+use Webkul\Customer\Models\Customer;
 use Webkul\Customer\Repositories\CompareItemRepository;
 use Webkul\MagicAI\Facades\MagicAI;
 use Webkul\Product\Repositories\SearchRepository;
@@ -198,6 +199,22 @@ it('should unsubscribe via token', function () {
 
     get(route('shop.subscription.destroy', ['token' => $subscriber->token]))
         ->assertRedirect();
+
+    $this->assertDatabaseMissing('subscribers_list', ['id' => $subscriber->id]);
+});
+
+it('should stop campaigns to every customer account of an email unsubscribed through its link', function () {
+    $customer = Customer::factory()->create(['subscribed_to_news_letter' => true]);
+
+    $subscriber = SubscribersList::factory()->create([
+        'email' => $customer->email,
+        'customer_id' => $customer->id,
+    ]);
+
+    get(route('shop.subscription.destroy', ['token' => $subscriber->token]))
+        ->assertRedirect(route('shop.home.index'));
+
+    expect($customer->refresh()->subscribed_to_news_letter)->toBeFalse();
 
     $this->assertDatabaseMissing('subscribers_list', ['id' => $subscriber->id]);
 });

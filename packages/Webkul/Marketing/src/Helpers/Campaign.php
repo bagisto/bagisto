@@ -46,7 +46,7 @@ class Campaign
             }
 
             foreach ($emails as $email) {
-                Mail::queue(new NewsletterMail($email, $campaign));
+                Mail::queue(new NewsletterMail($email, $campaign, $this->unsubscribeUrl($email, $campaign)));
             }
         }
     }
@@ -84,5 +84,15 @@ class Campaign
             ->where('subscribed_to_news_letter', 1)
             ->pluck('email')
             ->toArray();
+    }
+
+    /**
+     * The link that unsubscribes the recipient of a campaign email.
+     *
+     * @param  \Webkul\Marketing\Contracts\Campaign  $campaign
+     */
+    protected function unsubscribeUrl(string $email, $campaign): string
+    {
+        return route('shop.subscription.destroy', app(SubscribersListRepository::class)->tokenFor($email, (int) $campaign->channel_id));
     }
 }

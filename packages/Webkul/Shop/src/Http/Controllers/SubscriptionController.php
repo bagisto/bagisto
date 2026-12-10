@@ -57,7 +57,7 @@ class SubscriptionController extends Controller
      */
     public function destroy($token)
     {
-        if ($this->subscriptionRepository->deleteWhere(['token' => $token])) {
+        if ($this->subscriptionRepository->unsubscribeByToken($token)) {
             session()->flash('success', trans('shop::app.subscription.unsubscribe-success'));
         } else {
             session()->flash('warning', trans('shop::app.subscription.unsubscribe-link-invalid'));

@@ -40,6 +40,7 @@
 - [Cart Requests Take Turns And Subscribers And Compare Items Are Unique](#cart-requests-take-turns-and-subscribers-and-compare-items-are-unique)
 - [Admin Orders And Return Requests Take Turns](#admin-orders-and-return-requests-take-turns)
 - [Order Statuses Are Shown In The Admin's Language](#order-statuses-are-shown-in-the-admins-language)
+- [Campaign Emails Carry An Unsubscribe Link](#campaign-emails-carry-an-unsubscribe-link)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -317,6 +318,18 @@ A double-click on Place Order on the admin's create order page could place sever
 **Impact Probability: Low**
 
 The admin printed an order's status in English, from the `Order` model's `status_label`, everywhere but the badge at the top of the order page: the order's information card, the invoice, refund and shipment pages, today's orders on the dashboard and the header search. Each now reads the same `admin::app.sales.orders.view.<status>` key the badge does, with underscores as hyphens, so a status of your own needs that key, as the badge already did. The `status_label` the dashboard and the order search return is translated the same way, and the dashboard's `increment_id` is now the order's number, where it repeated the order's id. The customer's order page on phones prints the status from `shop::app.customers.account.orders.status.options`, falling back to the raw status for one it has no key for.
+
+---
+
+### Campaign Emails Carry An Unsubscribe Link
+
+**Impact Probability: Low**
+
+A campaign email went out as its template alone, with no way to unsubscribe, and the link in the sign-up confirmation removed only the subscriber row, so customer group campaigns, which go by the customer's own newsletter flag, kept arriving. Now:
+
+- **Every campaign email ends with an unsubscribe link and carries a `List-Unsubscribe` header.** `Webkul\Marketing\Mail\NewsletterMail` takes the link as an optional third constructor argument and places it before `</body>` where the template has one. A template that already prints its own link shows both.
+- **Every recipient gets a token.** The new `Webkul\Core\Repositories\SubscribersListRepository::tokenFor()` adds a subscriber row for an email subscribed only through its customer account, so the admin's subscriber list now shows those customers too.
+- **Unsubscribing clears the newsletter flag of every customer account with that email,** through the new `SubscribersListRepository::unsubscribeByToken()`, which the storefront's unsubscribe route now calls.
 
 ---
 
