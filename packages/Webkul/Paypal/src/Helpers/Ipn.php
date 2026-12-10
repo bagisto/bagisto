@@ -2,6 +2,7 @@
 
 namespace Webkul\Paypal\Helpers;
 
+use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Webkul\Checkout\Facades\Cart;
@@ -106,6 +107,15 @@ class Ipn
     }
 
     /**
+     * Run a step that may place the order for a cart under that cart's lock, which the IPN and the buyer's
+     * return both take, so only one of them places it.
+     */
+    public function withOrderLock(int $cartId, Closure $callback): mixed
+    {
+        return Cache::lock('paypal.standard.order.'.$cartId, self::LOCK_SECONDS)->block(self::LOCK_WAIT_SECONDS, $callback);
+    }
+
+    /**
      * Post back to PayPal to check whether this request is a valid one.
      *
      * @return bool
@@ -163,9 +173,7 @@ class Ipn
             return IpnStatus::CART_NOT_IDENTIFIED;
         }
 
-        $lock = Cache::lock('paypal.standard.order.'.$cartId, self::LOCK_SECONDS);
-
-        return $lock->block(self::LOCK_WAIT_SECONDS, function () use ($cartId) {
+        return $this->withOrderLock($cartId, function () use ($cartId) {
             $this->order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])
                 ?: $this->placeOrder($cartId);
 

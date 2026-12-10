@@ -289,6 +289,7 @@ return [
             'end-date' => 'End Date',
             'from' => 'From',
             'increased' => ':progress%',
+            'inventory' => 'Inventar - :source',
             'more-products' => ':product_count+ More Images',
             'order' => ':total_orders Orders',
             'order-count' => ':count Orders',
@@ -815,12 +816,14 @@ return [
                     'grand-total' => 'Grand Total',
                     'id' => 'ID',
                     'invoice-date' => 'Invoice Date',
+                    'mass-update-settled' => 'Facturile :invoices sunt rambursate sau plătite prin tranzacțiile lor, așa că starea lor nu poate fi modificată.',
                     'mass-update-success' => 'Selected invoice updated successfully.',
                     'order-id' => 'Order ID',
                     'overdue' => 'Overdue',
                     'overdue-by' => 'Overdue by :count day(s)',
                     'paid' => 'Paid',
                     'pending' => 'Pending',
+                    'refunded' => 'Refunded',
                     'status' => 'Status',
                     'update-status' => 'Update Status',
                     'view' => 'View',
@@ -843,12 +846,17 @@ return [
                 'order-id' => 'Order ID',
                 'order-information' => 'Order Information',
                 'order-status' => 'Order Status',
+                'overdue' => 'Overdue',
+                'paid' => 'Paid',
+                'pending' => 'Pending',
+                'pending-payment' => 'Pending Payment',
                 'price' => 'Price - :price',
                 'price-excl-tax' => 'Price (Excl. Tax) - :price',
                 'price-incl-tax' => 'Price (Incl. Tax) - :price',
                 'print' => 'Print',
                 'product-image' => 'Product Image',
                 'qty' => 'Quantity - :qty',
+                'refunded' => 'Refunded',
                 'send' => 'Send',
                 'send-btn' => 'Send',
                 'send-duplicate-invoice' => 'Send Duplicate Invoice',
@@ -5638,9 +5646,9 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'Allow Email Verification',
-                        'title' => 'Email Verification',
-                        'title-info' => 'Cere unui client nou să își confirme adresa de e-mail înainte de a se putea autentifica.',
+                        'email-verification' => 'Activează verificarea e-mailului',
+                        'title' => 'Verificare e-mail',
+                        'title-info' => 'Cere clienților noi să își confirme adresa de e-mail înainte de a se putea autentifica.',
                     ],
 
                     'social-login' => [
@@ -5648,7 +5656,7 @@ return [
                         'info' => 'Permite clienților să se autentifice cu un cont extern. Fiecare furnizor are nevoie de propriul ID și secret de client.',
 
                         'google' => [
-                            'enable-google' => 'Enable Google',
+                            'enable-google' => 'Activează Google',
 
                             'client-id' => [
                                 'title' => 'Client ID',
@@ -5667,7 +5675,7 @@ return [
                         ],
 
                         'facebook' => [
-                            'enable-facebook' => 'Enable Facebook',
+                            'enable-facebook' => 'Activează Facebook',
 
                             'client-id' => [
                                 'title' => 'Client ID',
@@ -5686,7 +5694,7 @@ return [
                         ],
 
                         'github' => [
-                            'enable-github' => 'Enable GitHub',
+                            'enable-github' => 'Activează GitHub',
 
                             'client-id' => [
                                 'title' => 'Client ID',
@@ -5705,7 +5713,7 @@ return [
                         ],
 
                         'linkedin' => [
-                            'enable-linkedin' => 'Enable LinkedIn',
+                            'enable-linkedin' => 'Activează LinkedIn',
 
                             'client-id' => [
                                 'title' => 'Client ID',

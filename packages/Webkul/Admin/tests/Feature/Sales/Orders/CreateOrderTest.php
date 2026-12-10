@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartAddress;
 use Webkul\Checkout\Models\CartItem;
@@ -697,3 +698,22 @@ it('should tell the admin which searched products may have their quantity change
         ->assertJsonPath('data.0.id', $downloadable->id)
         ->assertJsonPath('data.0.can_change_qty', false);
 });
+
+// ============================================================================
+// Requests Take Turns
+// ============================================================================
+
+it('should make the requests that change an order being created wait their turn within one admin session', function (string $route) {
+    expect(Route::getRoutes()->getByName($route)->locksFor())->not->toBeNull();
+})->with([
+    'admin.sales.orders.store',
+    'admin.sales.cart.items.store',
+    'admin.sales.cart.items.update',
+    'admin.sales.cart.items.destroy',
+    'admin.sales.cart.addresses.store',
+    'admin.sales.cart.shipping_methods.store',
+    'admin.sales.cart.payment_methods.store',
+    'admin.sales.cart.store_coupon',
+    'admin.sales.cart.remove_coupon',
+    'admin.customers.customers.cart.items.delete',
+]);

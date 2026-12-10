@@ -3,7 +3,7 @@
 namespace Webkul\Sales\Repositories;
 
 use Webkul\Core\Eloquent\Repository;
-use Webkul\Sales\Contracts\Order;
+use Webkul\Sales\Contracts\OrderItem;
 use Webkul\Sales\Contracts\RefundItem;
 
 class RefundItemRepository extends Repository
@@ -17,9 +17,10 @@ class RefundItemRepository extends Repository
     }
 
     /**
-     * Returns qty to product inventory after order refund.
+     * Returns qty to product inventory after order refund, adding it in place and reading the ordered row under
+     * a lock, so concurrent refunds of the product cannot overwrite each other.
      *
-     * @param  Order  $orderItem
+     * @param  OrderItem  $orderItem
      * @param  int  $quantity
      * @return void
      */
@@ -63,12 +64,10 @@ class RefundItemRepository extends Repository
 
                     $totalShippedQtyToRefund = $totalShippedQtyToRefund > $shippedQty ? $totalShippedQtyToRefund - $shippedQty : 0;
 
-                    $inventory = $product->inventories()
-                        //  ->where('vendor_id', $data['vendor_id'])
+                    $product->inventories()
                         ->where('inventory_source_id', $shipmentItem->shipment->inventory_source_id)
-                        ->first();
-
-                    $inventory->update(['qty' => $inventory->qty + $shippedQtyToRefund]);
+                        ->first()
+                        ->increment('qty', $shippedQtyToRefund);
                 }
 
                 $quantity -= $totalShippedQtyToRefund;
@@ -77,20 +76,17 @@ class RefundItemRepository extends Repository
             ! $orderItem->getTypeInstance()->isStockable()
             && $orderItem->getTypeInstance()->showQuantityBox()
         ) {
-            $inventory = $orderItem->product->inventories()
-                // ->where('vendor_id', $data['vendor_id'])
+            $orderItem->product->inventories()
                 ->whereIn('inventory_source_id', $orderItem->order->channel->inventory_sources()->pluck('id'))
                 ->orderBy('qty', 'desc')
-                ->first();
-
-            if ($inventory) {
-                $inventory->update(['qty' => $inventory->qty + $quantity]);
-            }
+                ->first()
+                ?->increment('qty', $quantity);
         }
 
         if ($quantity) {
             $orderedInventory = $product->ordered_inventories()
                 ->where('channel_id', $orderItem->order->channel->id)
+                ->lockForUpdate()
                 ->first();
 
             if (! $orderedInventory) {

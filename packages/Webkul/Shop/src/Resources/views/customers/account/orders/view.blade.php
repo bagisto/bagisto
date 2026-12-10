@@ -457,23 +457,31 @@
 
                                     @switch($order->status)
                                         @case('completed')
-                                            <p class="label-completed">{{ ucfirst($order->status) }}</p>
+                                            <p class="label-completed">@lang('shop::app.customers.account.orders.status.options.completed')</p>
                                             @break
 
                                         @case('pending')
-                                            <p class="label-pending">{{ ucfirst($order->status) }}</p>
+                                            <p class="label-pending">@lang('shop::app.customers.account.orders.status.options.pending')</p>
                                             @break
 
                                         @case('closed')
-                                            <p class="label-closed">{{ ucfirst($order->status) }}</p>
+                                            <p class="label-closed">@lang('shop::app.customers.account.orders.status.options.closed')</p>
                                             @break
 
                                         @case('processing')
-                                            <p class="label-processing">{{ ucfirst($order->status) }}</p>
+                                            <p class="label-processing">@lang('shop::app.customers.account.orders.status.options.processing')</p>
                                             @break
 
                                         @case('canceled')
-                                            <p class="label-canceled">{{ ucfirst($order->status) }}</p>
+                                            <p class="label-canceled">@lang('shop::app.customers.account.orders.status.options.canceled')</p>
+                                            @break
+
+                                        @case('pending_payment')
+                                            <p class="label-info">@lang('shop::app.customers.account.orders.status.options.pending-payment')</p>
+                                            @break
+
+                                        @case('fraud')
+                                            <p class="label-info">@lang('shop::app.customers.account.orders.status.options.fraud')</p>
                                             @break
 
                                         @default

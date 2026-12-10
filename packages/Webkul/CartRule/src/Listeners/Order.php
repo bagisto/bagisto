@@ -2,6 +2,7 @@
 
 namespace Webkul\CartRule\Listeners;
 
+use Webkul\CartRule\Contracts\CartRuleCouponUsage;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\CartRule\Repositories\CartRuleCouponRepository;
 use Webkul\CartRule\Repositories\CartRuleCouponUsageRepository;
@@ -23,12 +24,8 @@ class Order
     ) {}
 
     /**
-     * Validate and record cart rule and coupon usage atomically after order save.
-     *
-     * This listener runs inside the order creation transaction. It acquires
-     * row-level locks on coupon and usage records, re-validates usage limits,
-     * and increments counters atomically. If limits are exceeded (due to a
-     * concurrent request), it throws an exception to roll back the order.
+     * Validate and record cart rule and coupon usage inside the order transaction, under row locks, throwing to
+     * roll the order back when a concurrent order has used up a limit.
      *
      * @param  \Webkul\Sales\Contracts\Order  $order
      * @return void
@@ -104,7 +101,8 @@ class Order
     }
 
     /**
-     * Process and increment coupon usage with global and per-customer validation.
+     * Process and increment coupon usage with global and per-customer validation. The coupon row stays locked
+     * until the order commits, so concurrent orders with the same coupon take turns.
      *
      * @param  \Webkul\Sales\Contracts\Order  $order
      *
@@ -127,10 +125,6 @@ class Order
             return;
         }
 
-        /**
-         * Validate global coupon usage limit. The lock ensures only one
-         * transaction can read and increment this value at a time.
-         */
         if (
             $coupon->usage_limit
             && $coupon->times_used >= $coupon->usage_limit
@@ -140,19 +134,13 @@ class Order
             );
         }
 
-        /**
-         * Validate per-customer coupon usage limit.
-         */
         $couponUsage = null;
 
-        if ($order->customer_id && $coupon->usage_per_customer) {
-            $couponUsage = $this->cartRuleCouponUsageRepository
-                ->getModel()
-                ->newQuery()
-                ->lockForUpdate()
-                ->where('customer_id', $order->customer_id)
-                ->where('cart_rule_coupon_id', $coupon->id)
-                ->first();
+        if (
+            $order->customer_id
+            && $coupon->usage_per_customer
+        ) {
+            $couponUsage = $this->lockedCouponUsage($order->customer_id, $coupon->id);
 
             if (
                 $couponUsage
@@ -164,19 +152,13 @@ class Order
             }
         }
 
-        /**
-         * All limits validated under lock — safe to increment.
-         */
         $coupon->increment('times_used');
 
         if (! $order->customer_id) {
             return;
         }
 
-        $couponUsage = $couponUsage ?? $this->cartRuleCouponUsageRepository->findOneWhere([
-            'customer_id' => $order->customer_id,
-            'cart_rule_coupon_id' => $coupon->id,
-        ]);
+        $couponUsage ??= $this->lockedCouponUsage($order->customer_id, $coupon->id);
 
         if ($couponUsage) {
             $couponUsage->increment('times_used');
@@ -187,5 +169,20 @@ class Order
                 'times_used' => 1,
             ]);
         }
+    }
+
+    /**
+     * A customer's usage row for a coupon, read under a lock so it reflects the orders committed while this
+     * one waited for the coupon, as a plain read on MySQL can return the older snapshot.
+     */
+    protected function lockedCouponUsage(int $customerId, int $couponId): ?CartRuleCouponUsage
+    {
+        return $this->cartRuleCouponUsageRepository
+            ->getModel()
+            ->newQuery()
+            ->lockForUpdate()
+            ->where('customer_id', $customerId)
+            ->where('cart_rule_coupon_id', $couponId)
+            ->first();
     }
 }

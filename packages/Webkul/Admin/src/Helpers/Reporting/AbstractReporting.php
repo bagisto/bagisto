@@ -59,8 +59,6 @@ abstract class AbstractReporting
             ->pluck('id')
             ->toArray();
 
-        // $this->channelIds = [2];
-
         return $this;
     }
 
@@ -116,30 +114,6 @@ abstract class AbstractReporting
     }
 
     /**
-     * Sets the start date for the last period.
-     */
-    private function setLastStartDate(): void
-    {
-        if (! isset($this->startDate)) {
-            $this->setStartDate(request()->date('start'));
-        }
-
-        if (! isset($this->endDate)) {
-            $this->setEndDate(request()->date('end'));
-        }
-
-        $this->lastStartDate = $this->startDate->clone()->subDays((int) abs($this->startDate->diffInDays($this->endDate)));
-    }
-
-    /**
-     * Sets the end date for the last period.
-     */
-    private function setLastEndDate(): void
-    {
-        $this->lastEndDate = $this->startDate->clone();
-    }
-
-    /**
      * Get the last start date.
      *
      * @return \Carbon\Carbon
@@ -175,7 +149,8 @@ abstract class AbstractReporting
     }
 
     /**
-     * Returns time intervals.
+     * Returns time intervals; an auto period groups by month beyond five months, by week beyond six
+     * weeks and by day otherwise.
      *
      * @param  \Carbon\Carbon  $startDate
      * @param  \Carbon\Carbon  $endDate
@@ -185,11 +160,6 @@ abstract class AbstractReporting
     public function getTimeInterval($startDate, $endDate, $period)
     {
         if ($period == 'auto') {
-            $totalMonths = (int) abs($startDate->diffInMonths($endDate)) + 1;
-
-            /**
-             * If the difference between the start and end date is more than 5 months
-             */
             $intervals = $this->getMonthsInterval($startDate, $endDate);
 
             if (! empty($intervals)) {
@@ -199,9 +169,6 @@ abstract class AbstractReporting
                 ];
             }
 
-            /**
-             * If the difference between the start and end date is more than 6 weeks
-             */
             $intervals = $this->getWeeksInterval($startDate, $endDate);
 
             if (! empty($intervals)) {
@@ -211,9 +178,6 @@ abstract class AbstractReporting
                 ];
             }
 
-            /**
-             * If the difference between the start and end date is less than 6 weeks
-             */
             return [
                 'group_column' => db_grammar()->extractDatePart('DAYOFYEAR', 'created_at'),
                 'intervals' => $this->getDaysInterval($startDate, $endDate),
@@ -250,7 +214,7 @@ abstract class AbstractReporting
     }
 
     /**
-     * Returns time intervals.
+     * Returns monthly intervals, or none for a range of five months or less.
      *
      * @param  \Carbon\Carbon  $startDate
      * @param  \Carbon\Carbon  $endDate
@@ -262,9 +226,6 @@ abstract class AbstractReporting
 
         $totalMonths = (int) abs($startDate->diffInMonths($endDate)) + 1;
 
-        /**
-         * If the difference between the start and end date is less than 5 months
-         */
         if ($totalMonths <= 5) {
             return $intervals;
         }
@@ -291,7 +252,7 @@ abstract class AbstractReporting
     }
 
     /**
-     * Returns time intervals.
+     * Returns weekly intervals, or none for a range of six weeks or less.
      *
      * @param  \Carbon\Carbon  $startDate
      * @param  \Carbon\Carbon  $endDate
@@ -307,9 +268,6 @@ abstract class AbstractReporting
 
         $totalWeeks = (int) abs($startWeekDay->diffInWeeks($endWeekDay));
 
-        /**
-         * If the difference between the start and end date is less than 6 weeks
-         */
         if ($totalWeeks <= 6) {
             return $intervals;
         }
@@ -338,7 +296,7 @@ abstract class AbstractReporting
     }
 
     /**
-     * Returns time intervals.
+     * Returns daily intervals.
      *
      * @param  \Carbon\Carbon  $startDate
      * @param  \Carbon\Carbon  $endDate
@@ -363,5 +321,29 @@ abstract class AbstractReporting
         }
 
         return $intervals;
+    }
+
+    /**
+     * Sets the start date for the last period.
+     */
+    private function setLastStartDate(): void
+    {
+        if (! isset($this->startDate)) {
+            $this->setStartDate(request()->date('start'));
+        }
+
+        if (! isset($this->endDate)) {
+            $this->setEndDate(request()->date('end'));
+        }
+
+        $this->lastStartDate = $this->startDate->clone()->subDays((int) abs($this->startDate->diffInDays($this->endDate)));
+    }
+
+    /**
+     * Sets the end date for the last period.
+     */
+    private function setLastEndDate(): void
+    {
+        $this->lastEndDate = $this->startDate->clone();
     }
 }

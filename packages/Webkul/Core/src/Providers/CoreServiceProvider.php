@@ -78,18 +78,12 @@ class CoreServiceProvider extends ServiceProvider
     }
 
     /**
-     * Point the application at the disk chosen in Configure -> File Management before storage is used.
-     * A console command waits until it resolves storage, so one that never does reads no settings.
+     * Point the application at the disk chosen in Configure -> File Management the first time storage is
+     * resolved, so a request, command or job that never touches storage reads no settings.
      */
     protected function configureStorage(): void
     {
-        if ($this->app->runningInConsole()) {
-            $this->callAfterResolving('filesystem', fn () => app(StorageConfigurator::class)->configure());
-
-            return;
-        }
-
-        app(StorageConfigurator::class)->configure();
+        $this->callAfterResolving('filesystem', fn () => app(StorageConfigurator::class)->configure());
     }
 
     /**

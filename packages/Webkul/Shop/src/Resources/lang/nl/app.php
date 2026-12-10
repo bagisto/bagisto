@@ -1365,6 +1365,7 @@ return [
         'already' => 'Je bent al geabonneerd op onze nieuwsbrief.',
         'subscribe-success' => 'Je bent succesvol geabonneerd op onze nieuwsbrief.',
         'unsubscribe-success' => 'Je hebt je succesvol afgemeld voor onze nieuwsbrief.',
+        'unsubscribe-link-invalid' => 'Deze afmeldlink is niet meer geldig.',
     ],
 
     'emails' => [

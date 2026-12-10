@@ -183,12 +183,22 @@ class InvoiceController extends Controller
             ])],
         ]);
 
-        $invoiceIds = $massUpdateRequest->input('indices');
+        $state = $massUpdateRequest->input('value');
 
-        $invoices = $this->invoiceRepository->findWhereIn('id', $invoiceIds);
+        $invoices = $this->invoiceRepository->findWhereIn('id', $massUpdateRequest->input('indices'));
+
+        $settled = $invoices->filter(fn ($invoice) => $invoice->state !== $state && $this->invoiceRepository->isSettled($invoice));
+
+        if ($settled->isNotEmpty()) {
+            return new JsonResponse([
+                'message' => trans('admin::app.sales.invoices.index.datagrid.mass-update-settled', [
+                    'invoices' => $settled->map(fn ($invoice) => '#'.($invoice->increment_id ?? $invoice->id))->implode(', '),
+                ]),
+            ], 422);
+        }
 
         foreach ($invoices as $invoice) {
-            $invoice->state = $massUpdateRequest->input('value');
+            $invoice->state = $state;
 
             $invoice->save();
         }

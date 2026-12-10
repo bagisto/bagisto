@@ -10,11 +10,9 @@ use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Resources\TransactionResource;
 use Webkul\Payment\Facades\Payment;
 use Webkul\Sales\Models\Invoice;
-use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\InvoiceRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Repositories\OrderTransactionRepository;
-use Webkul\Sales\Repositories\ShipmentRepository;
 
 class TransactionController extends Controller
 {
@@ -26,7 +24,6 @@ class TransactionController extends Controller
     public function __construct(
         protected OrderRepository $orderRepository,
         protected InvoiceRepository $invoiceRepository,
-        protected ShipmentRepository $shipmentRepository,
         protected OrderTransactionRepository $orderTransactionRepository
     ) {}
 
@@ -105,13 +102,7 @@ class TransactionController extends Controller
         $transactionTotal = $this->orderTransactionRepository->where('invoice_id', $invoice->id)->sum('amount');
 
         if ($transactionTotal >= $invoice->base_grand_total) {
-            $shipments = $this->shipmentRepository->where('order_id', $invoice->order_id)->first();
-
-            $status = isset($shipments)
-                ? Order::STATUS_COMPLETED
-                : Order::STATUS_PROCESSING;
-
-            $this->orderRepository->updateOrderStatus($order, $status);
+            $this->orderRepository->updateOrderStatus($order);
 
             $this->invoiceRepository->updateState($invoice, Invoice::STATUS_PAID);
         }

@@ -4,6 +4,8 @@ namespace Webkul\Admin\Helpers\Reporting;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Customer\Repositories\WishlistRepository;
@@ -164,27 +166,56 @@ class Product extends AbstractReporting
     }
 
     /**
-     * Retrieve products with stock below threshold, grouped by product and inventory source.
-     *
-     * @param  int  $limit
+     * Retrieve the stock-managed products with the lowest stock, one row per product and inventory source.
      */
-    public function getStockThresholdProducts($limit = null): EloquentCollection
+    public function getStockThresholdProducts(?int $limit = null): EloquentCollection
     {
-        $prefix = DB::getTablePrefix();
-
-        return $this->productInventoryRepository
+        $productInventoryCountsQuery = $this->productInventoryRepository
             ->resetModel()
-            ->with(['product', 'product.attribute_family', 'product.attribute_values', 'product.images'])
-            ->leftJoin('product_channels', 'product_inventories.product_id', '=', 'product_channels.product_id')
             ->select(
-                DB::raw("MIN({$prefix}product_inventories.id) as id"),
                 'product_inventories.product_id',
                 'product_inventories.inventory_source_id',
-                DB::raw('SUM(qty) as total_qty')
+                DB::raw('SUM(qty) as total_qty'),
             )
-            ->whereIn('channel_id', $this->channelIds)
-            ->groupBy('product_inventories.product_id', 'product_inventories.inventory_source_id')
-            ->orderBy('total_qty', 'ASC')
+            ->whereExists(function (Builder $query) {
+                $query->select(DB::raw(1))
+                    ->from('product_channels')
+                    ->whereColumn('product_channels.product_id', 'product_inventories.product_id')
+                    ->whereIn('product_channels.channel_id', $this->channelIds);
+            })
+            ->groupBy([
+                'product_inventories.product_id',
+                'product_inventories.inventory_source_id',
+            ]);
+
+        return $this->productRepository
+            ->resetModel()
+            ->with([
+                'attribute_family',
+                'attribute_values',
+                'images:id,product_id,path',
+            ])
+            ->joinSub($productInventoryCountsQuery, 'product_inventory_counts', function (JoinClause $join) {
+                $join->on('products.id', '=', 'product_inventory_counts.product_id');
+            })
+            ->join('inventory_sources', 'inventory_sources.id', '=', 'product_inventory_counts.inventory_source_id')
+            ->whereExists(function (Builder $query) {
+                $query->select(DB::raw(1))
+                    ->from('product_flat')
+                    ->join('channels', 'channels.code', '=', 'product_flat.channel')
+                    ->whereColumn('product_flat.product_id', 'products.id')
+                    ->whereIn('channels.id', $this->channelIds)
+                    ->where('product_flat.manage_stock', 1);
+            })
+            ->select([
+                'products.id',
+                'products.sku',
+                'products.attribute_family_id',
+                'product_inventory_counts.inventory_source_id',
+                'inventory_sources.name as inventory_source_name',
+                'product_inventory_counts.total_qty',
+            ])
+            ->orderBy('product_inventory_counts.total_qty')
             ->limit($limit)
             ->get();
     }

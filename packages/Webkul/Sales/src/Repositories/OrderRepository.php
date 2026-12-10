@@ -10,6 +10,7 @@ use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Product\Repositories\ProductCustomizableOptionRepository;
 use Webkul\Sales\Contracts\Order as OrderContract;
+use Webkul\Sales\Contracts\OrderItem as OrderItemContract;
 use Webkul\Sales\Exceptions\InsufficientInventoryException;
 use Webkul\Sales\Generators\OrderSequencer;
 use Webkul\Sales\Models\Order;
@@ -39,13 +40,16 @@ class OrderRepository extends Repository
     }
 
     /**
-     * This method will try attempt to a create order.
+     * Create an order, retrying a failed attempt with a newly reserved order number, reserved before the
+     * transaction so a rollback cannot hand it back. A coupon limit or stock shortage is not retried.
      *
      * @return OrderContract
      */
     public function createOrderIfNotThenRetry(array $data, int $attempt = 1, ?int $maxAttempts = null)
     {
         $maxAttempts = $maxAttempts ?? core()->getConfigData('sales.order_settings.order_creation.max_retry_attempts') ?? 3;
+
+        $incrementId = $this->generateIncrementId();
 
         DB::beginTransaction();
 
@@ -54,7 +58,7 @@ class OrderRepository extends Repository
 
             $data['status'] = Order::STATUS_PENDING;
 
-            $order = $this->model->create(array_merge($data, ['increment_id' => $this->generateIncrementId()]));
+            $order = $this->model->create(array_merge($data, ['increment_id' => $incrementId]));
 
             $order->payment()->create($data['payment']);
 
@@ -90,10 +94,6 @@ class OrderRepository extends Repository
         } catch (\Exception $e) {
             DB::rollBack();
 
-            /**
-             * Do not retry when coupon usage limits are exceeded — this is a
-             * definitive business-logic failure, not a transient DB error.
-             */
             if (
                 $e instanceof CouponUsageLimitExceededException
                 || $e instanceof InsufficientInventoryException
@@ -101,18 +101,15 @@ class OrderRepository extends Repository
                 throw $e;
             }
 
-            /* storing log for errors */
             Log::error(
                 'OrderRepository:createOrderIfNotThenRetry: '.$e->getMessage(),
                 ['data' => $data, 'attempt' => $attempt, 'max_attempts' => $maxAttempts]
             );
 
-            /* recalling if max attempts not reached */
             if ($attempt < $maxAttempts) {
                 return $this->createOrderIfNotThenRetry($data, $attempt + 1, $maxAttempts);
             }
 
-            /* rethrow the exception if max attempts reached */
             throw $e;
         }
 
@@ -130,7 +127,8 @@ class OrderRepository extends Repository
     }
 
     /**
-     * Cancel order. This method should be independent as admin also can cancel the order.
+     * Cancel order, for admins and customers alike, in one transaction holding the order's row, so a second
+     * cancel waits and then finds nothing left to cancel.
      *
      * @param  Order|int  $orderOrId
      * @param  bool  $force  When true, customer-facing cancellation policies
@@ -140,57 +138,35 @@ class OrderRepository extends Repository
      */
     public function cancel($orderOrId, bool $force = false)
     {
-        /* order */
-        $order = $this->resolveOrderInstance($orderOrId);
+        $orderId = $this->resolveOrderInstance($orderOrId)->id;
 
-        /* check wether order can be cancelled or not */
-        if (! $order->canCancel($force)) {
+        $canceledOrder = DB::transaction(function () use ($orderId, $force) {
+            $order = $this->getModel()->newQuery()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+
+            if (! $order->canCancel($force)) {
+                return null;
+            }
+
+            Event::dispatch('sales.order.cancel.before', $order);
+
+            foreach ($order->items as $item) {
+                $this->cancelItem($item, $force);
+            }
+
+            $this->updateOrderStatus($order);
+
+            return $order;
+        });
+
+        if (! $canceledOrder) {
             return false;
         }
 
-        Event::dispatch('sales.order.cancel.before', $order);
-
-        foreach ($order->items as $item) {
-            if (! $item->canCancel($force)) {
-                continue;
-            }
-
-            $orderItems = [];
-
-            if ($item->getTypeInstance()->isComposite()) {
-                foreach ($item->children as $child) {
-                    $orderItems[] = $child;
-                }
-            } else {
-                $orderItems[] = $item;
-            }
-
-            foreach ($orderItems as $orderItem) {
-                $this->orderItemRepository->returnQtyToProductInventory($orderItem);
-
-                if ($orderItem->qty_ordered) {
-                    $orderItem->qty_canceled += $orderItem->qty_to_cancel;
-                    $orderItem->save();
-
-                    if (
-                        $orderItem->parent
-                        && $orderItem->parent->qty_ordered
-                    ) {
-                        $orderItem->parent->qty_canceled += $orderItem->parent->qty_to_cancel;
-                        $orderItem->parent->save();
-                    }
-                } else {
-                    $orderItem->parent->qty_canceled += $orderItem->parent->qty_to_cancel;
-                    $orderItem->parent->save();
-                }
-            }
-
-            $this->downloadableLinkPurchasedRepository->updateStatus($item, 'expired');
+        if ($orderOrId instanceof Order) {
+            $orderOrId->refresh();
         }
 
-        $this->updateOrderStatus($order);
-
-        Event::dispatch('sales.order.cancel.after', $order);
+        Event::dispatch('sales.order.cancel.after', $canceledOrder);
 
         return true;
     }
@@ -198,7 +174,7 @@ class OrderRepository extends Repository
     /**
      * Generate increment id.
      *
-     * @return int
+     * @return string
      */
     public function generateIncrementId()
     {
@@ -206,7 +182,8 @@ class OrderRepository extends Repository
     }
 
     /**
-     * Is order in completed state.
+     * Is order in completed state. An order already marked completed stays completed until all it ordered
+     * is refunded.
      *
      * @param  OrderContract  $order
      * @return bool
@@ -229,26 +206,15 @@ class OrderRepository extends Repository
             $totalQtyCanceled += $item->qty_canceled;
         }
 
-        /**
-         * Canceled state.
-         */
         if ($totalQtyOrdered === $totalQtyCanceled) {
             return false;
         }
 
-        /**
-         * Closed state.
-         */
         if ($totalQtyOrdered === $totalQtyRefunded + $totalQtyCanceled) {
             return false;
         }
 
-        /**
-         * Completed state.
-         */
-        if (
-            $totalQtyOrdered === $totalQtyInvoiced + $totalQtyCanceled
-        ) {
+        if ($totalQtyOrdered === $totalQtyInvoiced + $totalQtyCanceled) {
             if ($totalQtyInvoiced === $totalQtyShipped) {
                 return $totalQtyOrdered === $totalQtyShipped + $totalQtyCanceled;
             }
@@ -256,10 +222,6 @@ class OrderRepository extends Repository
             return $totalQtyOrdered === $totalQtyShipped + $totalQtyRefunded;
         }
 
-        /**
-         * If order is already completed and total quantity ordered is not equal to refunded
-         * then it can be considered as completed.
-         */
         if (
             $order->status === Order::STATUS_COMPLETED
             && $totalQtyOrdered != $totalQtyRefunded
@@ -349,7 +311,6 @@ class OrderRepository extends Repository
      */
     public function collectTotals($order)
     {
-        // order invoice total
         $order->sub_total_invoiced = $order->base_sub_total_invoiced = 0;
         $order->shipping_invoiced = $order->base_shipping_invoiced = 0;
         $order->tax_amount_invoiced = $order->base_tax_amount_invoiced = 0;
@@ -372,7 +333,6 @@ class OrderRepository extends Repository
         $order->grand_total_invoiced = $order->sub_total_invoiced + $order->shipping_invoiced + $order->tax_amount_invoiced - $order->discount_invoiced;
         $order->base_grand_total_invoiced = $order->base_sub_total_invoiced + $order->base_shipping_invoiced + $order->base_tax_amount_invoiced - $order->base_discount_invoiced;
 
-        // order refund total
         $order->sub_total_refunded = $order->base_sub_total_refunded = 0;
         $order->shipping_refunded = $order->base_shipping_refunded = 0;
         $order->tax_amount_refunded = $order->base_tax_amount_refunded = 0;
@@ -415,5 +375,48 @@ class OrderRepository extends Repository
         return $orderOrId instanceof Order
             ? $orderOrId
             : $this->findOrFail($orderOrId);
+    }
+
+    /**
+     * Cancel what is left of an order item, a composite item's children included, giving their stock back and
+     * expiring its download links.
+     */
+    protected function cancelItem(OrderItemContract $item, bool $force): void
+    {
+        if (! $item->canCancel($force)) {
+            return;
+        }
+
+        $orderItems = [];
+
+        if ($item->getTypeInstance()->isComposite()) {
+            foreach ($item->children as $child) {
+                $orderItems[] = $child;
+            }
+        } else {
+            $orderItems[] = $item;
+        }
+
+        foreach ($orderItems as $orderItem) {
+            $this->orderItemRepository->returnQtyToProductInventory($orderItem);
+
+            if ($orderItem->qty_ordered) {
+                $orderItem->qty_canceled += $orderItem->qty_to_cancel;
+                $orderItem->save();
+
+                if (
+                    $orderItem->parent
+                    && $orderItem->parent->qty_ordered
+                ) {
+                    $orderItem->parent->qty_canceled += $orderItem->parent->qty_to_cancel;
+                    $orderItem->parent->save();
+                }
+            } else {
+                $orderItem->parent->qty_canceled += $orderItem->parent->qty_to_cancel;
+                $orderItem->parent->save();
+            }
+        }
+
+        $this->downloadableLinkPurchasedRepository->updateStatus($item, 'expired');
     }
 }

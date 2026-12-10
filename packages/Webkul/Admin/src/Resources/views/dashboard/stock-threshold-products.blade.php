@@ -57,6 +57,11 @@
                                 <p class="text-gray-600 dark:text-gray-300">
                                     @{{ "@lang('admin::app.dashboard.index.sku', ['sku' => ':replace'])".replace(':replace', product.sku) }}
                                 </p>
+
+                                <!-- Inventory Source -->
+                                <p class="text-gray-600 dark:text-gray-300">
+                                    @{{ "@lang('admin::app.dashboard.index.inventory', ['source' => ':replace'])".replace(':replace', product.inventory_source_name) }}
+                                </p>
                             </div>
                         </div>
 

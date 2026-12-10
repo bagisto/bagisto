@@ -12,7 +12,7 @@ use Webkul\Admin\Helpers\Reporting\Sale;
 class Dashboard
 {
     /**
-     * Create a controller instance.
+     * Create a helper instance.
      *
      * @return void
      */
@@ -49,9 +49,9 @@ class Dashboard
         $orders = $orders->map(function ($order) {
             return [
                 'id' => $order->id,
-                'increment_id' => $order->id,
+                'increment_id' => $order->increment_id,
                 'status' => $order->status,
-                'status_label' => $order->status_label,
+                'status_label' => trans('admin::app.sales.orders.view.'.str_replace('_', '-', $order->status)),
                 'payment_method' => core()->getConfigData('sales.payment_methods.'.$order->payment->method.'.title'),
                 'base_grand_total' => $order->base_grand_total,
                 'formatted_base_grand_total' => core()->formatBasePrice($order->base_grand_total),
@@ -73,23 +73,22 @@ class Dashboard
     }
 
     /**
-     * Returns the today statistics.
-     *
-     * @return EloquentCollection
+     * Returns the five stock-managed products with the lowest stock, per inventory source.
      */
-    public function getStockThresholdProducts()
+    public function getStockThresholdProducts(): Collection
     {
         $products = $this->productReporting->getStockThresholdProducts(5);
 
         $products = $products->map(function ($product) {
             return [
-                'id' => $product->product_id,
-                'sku' => $product->product->sku,
-                'name' => $product->product->name,
-                'price' => $product->product->price,
-                'formatted_price' => core()->formatBasePrice($product->product->price),
+                'id' => $product->id,
+                'sku' => $product->sku,
+                'name' => $product->name,
+                'price' => $product->price,
+                'formatted_price' => core()->formatBasePrice($product->price),
                 'total_qty' => $product->total_qty,
-                'image' => $product->product->base_image_url,
+                'image' => $product->base_image_url,
+                'inventory_source_name' => $product->inventory_source_name,
             ];
         });
 
@@ -151,7 +150,7 @@ class Dashboard
     }
 
     /**
-     * Returns date range
+     * Returns the date range.
      */
     public function getDateRange(): string
     {

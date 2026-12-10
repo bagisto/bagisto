@@ -3,8 +3,10 @@
 namespace Webkul\Customer\Repositories;
 
 use Illuminate\Container\Container;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Eloquent\Repository;
+use Webkul\Core\Repositories\SubscribersListRepository;
 use Webkul\Customer\Contracts\Customer as CustomerContract;
 use Webkul\Customer\Contracts\CustomerGroup;
 use Webkul\Customer\Models\Customer;
@@ -40,9 +42,9 @@ class CustomerRepository extends Repository
      */
     public function haveActiveOrders($customer)
     {
-        return $customer->orders->pluck('status')->contains(function ($val) {
-            return $val === 'pending' || $val === 'processing';
-        });
+        return $customer->orders->pluck('status')->contains(
+            fn ($status) => in_array($status, ['pending', 'processing'], true)
+        );
     }
 
     /**
@@ -123,5 +125,30 @@ class CustomerRepository extends Repository
                 'customer_id' => $customer->id,
             ]);
         });
+    }
+
+    /**
+     * Unsubscribe the email a newsletter token belongs to, and every customer account with that email, so no
+     * campaign reaches it again; false where the token names no subscription.
+     */
+    public function unsubscribeFromNewsletter(string $token): bool
+    {
+        $subscribersListRepository = app(SubscribersListRepository::class);
+
+        $subscriber = $subscribersListRepository->findOneByField('token', $token);
+
+        if (! $subscriber) {
+            return false;
+        }
+
+        DB::transaction(function () use ($subscriber, $subscribersListRepository) {
+            $this->getModel()->newQuery()
+                ->where('email', $subscriber->email)
+                ->update(['subscribed_to_news_letter' => false]);
+
+            $subscribersListRepository->delete($subscriber->id);
+        });
+
+        return true;
     }
 }

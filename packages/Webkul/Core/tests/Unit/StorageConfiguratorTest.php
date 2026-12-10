@@ -185,10 +185,10 @@ it('should leave a disk the store does not manage as the environment set it', fu
 });
 
 // ============================================================================
-// Console Commands
+// Applying The Chosen Disk
 // ============================================================================
 
-it('should apply the chosen disk in the console once storage is first resolved, not before', function () {
+it('should apply the chosen disk once storage is first resolved, not before', function () {
     $this->setConfig([
         'file_management.general.settings.default_driver' => 's3',
         'file_management.amazon_s3.settings.key' => 'key',
@@ -203,8 +203,7 @@ it('should apply the chosen disk in the console once storage is first resolved, 
 
     config(['filesystems.default' => 'public']);
 
-    expect(app()->runningInConsole())->toBeTrue()
-        ->and(config('filesystems.default'))->toBe('public')
+    expect(config('filesystems.default'))->toBe('public')
         ->and(Storage::getDefaultDriver())->toBe('s3')
         ->and(config('filesystems.disks.s3.bucket'))->toBe('bagisto');
 });

@@ -7,6 +7,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Webkul\Core\Repositories\SubscribersListRepository;
+use Webkul\Customer\Repositories\CustomerRepository;
 
 class SubscriptionController extends Controller
 {
@@ -15,7 +16,10 @@ class SubscriptionController extends Controller
      *
      * @return void
      */
-    public function __construct(protected SubscribersListRepository $subscriptionRepository) {}
+    public function __construct(
+        protected SubscribersListRepository $subscriptionRepository,
+        protected CustomerRepository $customerRepository
+    ) {}
 
     /**
      * Subscribes email to the email subscription list.
@@ -50,16 +54,18 @@ class SubscriptionController extends Controller
     }
 
     /**
-     * To unsubscribe from a the subscription list.
+     * Unsubscribe the email the token belongs to, saying so when the link no longer names a subscription.
      *
      * @param  string  $token
      * @return Response
      */
     public function destroy($token)
     {
-        $this->subscriptionRepository->deleteWhere(['token' => $token]);
-
-        session()->flash('success', trans('shop::app.subscription.unsubscribe-success'));
+        if ($this->customerRepository->unsubscribeFromNewsletter($token)) {
+            session()->flash('success', trans('shop::app.subscription.unsubscribe-success'));
+        } else {
+            session()->flash('warning', trans('shop::app.subscription.unsubscribe-link-invalid'));
+        }
 
         return redirect()->route('shop.home.index');
     }
@@ -85,7 +91,7 @@ class SubscriptionController extends Controller
         $customer = auth()->user();
 
         $payload = [
-            'is_subscribed' => 1,
+            'is_subscribed' => true,
             'token' => Str::random(64),
             'customer_id' => $customer?->id,
         ];
@@ -93,16 +99,19 @@ class SubscriptionController extends Controller
         $existing = $this->subscriptionRepository->findOneByField('email', $email);
 
         if ($existing) {
+            $claimsCustomer = ! $existing->customer_id
+                && $customer?->email === $email;
+
             $existing->update(array_merge(
                 ['is_subscribed' => 1],
                 $existing->token ? [] : ['token' => $payload['token']],
-                ! $existing->customer_id && $customer?->email === $email ? ['customer_id' => $customer->id] : [],
+                $claimsCustomer ? ['customer_id' => $customer->id] : [],
             ));
 
             return $existing;
         }
 
-        return $this->subscriptionRepository->create(array_merge($payload, [
+        return $this->subscriptionRepository->insertOrFirst(array_merge($payload, [
             'email' => $email,
             'channel_id' => core()->getCurrentChannel()->id,
         ]));

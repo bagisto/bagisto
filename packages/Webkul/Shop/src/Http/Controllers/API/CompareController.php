@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\Http\Controllers\API;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
@@ -22,15 +23,12 @@ class CompareController extends APIController
     ) {}
 
     /**
-     * Address route index page.
+     * The products being compared: the signed-in customer's list, or the ids a guest's browser holds.
      */
     public function index(): JsonResource
     {
         $productIds = request()->input('product_ids') ?? [];
 
-        /**
-         * This will handle for customers.
-         */
         if ($customer = auth()->guard('customer')->user()) {
             $productIds = $this->compareItemRepository
                 ->findByField('customer_id', $customer->id)
@@ -46,11 +44,9 @@ class CompareController extends APIController
     }
 
     /**
-     * Method for customers to get products in comparison.
-     *
-     * @return JsonResource
+     * Add a product to the signed-in customer's compare list, refusing one already in it.
      */
-    public function store()
+    public function store(): JsonResource|JsonResponse
     {
         if (! auth()->guard('customer')->check()) {
             abort(401, trans('shop::app.errors.401.title'));
@@ -60,23 +56,28 @@ class CompareController extends APIController
             'product_id' => 'required|integer|exists:products,id',
         ]);
 
-        $compareProduct = $this->compareItemRepository->findOneByField([
-            'customer_id' => auth()->guard('customer')->id(),
-            'product_id' => request()->input('product_id'),
+        $customerId = auth()->guard('customer')->id();
+
+        $productId = (int) request()->input('product_id');
+
+        $compareProduct = null;
+
+        $alreadyAdded = $this->compareItemRepository->findOneWhere([
+            'customer_id' => $customerId,
+            'product_id' => $productId,
         ]);
 
-        if ($compareProduct) {
+        if (! $alreadyAdded) {
+            Event::dispatch('customer.compare.create.before');
+
+            $compareProduct = $this->compareItemRepository->addIfMissing($customerId, $productId);
+        }
+
+        if (! $compareProduct) {
             return (new JsonResource([
                 'message' => trans('shop::app.compare.already-added'),
             ]))->response()->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);
         }
-
-        Event::dispatch('customer.compare.create.before');
-
-        $compareProduct = $this->compareItemRepository->create([
-            'customer_id' => auth()->guard('customer')->id(),
-            'product_id' => request()->input('product_id'),
-        ]);
 
         Event::dispatch('customer.compare.create.after', $compareProduct);
 
@@ -86,7 +87,7 @@ class CompareController extends APIController
     }
 
     /**
-     * Method to remove the item from compare list.
+     * Remove a product from the signed-in customer's compare list.
      */
     public function destroy(): JsonResource
     {
@@ -133,7 +134,7 @@ class CompareController extends APIController
     }
 
     /**
-     * Method for remove all items from compare list
+     * Empty the signed-in customer's compare list.
      */
     public function destroyAll(): JsonResource
     {

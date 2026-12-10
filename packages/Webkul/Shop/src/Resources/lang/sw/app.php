@@ -1365,6 +1365,7 @@ return [
         'already' => 'Umeshaandikishwa jarida letu tayari.',
         'subscribe-success' => 'Umejiandikisha jarida letu kwa mafanikio.',
         'unsubscribe-success' => 'Umejitoa kwenye jarida letu kwa mafanikio.',
+        'unsubscribe-link-invalid' => 'Kiungo hiki cha kujiondoa hakitumiki tena.',
     ],
 
     'emails' => [

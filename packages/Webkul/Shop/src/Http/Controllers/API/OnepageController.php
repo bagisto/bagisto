@@ -5,11 +5,16 @@ namespace Webkul\Shop\Http\Controllers\API;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\Checkout\Cart as BaseCart;
+use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Payment\Facades\Payment;
+use Webkul\Sales\Contracts\Order as OrderContract;
+use Webkul\Sales\Exceptions\InsufficientInventoryException;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Transformers\OrderResource;
 use Webkul\Shipping\Facades\Shipping;
@@ -25,7 +30,8 @@ class OnepageController extends APIController
      */
     public function __construct(
         protected OrderRepository $orderRepository,
-        protected CustomerRepository $customerRepository
+        protected CustomerRepository $customerRepository,
+        protected CartRepository $cartRepository
     ) {}
 
     /**
@@ -171,7 +177,7 @@ class OnepageController extends APIController
     public function storeOrder()
     {
         if (Cart::hasError()) {
-            return new JsonResource([
+            return $this->repeatedSubmissionResponse() ?? new JsonResource([
                 'redirect' => true,
                 'redirect_url' => route('shop.checkout.cart.index'),
             ]);
@@ -195,14 +201,9 @@ class OnepageController extends APIController
 
         if (
             $cart->is_buy_now
-            && ($order = $this->orderRepository->findOneWhere(['cart_id' => $cart->id]))
+            && ($order = $this->orderPlacedFor($cart))
         ) {
-            session()->flash('order_id', $order->id);
-
-            return new JsonResource([
-                'redirect' => true,
-                'redirect_url' => route('shop.checkout.onepage.success'),
-            ]);
+            return $this->orderPlacedResponse($order);
         }
 
         if ($redirectUrl = Payment::getRedirectUrl($cart)) {
@@ -212,29 +213,7 @@ class OnepageController extends APIController
             ]);
         }
 
-        $data = (new OrderResource($cart))->jsonSerialize();
-
-        try {
-            $order = $this->orderRepository->create($data);
-        } catch (CouponUsageLimitExceededException $e) {
-            cart()->removeCouponCode();
-
-            Cart::collectTotals();
-
-            return new JsonResource([
-                'redirect' => false,
-                'message' => trans('shop::app.checkout.coupon.usage-limit-exceeded'),
-            ]);
-        }
-
-        Cart::deActivateCart();
-
-        session()->flash('order_id', $order->id);
-
-        return new JsonResource([
-            'redirect' => true,
-            'redirect_url' => route('shop.checkout.onepage.success'),
-        ]);
+        return Cache::lock('checkout.order.'.$cart->id, 30)->block(10, fn () => $this->placeOrderForCart($cart));
     }
 
     /**
@@ -295,6 +274,90 @@ class OnepageController extends APIController
         if (! $this->isPaymentMethodAvailable($cart->payment->method)) {
             throw new \Exception(trans('shop::app.checkout.cart.specify-payment-method'));
         }
+    }
+
+    /**
+     * Place the order for a cart paid offline, once, answering a submission that waited on the cart's lock with
+     * the order placed meanwhile, and one the stock or a booking can no longer cover with the cart.
+     */
+    protected function placeOrderForCart(CartContract $cart): JsonResource
+    {
+        if ($order = $this->orderPlacedFor($cart)) {
+            return $this->orderPlacedResponse($order);
+        }
+
+        $data = (new OrderResource($cart))->jsonSerialize();
+
+        try {
+            $order = $this->orderRepository->create($data);
+        } catch (CouponUsageLimitExceededException) {
+            cart()->removeCouponCode();
+
+            Cart::collectTotals();
+
+            return new JsonResource([
+                'redirect' => false,
+                'message' => trans('shop::app.checkout.coupon.usage-limit-exceeded'),
+            ]);
+        } catch (InsufficientInventoryException) {
+            return new JsonResource([
+                'redirect' => true,
+                'redirect_url' => route('shop.checkout.cart.index'),
+            ]);
+        }
+
+        Cart::deActivateCart();
+
+        return $this->orderPlacedResponse($order);
+    }
+
+    /**
+     * The order already placed for a cart: a buy now cart's order, or a basket's once placing it has
+     * deactivated the basket, since an active basket can still carry an abandoned gateway payment's order.
+     */
+    protected function orderPlacedFor(CartContract $cart): ?OrderContract
+    {
+        $order = $this->orderRepository->findOneWhere(['cart_id' => $cart->id]);
+
+        if (
+            ! $order
+            || $cart->is_buy_now
+        ) {
+            return $order;
+        }
+
+        return $this->cartRepository->find($cart->id)?->is_active ? null : $order;
+    }
+
+    /**
+     * The success page for a submission repeated just after its order was placed, which finds no cart left but
+     * the order's id still flashed for that page, and keeps it there.
+     */
+    protected function repeatedSubmissionResponse(): ?JsonResource
+    {
+        if (! session()->has('order_id')) {
+            return null;
+        }
+
+        session()->keep(['order_id']);
+
+        return new JsonResource([
+            'redirect' => true,
+            'redirect_url' => route('shop.checkout.onepage.success'),
+        ]);
+    }
+
+    /**
+     * Send the shopper to the success page for the order placed.
+     */
+    protected function orderPlacedResponse(OrderContract $order): JsonResource
+    {
+        session()->flash('order_id', $order->id);
+
+        return new JsonResource([
+            'redirect' => true,
+            'redirect_url' => route('shop.checkout.onepage.success'),
+        ]);
     }
 
     /**

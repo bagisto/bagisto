@@ -17,7 +17,7 @@
 
                 <!-- Order Status -->
                 <span class="label-{{ $order->status }} text-sm mx-1.5">
-                    @lang("admin::app.sales.orders.view.$order->status")
+                    @lang('admin::app.sales.orders.view.' . str_replace('_', '-', $order->status))
                 </span>
             </div>
 
@@ -745,7 +745,7 @@
 
                                 <!-- Order Status -->
                                 <p class="text-gray-600 dark:text-gray-300">
-                                    {{$order->status_label}}
+                                    @lang('admin::app.sales.orders.view.' . str_replace('_', '-', $order->status))
                                 </p>
 
                                 {!! view_render_event('bagisto.admin.sales.order.status_label.after', ['order' => $order]) !!}

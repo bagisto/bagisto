@@ -8,6 +8,7 @@ import {
     type CustomerData,
 } from "../pages/admin/customers/CustomersPage";
 import { CustomerDetailsPage } from "../pages/admin/customers/CustomerDetailsPage";
+import { OrderSettingsConfigurationPage } from "../pages/admin/configuration/sales/OrderSettingsConfigurationPage";
 import { InvoicesPage } from "../pages/admin/sales/InvoicesPage";
 import { OrderCreatePage } from "../pages/admin/sales/OrderCreatePage";
 import { OrderViewPage } from "../pages/admin/sales/OrderViewPage";
@@ -62,7 +63,7 @@ async function createSimpleProduct(
     return name;
 }
 
-async function placeOrderForNewCustomer(adminPage: AdminPage, productName: string): Promise<string> {
+async function createCustomerWithAddress(adminPage: AdminPage): Promise<CustomerData> {
     const customer = buildCustomer();
     const customersPage = new CustomersPage(adminPage);
 
@@ -77,6 +78,12 @@ async function placeOrderForNewCustomer(adminPage: AdminPage, productName: strin
         postcode: "201301",
         phone: customer.phone,
     });
+
+    return customer;
+}
+
+async function placeOrderForNewCustomer(adminPage: AdminPage, productName: string): Promise<string> {
+    const customer = await createCustomerWithAddress(adminPage);
 
     return new OrderCreatePage(adminPage).placeOrderForCustomer(customer.email, productName);
 }
@@ -163,6 +170,33 @@ test.describe("order management", () => {
         await orderViewPage.expectItemListed(productName);
     });
 
+    test("should refuse reorder by its link and stop offering it while reorder is off for the admin", async ({
+        adminPage,
+    }) => {
+        const orderSettings = new OrderSettingsConfigurationPage(adminPage);
+        const original = await orderSettings.readSettings();
+
+        await orderSettings.applySettings({ reorderInAdmin: false });
+
+        try {
+            await orderViewPage.open(orderId);
+
+            await orderViewPage.expectReorderNotOffered();
+            await orderViewPage.expectReorderLinkRefused();
+        } finally {
+            await orderSettings.applySettings({ reorderInAdmin: original.reorderInAdmin });
+        }
+    });
+
+    test("should keep an invoice paid through its transaction as paid when the mass action sets it to pending", async () => {
+        await orderViewPage.open(orderId);
+        await orderViewPage.createInvoiceWithTransaction();
+        await invoicesPage.attemptMarkInvoiceForOrder(orderId, "Pending");
+
+        await invoicesPage.expectSettledInvoiceRefusal();
+        await invoicesPage.expectInvoiceForOrder(orderId, "Paid");
+    });
+
     test("should mark an invoice as overdue through the mass action", async () => {
         await orderViewPage.open(orderId);
         await orderViewPage.createInvoice();
@@ -179,6 +213,39 @@ test.describe("order management", () => {
         expect(await invoicesPage.printInvoice()).toMatch(/\.pdf$/);
 
         await invoicesPage.sendDuplicateInvoice();
+    });
+});
+
+test.describe("placing an admin order twice at once", () => {
+    test.setTimeout(240000);
+
+    let productName: string;
+
+    test.beforeEach(async ({ adminPage }) => {
+        productName = await createSimpleProduct(new ProductCreatePage(adminPage));
+    });
+
+    test.afterEach(async ({ adminPage }) => {
+        await new ProductListPage(adminPage).deleteProductsIfPresent([productName]);
+    });
+
+    test("should place one order when place order is submitted twice at once", async ({
+        adminPage,
+    }) => {
+        const customer = await createCustomerWithAddress(adminPage);
+        const orderCreatePage = new OrderCreatePage(adminPage);
+        const orderViewPage = new OrderViewPage(adminPage);
+
+        await orderCreatePage.startOrderForCustomer(customer.email);
+        await orderCreatePage.addProduct(productName);
+        await orderCreatePage.useSavedBillingAddress();
+        await orderCreatePage.chooseFreeShippingAndMoneyTransfer();
+
+        await orderCreatePage.placeOrderTwiceAtOnce();
+
+        await orderViewPage.expectStatus("Pending");
+        await orderViewPage.expectItemListed(productName);
+        await orderViewPage.expectOrdersListedFor(customer.email, 1);
     });
 });
 

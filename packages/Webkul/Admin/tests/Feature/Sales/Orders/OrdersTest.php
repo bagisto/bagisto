@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Webkul\Admin\Mail\Order\CreatedNotification;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Product\Models\ProductOrderedInventory;
@@ -55,6 +56,38 @@ it('should return the order view page', function () {
         ->assertOk()
         ->assertSeeText(trans('admin::app.sales.orders.view.title', ['order_id' => $order->increment_id]))
         ->assertSeeText($order->customer_email);
+});
+
+it('should show the translated status label for an order awaiting payment', function () {
+    $order = $this->createOrder();
+
+    $order->update(['status' => Order::STATUS_PENDING_PAYMENT]);
+
+    $this->loginAsAdmin();
+
+    $content = get(route('admin.sales.orders.view', $order->id))
+        ->assertOk()
+        ->assertDontSeeText('admin::app.sales.orders.view.pending_payment')
+        ->getContent();
+
+    expect(Str::betweenFirst($content, 'class="label-pending_payment', '</span>'))
+        ->toContain(trans('admin::app.sales.orders.view.pending-payment'));
+});
+
+it('should show the order status on the information card in the admin language', function () {
+    $order = $this->createOrder();
+
+    $order->update(['status' => Order::STATUS_PENDING_PAYMENT]);
+
+    $this->loginAsAdmin();
+
+    app()->setLocale('fr');
+
+    $content = get(route('admin.sales.orders.view', $order->id))->assertOk()->getContent();
+
+    expect(Str::betweenFirst(Str::after($content, '<!-- Order Date -->'), '<!-- Order Status -->', '</p>'))
+        ->toContain(trans('admin::app.sales.orders.view.pending-payment'))
+        ->not->toContain('Pending Payment');
 });
 
 it('should return not found for an order that does not exist', function () {
@@ -225,6 +258,20 @@ it('should search orders by their increment id', function () {
         ->assertJsonPath('data.0.id', $order->id);
 });
 
+it('should label a found order with its status in the admin language', function () {
+    $order = $this->createOrder();
+
+    $order->update(['status' => Order::STATUS_PENDING_PAYMENT]);
+
+    $this->loginAsAdmin();
+
+    app()->setLocale('fr');
+
+    get(route('admin.sales.orders.search', ['query' => $order->increment_id]))
+        ->assertOk()
+        ->assertJsonPath('data.0.status_label', trans('admin::app.sales.orders.view.pending-payment'));
+});
+
 // ============================================================================
 // Reorder
 // ============================================================================
@@ -248,6 +295,22 @@ it('should build an inactive cart holding the items of the order for its custome
         'cart_id' => $cart->id,
         'product_id' => $product->id,
         'quantity' => 2,
+    ]);
+});
+
+it('should refuse to reorder while reorder is turned off for the admin', function () {
+    $order = $this->createOrder(items: [['product' => $this->createSimpleProduct()]]);
+
+    $this->setConfig('sales.order_settings.reorder.admin', 0);
+
+    $this->loginAsAdmin();
+
+    get(route('admin.sales.orders.reorder', $order->id))
+        ->assertNotFound();
+
+    $this->assertDatabaseMissing('cart', [
+        'customer_id' => $order->customer_id,
+        'is_active' => 0,
     ]);
 });
 

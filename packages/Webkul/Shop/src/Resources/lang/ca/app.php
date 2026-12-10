@@ -1365,6 +1365,7 @@ return [
         'already' => 'Ja està subscrit al nostre butlletí.',
         'subscribe-success' => 'S\'ha subscrit correctament al nostre butlletí.',
         'unsubscribe-success' => 'S\'ha donat de baixa correctament del nostre butlletí.',
+        'unsubscribe-link-invalid' => 'Aquest enllaç per donar-se de baixa ja no és vàlid.',
     ],
 
     'emails' => [

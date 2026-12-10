@@ -1365,6 +1365,7 @@ return [
         'already' => 'Sei già iscritto alla nostra newsletter.',
         'subscribe-success' => 'Ti sei iscritto con successo alla nostra newsletter.',
         'unsubscribe-success' => 'Ti sei disiscritto con successo dalla nostra newsletter.',
+        'unsubscribe-link-invalid' => 'Questo link di disiscrizione non è più valido.',
     ],
 
     'emails' => [

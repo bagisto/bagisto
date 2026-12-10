@@ -64,6 +64,8 @@ class OrderController extends Controller
      */
     public function reorder(int $id)
     {
+        abort_unless(core()->getConfigData('sales.order_settings.reorder.shop'), 404);
+
         $order = $this->orderRepository->findOneWhere([
             'customer_id' => auth()->guard('customer')->id(),
             'id' => $id,
