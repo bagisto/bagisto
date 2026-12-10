@@ -491,18 +491,11 @@ class RMAController extends Controller
      */
     protected function createRequest(OrderContract $order, array $data): ?RMAContract
     {
-        $eligibleItem = $this->rmaHelper->getOrderItems($order->id)
-            ->firstWhere('order_item_id', (int) $data['order_item_id']);
+        $maxQty = $this->rmaHelper->requestableQuantity($order->id, (int) $data['order_item_id'], $data['resolution_type']);
 
-        if (! $eligibleItem) {
+        if (is_null($maxQty)) {
             return null;
         }
-
-        $resolutionMax = $data['resolution_type'] === DefaultRMAResolution::CANCEL_ITEMS->value
-            ? (int) $eligibleItem->forCancelQuantity
-            : (int) $eligibleItem->forReturnQuantity;
-
-        $maxQty = max(0, min($resolutionMax, (int) $eligibleItem->currentQuantity));
 
         $this->validate(request(), [
             'rma_qty' => 'integer|min:1|max:'.$maxQty,

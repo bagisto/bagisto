@@ -38,6 +38,7 @@
 - [Stock Changes And Order Cancellation Take Turns](#stock-changes-and-order-cancellation-take-turns)
 - [Bookings And Return Requests Take Turns](#bookings-and-return-requests-take-turns)
 - [Cart Requests Take Turns And Subscribers And Compare Items Are Unique](#cart-requests-take-turns-and-subscribers-and-compare-items-are-unique)
+- [Admin Orders And Return Requests Take Turns](#admin-orders-and-return-requests-take-turns)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -295,6 +296,18 @@ What this changes for custom code:
 
 - **A route of your own that changes the cart should call `->block()`** to take turns with these, and an override of one of the routes above keeps the behaviour only if it calls it as well. A request that waits more than ten seconds for the one before it fails with `Illuminate\Contracts\Cache\LockTimeoutException`.
 - **Inserting a row that repeats an existing subscriber or compare item now fails.** Add them through `Webkul\Core\Repositories\SubscribersListRepository::insertOrFirst()` and `Webkul\Customer\Repositories\CompareItemRepository::addIfMissing()`, which leave the existing row in place.
+
+---
+
+### Admin Orders And Return Requests Take Turns
+
+**Impact Probability: Low**
+
+A double-click on Place Order on the admin's create order page could place several orders from one cart, and adding an item there twice at once could put it in the cart twice. The admin could also open a return request for more of an item than other requests left of it, or for an item of another order. Now:
+
+- **The admin routes that change the cart of an order being created, and Place Order, use session blocking,** as the storefront's cart routes do, so a second click waits and finds the cart already turned into an order.
+- **`Webkul\Admin\Http\Controllers\Sales\RMA\RequestController::store()` creates the request in the new protected `createRequest()`,** run under `OrderItemRepository::withItemLock()`. It refuses an item that is not the order's, or that is outside its return window, with the create page's failure message, and caps the quantity at what other requests leave.
+- **The quantity rule lives in the new `Webkul\RMA\Helpers\Helper::requestableQuantity()`,** which the storefront's return request uses as well.
 
 ---
 
