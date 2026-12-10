@@ -33,6 +33,7 @@
 - [The Exchange Rate Grid Shows Each Rate Against The Base Currency](#the-exchange-rate-grid-shows-each-rate-against-the-base-currency)
 - [Order And Invoice Numbers Are Reserved From A Counter](#order-and-invoice-numbers-are-reserved-from-a-counter)
 - [Wishlist Changes Take Turns For Each Customer](#wishlist-changes-take-turns-for-each-customer)
+- [Placing An Order Takes Turns For Each Cart](#placing-an-order-takes-turns-for-each-cart)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -210,6 +211,19 @@ What this changes for custom code:
 
 - **Listeners run inside that transaction.** A listener on `customer.wishlist.create.*` or `customer.wishlist.update.*`, or on the `checkout.cart.delete.*` events a move to the wishlist fires, now runs while the customer's row is held, so slow work there delays that customer's other wishlist changes, and a write that fails rolls the whole change back.
 - **A guest's cart no longer moves items to a wishlist.** `Cart::moveToWishlist()` returns `false` for a cart with no customer, where the attempt failed with a server error before, and the item stays in the cart.
+
+---
+
+### Placing An Order Takes Turns For Each Cart
+
+**Impact Probability: Low**
+
+A double-click on Place Order with a payment method settled outside a gateway, such as cash on delivery, money transfer or a free order, could place two orders from one cart. PayPal Standard's return and PhonePe's return and webhook could likewise each place an order for the same payment. Each of these now places the order under a lock on the cart, as Stripe, PayU, Razorpay, PayGlocal and PayPal's IPN already did, so a request that arrives while another is placing the order waits for it and places no second one. PayPal Standard's return takes the IPN's own lock through `Webkul\Paypal\Helpers\Ipn::withOrderLock()`, and PhonePe's return now shows the success page with the order it placed, where it passed no order to it before.
+
+What this changes for custom code:
+
+- **The locks are held in the cache store,** so `CACHE_STORE` has to be one that shares atomic locks between every server taking orders: database, redis, memcached or dynamodb. The file store locks within one server only, and the array store within one process.
+- **`Webkul\Shop\Http\Controllers\API\OnepageController`'s constructor takes an optional `CartRepository`** after its existing arguments, so a subclass calling the parent constructor with the old arguments keeps working. `storeOrder()` places the order through the new protected `placeOrderForCart()`, so a subclass that overrides `storeOrder()` keeps its own behaviour, without the lock.
 
 ---
 

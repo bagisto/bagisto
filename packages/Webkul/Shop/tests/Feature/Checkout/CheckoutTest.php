@@ -553,6 +553,17 @@ it('should refuse to place the order when the stock ran out after the product wa
     $this->assertDatabaseMissing('orders', ['customer_email' => $address['email']]);
 });
 
+it('should place a new order for a basket that still carries an order a gateway payment left behind', function () {
+    $cartId = $this->prepareCartForCheckout($this->createSimpleProduct()->id);
+
+    $abandoned = $this->createOrder(['cart_id' => $cartId]);
+
+    $order = $this->assertOrderPlaced(postJson(route('shop.checkout.onepage.orders.store')));
+
+    expect($order->id)->not->toBe($abandoned->id)
+        ->and($order->cart_id)->toBe($cartId);
+});
+
 it('should place the order under the following number when another order already holds the one reserved', function () {
     $this->setConfig([
         'sales.order_settings.order_number.order_number_prefix' => 'ORD-',
