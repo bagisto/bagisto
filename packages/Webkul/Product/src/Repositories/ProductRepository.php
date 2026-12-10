@@ -240,9 +240,9 @@ class ProductRepository extends Repository
      */
     public function getAll(array $params = [])
     {
-        $driver = $this->searchEngineManager->resolveDriver($this->searchContext);
+        $driver = $this->searchEngineManager->engineCode($this->searchContext);
 
-        if ($driver !== SearchEngineEnum::DATABASE) {
+        if ($driver !== SearchEngineEnum::DATABASE->value) {
             return $this->searchFromExternalEngine($params);
         }
 

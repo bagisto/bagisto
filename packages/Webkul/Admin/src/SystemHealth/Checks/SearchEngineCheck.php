@@ -33,7 +33,7 @@ class SearchEngineCheck extends AbstractCheck
             return false;
         }
 
-        $status = $this->searchAvailability->probe($this->searchEngines->getMasterEngine())['status'] ?? null;
+        $status = $this->searchAvailability->probe($this->searchEngines->masterEngineCode())['status'] ?? null;
 
         return ! (SearchEngineStatusEnum::tryFrom((string) $status)?->isUsable() ?? false);
     }
@@ -43,6 +43,6 @@ class SearchEngineCheck extends AbstractCheck
      */
     public function applies(): bool
     {
-        return $this->searchAvailability->isConnectable($this->searchEngines->getMasterEngine());
+        return $this->searchAvailability->isConnectable($this->searchEngines->masterEngineCode());
     }
 }

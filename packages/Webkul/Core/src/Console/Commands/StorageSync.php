@@ -33,7 +33,7 @@ class StorageSync extends Command
     {
         $source = $this->option('from') ?: SupportedFilesystemEnum::default()->value;
 
-        $target = $this->option('to') ?: config('filesystems.default');
+        $target = $this->option('to') ?: Storage::getDefaultDriver();
 
         if ($source === $target) {
             $this->warn("Nothing to do: '{$source}' is already the configured disk.");

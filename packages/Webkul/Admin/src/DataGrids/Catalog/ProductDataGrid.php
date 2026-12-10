@@ -300,7 +300,7 @@ class ProductDataGrid extends DataGrid
     {
         $manager = app(SearchEngineManager::class);
 
-        if ($manager->resolveDriver(SearchContextEnum::ADMIN) === SearchEngineEnum::DATABASE) {
+        if ($manager->engineCode(SearchContextEnum::ADMIN) !== SearchEngineEnum::ELASTIC->value) {
             $this->processDatabaseRequest();
 
             return;

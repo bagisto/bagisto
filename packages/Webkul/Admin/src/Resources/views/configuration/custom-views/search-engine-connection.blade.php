@@ -1,9 +1,9 @@
 @php
-    $engine = \Webkul\Product\Enums\SearchEngineEnum::from(explode('.', $child->getKey())[1]);
+    $engine = explode('.', $child->getKey())[1];
 
     $verdict = app(\Webkul\Product\Services\Search\SearchEngineAvailability::class)->cached($engine);
 
-    $engineName = trans("admin::app.configuration.index.search-engines.engines.{$engine->value}");
+    $engineName = trans(app(\Webkul\Product\Services\Search\SearchEngineRegistry::class)->title($engine));
 
     /**
      * How this section's fields are named on the form, so the values on screen can be read
@@ -16,7 +16,7 @@
 
 <v-search-engine-connection
     initial="{{ json_encode($verdict) }}"
-    endpoint="{{ route('admin.configuration.search_engines.test_connection', $engine->value) }}"
+    endpoint="{{ route('admin.configuration.search_engines.test_connection', $engine) }}"
     prefix="{{ $prefix }}"
 ></v-search-engine-connection>
 
