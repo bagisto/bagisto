@@ -164,3 +164,24 @@ it('should reject a malformed Swiss VAT number', function (string $vat) {
     'too short' => 'CHE-107.787.57 MWST',
     'unknown suffix' => 'CHE-107.787.577 ABC',
 ]);
+
+// ============================================================================
+// Brazilian CNPJ
+// ============================================================================
+
+it('should accept a Brazilian CNPJ in the numeric or the alphanumeric format', function (string $cnpj) {
+    expect((new VatValidator)->validate($cnpj, 'BR'))->toBeTrue();
+})->with([
+    'numeric' => '11.222.333/0001-81',
+    'alphanumeric' => '12.ABC.345/01DE-35',
+    'alphanumeric, lowercase' => '12.abc.345/01de-35',
+    'alphanumeric, country prefix' => 'BR12ABC34501DE35',
+]);
+
+it('should reject a malformed Brazilian CNPJ', function (string $cnpj) {
+    expect((new VatValidator)->validate($cnpj, 'BR'))->toBeFalse();
+})->with([
+    'too short' => '12.ABC.345/01DE-3',
+    'too long' => '12.ABC.345/01DE-356',
+    'letter in the check digits' => '12.ABC.345/01DE-3A',
+]);
