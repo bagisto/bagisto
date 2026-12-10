@@ -39,6 +39,7 @@
 - [Bookings And Return Requests Take Turns](#bookings-and-return-requests-take-turns)
 - [Cart Requests Take Turns And Subscribers And Compare Items Are Unique](#cart-requests-take-turns-and-subscribers-and-compare-items-are-unique)
 - [Admin Orders And Return Requests Take Turns](#admin-orders-and-return-requests-take-turns)
+- [Order Statuses Are Shown In The Admin's Language](#order-statuses-are-shown-in-the-admins-language)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -308,6 +309,14 @@ A double-click on Place Order on the admin's create order page could place sever
 - **The admin routes that change the cart of an order being created, and Place Order, use session blocking,** as the storefront's cart routes do, so a second click waits and finds the cart already turned into an order.
 - **`Webkul\Admin\Http\Controllers\Sales\RMA\RequestController::store()` creates the request in the new protected `createRequest()`,** run under `OrderItemRepository::withItemLock()`. It refuses an item that is not the order's, or that is outside its return window, with the create page's failure message, and caps the quantity at what other requests leave.
 - **The quantity rule lives in the new `Webkul\RMA\Helpers\Helper::requestableQuantity()`,** which the storefront's return request uses as well.
+
+---
+
+### Order Statuses Are Shown In The Admin's Language
+
+**Impact Probability: Low**
+
+The admin printed an order's status in English, from the `Order` model's `status_label`, everywhere but the badge at the top of the order page: the order's information card, the invoice, refund and shipment pages, today's orders on the dashboard and the header search. Each now reads the same `admin::app.sales.orders.view.<status>` key the badge does, with underscores as hyphens, so a status of your own needs that key, as the badge already did. The `status_label` the dashboard and the order search return is translated the same way, and the dashboard's `increment_id` is now the order's number, where it repeated the order's id. The customer's order page on phones prints the status from `shop::app.customers.account.orders.status.options`, falling back to the raw status for one it has no key for.
 
 ---
 

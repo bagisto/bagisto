@@ -74,6 +74,22 @@ it('should show the translated status label for an order awaiting payment', func
         ->toContain(trans('admin::app.sales.orders.view.pending-payment'));
 });
 
+it('should show the order status on the information card in the admin language', function () {
+    $order = $this->createOrder();
+
+    $order->update(['status' => Order::STATUS_PENDING_PAYMENT]);
+
+    $this->loginAsAdmin();
+
+    app()->setLocale('fr');
+
+    $content = get(route('admin.sales.orders.view', $order->id))->assertOk()->getContent();
+
+    expect(Str::betweenFirst(Str::after($content, '<!-- Order Date -->'), '<!-- Order Status -->', '</p>'))
+        ->toContain(trans('admin::app.sales.orders.view.pending-payment'))
+        ->not->toContain('Pending Payment');
+});
+
 it('should return not found for an order that does not exist', function () {
     $this->loginAsAdmin();
 
@@ -240,6 +256,20 @@ it('should search orders by their increment id', function () {
     get(route('admin.sales.orders.search', ['query' => $order->increment_id]))
         ->assertOk()
         ->assertJsonPath('data.0.id', $order->id);
+});
+
+it('should label a found order with its status in the admin language', function () {
+    $order = $this->createOrder();
+
+    $order->update(['status' => Order::STATUS_PENDING_PAYMENT]);
+
+    $this->loginAsAdmin();
+
+    app()->setLocale('fr');
+
+    get(route('admin.sales.orders.search', ['query' => $order->increment_id]))
+        ->assertOk()
+        ->assertJsonPath('data.0.status_label', trans('admin::app.sales.orders.view.pending-payment'));
 });
 
 // ============================================================================

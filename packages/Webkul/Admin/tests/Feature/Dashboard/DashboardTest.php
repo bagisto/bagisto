@@ -73,6 +73,25 @@ it('should return the today dashboard stats', function () {
         ->assertJsonPath('statistics.orders.0.formatted_base_grand_total', core()->formatBasePrice(100));
 });
 
+it('should number today\'s orders by their increment id and name their status in the admin language', function () {
+    $channel = Channel::factory()->create();
+
+    $order = $this->createOrder(['channel_id' => $channel->id], [['price' => 100]]);
+
+    $order->update(['increment_id' => 'WEB-'.$order->id]);
+
+    $this->invoiceOrder($order);
+
+    $this->loginAsAdmin();
+
+    app()->setLocale('fr');
+
+    get(route('admin.dashboard.stats', ['type' => 'today', 'channel' => $channel->code]))
+        ->assertOk()
+        ->assertJsonPath('statistics.orders.0.increment_id', 'WEB-'.$order->id)
+        ->assertJsonPath('statistics.orders.0.status_label', trans('admin::app.sales.orders.view.processing'));
+});
+
 it('should return only products with active stock management', function () {
     $channel = Channel::factory()->create();
 

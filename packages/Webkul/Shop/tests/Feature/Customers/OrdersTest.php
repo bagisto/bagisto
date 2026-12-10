@@ -52,6 +52,19 @@ it('should show an order to the customer who placed it', function () {
         ->assertSeeText($order->items->first()->name);
 });
 
+it('should name the status of an order awaiting payment by its label', function () {
+    $customer = Customer::factory()->create();
+
+    $order = $this->createOrder(['status' => Order::STATUS_PENDING_PAYMENT], customer: $customer);
+
+    $this->loginAsCustomer($customer);
+
+    get(route('shop.customers.account.orders.view', $order->id))
+        ->assertOk()
+        ->assertSeeText(trans('shop::app.customers.account.orders.status.options.pending-payment'))
+        ->assertDontSeeText('Pending_payment');
+});
+
 it('should not show the order of another customer', function () {
     $order = $this->createOrder();
 
