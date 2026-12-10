@@ -71,23 +71,38 @@ Route::group(['prefix' => 'api'], function () {
     Route::controller(CartController::class)->prefix('checkout/cart')->group(function () {
         Route::get('', 'index')->name('shop.api.checkout.cart.index');
 
-        Route::post('', 'store')->name('shop.api.checkout.cart.store');
+        Route::post('', 'store')
+            ->block()
+            ->name('shop.api.checkout.cart.store');
 
-        Route::put('', 'update')->name('shop.api.checkout.cart.update');
+        Route::put('', 'update')
+            ->block()
+            ->name('shop.api.checkout.cart.update');
 
-        Route::delete('', 'destroy')->name('shop.api.checkout.cart.destroy');
+        Route::delete('', 'destroy')
+            ->block()
+            ->name('shop.api.checkout.cart.destroy');
 
-        Route::delete('selected', 'destroySelected')->name('shop.api.checkout.cart.destroy_selected');
+        Route::delete('selected', 'destroySelected')
+            ->block()
+            ->name('shop.api.checkout.cart.destroy_selected');
 
-        Route::post('move-to-wishlist', 'moveToWishlist')->name('shop.api.checkout.cart.move_to_wishlist');
+        Route::post('move-to-wishlist', 'moveToWishlist')
+            ->block()
+            ->name('shop.api.checkout.cart.move_to_wishlist');
 
         Route::post('coupon', 'storeCoupon')
             ->middleware('throttle:10,1')
+            ->block()
             ->name('shop.api.checkout.cart.coupon.apply');
 
-        Route::post('estimate-shipping-methods', 'estimateShippingMethods')->name('shop.api.checkout.cart.estimate_shipping');
+        Route::post('estimate-shipping-methods', 'estimateShippingMethods')
+            ->block()
+            ->name('shop.api.checkout.cart.estimate_shipping');
 
-        Route::delete('coupon', 'destroyCoupon')->name('shop.api.checkout.cart.coupon.remove');
+        Route::delete('coupon', 'destroyCoupon')
+            ->block()
+            ->name('shop.api.checkout.cart.coupon.remove');
 
         Route::get('cross-sell', 'crossSellProducts')->name('shop.api.checkout.cart.cross_sell.index');
     });
@@ -95,15 +110,25 @@ Route::group(['prefix' => 'api'], function () {
     Route::controller(OnepageController::class)->prefix('checkout/onepage')->group(function () {
         Route::get('summary', 'summary')->name('shop.checkout.onepage.summary');
 
-        Route::post('addresses', 'storeAddress')->name('shop.checkout.onepage.addresses.store');
+        Route::post('addresses', 'storeAddress')
+            ->block()
+            ->name('shop.checkout.onepage.addresses.store');
 
-        Route::post('shipping-methods', 'storeShippingMethod')->name('shop.checkout.onepage.shipping_methods.store');
+        Route::post('shipping-methods', 'storeShippingMethod')
+            ->block()
+            ->name('shop.checkout.onepage.shipping_methods.store');
 
-        Route::post('payment-methods', 'storePaymentMethod')->name('shop.checkout.onepage.payment_methods.store');
+        Route::post('payment-methods', 'storePaymentMethod')
+            ->block()
+            ->name('shop.checkout.onepage.payment_methods.store');
 
-        Route::post('order-note', 'storeOrderNote')->name('shop.checkout.onepage.order_note.store');
+        Route::post('order-note', 'storeOrderNote')
+            ->block()
+            ->name('shop.checkout.onepage.order_note.store');
 
-        Route::post('orders', 'storeOrder')->name('shop.checkout.onepage.orders.store');
+        Route::post('orders', 'storeOrder')
+            ->block()
+            ->name('shop.checkout.onepage.orders.store');
     });
 
     /**
@@ -133,7 +158,9 @@ Route::group(['prefix' => 'api'], function () {
 
             Route::post('', 'store')->name('shop.api.customers.account.wishlist.store');
 
-            Route::post('{id}/move-to-cart', 'moveToCart')->name('shop.api.customers.account.wishlist.move_to_cart');
+            Route::post('{id}/move-to-cart', 'moveToCart')
+                ->block()
+                ->name('shop.api.customers.account.wishlist.move_to_cart');
 
             Route::delete('all', 'destroyAll')->name('shop.api.customers.account.wishlist.destroy_all');
 

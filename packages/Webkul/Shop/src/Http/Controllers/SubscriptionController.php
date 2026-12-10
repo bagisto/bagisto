@@ -50,7 +50,7 @@ class SubscriptionController extends Controller
     }
 
     /**
-     * To unsubscribe from a the subscription list.
+     * Unsubscribe the email the token belongs to.
      *
      * @param  string  $token
      * @return Response
@@ -85,7 +85,7 @@ class SubscriptionController extends Controller
         $customer = auth()->user();
 
         $payload = [
-            'is_subscribed' => 1,
+            'is_subscribed' => true,
             'token' => Str::random(64),
             'customer_id' => $customer?->id,
         ];
@@ -93,16 +93,19 @@ class SubscriptionController extends Controller
         $existing = $this->subscriptionRepository->findOneByField('email', $email);
 
         if ($existing) {
+            $claimsCustomer = ! $existing->customer_id
+                && $customer?->email === $email;
+
             $existing->update(array_merge(
                 ['is_subscribed' => 1],
                 $existing->token ? [] : ['token' => $payload['token']],
-                ! $existing->customer_id && $customer?->email === $email ? ['customer_id' => $customer->id] : [],
+                $claimsCustomer ? ['customer_id' => $customer->id] : [],
             ));
 
             return $existing;
         }
 
-        return $this->subscriptionRepository->create(array_merge($payload, [
+        return $this->subscriptionRepository->insertOrFirst(array_merge($payload, [
             'email' => $email,
             'channel_id' => core()->getCurrentChannel()->id,
         ]));

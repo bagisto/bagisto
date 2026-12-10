@@ -36,6 +36,7 @@
 - [Placing An Order Takes Turns For Each Cart](#placing-an-order-takes-turns-for-each-cart)
 - [Stock Changes And Order Cancellation Take Turns](#stock-changes-and-order-cancellation-take-turns)
 - [Bookings And Return Requests Take Turns](#bookings-and-return-requests-take-turns)
+- [Cart Requests Take Turns And Subscribers And Compare Items Are Unique](#cart-requests-take-turns-and-subscribers-and-compare-items-are-unique)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -266,6 +267,23 @@ What this changes for custom code:
 - **The booking helpers' `getBookedQuantity()` reads through the new `BookingRepository::bookedQuantity()`,** which locks the bookings it counts and adds them up in PHP, as PostgreSQL will not lock an aggregate. A subclass overriding `getBookedQuantity()` keeps its own query, without the lock.
 - **`BookingRepository::create()` throws `Webkul\Sales\Exceptions\InsufficientInventoryException`** for a booking with no room left, rolling the order back as a stock shortage does. The storefront's offline checkout now answers that exception, for a product or a booking, by sending the shopper to the cart rather than with a server error.
 - **`Webkul\Shop\Http\Controllers\Customer\Account\RMAController::store()` creates the request in the new protected `createRequest()`,** run under the new `OrderItemRepository::withItemLock()`.
+
+---
+
+### Cart Requests Take Turns And Subscribers And Compare Items Are Unique
+
+**Impact Probability: Low**
+
+Two requests at once from the same browser, such as a double-click, could put one product in the cart as two lines or lose one of the additions, give a customer two active carts, sign one email up to the newsletter twice, or add a product to the compare list twice. A duplicate subscriber also outlived an unsubscribe, which removes only the row its link names. Now:
+
+- **The storefront routes that change a cart use Laravel's [session blocking](https://laravel.com/docs/session#session-blocking),** so the requests of one browser session take turns: adding, updating and removing items, coupons, the shipping estimate, moving items to and from the wishlist, every checkout step and reordering. The lock is held in the cache store, under the same conditions as the order locks above.
+- **`subscribers_list` is unique by `email` and `channel_id`.** The migration first merges each email's rows on a channel into the oldest one, which stays subscribed only when every duplicate was and keeps the first customer any of them named.
+- **`compare_items` is unique by `customer_id` and `product_id`.** The migration first deletes every duplicate but the oldest.
+
+What this changes for custom code:
+
+- **A route of your own that changes the cart should call `->block()`** to take turns with these, and an override of one of the routes above keeps the behaviour only if it calls it as well. A request that waits more than ten seconds for the one before it fails with `Illuminate\Contracts\Cache\LockTimeoutException`.
+- **Inserting a row that repeats an existing subscriber or compare item now fails.** Add them through `Webkul\Core\Repositories\SubscribersListRepository::insertOrFirst()` and `Webkul\Customer\Repositories\CompareItemRepository::addIfMissing()`, which leave the existing row in place.
 
 ---
 

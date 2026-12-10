@@ -82,11 +82,11 @@ class RegistrationController extends Controller
         ) {
             Event::dispatch('customer.subscription.before');
 
-            $subscription = $this->subscriptionRepository->create([
+            $subscription = $this->subscriptionRepository->insertOrFirst([
                 'email' => $data['email'],
                 'customer_id' => $customer->id,
                 'channel_id' => core()->getCurrentChannel()->id,
-                'is_subscribed' => 1,
+                'is_subscribed' => true,
                 'token' => Str::random(64),
             ]);
 

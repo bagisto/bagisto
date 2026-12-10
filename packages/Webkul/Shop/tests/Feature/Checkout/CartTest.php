@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartItem;
@@ -1107,3 +1108,27 @@ it('should keep the tax inside an inclusive price whichever way the discount is 
         ->and((float) $response->json('data.tax_total'))->toBePrice($subTotalInclTax * 10 / 110)
         ->and((float) $response->json('data.grand_total'))->toBePrice($subTotalInclTax - $discount);
 });
+
+// ============================================================================
+// Requests Take Turns
+// ============================================================================
+
+it('should make the requests that change a cart wait their turn within one browser session', function (string $route) {
+    expect(Route::getRoutes()->getByName($route)->locksFor())->not->toBeNull();
+})->with([
+    'shop.api.checkout.cart.store',
+    'shop.api.checkout.cart.update',
+    'shop.api.checkout.cart.destroy',
+    'shop.api.checkout.cart.destroy_selected',
+    'shop.api.checkout.cart.move_to_wishlist',
+    'shop.api.checkout.cart.coupon.apply',
+    'shop.api.checkout.cart.estimate_shipping',
+    'shop.api.checkout.cart.coupon.remove',
+    'shop.checkout.onepage.addresses.store',
+    'shop.checkout.onepage.shipping_methods.store',
+    'shop.checkout.onepage.payment_methods.store',
+    'shop.checkout.onepage.order_note.store',
+    'shop.checkout.onepage.orders.store',
+    'shop.api.customers.account.wishlist.move_to_cart',
+    'shop.customers.account.orders.reorder',
+]);
