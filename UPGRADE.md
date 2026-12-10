@@ -35,6 +35,7 @@
 - [Wishlist Changes Take Turns For Each Customer](#wishlist-changes-take-turns-for-each-customer)
 - [Placing An Order Takes Turns For Each Cart](#placing-an-order-takes-turns-for-each-cart)
 - [Stock Changes And Order Cancellation Take Turns](#stock-changes-and-order-cancellation-take-turns)
+- [Bookings And Return Requests Take Turns](#bookings-and-return-requests-take-turns)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -248,6 +249,23 @@ What this changes for custom code:
 
 - **A cancellation is all or nothing.** A failure partway through, in core or in a `sales.order.cancel.before` listener, now rolls the whole cancellation back, where the items cancelled before it stayed cancelled. `sales.order.cancel.after` fires once the cancellation has committed, so a listener failing there no longer undoes it, and its order is a fresh instance; an order passed to `cancel()` is refreshed before the method returns.
 - **`OrderItemRepository::returnQtyToProductInventory()` runs in its own transaction** and returns the shipped quantity to stock before it releases the reservation, where it released the reservation first.
+
+---
+
+### Bookings And Return Requests Take Turns
+
+**Impact Probability: Low**
+
+A booking's slot or event ticket was only checked against the cart before the order was placed, so two shoppers at once could both book its last place, and two return requests at once could each claim all of an item's returnable quantity. Now:
+
+- **A booking is checked again as the order writes it,** with the booking product's row held and the booked quantity read under a lock, so the second order for the last place is refused and the shopper goes back to the cart.
+- **A customer's return request is created while the order item's row is held,** so a second request sees the quantity the first one claimed.
+
+What this changes for custom code:
+
+- **The booking helpers' `getBookedQuantity()` reads through the new `BookingRepository::bookedQuantity()`,** which locks the bookings it counts and adds them up in PHP, as PostgreSQL will not lock an aggregate. A subclass overriding `getBookedQuantity()` keeps its own query, without the lock.
+- **`BookingRepository::create()` throws `Webkul\Sales\Exceptions\InsufficientInventoryException`** for a booking with no room left, rolling the order back as a stock shortage does. The storefront's offline checkout now answers that exception, for a product or a booking, by sending the shopper to the cart rather than with a server error.
+- **`Webkul\Shop\Http\Controllers\Customer\Account\RMAController::store()` creates the request in the new protected `createRequest()`,** run under the new `OrderItemRepository::withItemLock()`.
 
 ---
 

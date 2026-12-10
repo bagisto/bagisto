@@ -3,16 +3,20 @@
 namespace Webkul\BookingProduct\Repositories;
 
 use Carbon\Carbon;
+use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Webkul\BookingProduct\Contracts\Booking;
+use Webkul\BookingProduct\Helpers\Booking as BookingHelper;
 use Webkul\Core\Eloquent\Repository;
+use Webkul\Sales\Contracts\OrderItem;
+use Webkul\Sales\Exceptions\InsufficientInventoryException;
 
 class BookingRepository extends Repository
 {
     /**
-     * Specify Model class name
+     * Specify the model class name.
      */
     public function model(): string
     {
@@ -20,7 +24,7 @@ class BookingRepository extends Repository
     }
 
     /**
-     * Create Booking Product.
+     * Create the bookings of an order, refusing one whose slot or ticket another order filled meanwhile.
      */
     public function create(array $data): void
     {
@@ -30,6 +34,8 @@ class BookingRepository extends Repository
             if ($item->type != 'booking') {
                 continue;
             }
+
+            $this->ensureCapacity($item);
 
             Event::dispatch('booking_product.booking.save.before', $item);
 
@@ -115,5 +121,49 @@ class BookingRepository extends Repository
             ->where('bookings.to', '>=', $dateRange[0])
             ->distinct()
             ->get();
+    }
+
+    /**
+     * The quantity still held by the bookings a scope selects, read under a lock so bookings placed meanwhile
+     * count, and summed here because PostgreSQL will not lock rows it aggregates.
+     */
+    public function bookedQuantity(Closure $scope): int
+    {
+        $query = $this->getModel()->newQuery()
+            ->join('order_items', 'bookings.order_item_id', '=', 'order_items.id');
+
+        $scope($query);
+
+        return (int) $query->lockForUpdate()
+            ->get(['order_items.qty_ordered', 'order_items.qty_canceled', 'order_items.qty_refunded'])
+            ->sum(fn ($booking) => $booking->qty_ordered - $booking->qty_canceled - $booking->qty_refunded);
+    }
+
+    /**
+     * Refuse a booking item its slot or ticket has no room left for, checked while the booking product's row
+     * is held so two orders cannot both take the last place.
+     */
+    protected function ensureCapacity(OrderItem $item): void
+    {
+        $bookingProduct = app(BookingProductRepository::class)->getModel()->newQuery()
+            ->where('product_id', $item->product_id)
+            ->lockForUpdate()
+            ->first();
+
+        if (! $bookingProduct) {
+            return;
+        }
+
+        $typeHelper = app(app(BookingHelper::class)->getTypeHelper($bookingProduct->type));
+
+        $hasRoom = $typeHelper->isItemHaveQuantity([
+            'product_id' => $item->product_id,
+            'quantity' => $item->qty_ordered,
+            'additional' => $item->additional,
+        ]);
+
+        if (! $hasRoom) {
+            throw new InsufficientInventoryException(trans('shop::app.checkout.cart.inventory-warning'));
+        }
     }
 }

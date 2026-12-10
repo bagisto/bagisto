@@ -2,6 +2,7 @@
 
 namespace Webkul\Sales\Repositories;
 
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -257,6 +258,19 @@ class OrderItemRepository extends Repository
         $orderItem->additional = $orderItem->product->getTypeInstance()->getAdditionalOptions($additional);
 
         $orderItem->save();
+    }
+
+    /**
+     * Run a step that depends on what an order item has left, holding the item's row so concurrent steps on it
+     * take turns and each reads what the one before it left.
+     */
+    public function withItemLock(int $orderItemId, Closure $callback): mixed
+    {
+        return DB::transaction(function () use ($orderItemId, $callback) {
+            $this->getModel()->newQuery()->whereKey($orderItemId)->lockForUpdate()->first();
+
+            return $callback();
+        });
     }
 
     /**

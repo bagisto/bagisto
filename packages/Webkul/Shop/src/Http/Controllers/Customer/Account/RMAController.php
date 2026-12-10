@@ -14,6 +14,7 @@ use Illuminate\View\View;
 use Symfony\Component\Mime\MimeTypes;
 use Webkul\Admin\Mail\Admin\RMA\CustomerToAdminConversationNotification;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\RMA\Contracts\RMA as RMAContract;
 use Webkul\RMA\Contracts\RMAReason;
 use Webkul\RMA\Enums\DefaultRMAResolution;
 use Webkul\RMA\Enums\DefaultRMAStatusEnum;
@@ -27,6 +28,7 @@ use Webkul\RMA\Repositories\RMAReasonRepository;
 use Webkul\RMA\Repositories\RMAReasonResolutionRepository;
 use Webkul\RMA\Repositories\RMARepository;
 use Webkul\RMA\Repositories\RMAStatusRepository;
+use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\OrderItemRepository;
 use Webkul\Sales\Repositories\OrderRepository;
@@ -124,8 +126,8 @@ class RMAController extends Controller
     }
 
     /**
-     * Store an RMA request for an item still eligible for one, holding its quantity to the returnable
-     * or cancelable quantity computed on the server rather than the one the form sends.
+     * Store an RMA request for an item of the customer's order, created while the item's row is held so two
+     * requests cannot both claim the quantity left to return or cancel.
      */
     public function store(): JsonResponse|RedirectResponse
     {
@@ -166,49 +168,21 @@ class RMAController extends Controller
             ]);
         }
 
-        $eligibleItem = $this->rmaHelper->getOrderItems($order->id)
-            ->firstWhere('order_item_id', (int) $data['order_item_id']);
+        $orderItem = $this->orderItemRepository->findOneWhere([
+            'id' => $data['order_item_id'],
+            'order_id' => $order->id,
+        ]);
 
-        if (! $eligibleItem) {
+        $rma = $orderItem
+            ? $this->orderItemRepository->withItemLock($orderItem->id, fn () => $this->createRequest($order, $data))
+            : null;
+
+        if (! $rma) {
             return new JsonResponse([
                 'messages' => trans('shop::app.rma.response.invalid-item'),
                 'redirect' => route('shop.customers.account.rma.create'),
             ]);
         }
-
-        $resolutionMax = $data['resolution_type'] === DefaultRMAResolution::CANCEL_ITEMS->value
-            ? (int) $eligibleItem->forCancelQuantity
-            : (int) $eligibleItem->forReturnQuantity;
-
-        $maxQty = max(0, min($resolutionMax, (int) $eligibleItem->currentQuantity));
-
-        $this->validate(request(), [
-            'rma_qty' => 'integer|min:1|max:'.$maxQty,
-        ]);
-
-        Event::dispatch('customer.rma.request.create.before', $data);
-
-        $rma = $this->rmaRepository->create([
-            'order_id' => $order->id,
-            'rma_status_id' => DefaultRMAStatusEnum::PENDING->value,
-            'information' => $data['information'] ?? null,
-            'package_condition' => $data['package_condition'] ?? null,
-        ]);
-
-        $this->rmaItemRepository->create([
-            'rma_id' => $rma->id,
-            'rma_reason_id' => $data['rma_reason_id'],
-            'order_item_id' => $data['order_item_id'],
-            'variant_id' => ! empty($data['variant']) ? $data['variant'] : null,
-            'quantity' => $data['rma_qty'],
-            'resolution' => $data['resolution_type'],
-        ]);
-
-        $this->rmaMessageRepository->create([
-            'rma_id' => $rma->id,
-            'message' => trans('shop::app.rma.mail.customer-conversation.process'),
-            'is_admin' => 1,
-        ]);
 
         if (
             ! empty($data['images'])
@@ -509,5 +483,55 @@ class RMAController extends Controller
         return new JsonResponse([
             'messages' => trans('shop::app.customer.signup-form.failed'),
         ]);
+    }
+
+    /**
+     * Create the request for an item still eligible for one, its quantity capped at what the item has left to
+     * return or cancel, as read while the caller holds the item's row.
+     */
+    protected function createRequest(OrderContract $order, array $data): ?RMAContract
+    {
+        $eligibleItem = $this->rmaHelper->getOrderItems($order->id)
+            ->firstWhere('order_item_id', (int) $data['order_item_id']);
+
+        if (! $eligibleItem) {
+            return null;
+        }
+
+        $resolutionMax = $data['resolution_type'] === DefaultRMAResolution::CANCEL_ITEMS->value
+            ? (int) $eligibleItem->forCancelQuantity
+            : (int) $eligibleItem->forReturnQuantity;
+
+        $maxQty = max(0, min($resolutionMax, (int) $eligibleItem->currentQuantity));
+
+        $this->validate(request(), [
+            'rma_qty' => 'integer|min:1|max:'.$maxQty,
+        ]);
+
+        Event::dispatch('customer.rma.request.create.before', $data);
+
+        $rma = $this->rmaRepository->create([
+            'order_id' => $order->id,
+            'rma_status_id' => DefaultRMAStatusEnum::PENDING->value,
+            'information' => $data['information'] ?? null,
+            'package_condition' => $data['package_condition'] ?? null,
+        ]);
+
+        $this->rmaItemRepository->create([
+            'rma_id' => $rma->id,
+            'rma_reason_id' => $data['rma_reason_id'],
+            'order_item_id' => $data['order_item_id'],
+            'variant_id' => ! empty($data['variant']) ? $data['variant'] : null,
+            'quantity' => $data['rma_qty'],
+            'resolution' => $data['resolution_type'],
+        ]);
+
+        $this->rmaMessageRepository->create([
+            'rma_id' => $rma->id,
+            'message' => trans('shop::app.rma.mail.customer-conversation.process'),
+            'is_admin' => 1,
+        ]);
+
+        return $rma;
     }
 }

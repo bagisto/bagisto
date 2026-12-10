@@ -3,7 +3,6 @@
 namespace Webkul\BookingProduct\Helpers;
 
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Webkul\BookingProduct\Contracts\BookingProduct;
 use Webkul\BookingProduct\Repositories\BookingProductAppointmentSlotRepository;
 use Webkul\BookingProduct\Repositories\BookingProductDefaultSlotRepository;
@@ -119,7 +118,10 @@ class Booking
                 : [];
 
             $filteredSlots = array_values(array_filter($convertedSlots, function ($slot) use ($minDuration) {
-                if (empty($slot['from']) || empty($slot['to'])) {
+                if (
+                    empty($slot['from'])
+                    || empty($slot['to'])
+                ) {
                     return false;
                 }
 
@@ -250,15 +252,10 @@ class Booking
     {
         $timestamps = explode('-', $data['additional']['booking']['slot']);
 
-        $result = $this->bookingRepository->getModel()
-            ->leftJoin('order_items', 'bookings.order_item_id', '=', 'order_items.id')
-            ->addSelect(DB::raw('SUM(qty_ordered - qty_canceled - qty_refunded) as total_qty_booked'))
+        return $this->bookingRepository->bookedQuantity(fn ($query) => $query
             ->where('bookings.product_id', $data['product_id'])
             ->where('bookings.from', $timestamps[0])
-            ->where('bookings.to', $timestamps[1])
-            ->first();
-
-        return $result->total_qty_booked ?? 0;
+            ->where('bookings.to', $timestamps[1]));
     }
 
     /**
@@ -276,17 +273,11 @@ class Booking
     }
 
     /**
-     * Returns calendar availability metadata for the storefront date picker.
+     * Returns calendar availability metadata for the storefront date picker, keeping default and event types to
+     * their date range even on a legacy or imported row flagged available every week.
      */
     public function getCalendarAvailability(BookingProduct $bookingProduct): array
     {
-        /**
-         * `default` and `event` types are always date-range-based — the admin
-         * form doesn't even expose an "Available Every Week" selector for
-         * them. Force the flag off here so a legacy or imported row with
-         * `available_every_week=1` doesn't make the storefront / admin date
-         * picker treat the availability window as open-ended.
-         */
         $forceDateRange = in_array($bookingProduct->type, ['default', 'event'], true);
 
         return [
@@ -297,146 +288,6 @@ class Booking
             'prevent_scheduling_before' => (int) ($bookingProduct->table_slot?->prevent_scheduling_before ?? 0),
             'disabled_dates' => $this->getDisabledDates($bookingProduct),
         ];
-    }
-
-    /**
-     * Returns specific dates that should be disabled in the date picker even though
-     * the weekday is otherwise valid. Primarily covers the "today with all slots
-     * already passed" case — e.g. a product with a single Monday morning slot should
-     * grey out Monday after the slot start time, instead of letting the customer
-     * click through to an empty slot list.
-     */
-    private function getDisabledDates(BookingProduct $bookingProduct): array
-    {
-        if (! in_array($bookingProduct->type, ['default', 'appointment', 'table', 'rental'], true)) {
-            return [];
-        }
-
-        /**
-         * Pure-daily rental doesn't have per-hour slots — today is always a valid
-         * start date if it falls inside the product's availability window.
-         */
-        if (
-            $bookingProduct->type === 'rental'
-            && ($bookingProduct->rental_slot?->renting_type ?? 'daily') === 'daily'
-        ) {
-            return [];
-        }
-
-        $typeHelper = app($this->getTypeHelper($bookingProduct->type));
-
-        $today = Carbon::now()->format('Y-m-d');
-
-        $slots = $typeHelper->getSlotsByDate($bookingProduct, $today);
-
-        return empty($slots) ? [$today] : [];
-    }
-
-    /**
-     * Returns the weekday indices (0=Sunday, 6=Saturday) that have bookable slots configured.
-     */
-    private function getValidWeekdays(BookingProduct $bookingProduct): array
-    {
-        $allDays = [0, 1, 2, 3, 4, 5, 6];
-
-        $slot = match ($bookingProduct->type) {
-            'default' => $bookingProduct->default_slot,
-            'appointment' => $bookingProduct->appointment_slot,
-            'table' => $bookingProduct->table_slot,
-            'rental' => $bookingProduct->rental_slot,
-            default => null,
-        };
-
-        if (! $slot) {
-            return $allDays;
-        }
-
-        if ($bookingProduct->type === 'default' && ($slot->booking_type ?? null) === 'one') {
-            $weekdays = [];
-
-            foreach ($slot->slots ?? [] as $entry) {
-                $weekdays[] = (int) ($entry['from_day'] ?? 0);
-            }
-
-            return array_values(array_unique($weekdays));
-        }
-
-        /**
-         * Pure-daily rental doesn't use weekday slot config — available every day
-         * within the product's overall availability window.
-         */
-        if ($bookingProduct->type === 'rental' && ($slot->renting_type ?? null) === 'daily') {
-            return $allDays;
-        }
-
-        /**
-         * Rental hourly / daily_hourly: a weekday is only truly bookable if at
-         * least one configured slot window is wide enough to produce a usable
-         * 1-hour sub-slot. Without this, admins who saved short windows (e.g.
-         * 9:00-9:30) would leave the frontend with a selectable date whose
-         * slot list comes back empty.
-         */
-        $isRentalHourly = $bookingProduct->type === 'rental'
-            && in_array($slot->renting_type ?? null, ['hourly', 'daily_hourly'], true);
-
-        if (
-            ! empty($slot->same_slot_all_days)
-            && ! empty($slot->slots)
-        ) {
-            if (
-                ! $isRentalHourly
-                || $this->hasUsableRentalSlotEntry($slot->slots)
-            ) {
-                return $allDays;
-            }
-
-            return [];
-        }
-
-        $weekdays = [];
-        $slots = $slot->slots ?? [];
-
-        foreach ($allDays as $i) {
-            if (empty($slots[$i])) {
-                continue;
-            }
-
-            if (
-                $isRentalHourly
-                && ! $this->hasUsableRentalSlotEntry($slots[$i])
-            ) {
-                continue;
-            }
-
-            $weekdays[] = $i;
-        }
-
-        return $weekdays;
-    }
-
-    /**
-     * Checks whether any slot entry in the given list is at least one hour wide —
-     * the minimum window `slotsCalculation` needs to emit a bookable sub-slot for
-     * rental hourly products.
-     */
-    private function hasUsableRentalSlotEntry(array $entries): bool
-    {
-        foreach ($entries as $entry) {
-            if (! isset($entry['from'], $entry['to'])) {
-                continue;
-            }
-
-            [$fromHours, $fromMinutes] = array_pad(array_map('intval', explode(':', $entry['from'])), 2, 0);
-            [$toHours, $toMinutes] = array_pad(array_map('intval', explode(':', $entry['to'])), 2, 0);
-
-            $durationMinutes = (($toHours * 60) + $toMinutes) - (($fromHours * 60) + $fromMinutes);
-
-            if ($durationMinutes >= 60) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -451,34 +302,6 @@ class Booking
         }
 
         return $data;
-    }
-
-    /**
-     * Get booking attributes based on booking type.
-     */
-    protected function getBookingAttributes($bookingProduct, $data): array
-    {
-        switch ($bookingProduct->type) {
-            case 'event':
-                return $this->getEventAttributes($bookingProduct, $data);
-
-            case 'rental':
-                return $this->getRentalAttributes($bookingProduct, $data);
-
-            case 'table':
-                return $this->getTableAttributes($bookingProduct, $data);
-
-            default:
-                return $this->getDefaultAttributes($bookingProduct, $data);
-        }
-    }
-
-    /**
-     * Returns the available week days.
-     */
-    private function getAvailableWeekDays(BookingProduct $bookingProduct)
-    {
-        return $this->daysOfWeek;
     }
 
     /**
@@ -635,7 +458,10 @@ class Booking
                 ) {
                     $qty = $timeDuration['qty'] ?? 1;
 
-                    if ($qty && Carbon::now() <= $from) {
+                    if (
+                        $qty
+                        && Carbon::now() <= $from
+                    ) {
                         if ($bookingProduct->type == 'rental') {
                             if (! isset($slots[$index])) {
                                 $slots[$index]['time'] = $startDayTime->format('h:i A').' - '.$endDayTime->format('h:i A');
@@ -667,11 +493,170 @@ class Booking
             }
         }
 
-        if (! empty($slots) && $bookingProduct->type != 'rental') {
+        if (
+            ! empty($slots)
+            && $bookingProduct->type != 'rental'
+        ) {
             usort($slots, fn ($first, $second) => strtotime($first['from']) <=> strtotime($second['from']));
         }
 
         return $slots;
+    }
+
+    /**
+     * Get booking attributes based on booking type.
+     */
+    protected function getBookingAttributes($bookingProduct, $data): array
+    {
+        switch ($bookingProduct->type) {
+            case 'event':
+                return $this->getEventAttributes($bookingProduct, $data);
+
+            case 'rental':
+                return $this->getRentalAttributes($bookingProduct, $data);
+
+            case 'table':
+                return $this->getTableAttributes($bookingProduct, $data);
+
+            default:
+                return $this->getDefaultAttributes($bookingProduct, $data);
+        }
+    }
+
+    /**
+     * Returns the dates to disable even though their weekday is valid: today once its slots have all passed,
+     * except for a pure daily rental, which has no slots and can always start today.
+     */
+    private function getDisabledDates(BookingProduct $bookingProduct): array
+    {
+        if (! in_array($bookingProduct->type, ['default', 'appointment', 'table', 'rental'], true)) {
+            return [];
+        }
+
+        if (
+            $bookingProduct->type === 'rental'
+            && ($bookingProduct->rental_slot?->renting_type ?? 'daily') === 'daily'
+        ) {
+            return [];
+        }
+
+        $typeHelper = app($this->getTypeHelper($bookingProduct->type));
+
+        $today = Carbon::now()->format('Y-m-d');
+
+        $slots = $typeHelper->getSlotsByDate($bookingProduct, $today);
+
+        return empty($slots) ? [$today] : [];
+    }
+
+    /**
+     * Returns the weekday indices (0=Sunday, 6=Saturday) that have bookable slots configured: every day for a pure
+     * daily rental, and for an hourly one only days with a window wide enough for a one-hour slot.
+     */
+    private function getValidWeekdays(BookingProduct $bookingProduct): array
+    {
+        $allDays = [0, 1, 2, 3, 4, 5, 6];
+
+        $slot = match ($bookingProduct->type) {
+            'default' => $bookingProduct->default_slot,
+            'appointment' => $bookingProduct->appointment_slot,
+            'table' => $bookingProduct->table_slot,
+            'rental' => $bookingProduct->rental_slot,
+            default => null,
+        };
+
+        if (! $slot) {
+            return $allDays;
+        }
+
+        if (
+            $bookingProduct->type === 'default'
+            && ($slot->booking_type ?? null) === 'one'
+        ) {
+            $weekdays = [];
+
+            foreach ($slot->slots ?? [] as $entry) {
+                $weekdays[] = (int) ($entry['from_day'] ?? 0);
+            }
+
+            return array_values(array_unique($weekdays));
+        }
+
+        if (
+            $bookingProduct->type === 'rental'
+            && ($slot->renting_type ?? null) === 'daily'
+        ) {
+            return $allDays;
+        }
+
+        $isRentalHourly = $bookingProduct->type === 'rental'
+            && in_array($slot->renting_type ?? null, ['hourly', 'daily_hourly'], true);
+
+        if (
+            ! empty($slot->same_slot_all_days)
+            && ! empty($slot->slots)
+        ) {
+            if (
+                ! $isRentalHourly
+                || $this->hasUsableRentalSlotEntry($slot->slots)
+            ) {
+                return $allDays;
+            }
+
+            return [];
+        }
+
+        $weekdays = [];
+        $slots = $slot->slots ?? [];
+
+        foreach ($allDays as $i) {
+            if (empty($slots[$i])) {
+                continue;
+            }
+
+            if (
+                $isRentalHourly
+                && ! $this->hasUsableRentalSlotEntry($slots[$i])
+            ) {
+                continue;
+            }
+
+            $weekdays[] = $i;
+        }
+
+        return $weekdays;
+    }
+
+    /**
+     * Checks whether any slot entry in the list is at least one hour wide, the least `slotsCalculation` needs to
+     * offer an hourly rental a bookable slot.
+     */
+    private function hasUsableRentalSlotEntry(array $entries): bool
+    {
+        foreach ($entries as $entry) {
+            if (! isset($entry['from'], $entry['to'])) {
+                continue;
+            }
+
+            [$fromHours, $fromMinutes] = array_pad(array_map('intval', explode(':', $entry['from'])), 2, 0);
+            [$toHours, $toMinutes] = array_pad(array_map('intval', explode(':', $entry['to'])), 2, 0);
+
+            $durationMinutes = (($toHours * 60) + $toMinutes) - (($fromHours * 60) + $fromMinutes);
+
+            if ($durationMinutes >= 60) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns the available week days.
+     */
+    private function getAvailableWeekDays(BookingProduct $bookingProduct)
+    {
+        return $this->daysOfWeek;
     }
 
     /**
@@ -880,7 +865,10 @@ class Booking
                     : trans('shop::app.products.booking.cart.per-guest'),
             ];
 
-            if ($tableSlot->price_type == 'table' && $tableSlot->guest_limit) {
+            if (
+                $tableSlot->price_type == 'table'
+                && $tableSlot->guest_limit
+            ) {
                 $attributes[] = [
                     'attribute_name' => trans('shop::app.products.booking.cart.guest-limit'),
                     'option_id' => 0,

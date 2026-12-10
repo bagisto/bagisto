@@ -14,6 +14,7 @@ use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Payment\Facades\Payment;
 use Webkul\Sales\Contracts\Order as OrderContract;
+use Webkul\Sales\Exceptions\InsufficientInventoryException;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Transformers\OrderResource;
 use Webkul\Shipping\Facades\Shipping;
@@ -278,8 +279,8 @@ class OnepageController extends APIController
     }
 
     /**
-     * Place the order for a cart paid offline, once: a submission that waited on the cart's lock while
-     * another placed the order answers with that order.
+     * Place the order for a cart paid offline, once, answering a submission that waited on the cart's lock with
+     * the order placed meanwhile, and one the stock or a booking can no longer cover with the cart.
      */
     protected function placeOrderForCart(CartContract $cart): JsonResource
     {
@@ -291,7 +292,7 @@ class OnepageController extends APIController
 
         try {
             $order = $this->orderRepository->create($data);
-        } catch (CouponUsageLimitExceededException $e) {
+        } catch (CouponUsageLimitExceededException) {
             cart()->removeCouponCode();
 
             Cart::collectTotals();
@@ -299,6 +300,11 @@ class OnepageController extends APIController
             return new JsonResource([
                 'redirect' => false,
                 'message' => trans('shop::app.checkout.coupon.usage-limit-exceeded'),
+            ]);
+        } catch (InsufficientInventoryException) {
+            return new JsonResource([
+                'redirect' => true,
+                'redirect_url' => route('shop.checkout.cart.index'),
             ]);
         }
 

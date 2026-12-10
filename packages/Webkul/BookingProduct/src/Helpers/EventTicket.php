@@ -3,7 +3,6 @@
 namespace Webkul\BookingProduct\Helpers;
 
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Webkul\BookingProduct\Contracts\BookingProduct;
 use Webkul\Checkout\Models\CartItem;
 use Webkul\Product\DataTypes\CartItemValidationResult;
@@ -29,7 +28,10 @@ class EventTicket extends Booking
      */
     public function getCheapestTicketPrice($bookingProduct): float
     {
-        if (! $bookingProduct || ! $bookingProduct->event_tickets()->count()) {
+        if (
+            ! $bookingProduct
+            || ! $bookingProduct->event_tickets()->count()
+        ) {
             return 0;
         }
 
@@ -38,7 +40,10 @@ class EventTicket extends Booking
         foreach ($bookingProduct->event_tickets as $ticket) {
             $price = $this->isInSale($ticket) ? $ticket->special_price : $ticket->price;
 
-            if ($cheapest === null || $price < $cheapest) {
+            if (
+                $cheapest === null
+                || $price < $cheapest
+            ) {
                 $cheapest = $price;
             }
         }
@@ -140,14 +145,9 @@ class EventTicket extends Booking
      */
     public function getBookedQuantity($data): int
     {
-        $result = $this->bookingRepository->getModel()
-            ->leftJoin('order_items', 'bookings.order_item_id', '=', 'order_items.id')
-            ->addSelect(DB::raw('SUM(qty_ordered - qty_canceled - qty_refunded) as total_qty_booked'))
+        return $this->bookingRepository->bookedQuantity(fn ($query) => $query
             ->where('bookings.product_id', $data['product_id'])
-            ->where('bookings.booking_product_event_ticket_id', $data['additional']['booking']['ticket_id'])
-            ->first();
-
-        return ! is_null($result->total_qty_booked) ? $result->total_qty_booked : 0;
+            ->where('bookings.booking_product_event_ticket_id', $data['additional']['booking']['ticket_id']));
     }
 
     /**
