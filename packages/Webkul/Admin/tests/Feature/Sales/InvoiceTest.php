@@ -4,11 +4,14 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\OrderTransaction;
 use Webkul\Shop\Mail\Order\InvoicedNotification;
 
 use function Pest\Laravel\get;
+use function Pest\Laravel\getJson;
 use function Pest\Laravel\post;
 use function Pest\Laravel\postJson;
 
@@ -38,6 +41,25 @@ it('should return the invoices index page', function () {
 it('should deny guest access to the invoices index page', function () {
     get(route('admin.sales.invoices.index'))
         ->assertRedirect(route('admin.session.create'));
+});
+
+it('should label a refunded invoice in the invoices grid', function () {
+    $invoice = $this->invoiceOrder($this->createOrder());
+
+    $invoice->update(['state' => Invoice::STATUS_REFUNDED]);
+
+    $this->loginAsAdmin();
+
+    $records = collect(
+        getJson(route('admin.sales.invoices.index', [
+            'filters' => ['increment_id' => [$invoice->increment_id]],
+        ]), [
+            'X-Requested-With' => 'XMLHttpRequest',
+        ])->assertOk()->json('records')
+    );
+
+    expect($records->firstWhere('id', $invoice->id)['state'])
+        ->toContain(trans('admin::app.sales.invoices.index.datagrid.refunded'));
 });
 
 // ============================================================================
@@ -276,6 +298,22 @@ it('should return the invoice view page', function () {
         ->assertSeeText($order->customer_email);
 });
 
+it('should show the invoice status in the admin language', function () {
+    $invoice = $this->invoiceOrder($this->createOrder());
+
+    $invoice->update(['state' => Invoice::STATUS_PENDING_PAYMENT]);
+
+    $this->loginAsAdmin();
+
+    app()->setLocale('fr');
+
+    $content = get(route('admin.sales.invoices.view', $invoice->id))->assertOk()->getContent();
+
+    expect(Str::betweenFirst($content, '<!-- Invoice Status -->', '</p>'))
+        ->toContain(trans('admin::app.sales.invoices.view.pending-payment'))
+        ->not->toContain('Pending Payment');
+});
+
 // ============================================================================
 // Print
 // ============================================================================
@@ -385,6 +423,70 @@ it('should allow an authorized admin to mass update invoice state', function () 
     $this->assertDatabaseHas('invoices', [
         'id' => $invoice->id,
         'state' => Invoice::STATUS_PAID,
+    ]);
+});
+
+it('should refuse to move an invoice paid through its transactions back to pending', function () {
+    $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_PAID);
+
+    OrderTransaction::query()->create([
+        'transaction_id' => Str::random(40),
+        'type' => 'moneytransfer',
+        'payment_method' => 'moneytransfer',
+        'invoice_id' => $invoice->id,
+        'order_id' => $invoice->order_id,
+        'amount' => $invoice->base_grand_total,
+        'status' => 'paid',
+    ]);
+
+    $this->loginAsAdmin();
+
+    postJson(route('admin.sales.invoices.mass_update.state'), [
+        'indices' => [$invoice->id],
+        'value' => Invoice::STATUS_PENDING,
+    ])
+        ->assertUnprocessable()
+        ->assertJsonPath('message', trans('admin::app.sales.invoices.index.datagrid.mass-update-settled', [
+            'invoices' => '#'.$invoice->increment_id,
+        ]));
+
+    $this->assertDatabaseHas('invoices', [
+        'id' => $invoice->id,
+        'state' => Invoice::STATUS_PAID,
+    ]);
+});
+
+it('should refuse to change the status of a refunded invoice', function () {
+    $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_REFUNDED);
+
+    $this->loginAsAdmin();
+
+    postJson(route('admin.sales.invoices.mass_update.state'), [
+        'indices' => [$invoice->id],
+        'value' => Invoice::STATUS_PAID,
+    ])
+        ->assertUnprocessable();
+
+    $this->assertDatabaseHas('invoices', [
+        'id' => $invoice->id,
+        'state' => Invoice::STATUS_REFUNDED,
+    ]);
+});
+
+it('should let an invoice marked paid by hand go back to pending', function () {
+    $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_PAID);
+
+    $this->loginAsAdmin();
+
+    postJson(route('admin.sales.invoices.mass_update.state'), [
+        'indices' => [$invoice->id],
+        'value' => Invoice::STATUS_PENDING,
+    ])
+        ->assertOk();
+
+    $this->assertDatabaseHas('invoices', [
+        'id' => $invoice->id,
+        'state' => Invoice::STATUS_PENDING,
     ]);
 });
 
