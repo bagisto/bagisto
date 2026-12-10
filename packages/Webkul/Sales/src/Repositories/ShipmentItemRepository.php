@@ -17,7 +17,8 @@ class ShipmentItemRepository extends Repository
     }
 
     /**
-     * Take the shipped quantity of an item out of its inventory source.
+     * Take the shipped quantity of an item out of its inventory source, holding the stock row and then the
+     * ordered row, as placing an order does, so concurrent shipments for the product take turns.
      *
      * @param  array  $data
      * @return void
@@ -32,8 +33,15 @@ class ShipmentItemRepository extends Repository
             return;
         }
 
+        $inventory = $data['product']->inventories()
+            ->where('vendor_id', $data['vendor_id'])
+            ->where('inventory_source_id', $data['shipment']->inventory_source_id)
+            ->lockForUpdate()
+            ->first();
+
         $orderedInventory = $data['product']->ordered_inventories()
             ->where('channel_id', $data['shipment']->order->channel->id)
+            ->lockForUpdate()
             ->first();
 
         if ($orderedInventory) {
@@ -43,11 +51,6 @@ class ShipmentItemRepository extends Repository
 
             $orderedInventory->update(['qty' => $orderedQty]);
         }
-
-        $inventory = $data['product']->inventories()
-            ->where('vendor_id', $data['vendor_id'])
-            ->where('inventory_source_id', $data['shipment']->inventory_source_id)
-            ->first();
 
         if (! $inventory) {
             return;

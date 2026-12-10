@@ -34,6 +34,7 @@
 - [Order And Invoice Numbers Are Reserved From A Counter](#order-and-invoice-numbers-are-reserved-from-a-counter)
 - [Wishlist Changes Take Turns For Each Customer](#wishlist-changes-take-turns-for-each-customer)
 - [Placing An Order Takes Turns For Each Cart](#placing-an-order-takes-turns-for-each-cart)
+- [Stock Changes And Order Cancellation Take Turns](#stock-changes-and-order-cancellation-take-turns)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -230,6 +231,23 @@ What this changes for custom code:
 
 - **The locks are held in the cache store,** so `CACHE_STORE` has to be one that shares atomic locks between every server taking orders: database, redis, memcached or dynamodb. The file store locks within one server only, and the array store within one process.
 - **`Webkul\Shop\Http\Controllers\API\OnepageController`'s constructor takes an optional `CartRepository`** after its existing arguments, so a subclass calling the parent constructor with the old arguments keeps working. `storeOrder()` places the order through the new protected `placeOrderForCart()`, so a subclass that overrides `storeOrder()` keeps its own behaviour, without the lock.
+
+---
+
+### Stock Changes And Order Cancellation Take Turns
+
+**Impact Probability: Low**
+
+Invoices, shipments, refunds and cancellations read a product's stock and reserved quantity and wrote back a figure worked out from them, so two of them at once, such as two payment webhooks invoicing the same product, could each overwrite the other's change and leave the stock too high. Cancelling the same order twice at once could also release its reservation twice. Now:
+
+- **Invoices and shipments read the stock and reserved rows under a lock,** the stock rows before the reserved row, the order placing an order already takes them in, so concurrent changes to one product take turns.
+- **Refunds and cancellations add stock back with an atomic increment,** and read the reserved row under a lock.
+- **`OrderRepository::cancel()` runs in one transaction holding the order's row,** so a second cancel waits and then finds nothing left to cancel and returns `false`.
+
+What this changes for custom code:
+
+- **A cancellation is all or nothing.** A failure partway through, in core or in a `sales.order.cancel.before` listener, now rolls the whole cancellation back, where the items cancelled before it stayed cancelled. `sales.order.cancel.after` fires once the cancellation has committed, so a listener failing there no longer undoes it, and its order is a fresh instance; an order passed to `cancel()` is refreshed before the method returns.
+- **`OrderItemRepository::returnQtyToProductInventory()` runs in its own transaction** and returns the shipped quantity to stock before it releases the reservation, where it released the reservation first.
 
 ---
 

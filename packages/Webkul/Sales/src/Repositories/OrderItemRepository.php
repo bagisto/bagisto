@@ -2,6 +2,7 @@
 
 namespace Webkul\Sales\Repositories;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Eloquent\Repository;
@@ -145,8 +146,8 @@ class OrderItemRepository extends Repository
     }
 
     /**
-     * Release what an order item reserved, and return its shipped quantity to inventory when
-     * the product is stock managed.
+     * Release what an order item reserved, and return its shipped quantity to inventory when the product is
+     * stock managed, in one transaction that changes the stock rows before the ordered row, as placing an order does.
      */
     public function returnQtyToProductInventory(OrderItem $orderItem): void
     {
@@ -154,41 +155,44 @@ class OrderItemRepository extends Repository
             return;
         }
 
-        $this->updateProductOrderedInventories($orderItem);
+        DB::transaction(function () use ($orderItem) {
+            if (
+                $orderItem->product->manage_stock
+                && $orderItem->getTypeInstance()->isStockable()
+            ) {
+                $shipmentItems = $orderItem?->parent->shipment_items ?? $orderItem->shipment_items;
 
-        if (
-            $orderItem->product->manage_stock
-            && $orderItem->getTypeInstance()->isStockable()
-        ) {
-            $shipmentItems = $orderItem?->parent->shipment_items ?? $orderItem->shipment_items;
+                foreach ($shipmentItems as $shipmentItem) {
+                    if ($orderItem->parent) {
+                        $shippedQty = $orderItem->qty_ordered
+                            ? ($orderItem->qty_ordered / $orderItem->parent->qty_ordered) * $shipmentItem->qty
+                            : $orderItem->parent->qty_ordered;
+                    } else {
+                        $shippedQty = $shipmentItem->qty;
+                    }
 
-            foreach ($shipmentItems as $shipmentItem) {
-                if ($orderItem->parent) {
-                    $shippedQty = $orderItem->qty_ordered
-                        ? ($orderItem->qty_ordered / $orderItem->parent->qty_ordered) * $shipmentItem->qty
-                        : $orderItem->parent->qty_ordered;
-                } else {
-                    $shippedQty = $shipmentItem->qty;
+                    $shippedQty -= $orderItem->qty_invoiced;
+
+                    $orderItem->product->inventories()
+                        ->where('inventory_source_id', $shipmentItem->shipment->inventory_source_id)
+                        ->first()
+                        ->increment('qty', $shippedQty);
                 }
-
-                $shippedQty -= $orderItem->qty_invoiced;
-
-                $inventory = $orderItem->product->inventories()
-                    ->where('inventory_source_id', $shipmentItem->shipment->inventory_source_id)
-                    ->first();
-
-                $inventory->update(['qty' => $inventory->qty + $shippedQty]);
             }
-        }
+
+            $this->updateProductOrderedInventories($orderItem);
+        });
     }
 
     /**
-     * Update product ordered quantity.
+     * Update product ordered quantity, reading the ordered row under a lock so a concurrent change to it is
+     * not overwritten.
      */
     public function updateProductOrderedInventories(OrderItem $orderItem): void
     {
         $orderedInventory = $orderItem->product->ordered_inventories()
             ->where('channel_id', $orderItem->order->channel->id)
+            ->lockForUpdate()
             ->first();
 
         if (! $orderedInventory) {
@@ -213,7 +217,8 @@ class OrderItemRepository extends Repository
     }
 
     /**
-     * Manage customizable options.
+     * Manage customizable options, moving only files the customer uploaded, as a file option's label comes from
+     * the request when the product was added to the cart and cannot be trusted to name one.
      */
     public function manageCustomizableOptions(OrderItem $orderItem): void
     {
@@ -234,11 +239,6 @@ class OrderItemRepository extends Repository
                 if ($option['type'] === 'file') {
                     $oldPath = $option['prices'][0]['label'] ?? '';
 
-                    /**
-                     * The label is populated from the request when adding the product to the cart, so it must be
-                     * treated as untrusted input. Only relocate files that were genuinely uploaded by the customer
-                     * (stored under the "carts/" directory) to prevent arbitrary files on the disk from being moved.
-                     */
                     if (! $this->isCustomerUploadedFilePath($oldPath)) {
                         return $option;
                     }
@@ -260,10 +260,8 @@ class OrderItemRepository extends Repository
     }
 
     /**
-     * Determine whether the given path points to a file the customer uploaded for a customizable option.
-     *
-     * Customer uploads are always stored under the "carts/{cart_id}/" directory of the default disk. Any other
-     * path (including path traversal attempts) is rejected so it cannot be relocated.
+     * Whether a path names a file the customer uploaded for a customizable option, which lives under "carts/"
+     * on the default disk; any other path, a traversal included, is refused so it cannot be relocated.
      */
     protected function isCustomerUploadedFilePath(mixed $path): bool
     {
@@ -274,9 +272,6 @@ class OrderItemRepository extends Repository
             return false;
         }
 
-        /**
-         * Reject path traversal segments outright.
-         */
         if (preg_match('#(^|/)\.\.(/|$)#', $path)) {
             return false;
         }

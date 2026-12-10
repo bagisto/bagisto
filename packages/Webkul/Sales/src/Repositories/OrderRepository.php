@@ -10,6 +10,7 @@ use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Product\Repositories\ProductCustomizableOptionRepository;
 use Webkul\Sales\Contracts\Order as OrderContract;
+use Webkul\Sales\Contracts\OrderItem as OrderItemContract;
 use Webkul\Sales\Exceptions\InsufficientInventoryException;
 use Webkul\Sales\Generators\OrderSequencer;
 use Webkul\Sales\Models\Order;
@@ -126,7 +127,8 @@ class OrderRepository extends Repository
     }
 
     /**
-     * Cancel order. This method should be independent as admin also can cancel the order.
+     * Cancel order, for admins and customers alike, in one transaction holding the order's row, so a second
+     * cancel waits and then finds nothing left to cancel.
      *
      * @param  Order|int  $orderOrId
      * @param  bool  $force  When true, customer-facing cancellation policies
@@ -136,55 +138,35 @@ class OrderRepository extends Repository
      */
     public function cancel($orderOrId, bool $force = false)
     {
-        $order = $this->resolveOrderInstance($orderOrId);
+        $orderId = $this->resolveOrderInstance($orderOrId)->id;
 
-        if (! $order->canCancel($force)) {
+        $canceledOrder = DB::transaction(function () use ($orderId, $force) {
+            $order = $this->getModel()->newQuery()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+
+            if (! $order->canCancel($force)) {
+                return null;
+            }
+
+            Event::dispatch('sales.order.cancel.before', $order);
+
+            foreach ($order->items as $item) {
+                $this->cancelItem($item, $force);
+            }
+
+            $this->updateOrderStatus($order);
+
+            return $order;
+        });
+
+        if (! $canceledOrder) {
             return false;
         }
 
-        Event::dispatch('sales.order.cancel.before', $order);
-
-        foreach ($order->items as $item) {
-            if (! $item->canCancel($force)) {
-                continue;
-            }
-
-            $orderItems = [];
-
-            if ($item->getTypeInstance()->isComposite()) {
-                foreach ($item->children as $child) {
-                    $orderItems[] = $child;
-                }
-            } else {
-                $orderItems[] = $item;
-            }
-
-            foreach ($orderItems as $orderItem) {
-                $this->orderItemRepository->returnQtyToProductInventory($orderItem);
-
-                if ($orderItem->qty_ordered) {
-                    $orderItem->qty_canceled += $orderItem->qty_to_cancel;
-                    $orderItem->save();
-
-                    if (
-                        $orderItem->parent
-                        && $orderItem->parent->qty_ordered
-                    ) {
-                        $orderItem->parent->qty_canceled += $orderItem->parent->qty_to_cancel;
-                        $orderItem->parent->save();
-                    }
-                } else {
-                    $orderItem->parent->qty_canceled += $orderItem->parent->qty_to_cancel;
-                    $orderItem->parent->save();
-                }
-            }
-
-            $this->downloadableLinkPurchasedRepository->updateStatus($item, 'expired');
+        if ($orderOrId instanceof Order) {
+            $orderOrId->refresh();
         }
 
-        $this->updateOrderStatus($order);
-
-        Event::dispatch('sales.order.cancel.after', $order);
+        Event::dispatch('sales.order.cancel.after', $canceledOrder);
 
         return true;
     }
@@ -393,5 +375,48 @@ class OrderRepository extends Repository
         return $orderOrId instanceof Order
             ? $orderOrId
             : $this->findOrFail($orderOrId);
+    }
+
+    /**
+     * Cancel what is left of an order item, a composite item's children included, giving their stock back and
+     * expiring its download links.
+     */
+    protected function cancelItem(OrderItemContract $item, bool $force): void
+    {
+        if (! $item->canCancel($force)) {
+            return;
+        }
+
+        $orderItems = [];
+
+        if ($item->getTypeInstance()->isComposite()) {
+            foreach ($item->children as $child) {
+                $orderItems[] = $child;
+            }
+        } else {
+            $orderItems[] = $item;
+        }
+
+        foreach ($orderItems as $orderItem) {
+            $this->orderItemRepository->returnQtyToProductInventory($orderItem);
+
+            if ($orderItem->qty_ordered) {
+                $orderItem->qty_canceled += $orderItem->qty_to_cancel;
+                $orderItem->save();
+
+                if (
+                    $orderItem->parent
+                    && $orderItem->parent->qty_ordered
+                ) {
+                    $orderItem->parent->qty_canceled += $orderItem->parent->qty_to_cancel;
+                    $orderItem->parent->save();
+                }
+            } else {
+                $orderItem->parent->qty_canceled += $orderItem->parent->qty_to_cancel;
+                $orderItem->parent->save();
+            }
+        }
+
+        $this->downloadableLinkPurchasedRepository->updateStatus($item, 'expired');
     }
 }
