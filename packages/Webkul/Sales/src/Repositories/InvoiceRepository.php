@@ -323,8 +323,8 @@ class InvoiceRepository extends Repository
     }
 
     /**
-     * Whether the invoice is settled, refunded or paid by transactions covering its total, so its
-     * state no longer changes by hand.
+     * Whether the invoice is settled, refunded or paid by transactions covering its total in the order's
+     * currency or the base one, as transactions are recorded in either, so its state no longer changes by hand.
      */
     public function isSettled($invoice): bool
     {
@@ -341,7 +341,7 @@ class InvoiceRepository extends Repository
             ->sum('amount');
 
         return $paid > 0
-            && $paid >= (float) $invoice->base_grand_total;
+            && $paid >= min((float) $invoice->grand_total, (float) $invoice->base_grand_total);
     }
 
     /**

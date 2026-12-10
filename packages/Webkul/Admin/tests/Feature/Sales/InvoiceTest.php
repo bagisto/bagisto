@@ -456,6 +456,35 @@ it('should refuse to move an invoice paid through its transactions back to pendi
     ]);
 });
 
+it('should refuse to move an invoice whose transaction was recorded in the order currency', function () {
+    $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_PAID);
+
+    $invoice->update(['grand_total' => $invoice->base_grand_total / 80]);
+
+    OrderTransaction::query()->create([
+        'transaction_id' => Str::random(40),
+        'type' => 'moneytransfer',
+        'payment_method' => 'moneytransfer',
+        'invoice_id' => $invoice->id,
+        'order_id' => $invoice->order_id,
+        'amount' => $invoice->grand_total,
+        'status' => 'paid',
+    ]);
+
+    $this->loginAsAdmin();
+
+    postJson(route('admin.sales.invoices.mass_update.state'), [
+        'indices' => [$invoice->id],
+        'value' => Invoice::STATUS_PENDING,
+    ])
+        ->assertUnprocessable();
+
+    $this->assertDatabaseHas('invoices', [
+        'id' => $invoice->id,
+        'state' => Invoice::STATUS_PAID,
+    ]);
+});
+
 it('should refuse to change the status of a refunded invoice', function () {
     $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_REFUNDED);
 
