@@ -836,6 +836,21 @@ it('should keep the cart and its other items when one of several is moved out', 
     expect(CartItem::query()->where('cart_id', $cartId)->count())->toBe(1);
 });
 
+it('should leave a guest cart item in the cart, as a guest has no wishlist to move it to', function () {
+    $product = $this->createSimpleProduct();
+
+    $cartItemId = $this->addProductToCart($product->id)->json('data.items.0.id');
+
+    postJson(route('shop.api.checkout.cart.move_to_wishlist'), [
+        'ids' => [$cartItemId],
+        'qty' => [1],
+    ])->assertOk();
+
+    $this->assertDatabaseHas('cart_items', ['id' => $cartItemId]);
+
+    $this->assertDatabaseMissing('wishlist_items', ['product_id' => $product->id]);
+});
+
 // ============================================================================
 // Coupons
 // ============================================================================

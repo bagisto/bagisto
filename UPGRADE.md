@@ -32,6 +32,7 @@
 - [The Product Import Refuses A Bundle Option Quantity Below 1](#the-product-import-refuses-a-bundle-option-quantity-below-1)
 - [The Exchange Rate Grid Shows Each Rate Against The Base Currency](#the-exchange-rate-grid-shows-each-rate-against-the-base-currency)
 - [Order And Invoice Numbers Are Reserved From A Counter](#order-and-invoice-numbers-are-reserved-from-a-counter)
+- [Wishlist Changes Take Turns For Each Customer](#wishlist-changes-take-turns-for-each-customer)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -196,6 +197,19 @@ Two checkouts placed at the same moment could read the same newest order and tak
 What this changes for custom code:
 
 - **`OrderSequencer` and `InvoiceSequencer` reserve the number in `generate()`.** A class set at Configuration → Sales → Order Settings → Order Number Generator, or Invoice Settings → Invoice Number Generator, that overrides `generate()` is unaffected. One that overrides only `getLastId()` now sets the lowest number the counter may reserve, and the counter carries on from its own last number when that is higher.
+
+---
+
+### Wishlist Changes Take Turns For Each Customer
+
+**Impact Probability: Low**
+
+Two requests from the same customer, such as a double-click on the wishlist button, could both find a product missing from the wishlist and both add it, listing it twice. Adding a product from the storefront, from the WebMCP wishlist route and by moving a cart item to the wishlist now runs through `Webkul\Customer\Repositories\WishlistRepository::withCustomerLock()`, which holds the customer's row in a transaction from the lookup to the write, so the second request sees the first one's result.
+
+What this changes for custom code:
+
+- **Listeners run inside that transaction.** A listener on `customer.wishlist.create.*` or `customer.wishlist.update.*`, or on the `checkout.cart.delete.*` events a move to the wishlist fires, now runs while the customer's row is held, so slow work there delays that customer's other wishlist changes, and a write that fails rolls the whole change back.
+- **A guest's cart no longer moves items to a wishlist.** `Cart::moveToWishlist()` returns `false` for a cart with no customer, where the attempt failed with a server error before, and the item stays in the cart.
 
 ---
 
