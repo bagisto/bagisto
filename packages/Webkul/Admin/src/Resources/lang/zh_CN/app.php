@@ -5655,7 +5655,7 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => '允许电子邮件验证',
+                        'email-verification' => '启用电子邮件验证',
                         'title' => '电子邮件验证',
                         'title-info' => '要求新客户先确认电子邮件地址才能登录。',
                     ],

@@ -5655,7 +5655,7 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'Permetre la verificació per correu electrònic',
+                        'email-verification' => 'Activar la verificació per correu electrònic',
                         'title' => 'Verificació per correu electrònic',
                         'title-info' => 'Demana a un client nou que confirmi la seva adreça electrònica abans de poder iniciar sessió.',
                     ],

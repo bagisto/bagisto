@@ -5655,7 +5655,7 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'E-posta Doğrulamaya İzin Ver',
+                        'email-verification' => 'E-posta Doğrulamayı Etkinleştir',
                         'title' => 'E-posta Doğrulama',
                         'title-info' => 'Yeni bir müşteriden giriş yapabilmesi için e-posta adresini onaylamasını isteyin.',
                     ],

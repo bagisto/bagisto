@@ -5655,7 +5655,7 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'Izinkan Verifikasi Email',
+                        'email-verification' => 'Aktifkan Verifikasi Email',
                         'title' => 'Verifikasi Email',
                         'title-info' => 'Minta pelanggan baru mengonfirmasi alamat emailnya sebelum dapat masuk.',
                     ],

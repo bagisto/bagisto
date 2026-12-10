@@ -38,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         ParallelTesting::setUpTestDatabase(function (string $database, int $token) {
-            $disk = config('filesystems.default');
+            $disk = Storage::getDefaultDriver();
 
             Storage::fake($disk, config("filesystems.disks.{$disk}", []));
 

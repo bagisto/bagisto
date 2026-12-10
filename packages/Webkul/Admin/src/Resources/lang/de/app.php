@@ -5655,7 +5655,7 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'E-Mail-Verifizierung erlauben',
+                        'email-verification' => 'E-Mail-Verifizierung aktivieren',
                         'title' => 'E-Mail-Verifizierung',
                         'title-info' => 'Neue Kunden auffordern, ihre E-Mail-Adresse zu bestätigen, bevor sie sich anmelden können.',
                     ],

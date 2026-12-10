@@ -5655,7 +5655,7 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'Allow Email Verification',
+                        'email-verification' => 'Enable Email Verification',
                         'title' => 'Email Verification',
                         'title-info' => 'Ask a new customer to confirm their email address before they can sign in.',
                     ],
