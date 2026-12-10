@@ -3,6 +3,7 @@
 use Webkul\Sales\Generators\OrderSequencer;
 use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\SequenceCounter;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Repositories\RefundRepository;
 
@@ -146,7 +147,10 @@ it('should number a new order from the configured prefix, length and suffix', fu
         'sales.order_settings.order_number.order_number_suffix' => '-EU',
     ]);
 
-    $next = (int) Order::query()->max('id') + 1;
+    $next = max(
+        (int) Order::query()->max('id'),
+        (int) SequenceCounter::query()->where('code', OrderSequencer::COUNTER_CODE)->value('last_number'),
+    ) + 1;
 
     expect(app(OrderSequencer::class)->resolveGeneratorClass())->toBe(sprintf('ORD-%06d-EU', $next));
 });

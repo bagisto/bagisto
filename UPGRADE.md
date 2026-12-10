@@ -31,6 +31,7 @@
 - [Razorpay Orders Are Placed From A Webhook As Well](#razorpay-orders-are-placed-from-a-webhook-as-well)
 - [The Product Import Refuses A Bundle Option Quantity Below 1](#the-product-import-refuses-a-bundle-option-quantity-below-1)
 - [The Exchange Rate Grid Shows Each Rate Against The Base Currency](#the-exchange-rate-grid-shows-each-rate-against-the-base-currency)
+- [Order And Invoice Numbers Are Reserved From A Counter](#order-and-invoice-numbers-are-reserved-from-a-counter)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -180,6 +181,21 @@ A bundle option's quantity in a product import, `bundle_options.*.qty`, now has 
 **Impact Probability: Low**
 
 The admin's exchange rate grid, at `admin/settings/exchange-rates`, lists each rate as `1 USD = 90.56 INR` rather than the stored `90.560000000000`, and filters the rate as a decimal. Code reading the grid's JSON, such as an integration or a test, finds `currency_rate` as that text, so read the stored rate through `Webkul\Core\Repositories\ExchangeRateRepository` instead.
+
+---
+
+### Order And Invoice Numbers Are Reserved From A Counter
+
+**Impact Probability: Low**
+
+Two checkouts placed at the same moment could read the same newest order and take the same order number, so one of them failed on the unique index and, once its retries ran out, answered with a 500. Order and invoice numbers are now reserved from the new `sequence_counters` table, one row per sequence, in a single statement no concurrent request can share; run `php artisan migrate` to create it. A number is still the one after the newest order or invoice, so numbering carries on where it stands, with two differences:
+
+- **A number the counter has reserved is never reserved again,** so the number of a deleted newest order or invoice no longer goes to the next one.
+- **An order that fails to save leaves its number unused,** as `OrderRepository::createOrderIfNotThenRetry()` now reserves the number before its transaction and before `checkout.order.save.before` fires, so that a retry takes a fresh one. An invoice reserves its number inside its transaction, so a failed invoice hands its number back, and two invoices saved at the same moment take their numbers one after the other.
+
+What this changes for custom code:
+
+- **`OrderSequencer` and `InvoiceSequencer` reserve the number in `generate()`.** A class set at Configuration → Sales → Order Settings → Order Number Generator, or Invoice Settings → Invoice Number Generator, that overrides `generate()` is unaffected. One that overrides only `getLastId()` now sets the lowest number the counter may reserve, and the counter carries on from its own last number when that is higher.
 
 ---
 

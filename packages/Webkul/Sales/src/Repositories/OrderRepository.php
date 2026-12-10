@@ -39,13 +39,16 @@ class OrderRepository extends Repository
     }
 
     /**
-     * This method will try attempt to a create order.
+     * Create an order, retrying a failed attempt with a newly reserved order number, reserved before the
+     * transaction so a rollback cannot hand it back. A coupon limit or stock shortage is not retried.
      *
      * @return OrderContract
      */
     public function createOrderIfNotThenRetry(array $data, int $attempt = 1, ?int $maxAttempts = null)
     {
         $maxAttempts = $maxAttempts ?? core()->getConfigData('sales.order_settings.order_creation.max_retry_attempts') ?? 3;
+
+        $incrementId = $this->generateIncrementId();
 
         DB::beginTransaction();
 
@@ -54,7 +57,7 @@ class OrderRepository extends Repository
 
             $data['status'] = Order::STATUS_PENDING;
 
-            $order = $this->model->create(array_merge($data, ['increment_id' => $this->generateIncrementId()]));
+            $order = $this->model->create(array_merge($data, ['increment_id' => $incrementId]));
 
             $order->payment()->create($data['payment']);
 
@@ -90,10 +93,6 @@ class OrderRepository extends Repository
         } catch (\Exception $e) {
             DB::rollBack();
 
-            /**
-             * Do not retry when coupon usage limits are exceeded — this is a
-             * definitive business-logic failure, not a transient DB error.
-             */
             if (
                 $e instanceof CouponUsageLimitExceededException
                 || $e instanceof InsufficientInventoryException
@@ -101,18 +100,15 @@ class OrderRepository extends Repository
                 throw $e;
             }
 
-            /* storing log for errors */
             Log::error(
                 'OrderRepository:createOrderIfNotThenRetry: '.$e->getMessage(),
                 ['data' => $data, 'attempt' => $attempt, 'max_attempts' => $maxAttempts]
             );
 
-            /* recalling if max attempts not reached */
             if ($attempt < $maxAttempts) {
                 return $this->createOrderIfNotThenRetry($data, $attempt + 1, $maxAttempts);
             }
 
-            /* rethrow the exception if max attempts reached */
             throw $e;
         }
 
@@ -140,10 +136,8 @@ class OrderRepository extends Repository
      */
     public function cancel($orderOrId, bool $force = false)
     {
-        /* order */
         $order = $this->resolveOrderInstance($orderOrId);
 
-        /* check wether order can be cancelled or not */
         if (! $order->canCancel($force)) {
             return false;
         }
@@ -198,7 +192,7 @@ class OrderRepository extends Repository
     /**
      * Generate increment id.
      *
-     * @return int
+     * @return string
      */
     public function generateIncrementId()
     {
@@ -206,7 +200,8 @@ class OrderRepository extends Repository
     }
 
     /**
-     * Is order in completed state.
+     * Is order in completed state. An order already marked completed stays completed until all it ordered
+     * is refunded.
      *
      * @param  OrderContract  $order
      * @return bool
@@ -229,26 +224,15 @@ class OrderRepository extends Repository
             $totalQtyCanceled += $item->qty_canceled;
         }
 
-        /**
-         * Canceled state.
-         */
         if ($totalQtyOrdered === $totalQtyCanceled) {
             return false;
         }
 
-        /**
-         * Closed state.
-         */
         if ($totalQtyOrdered === $totalQtyRefunded + $totalQtyCanceled) {
             return false;
         }
 
-        /**
-         * Completed state.
-         */
-        if (
-            $totalQtyOrdered === $totalQtyInvoiced + $totalQtyCanceled
-        ) {
+        if ($totalQtyOrdered === $totalQtyInvoiced + $totalQtyCanceled) {
             if ($totalQtyInvoiced === $totalQtyShipped) {
                 return $totalQtyOrdered === $totalQtyShipped + $totalQtyCanceled;
             }
@@ -256,10 +240,6 @@ class OrderRepository extends Repository
             return $totalQtyOrdered === $totalQtyShipped + $totalQtyRefunded;
         }
 
-        /**
-         * If order is already completed and total quantity ordered is not equal to refunded
-         * then it can be considered as completed.
-         */
         if (
             $order->status === Order::STATUS_COMPLETED
             && $totalQtyOrdered != $totalQtyRefunded
@@ -349,7 +329,6 @@ class OrderRepository extends Repository
      */
     public function collectTotals($order)
     {
-        // order invoice total
         $order->sub_total_invoiced = $order->base_sub_total_invoiced = 0;
         $order->shipping_invoiced = $order->base_shipping_invoiced = 0;
         $order->tax_amount_invoiced = $order->base_tax_amount_invoiced = 0;
@@ -372,7 +351,6 @@ class OrderRepository extends Repository
         $order->grand_total_invoiced = $order->sub_total_invoiced + $order->shipping_invoiced + $order->tax_amount_invoiced - $order->discount_invoiced;
         $order->base_grand_total_invoiced = $order->base_sub_total_invoiced + $order->base_shipping_invoiced + $order->base_tax_amount_invoiced - $order->base_discount_invoiced;
 
-        // order refund total
         $order->sub_total_refunded = $order->base_sub_total_refunded = 0;
         $order->shipping_refunded = $order->base_shipping_refunded = 0;
         $order->tax_amount_refunded = $order->base_tax_amount_refunded = 0;

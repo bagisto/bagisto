@@ -3,9 +3,15 @@
 namespace Webkul\Sales\Generators;
 
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Repositories\SequenceCounterRepository;
 
 class OrderSequencer extends Sequencer
 {
+    /**
+     * The code of the counter order numbers are reserved from.
+     */
+    public const COUNTER_CODE = 'order';
+
     /**
      * Create order sequencer instance.
      *
@@ -44,5 +50,16 @@ class OrderSequencer extends Sequencer
         $lastOrder = Order::query()->orderBy('id', 'desc')->limit(1)->first();
 
         return $lastOrder ? $lastOrder->id : 0;
+    }
+
+    /**
+     * Reserve and return the next order number, which no concurrent checkout can reserve too. It is never
+     * below the one after the newest order, as before.
+     */
+    public function generate(): string
+    {
+        $this->lastId = app(SequenceCounterRepository::class)->reserve(self::COUNTER_CODE, $this->getLastId() + 1) - 1;
+
+        return parent::generate();
     }
 }
