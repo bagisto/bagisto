@@ -22,6 +22,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
 
+- #11627 [fixed] - The admin order view page now shows "Pending Payment" as the status of an order awaiting payment, instead of the raw translation key.
+
 - #11609 [fixed] - A valid Indian GSTIN is now accepted at checkout and in address forms, where one ending in a digit was refused. The Vat ID field is now labelled Tax ID (VAT, GSTIN, etc.).
 
 - #11607 [fixed] - Saving a configurable product that added two or more variants at once, or added back a variant it was removing, failed with a 500. A new variant also now keeps the SKU entered for it.
