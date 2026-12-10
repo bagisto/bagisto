@@ -12,7 +12,12 @@ class Address implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! preg_match("/^[a-zA-Z0-9\s'\p{Arabic}\p{Bengali}\p{Hebrew}\p{Latin}\p{Sinhala}\p{Cyrillic}\p{Devanagari}\p{Hiragana}\p{Katakana}\p{Han}\-,\(\)]{1,60}$/iu", $value)) {
+        /**
+         * Letters and combining marks of any script, digits (full-width ones included),
+         * spaces, dashes and the punctuation street addresses use, such as "St.",
+         * "12/3", "#12-34" and "l'Église". Angle brackets, double quotes, @, ; and = stay out.
+         */
+        if (! preg_match("/^[\p{L}\p{M}\p{N}\s\p{Pd}'’,.\/#&()]{1,60}$/u", $value)) {
             $fail('core::validation.address')->translate();
         }
     }
