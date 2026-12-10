@@ -126,9 +126,7 @@ Route::group(['prefix' => 'api'], function () {
             ->block()
             ->name('shop.checkout.onepage.order_note.store');
 
-        Route::post('orders', 'storeOrder')
-            ->block()
-            ->name('shop.checkout.onepage.orders.store');
+        Route::post('orders', 'storeOrder')->name('shop.checkout.onepage.orders.store');
     });
 
     /**

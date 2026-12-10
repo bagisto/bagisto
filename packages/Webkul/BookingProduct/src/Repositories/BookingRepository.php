@@ -124,8 +124,8 @@ class BookingRepository extends Repository
     }
 
     /**
-     * The quantity still held by the bookings a scope selects, read under a lock so bookings placed meanwhile
-     * count, and summed here because PostgreSQL will not lock rows it aggregates.
+     * The quantity still held by the bookings a scope selects. Inside a transaction, where an order is written,
+     * the rows are locked and summed here, as PostgreSQL will not lock rows it aggregates.
      */
     public function bookedQuantity(Closure $scope): int
     {
@@ -133,6 +133,10 @@ class BookingRepository extends Repository
             ->join('order_items', 'bookings.order_item_id', '=', 'order_items.id');
 
         $scope($query);
+
+        if (! $query->getConnection()->transactionLevel()) {
+            return (int) $query->sum(DB::raw('qty_ordered - qty_canceled - qty_refunded'));
+        }
 
         return (int) $query->lockForUpdate()
             ->get(['order_items.qty_ordered', 'order_items.qty_canceled', 'order_items.qty_refunded'])

@@ -469,7 +469,7 @@ it('should reserve the ordered quantity against a configurable variant rather th
     ]);
 });
 
-it('should not place a second order from a cart that has already been ordered', function () {
+it('should answer a repeated submission with the order already placed, not a second order', function () {
     $product = $this->createSimpleProduct();
 
     $this->loginAsCustomer();
@@ -479,7 +479,8 @@ it('should not place a second order from a cart that has already been ordered', 
     postJson(route('shop.checkout.onepage.orders.store'))
         ->assertOk()
         ->assertJsonPath('data.redirect', true)
-        ->assertJsonPath('data.redirect_url', route('shop.checkout.cart.index'));
+        ->assertJsonPath('data.redirect_url', route('shop.checkout.onepage.success'))
+        ->assertSessionHas('order_id', $order->id);
 
     expect(Order::query()->where('cart_id', $order->cart_id)->count())->toBe(1);
 });

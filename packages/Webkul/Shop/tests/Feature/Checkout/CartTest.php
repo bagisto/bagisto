@@ -1128,7 +1128,10 @@ it('should make the requests that change a cart wait their turn within one brows
     'shop.checkout.onepage.shipping_methods.store',
     'shop.checkout.onepage.payment_methods.store',
     'shop.checkout.onepage.order_note.store',
-    'shop.checkout.onepage.orders.store',
     'shop.api.customers.account.wishlist.move_to_cart',
     'shop.customers.account.orders.reorder',
 ]);
+
+it('should leave placing the order to the lock on its cart, which answers a repeated submission with the order', function () {
+    expect(Route::getRoutes()->getByName('shop.checkout.onepage.orders.store')->locksFor())->toBeNull();
+});

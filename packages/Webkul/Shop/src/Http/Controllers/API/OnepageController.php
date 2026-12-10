@@ -179,7 +179,7 @@ class OnepageController extends APIController
     public function storeOrder()
     {
         if (Cart::hasError()) {
-            return new JsonResource([
+            return $this->repeatedSubmissionResponse() ?? new JsonResource([
                 'redirect' => true,
                 'redirect_url' => route('shop.checkout.cart.index'),
             ]);
@@ -329,6 +329,24 @@ class OnepageController extends APIController
         }
 
         return $this->cartRepository->find($cart->id)?->is_active ? null : $order;
+    }
+
+    /**
+     * The success page for a submission repeated just after its order was placed, which finds no cart left but
+     * the order's id still flashed for that page, and keeps it there.
+     */
+    protected function repeatedSubmissionResponse(): ?JsonResource
+    {
+        if (! session()->has('order_id')) {
+            return null;
+        }
+
+        session()->keep(['order_id']);
+
+        return new JsonResource([
+            'redirect' => true,
+            'redirect_url' => route('shop.checkout.onepage.success'),
+        ]);
     }
 
     /**
