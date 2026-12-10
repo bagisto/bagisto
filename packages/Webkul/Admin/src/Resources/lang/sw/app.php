@@ -5653,7 +5653,7 @@ return [
                     ],
 
                     'email' => [
-                        'email-verification' => 'Ruhusu Uthibitisho wa Barua pepe',
+                        'email-verification' => 'Washa Uthibitisho wa Barua pepe',
                         'title' => 'Uthibitisho wa Barua pepe',
                         'title-info' => '"Uthibitisho wa barua pepe" unathibitisha uhalali wa anwani ya barua pepe, mara nyingi kwa kutuma kiungo cha uthibitisho, kuongeza usalama wa akaunti na uaminifu wa mawasiliano.',
                     ],
