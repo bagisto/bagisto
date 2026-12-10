@@ -4,7 +4,7 @@ namespace Webkul\Marketing\Helpers;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Mail;
-use Webkul\Core\Models\SubscribersList;
+use Webkul\Core\Repositories\SubscribersListRepository;
 use Webkul\Marketing\Mail\NewsletterMail;
 use Webkul\Marketing\Repositories\CampaignRepository;
 use Webkul\Marketing\Repositories\EventRepository;
@@ -13,7 +13,6 @@ class Campaign
 {
     /**
      * Create a new helper instance.
-     *
      *
      * @return void
      */
@@ -53,7 +52,7 @@ class Campaign
     }
 
     /**
-     * Get the email address.
+     * The emails a campaign goes to: its group's subscribed customers, or the guests still subscribed.
      *
      * @param  \Webkul\Marketing\Contracts\Campaign  $campaign
      * @return array
@@ -61,7 +60,9 @@ class Campaign
     public function getEmailAddresses($campaign)
     {
         if ($campaign->customer_group->code === 'guest') {
-            $customerGroupEmails = SubscribersList::whereNull('customer_id');
+            $customerGroupEmails = app(SubscribersListRepository::class)->getModel()->newQuery()
+                ->whereNull('customer_id')
+                ->where('is_subscribed', true);
         } else {
             $customerGroupEmails = $campaign->customer_group->customers()->where('subscribed_to_news_letter', 1);
         }

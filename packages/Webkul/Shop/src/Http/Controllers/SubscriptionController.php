@@ -50,16 +50,18 @@ class SubscriptionController extends Controller
     }
 
     /**
-     * Unsubscribe the email the token belongs to.
+     * Unsubscribe the email the token belongs to, saying so when the link no longer names a subscription.
      *
      * @param  string  $token
      * @return Response
      */
     public function destroy($token)
     {
-        $this->subscriptionRepository->deleteWhere(['token' => $token]);
-
-        session()->flash('success', trans('shop::app.subscription.unsubscribe-success'));
+        if ($this->subscriptionRepository->deleteWhere(['token' => $token])) {
+            session()->flash('success', trans('shop::app.subscription.unsubscribe-success'));
+        } else {
+            session()->flash('warning', trans('shop::app.subscription.unsubscribe-link-invalid'));
+        }
 
         return redirect()->route('shop.home.index');
     }

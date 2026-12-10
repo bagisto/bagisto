@@ -202,6 +202,12 @@ it('should unsubscribe via token', function () {
     $this->assertDatabaseMissing('subscribers_list', ['id' => $subscriber->id]);
 });
 
+it('should warn when an unsubscribe link no longer names a subscription', function () {
+    get(route('shop.subscription.destroy', ['token' => Str::random(64)]))
+        ->assertRedirect(route('shop.home.index'))
+        ->assertSessionHas('warning', trans('shop::app.subscription.unsubscribe-link-invalid'));
+});
+
 it('should keep one subscriber row when another request subscribed the same email a moment earlier', function () {
     $subscriber = SubscribersList::factory()->create();
 
