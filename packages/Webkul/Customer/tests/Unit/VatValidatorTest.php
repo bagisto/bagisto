@@ -154,6 +154,7 @@ it('should accept a Swiss VAT number with or without the tax suffix', function (
     'French suffix' => 'CHE-107.787.577 TVA',
     'Italian suffix' => 'CHE-107.787.577 IVA',
     'Romansh suffix' => 'CHE-107.787.577 TPV',
+    'suffix without country prefix' => 'E-107.787.577 MWST',
     'no suffix' => 'CHE-107.787.577',
 ]);
 
