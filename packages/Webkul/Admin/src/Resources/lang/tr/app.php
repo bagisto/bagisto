@@ -303,7 +303,7 @@ return [
             'end-date' => 'Bitiş Tarihi',
             'from' => 'Başlangıç',
             'increased' => ':progress%',
-            'inventory' => 'Envanter - :inv',
+            'inventory' => 'Envanter - :source',
             'more-products' => ':product_count+ Daha Fazla Ürün',
             'order' => ':total_orders Sipariş',
             'order-count' => ':count Sipariş',

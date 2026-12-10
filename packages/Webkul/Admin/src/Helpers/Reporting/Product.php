@@ -170,7 +170,8 @@ class Product extends AbstractReporting
      */
     public function getStockThresholdProducts(?int $limit = null): EloquentCollection
     {
-        $productInventoryCountsQuery = DB::table('product_inventories')
+        $productInventoryCountsQuery = $this->productInventoryRepository
+            ->resetModel()
             ->select(
                 'product_inventories.product_id',
                 'product_inventories.inventory_source_id',

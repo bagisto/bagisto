@@ -303,7 +303,7 @@ return [
             'end-date' => 'Дата окончания',
             'from' => 'С',
             'increased' => ':progress%',
-            'inventory' => 'Инвентарь - :inv',
+            'inventory' => 'Инвентарь - :source',
             'more-products' => ':product_count+ дополнительных изображений',
             'order' => ':total_orders заказов',
             'order-count' => ':count заказов',

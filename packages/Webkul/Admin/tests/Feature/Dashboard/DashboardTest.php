@@ -90,6 +90,7 @@ it('should return only products with active stock management', function () {
         $createProduct(true),
         $createProduct(true),
     ]);
+
     $unmanagedStockProducts = collect([
         $createProduct(false),
         $createProduct(false),
@@ -97,38 +98,25 @@ it('should return only products with active stock management', function () {
 
     $this->loginAsAdmin();
 
-    $uri = route('admin.dashboard.stats', [
+    $statistics = get(route('admin.dashboard.stats', [
         'type' => 'stock-threshold-products',
         'channel' => $channel->code,
-    ]);
-
-    $response = get($uri);
-
-    $response->assertOk();
-    $response->assertJsonCount($managedStockProducts->count(), 'statistics');
-
-    $actualProducts = $response
+    ]))
+        ->assertOk()
+        ->assertJsonCount($managedStockProducts->count(), 'statistics')
         ->collect('statistics')
-        ->sort(static fn ($a, $b) => $a['id'] - $b['id'])
-        ->values();
-    $expectedProducts = $managedStockProducts
-        ->map(static fn ($product) => [
-            'id' => $product->id,
-            'sku' => $product->sku,
-            'total_qty' => $product->inventories()->sum('qty'),
-        ])
-        ->values();
-    $unmanagedIds = $unmanagedStockProducts->pluck('id')->toArray();
+        ->keyBy('id')
+        ->all();
 
-    $actualProducts->each(static function ($stat, $index) use ($expectedProducts, $unmanagedIds) {
-        $expectedProduct = $expectedProducts[$index];
+    foreach ($managedStockProducts as $product) {
+        expect($statistics)->toHaveKey($product->id)
+            ->and($statistics[$product->id]['sku'])->toBe($product->sku)
+            ->and($statistics[$product->id]['total_qty'])->toEqual($product->inventories()->sum('qty'));
+    }
 
-        expect($stat['id'])->toEqual($expectedProduct['id']);
-        expect($stat['sku'])->toEqual($expectedProduct['sku']);
-        expect($stat['total_qty'])->toEqual($expectedProduct['total_qty']);
-
-        expect(in_array($stat['id'], $unmanagedIds, false))->toBeFalse();
-    });
+    foreach ($unmanagedStockProducts as $product) {
+        expect($statistics)->not->toHaveKey($product->id);
+    }
 });
 
 it('should return empty statistics when all products have inactive stock management', function () {
@@ -145,15 +133,12 @@ it('should return empty statistics when all products have inactive stock managem
 
     $this->loginAsAdmin();
 
-    $uri = route('admin.dashboard.stats', [
+    get(route('admin.dashboard.stats', [
         'type' => 'stock-threshold-products',
         'channel' => $channel->code,
-    ]);
-
-    $response = get($uri);
-
-    $response->assertOk();
-    $response->assertJsonCount(0, 'statistics');
+    ]))
+        ->assertOk()
+        ->assertJsonCount(0, 'statistics');
 });
 
 it('should list a product that relies on the default stock management value', function () {
@@ -194,7 +179,7 @@ it('should return only products belonging to the requested channel', function ()
         ],
     ]);
 
-    $productB = $this->createSimpleProduct([
+    $this->createSimpleProduct([
         'manage_stock' => [
             'boolean_value' => true,
             'channel' => $channelB->code,
@@ -249,7 +234,7 @@ it('should list a product only in the channels its stock management is on in', f
     'the channel it is on in' => [true],
 ]);
 
-it('should list a product once per inventory source, named, when the dashboard shows every channel', function () {
+it('should list a product once for each inventory source, naming the source, when every channel is shown', function () {
     $channel = Channel::factory()->create();
 
     $product = $this->createSimpleProduct([

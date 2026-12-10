@@ -303,7 +303,7 @@ return [
             'end-date' => 'Tarehe ya Mwisho',
             'from' => 'Kuanzia',
             'increased' => ':progress%',
-            'inventory' => 'Stoo - :inv',
+            'inventory' => 'Stoo - :source',
             'more-products' => ':product_count+ Picha Zaidi',
             'order' => ':total_orders Oda',
             'order-count' => ':count Oda',

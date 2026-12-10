@@ -12,7 +12,7 @@ use Webkul\Admin\Helpers\Reporting\Sale;
 class Dashboard
 {
     /**
-     * Create a controller instance.
+     * Create a helper instance.
      *
      * @return void
      */

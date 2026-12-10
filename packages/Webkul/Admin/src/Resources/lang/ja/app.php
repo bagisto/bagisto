@@ -303,7 +303,7 @@ return [
             'end-date' => '終了日',
             'from' => '開始',
             'increased' => ':progress%',
-            'inventory' => '在庫 - :inv',
+            'inventory' => '在庫 - :source',
             'more-products' => ':product_count+ 画像以上',
             'order' => ':total_orders 注文',
             'order-count' => ':count 注文',

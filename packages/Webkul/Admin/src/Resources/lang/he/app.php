@@ -303,7 +303,7 @@ return [
             'end-date' => 'תאריך סיום',
             'from' => 'מתאריך',
             'increased' => ':progress%',
-            'inventory' => 'מלאי - :inv',
+            'inventory' => 'מלאי - :source',
             'more-products' => ':product_count+ תמונות נוספות',
             'order' => ':total_orders הזמנות',
             'order-count' => ':count הזמנות',

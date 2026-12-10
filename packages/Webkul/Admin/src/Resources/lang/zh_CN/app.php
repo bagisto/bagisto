@@ -303,7 +303,7 @@ return [
             'end-date' => '结束日期',
             'from' => '从',
             'increased' => ':progress%',
-            'inventory' => '库存 - :inv',
+            'inventory' => '库存 - :source',
             'more-products' => ':product_count+ 更多图片',
             'order' => ':total_orders 订单',
             'order-count' => ':count 订单',

@@ -303,7 +303,7 @@ return [
             'end-date' => 'Einddatum',
             'from' => 'Van',
             'increased' => ':progress%',
-            'inventory' => 'Voorraad - :inv',
+            'inventory' => 'Voorraad - :source',
             'more-products' => ':product_count+ Meer Afbeeldingen',
             'order' => ':total_orders Bestellingen',
             'order-count' => ':count Bestellingen',

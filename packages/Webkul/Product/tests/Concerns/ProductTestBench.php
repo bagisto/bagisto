@@ -87,16 +87,16 @@ trait ProductTestBench
         $channelCodes = $product->attribute_values
             ->pluck('channel')
             ->push($channel->code)
-            ->unique()
             ->whereNotNull()
+            ->unique()
             ->toArray();
+
         $channelIds = core()->getAllChannels()
             ->whereIn('code', $channelCodes)
             ->pluck('id')
             ->toArray();
-        $product->channels()->sync($channelIds);
 
-        $product->refresh();
+        $product->channels()->sync($channelIds);
 
         if (in_array($type, ['simple', 'virtual'])) {
             ProductInventory::factory()->create([
