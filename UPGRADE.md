@@ -42,6 +42,7 @@
 - [Order Statuses Are Shown In The Admin's Language](#order-statuses-are-shown-in-the-admins-language)
 - [Campaign Emails Carry An Unsubscribe Link](#campaign-emails-carry-an-unsubscribe-link)
 - [Invoice Statuses Are Translated And Settled Invoices Keep Theirs](#invoice-statuses-are-translated-and-settled-invoices-keep-theirs)
+- [Paying An Invoice Works Out The Order Status](#paying-an-invoice-works-out-the-order-status)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -341,6 +342,14 @@ A campaign email went out as its template alone, with no way to unsubscribe, and
 The admin's invoice page printed the invoice's status in English, and the invoice grid printed a refunded invoice's raw state. Both now read translation keys: `admin::app.sales.invoices.view.<state>` on the page, with underscores as hyphens, and the new `admin::app.sales.invoices.index.datagrid.refunded` in the grid.
 
 The grid's Update Status mass action also refused nothing, so a refunded invoice, or one paid in full through its transactions, could be moved back to Pending or Overdue. It now answers `422` naming those invoices and changes none of the selection, through the new `Webkul\Sales\Repositories\InvoiceRepository::isSettled()`. An invoice marked paid by hand, with no transactions behind it, can still be moved back.
+
+---
+
+### Paying An Invoice Works Out The Order Status
+
+**Impact Probability: Low**
+
+A transaction that pays an invoice in full set the order to Completed whenever the order had any shipment, so a partly shipped order was completed with items still to ship. `Webkul\Admin\Http\Controllers\Sales\TransactionController::store()` now lets `OrderRepository::updateOrderStatus()` work the status out from the order's items: a partly shipped order stays Processing, and an order of items that need no shipping is completed once paid, as invoicing it already did.
 
 ---
 
