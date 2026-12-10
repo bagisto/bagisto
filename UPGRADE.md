@@ -61,13 +61,19 @@ What this changes for custom code:
 
 **Impact Probability: Low**
 
-The Tax ID field, labelled Vat ID before, is checked at checkout, in the customer's address book and on the admin's customer addresses. Three changes make the check stricter:
+The Tax ID field, labelled Vat ID before, is checked at checkout, in the customer's address book and on the admin's customer addresses. Four changes make the check stricter:
 
 - **An Indian GSTIN needs `Z` as its 14th character and anything but `0` as its 13th,** as every issued GSTIN has. A letter in the 13th place and a digit in the 15th, both refused before, are now accepted.
 - **A French number's two-character key can mix a letter and a digit, but no longer uses `I` or `O`,** which are never issued.
 - **The whole number has to match its country's pattern.** A pattern with alternatives, as China's, Spain's, the United Kingdom's, Indonesia's, Ireland's, Japan's, Russia's, Ukraine's, Vietnam's and Northern Ireland's have, matched when only the start or the end of the number fitted, so `RU1234567890XYZ` passed.
+- **An `&` or `Ñ` is kept rather than stripped,** as a Mexican RFC can contain one, so another country's number that carries one, such as `DE123&456789`, is refused where the character used to be dropped and the rest accepted.
 
-The check also accepts more in one case: a number whose first two letters are another country's code, such as the Mexican RFC `SAHM800101AB1`, is now checked against the address's country as well.
+The check also accepts more:
+
+- **A number whose first two letters are another country's code,** such as the Mexican RFC `SAHM800101AB1`, is now checked against the address's country as well.
+- **A Mexican RFC with `&` or `Ñ`,** such as `M&O800101AB1`.
+- **A Norwegian number ending in `MVA`,** such as `NO 995 525 828 MVA`.
+- **A Swiss number ending in `MWST`, `TVA`, `IVA` or `TPV`,** such as `CHE-107.787.577 MWST`.
 
 A saved address is checked again whenever it is edited or chosen at checkout, where the error shows under the saved addresses, so a customer whose Tax ID was stored under the old rules has to correct it before that address can be used to place an order.
 
