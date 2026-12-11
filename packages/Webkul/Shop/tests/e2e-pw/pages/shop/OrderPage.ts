@@ -12,6 +12,12 @@ export class OrderPage extends BasePage {
         });
     }
 
+    private get orderCards() {
+        return this.page
+            .locator("div.rounded-md")
+            .filter({ hasText: /Order ID:\s*#\d+/ });
+    }
+
     private get reorderLink() {
         return this.page.getByRole("link", { name: "Reorder" });
     }
@@ -102,6 +108,12 @@ export class OrderPage extends BasePage {
         if (grandTotal !== undefined) {
             await expect(card).toContainText(grandTotal);
         }
+    }
+
+    async expectOrdersListed(count: number): Promise<void> {
+        await this.openOrders();
+
+        await expect(this.orderCards).toHaveCount(count);
     }
 
     async expectOrderStatus(orderId: string, status: string): Promise<void> {

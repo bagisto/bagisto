@@ -116,6 +116,14 @@ test.describe("cart management", () => {
             await cartPage.expectSummaryAmount("Subtotal", formatPrice(PRICE));
         });
 
+        test("should keep one cart line at quantity two when two adds of the product arrive together", async () => {
+            await cartPage.addProductTwiceAtOnce(productName);
+            await cartPage.openCart();
+
+            await cartPage.expectCartLines(productName, 1);
+            await cartPage.expectCartQuantity(productName, 2);
+        });
+
         test("should remove the item through the bin icon", async () => {
             await cartPage.addProductToCart(productName);
             await cartPage.openCart();

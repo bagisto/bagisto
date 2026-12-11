@@ -59,15 +59,17 @@ class WebMcpController extends Controller
             'customer_id' => auth()->guard('customer')->user()->id,
         ];
 
-        if (! $this->wishlistRepository->findOneWhere($data)) {
-            Event::dispatch('customer.wishlist.create.before', $product->id);
+        $this->wishlistRepository->withCustomerLock($data['customer_id'], function () use ($data) {
+            if (! $this->wishlistRepository->findOneWhere($data)) {
+                Event::dispatch('customer.wishlist.create.before', $data['product_id']);
 
-            $wishlist = $this->wishlistRepository->create($data);
+                $wishlist = $this->wishlistRepository->create($data);
 
-            Event::dispatch('customer.wishlist.create.after', $wishlist);
+                Event::dispatch('customer.wishlist.create.after', $wishlist);
 
-            session()->flash('success', trans('shop::app.customers.account.wishlist.success'));
-        }
+                session()->flash('success', trans('shop::app.customers.account.wishlist.success'));
+            }
+        });
 
         return redirect()->route('shop.customers.account.wishlist.index');
     }

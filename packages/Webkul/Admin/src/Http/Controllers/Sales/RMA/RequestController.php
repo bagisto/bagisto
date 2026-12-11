@@ -15,6 +15,7 @@ use Symfony\Component\Mime\MimeTypes;
 use Webkul\Admin\DataGrids\Sales\RMA\OrderRMADataGrid;
 use Webkul\Admin\DataGrids\Sales\RMA\RMADataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\RMA\Contracts\RMA as RMAContract;
 use Webkul\RMA\Contracts\RMAReasonResolution;
 use Webkul\RMA\Enums\DefaultRMAResolution;
 use Webkul\RMA\Enums\DefaultRMAStatusEnum;
@@ -243,41 +244,22 @@ class RequestController extends Controller
             'package_condition',
         ]);
 
-        $orderItem = $this->orderItemRepository->find($data['order_item_id']);
+        $orderItem = $this->orderItemRepository->findOneWhere([
+            'id' => $data['order_item_id'],
+            'order_id' => $data['order_id'],
+        ]);
 
-        if ($orderItem) {
-            $maxQty = $data['resolution_type'] === DefaultRMAResolution::CANCEL_ITEMS->value
-                ? (int) $orderItem->qty_ordered - (int) $orderItem->qty_invoiced - (int) $orderItem->qty_canceled
-                : (int) $orderItem->qty_invoiced - (int) $orderItem->qty_refunded;
+        $rma = $orderItem
+            ? $this->orderItemRepository->withItemLock($orderItem->id, fn () => $this->createRequest($data))
+            : null;
 
-            $this->validate(request(), [
-                'rma_qty' => 'integer|min:1|max:'.max($maxQty, 0),
+        if (! $rma) {
+            session()->flash('error', trans('admin::app.sales.rma.create-rma.failed'));
+
+            return response()->json([
+                'redirect_url' => route('admin.sales.rma.requests.create'),
             ]);
         }
-
-        Event::dispatch('sales.rma.request.create.before', $data);
-
-        $rma = $this->rmaRepository->create([
-            'order_id' => $data['order_id'],
-            'rma_status_id' => DefaultRMAStatusEnum::PENDING->value,
-            'information' => $data['information'] ?? null,
-            'package_condition' => $data['package_condition'] ?? null,
-        ]);
-
-        $this->rmaItemRepository->create([
-            'rma_id' => $rma->id,
-            'rma_reason_id' => $data['rma_reason_id'],
-            'order_item_id' => $data['order_item_id'],
-            'variant_id' => ! empty($data['variant']) ? $data['variant'] : null,
-            'quantity' => $data['rma_qty'],
-            'resolution' => $data['resolution_type'],
-        ]);
-
-        $this->rmaMessageRepository->create([
-            'rma_id' => $rma->id,
-            'message' => trans('shop::app.rma.mail.customer-conversation.process'),
-            'is_admin' => 1,
-        ]);
 
         if (
             ! empty($data['images'])
@@ -294,23 +276,15 @@ class RequestController extends Controller
 
         Event::dispatch('sales.rma.request.create.after', $rma);
 
-        if ($rma->item) {
-            try {
-                Mail::queue(new CustomerRMARequestNotification($rma));
-            } catch (\Exception $e) {
-            }
-
-            session()->flash('success', trans('admin::app.sales.rma.create-rma.create-success'));
-
-            return response()->json([
-                'redirect_url' => route('admin.sales.rma.requests.view', $rma->id),
-            ]);
+        try {
+            Mail::queue(new CustomerRMARequestNotification($rma));
+        } catch (\Exception) {
         }
 
-        session()->flash('error', trans('admin::app.sales.rma.create-rma.failed'));
+        session()->flash('success', trans('admin::app.sales.rma.create-rma.create-success'));
 
         return response()->json([
-            'redirect_url' => route('admin.sales.rma.requests.create'),
+            'redirect_url' => route('admin.sales.rma.requests.view', $rma->id),
         ]);
     }
 
@@ -403,6 +377,48 @@ class RequestController extends Controller
             DefaultRMAStatusEnum::ITEM_CANCELED->value => $this->handleItemCancellation($rma, $data),
             default => $this->finalizeRmaUpdate($rma, $data),
         };
+    }
+
+    /**
+     * Create the request for the order's item, refusing more than the requests already made leave of it.
+     */
+    protected function createRequest(array $data): ?RMAContract
+    {
+        $maxQty = $this->rmaHelper->requestableQuantity((int) $data['order_id'], (int) $data['order_item_id'], $data['resolution_type']);
+
+        if (is_null($maxQty)) {
+            return null;
+        }
+
+        $this->validate(request(), [
+            'rma_qty' => 'integer|min:1|max:'.$maxQty,
+        ]);
+
+        Event::dispatch('sales.rma.request.create.before', $data);
+
+        $rma = $this->rmaRepository->create([
+            'order_id' => $data['order_id'],
+            'rma_status_id' => DefaultRMAStatusEnum::PENDING->value,
+            'information' => $data['information'] ?? null,
+            'package_condition' => $data['package_condition'] ?? null,
+        ]);
+
+        $this->rmaItemRepository->create([
+            'rma_id' => $rma->id,
+            'rma_reason_id' => $data['rma_reason_id'],
+            'order_item_id' => $data['order_item_id'],
+            'variant_id' => ! empty($data['variant']) ? $data['variant'] : null,
+            'quantity' => $data['rma_qty'],
+            'resolution' => $data['resolution_type'],
+        ]);
+
+        $this->rmaMessageRepository->create([
+            'rma_id' => $rma->id,
+            'message' => trans('shop::app.rma.mail.customer-conversation.process'),
+            'is_admin' => 1,
+        ]);
+
+        return $rma;
     }
 
     /**

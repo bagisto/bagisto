@@ -49,9 +49,9 @@ class Dashboard
         $orders = $orders->map(function ($order) {
             return [
                 'id' => $order->id,
-                'increment_id' => $order->id,
+                'increment_id' => $order->increment_id,
                 'status' => $order->status,
-                'status_label' => $order->status_label,
+                'status_label' => trans('admin::app.sales.orders.view.'.str_replace('_', '-', $order->status)),
                 'payment_method' => core()->getConfigData('sales.payment_methods.'.$order->payment->method.'.title'),
                 'base_grand_total' => $order->base_grand_total,
                 'formatted_base_grand_total' => core()->formatBasePrice($order->base_grand_total),
@@ -152,7 +152,7 @@ class Dashboard
     }
 
     /**
-     * Returns date range
+     * Returns the date range.
      */
     public function getDateRange(): string
     {

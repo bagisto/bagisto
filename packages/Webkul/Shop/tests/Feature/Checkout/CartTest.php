@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartItem;
@@ -836,6 +837,21 @@ it('should keep the cart and its other items when one of several is moved out', 
     expect(CartItem::query()->where('cart_id', $cartId)->count())->toBe(1);
 });
 
+it('should leave a guest cart item in the cart, as a guest has no wishlist to move it to', function () {
+    $product = $this->createSimpleProduct();
+
+    $cartItemId = $this->addProductToCart($product->id)->json('data.items.0.id');
+
+    postJson(route('shop.api.checkout.cart.move_to_wishlist'), [
+        'ids' => [$cartItemId],
+        'qty' => [1],
+    ])->assertOk();
+
+    $this->assertDatabaseHas('cart_items', ['id' => $cartItemId]);
+
+    $this->assertDatabaseMissing('wishlist_items', ['product_id' => $product->id]);
+});
+
 // ============================================================================
 // Coupons
 // ============================================================================
@@ -1091,4 +1107,31 @@ it('should keep the tax inside an inclusive price whichever way the discount is 
     expect($discount)->toBeGreaterThan(0)
         ->and((float) $response->json('data.tax_total'))->toBePrice($subTotalInclTax * 10 / 110)
         ->and((float) $response->json('data.grand_total'))->toBePrice($subTotalInclTax - $discount);
+});
+
+// ============================================================================
+// Requests Take Turns
+// ============================================================================
+
+it('should make the requests that change a cart wait their turn within one browser session', function (string $route) {
+    expect(Route::getRoutes()->getByName($route)->locksFor())->not->toBeNull();
+})->with([
+    'shop.api.checkout.cart.store',
+    'shop.api.checkout.cart.update',
+    'shop.api.checkout.cart.destroy',
+    'shop.api.checkout.cart.destroy_selected',
+    'shop.api.checkout.cart.move_to_wishlist',
+    'shop.api.checkout.cart.coupon.apply',
+    'shop.api.checkout.cart.estimate_shipping',
+    'shop.api.checkout.cart.coupon.remove',
+    'shop.checkout.onepage.addresses.store',
+    'shop.checkout.onepage.shipping_methods.store',
+    'shop.checkout.onepage.payment_methods.store',
+    'shop.checkout.onepage.order_note.store',
+    'shop.api.customers.account.wishlist.move_to_cart',
+    'shop.customers.account.orders.reorder',
+]);
+
+it('should leave placing the order to the lock on its cart, which answers a repeated submission with the order', function () {
+    expect(Route::getRoutes()->getByName('shop.checkout.onepage.orders.store')->locksFor())->toBeNull();
 });

@@ -263,7 +263,13 @@
                 return {
                     is_new: @json($bookingProduct) ? false : true,
 
-                    booking: @json($bookingProduct) ? @json($bookingProduct) : {
+                    booking: @json($bookingProduct) ? {
+                        ...@json($bookingProduct),
+
+                        available_every_week: @json((int) $bookingProduct?->available_every_week),
+
+                        allow_cancellation: @json((int) $bookingProduct?->allow_cancellation),
+                    } : {
 
                         type: 'default',
 

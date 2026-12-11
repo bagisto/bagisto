@@ -3,6 +3,8 @@
 use Webkul\Sales\Generators\OrderSequencer;
 use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\SequenceCounter;
+use Webkul\Sales\Repositories\OrderItemRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Repositories\RefundRepository;
 
@@ -84,6 +86,27 @@ it('should be canceled once every item is canceled', function () {
         ->and($order->items->first()->qty_canceled)->toBe(2);
 });
 
+it('should leave every item uncanceled when canceling one of them fails', function () {
+    $order = $this->createOrder(items: [
+        ['product' => $this->createSimpleProduct(), 'qty_ordered' => 1],
+        ['product' => $this->createSimpleProduct(), 'qty_ordered' => 1],
+    ]);
+
+    $returns = 0;
+
+    $this->mock(OrderItemRepository::class)
+        ->shouldReceive('returnQtyToProductInventory')
+        ->andReturnUsing(function () use (&$returns) {
+            if (++$returns === 2) {
+                throw new RuntimeException('The stock could not be returned.');
+            }
+        });
+
+    expect(fn () => app(OrderRepository::class)->cancel($order))->toThrow(RuntimeException::class)
+        ->and($order->items()->pluck('qty_canceled')->map(fn ($qty) => (int) $qty)->all())->toBe([0, 0])
+        ->and($order->refresh()->status)->toBe(Order::STATUS_PENDING);
+});
+
 it('should not be canceled once it has been invoiced', function () {
     $order = $this->createOrder(items: [['product' => $this->createSimpleProduct()]]);
 
@@ -146,7 +169,10 @@ it('should number a new order from the configured prefix, length and suffix', fu
         'sales.order_settings.order_number.order_number_suffix' => '-EU',
     ]);
 
-    $next = (int) Order::query()->max('id') + 1;
+    $next = max(
+        (int) Order::query()->max('id'),
+        (int) SequenceCounter::query()->where('code', OrderSequencer::COUNTER_CODE)->value('last_number'),
+    ) + 1;
 
     expect(app(OrderSequencer::class)->resolveGeneratorClass())->toBe(sprintf('ORD-%06d-EU', $next));
 });

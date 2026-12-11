@@ -1,6 +1,7 @@
 import { Page, Response, expect } from "@playwright/test";
 import { BasePage } from "../../BasePage";
 import { generateEmail } from "../../../utils/faker";
+import { postSimultaneously } from "@shared/simultaneous-posts";
 
 export type ShippingMethod = "free" | "flatrate";
 
@@ -507,6 +508,28 @@ export class CheckoutHelper extends BasePage {
         await expect(this.page).toHaveURL(/checkout\/onepage\/success/, {
             timeout: 30 * 1000,
         });
+
+        return this.readOrderId();
+    }
+
+    async placeOrderTwiceAtOnce(): Promise<string> {
+        await this.waitForPaymentMethodSaved();
+
+        await expect(this.placeOrderButton).toBeEnabled({ timeout: 60 * 1000 });
+
+        const responses = await this.page.evaluate(postSimultaneously, {
+            path: "api/checkout/onepage/orders",
+            times: 2,
+        });
+
+        for (const response of responses) {
+            expect(response.status).toBe(200);
+            expect(response.body.data.redirect_url).toMatch(/checkout\/onepage\/success/);
+        }
+
+        await this.page.goto(responses[0].body.data.redirect_url);
+
+        await expect(this.page).toHaveURL(/checkout\/onepage\/success/);
 
         return this.readOrderId();
     }

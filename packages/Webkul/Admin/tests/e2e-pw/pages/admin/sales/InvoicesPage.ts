@@ -49,6 +49,16 @@ export class InvoicesPage extends DatagridPage {
         ).toBeVisible();
     }
 
+    async attemptMarkInvoiceForOrder(
+        orderIncrementId: string,
+        status: "Pending" | "Paid" | "Overdue",
+    ): Promise<void> {
+        await this.openGrid();
+        await this.searchFor(orderIncrementId);
+        await this.selectRowsWithCell([orderIncrementId]);
+        await this.applyMassAction("Update Status", status);
+    }
+
     async sendDuplicateInvoice(): Promise<void> {
         await this.sendDuplicateButton.click();
         await this.sendButton.click();
@@ -64,6 +74,12 @@ export class InvoicesPage extends DatagridPage {
         await this.printLink.click();
 
         return (await download).suggestedFilename();
+    }
+
+    async expectSettledInvoiceRefusal(): Promise<void> {
+        await expect(
+            this.flashMessage("are refunded or paid through their transactions"),
+        ).toBeVisible();
     }
 
     async expectInvoiceForOrder(

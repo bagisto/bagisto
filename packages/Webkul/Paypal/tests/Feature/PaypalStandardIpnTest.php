@@ -147,7 +147,9 @@ it('should place no order when the amount paid is less than the cart', function 
 it('should place no order when the amount was paid in another currency', function () {
     $cart = $this->createCartWithItems('paypal_standard');
 
-    postPaypalIpn(paypalIpnPayload($cart, ['mc_currency' => 'INR']))->assertOk();
+    $otherCurrency = $cart->cart_currency_code === 'EUR' ? 'USD' : 'EUR';
+
+    postPaypalIpn(paypalIpnPayload($cart, ['mc_currency' => $otherCurrency]))->assertOk();
 
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });

@@ -160,6 +160,54 @@ export class ProductCreatePage extends BasePage {
         };
     }
 
+    async createBookingProduct(
+        product: BaseProduct & { sku: string },
+        booking: Record<string, unknown>,
+    ): Promise<string> {
+        await this.visit("admin/catalog/products");
+
+        const headers = await this.adminRequestHeaders();
+
+        const created = await this.page.request.post(
+            "admin/catalog/products/create",
+            {
+                headers,
+                data: {
+                    type: "booking",
+                    attribute_family_id: "1",
+                    sku: product.sku,
+                },
+            },
+        );
+
+        expect(created.ok()).toBe(true);
+
+        const editUrl: string = (await created.json()).data.redirect_url;
+
+        const updated = await this.page.request.put(editUrl, {
+            headers,
+            maxRedirects: 0,
+            data: {
+                sku: product.sku,
+                url_key: product.sku.toLowerCase(),
+                name: product.name,
+                short_description: product.shortDescription,
+                description: product.description,
+                price: product.price,
+                channel: "default",
+                locale: "en",
+                status: 1,
+                visible_individually: 1,
+                guest_checkout: 1,
+                booking,
+            },
+        });
+
+        expect(updated.status()).toBe(302);
+
+        return editUrl;
+    }
+
     async createSimpleProduct(
         product: BaseProduct,
         attributeFamily: string | { label: string } = "1",

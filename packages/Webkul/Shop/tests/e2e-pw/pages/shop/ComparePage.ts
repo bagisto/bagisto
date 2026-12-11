@@ -34,7 +34,7 @@ export class ComparePage extends BasePage {
         return this.page.getByRole("link", { name: productName, exact: true });
     }
 
-    async addToCompareFromListing(productName: string): Promise<void> {
+    private async clickAddToCompareOnListing(productName: string): Promise<void> {
         await this.visit("");
         await this.searchInput.fill(productName);
         await this.searchInput.press("Enter");
@@ -44,9 +44,21 @@ export class ComparePage extends BasePage {
         await expect(card).toHaveCount(1);
         await card.hover();
         await card.getByLabel("Add To Compare").filter({ visible: true }).click();
+    }
+
+    async addToCompareFromListing(productName: string): Promise<void> {
+        await this.clickAddToCompareOnListing(productName);
 
         await expect(
             this.page.getByText("Item added successfully to compare list").first(),
+        ).toBeVisible();
+    }
+
+    async addComparedProductAgain(productName: string): Promise<void> {
+        await this.clickAddToCompareOnListing(productName);
+
+        await expect(
+            this.page.getByText("Item is already added to compare list").first(),
         ).toBeVisible();
     }
 
@@ -78,6 +90,10 @@ export class ComparePage extends BasePage {
 
     async expectProductListed(productName: string): Promise<void> {
         await expect(this.productLink(productName)).toBeVisible();
+    }
+
+    async expectProductListedOnce(productName: string): Promise<void> {
+        await expect(this.productColumn(productName)).toHaveCount(1);
     }
 
     async expectProductAbsent(productName: string): Promise<void> {
