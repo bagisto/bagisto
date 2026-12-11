@@ -492,7 +492,10 @@
 
                             <!-- Reorder and Cancel Button -->
                             <div class="flex w-full justify-center rounded-b-lg border-t text-center">
-                                @if ($order->canReorder())
+                                @if (
+                                    $order->canReorder()
+                                    && core()->getConfigData('sales.order_settings.reorder.shop')
+                                )
                                     <a
                                         href="{{ route('shop.customers.account.orders.reorder', $order->id) }}"
                                         class="mx-auto w-full py-3 text-sm font-medium text-navyBlue hover:bg-zinc-100 max-sm:py-2"
