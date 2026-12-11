@@ -163,7 +163,9 @@ Route::prefix('customer')->group(function () {
 
                 Route::get('view/{id}', 'view')->name('shop.customers.account.orders.view');
 
-                Route::get('reorder/{id}', 'reorder')->name('shop.customers.account.orders.reorder');
+                Route::get('reorder/{id}', 'reorder')
+                    ->block()
+                    ->name('shop.customers.account.orders.reorder');
 
                 Route::post('cancel/{id}', 'cancel')->name('shop.customers.account.orders.cancel');
 

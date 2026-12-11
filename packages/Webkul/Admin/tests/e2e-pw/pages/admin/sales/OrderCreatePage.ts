@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { postSimultaneously } from "@shared/simultaneous-posts";
 import { BasePage } from "../../BasePage";
 
 export class OrderCreatePage extends BasePage {
@@ -123,6 +124,30 @@ export class OrderCreatePage extends BasePage {
 
     async placeOrder(): Promise<string> {
         await this.placeOrderButton.click();
+
+        return this.readOrderId();
+    }
+
+    async placeOrderTwiceAtOnce(): Promise<string> {
+        await expect(this.placeOrderButton).toBeVisible();
+        await this.waitForBackgroundRequestsToSettle();
+
+        const cartId = new URL(this.page.url()).pathname.split("/").pop();
+
+        const responses = await this.page.evaluate(postSimultaneously, {
+            path: `admin/sales/orders/create/${cartId}`,
+            times: 2,
+        });
+
+        const placed = responses.filter((response) => response.status === 200);
+
+        expect(
+            responses.map((response) => response.status).sort(),
+            "one submission places the order and the other finds the cart already ordered",
+        ).toEqual([200, 404]);
+
+        await this.page.goto(placed[0].body.data.redirect_url);
+        await this.waitForVueMount();
 
         return this.readOrderId();
     }

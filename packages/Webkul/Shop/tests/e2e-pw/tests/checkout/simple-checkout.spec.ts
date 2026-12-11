@@ -52,6 +52,27 @@ test.describe("simple product checkout", () => {
         );
     });
 
+    test("should place one order and show it when place order is submitted twice at once", async ({
+        shopPage,
+    }) => {
+        await loginAsCustomer(shopPage);
+        await addAddress(shopPage);
+
+        const checkout = new SimpleProductCheckout(shopPage);
+
+        await checkout.addSimpleProductToCart(productName);
+        await checkout.proceedWithSavedAddress();
+        await checkout.chooseShipping("free");
+        await checkout.choosePayment("cashondelivery");
+
+        const orderId = await checkout.placeOrderTwiceAtOnce();
+
+        const orderPage = new OrderPage(shopPage);
+
+        await orderPage.expectOrderListed(orderId, "Pending");
+        await orderPage.expectOrdersListed(1);
+    });
+
     test("should place an order as a guest while guest checkout is enabled", async ({
         adminPage,
         shopPage,

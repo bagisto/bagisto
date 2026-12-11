@@ -97,6 +97,36 @@ it('should complete the order when the invoice it pays was already shipped', fun
     ]);
 });
 
+it('should keep a partly shipped order processing when its invoice is paid in full', function () {
+    $order = $this->createOrder([
+        'status' => Order::STATUS_PENDING_PAYMENT,
+        'payment_method' => 'moneytransfer',
+    ], [
+        ['product' => $this->createSimpleProduct(), 'price' => 60],
+        ['product' => $this->createSimpleProduct(), 'price' => 40],
+    ]);
+
+    $invoice = $this->invoiceOrder($order, state: Invoice::STATUS_PENDING, orderState: Order::STATUS_PENDING_PAYMENT);
+
+    $firstItem = $order->items()->orderBy('id')->first();
+
+    $this->shipOrder($order, [$firstItem->id => (int) $firstItem->qty_ordered]);
+
+    $this->loginAsAdmin();
+
+    postJson(route('admin.sales.transactions.store'), [
+        'invoice_id' => $invoice->id,
+        'payment_method' => 'moneytransfer',
+        'amount' => $invoice->base_grand_total,
+    ])
+        ->assertOk();
+
+    $this->assertDatabaseHas('orders', [
+        'id' => $order->id,
+        'status' => Order::STATUS_PROCESSING,
+    ]);
+});
+
 it('should leave the invoice unpaid after a partial payment', function () {
     $order = orderAwaitingPayment(100);
 

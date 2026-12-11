@@ -5,6 +5,7 @@ namespace Webkul\RMA\Helpers;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Webkul\RMA\Enums\DefaultRMAResolution;
 use Webkul\RMA\Enums\DefaultRMAStatusEnum;
 use Webkul\RMA\Repositories\RMAItemRepository;
 use Webkul\RMA\Repositories\RMARepository;
@@ -24,7 +25,7 @@ class Helper
     ];
 
     /**
-     * Create a new controller instance.
+     * Create a new helper instance.
      *
      * @return void
      */
@@ -93,7 +94,8 @@ class Helper
     }
 
     /**
-     * Get order items eligible for RMA.
+     * Get the order's items still inside their return window, each with the quantity its requests
+     * already hold, read in one query.
      */
     public function getOrderItems(int $orderId): Collection
     {
@@ -166,18 +168,12 @@ class Helper
 
         $orderItemIds = $orderItems->pluck('order_item_id')->toArray();
 
-        /**
-         * Fetch RMA quantities for the order items to avoid N+1 query issue.
-         */
         $rmaQuantities = $this->rmaItemsRepository
             ->whereIn('order_item_id', $orderItemIds)
             ->groupBy('order_item_id')
             ->selectRaw('order_item_id, SUM(quantity) as total_quantity')
             ->pluck('total_quantity', 'order_item_id');
 
-        /**
-         * Filter items within the return window and enrich with additional data.
-         */
         $filteredItems = $orderItems->filter(function ($orderItem) use ($today) {
             if (is_null($orderItem->rma_return_period)) {
                 return false;
@@ -201,6 +197,25 @@ class Helper
         })->values();
 
         return $filteredItems;
+    }
+
+    /**
+     * The most of an order's item a new request may claim for the resolution, less what earlier
+     * requests hold, or null where the item cannot be requested at all.
+     */
+    public function requestableQuantity(int $orderId, int $orderItemId, string $resolution): ?int
+    {
+        $eligibleItem = $this->getOrderItems($orderId)->firstWhere('order_item_id', $orderItemId);
+
+        if (! $eligibleItem) {
+            return null;
+        }
+
+        $resolutionMax = $resolution === DefaultRMAResolution::CANCEL_ITEMS->value
+            ? (int) $eligibleItem->forCancelQuantity
+            : (int) $eligibleItem->forReturnQuantity;
+
+        return max(0, min($resolutionMax, (int) $eligibleItem->currentQuantity));
     }
 
     /**

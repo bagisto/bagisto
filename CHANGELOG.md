@@ -4,6 +4,16 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Invoice statuses now appear in the admin's language, and the invoice list labels a refunded invoice instead of showing its raw state.
+
+- Campaign emails now carry an unsubscribe link, and unsubscribing stops every newsletter to that email, customer group campaigns included.
+
+- Order statuses now appear in the admin's language across the admin, and on the customer's order page on phones.
+
+- Admin return requests can no longer claim more of an item than earlier requests have left.
+
+- Guest newsletter campaigns no longer go to guests who unsubscribed, and an unsubscribe link that no longer works now says so.
+
 - The storefront no longer waits for Google Fonts before its first paint, and screen readers now name the image search control "Search".
 
 - A translated value, such as an attribute, category or product name, no longer reloads every locale each time it is read; the locales are read once per request.
@@ -21,6 +31,14 @@ This changelog consists of the bug & security fixes and new features being inclu
 - #9834 [feature] - Customers can now leave an order note at checkout, such as delivery instructions, once Configuration > Sales > Checkout > Shopping Cart > Order Note is on for the channel. It shows on the admin order page, in the admin's new order mail and on the customer's order page.
 
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
+
+- #11634 [fixed] - Reorder no longer works by direct URL while it is turned off, in the admin or on the storefront.
+
+- #11633 [fixed] - Paying a partly shipped order's invoice in full no longer marks the order Completed.
+
+- #11632 [fixed] - The invoice list's Update Status no longer moves a refunded invoice, or one paid through its transactions, back to Pending or Overdue.
+
+- #11628 [fixed] - Requests arriving at the same moment no longer give two orders one number, place an order twice, oversell stock or a booking, or store a cart line, coupon use, wishlist item, subscriber or compare item twice.
 
 - #11627 [fixed] - The admin order view page now shows "Pending Payment" as the status of an order awaiting payment, instead of the raw translation key.
 

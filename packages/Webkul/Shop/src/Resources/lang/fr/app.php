@@ -1368,6 +1368,7 @@ return [
         'already' => 'Vous êtes déjà abonné à notre newsletter.',
         'subscribe-success' => 'Vous vous êtes abonné avec succès à notre newsletter.',
         'unsubscribe-success' => 'Vous vous êtes désabonné avec succès de notre newsletter.',
+        'unsubscribe-link-invalid' => 'Ce lien de désabonnement n\'est plus valide.',
     ],
 
     'emails' => [

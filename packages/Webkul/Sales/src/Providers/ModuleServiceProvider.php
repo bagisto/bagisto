@@ -14,6 +14,7 @@ use Webkul\Sales\Models\OrderPayment;
 use Webkul\Sales\Models\OrderTransaction;
 use Webkul\Sales\Models\Refund;
 use Webkul\Sales\Models\RefundItem;
+use Webkul\Sales\Models\SequenceCounter;
 use Webkul\Sales\Models\Shipment;
 use Webkul\Sales\Models\ShipmentItem;
 
@@ -36,6 +37,7 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
         OrderTransaction::class,
         Refund::class,
         RefundItem::class,
+        SequenceCounter::class,
         Shipment::class,
         ShipmentItem::class,
     ];

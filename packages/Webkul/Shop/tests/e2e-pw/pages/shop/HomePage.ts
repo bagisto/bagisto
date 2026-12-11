@@ -27,6 +27,14 @@ export class HomePage extends BasePage {
         await this.subscribeButton.click();
     }
 
+    async openUnsubscribeLink(token: string): Promise<void> {
+        await this.page.goto(`subscription/${token}`, {
+            waitUntil: "domcontentloaded",
+        });
+
+        await expect(this.subscribeButton).toBeVisible();
+    }
+
     async expectSubscriptionMessage(expectedMessage: string): Promise<void> {
         await expect(
             this.page.getByRole("paragraph").filter({ hasText: expectedMessage }),

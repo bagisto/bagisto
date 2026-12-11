@@ -1,5 +1,5 @@
 import { test } from "../setup";
-import { generateEmail } from "../utils/faker";
+import { generateEmail, uniqueStamp } from "../utils/faker";
 import { deleteNewsletterSubscribersIfPresent } from "../utils/admin";
 import { loginAsCustomer } from "../utils/customer";
 import { HomePage } from "../pages/shop/HomePage";
@@ -7,6 +7,8 @@ import { HomePage } from "../pages/shop/HomePage";
 const SUBSCRIBED = "You have successfully subscribed to our newsletter.";
 
 const ALREADY_SUBSCRIBED = "You are already subscribed to our newsletter.";
+
+const UNSUBSCRIBE_LINK_INVALID = "This unsubscribe link is no longer valid.";
 
 test.describe("newsletter subscription", () => {
     let email: string;
@@ -63,5 +65,14 @@ test.describe("newsletter subscription", () => {
 
         await homePage.subscribeToNewsletter(email);
         await homePage.expectSubscriptionMessage(ALREADY_SUBSCRIBED);
+    });
+
+    test("should warn that an unsubscribe link no longer names a subscription", async ({
+        shopPage,
+    }) => {
+        const homePage = new HomePage(shopPage);
+
+        await homePage.openUnsubscribeLink(`gone-${uniqueStamp()}`);
+        await homePage.expectSubscriptionMessage(UNSUBSCRIBE_LINK_INVALID);
     });
 });

@@ -1368,6 +1368,7 @@ return [
         'already' => 'Anda sudah berlangganan newsletter kami.',
         'subscribe-success' => 'Anda berhasil berlangganan newsletter kami.',
         'unsubscribe-success' => 'Anda berhasil berhenti berlangganan newsletter kami.',
+        'unsubscribe-link-invalid' => 'Tautan berhenti berlangganan ini sudah tidak berlaku.',
     ],
 
     'emails' => [

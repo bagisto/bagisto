@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "../BasePage";
 import { escapeRegExp } from "@shared/regex";
+import { postSimultaneously } from "@shared/simultaneous-posts";
 
 export class CartPage extends BasePage {
     constructor(page: Page) {
@@ -19,6 +20,10 @@ export class CartPage extends BasePage {
 
     private get productForm() {
         return this.page.locator('form:has(input[name="product_id"])');
+    }
+
+    private get productIdInput() {
+        return this.productForm.locator('input[name="product_id"]');
     }
 
     private get miniCartToggle() {
@@ -135,6 +140,21 @@ export class CartPage extends BasePage {
         await card.getByRole("link", { name: productName }).click();
 
         await expect(this.productForm).toBeVisible();
+    }
+
+    async addProductTwiceAtOnce(productName: string): Promise<void> {
+        await this.openProduct(productName);
+
+        const responses = await this.page.evaluate(postSimultaneously, {
+            path: "api/checkout/cart",
+            payload: {
+                product_id: Number(await this.productIdInput.inputValue()),
+                quantity: 1,
+            },
+            times: 2,
+        });
+
+        expect(responses.map((response) => response.status)).toEqual([200, 200]);
     }
 
     async openMiniCart(): Promise<void> {
@@ -296,6 +316,10 @@ export class CartPage extends BasePage {
         await expect(this.quantityDisplay(this.miniCartItem(productName))).toHaveText(
             String(quantity),
         );
+    }
+
+    async expectCartLines(productName: string, lines: number): Promise<void> {
+        await expect(this.cartItem(productName)).toHaveCount(lines);
     }
 
     async expectCartQuantity(productName: string, quantity: number): Promise<void> {

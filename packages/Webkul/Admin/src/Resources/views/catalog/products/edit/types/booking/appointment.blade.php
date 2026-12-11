@@ -114,7 +114,11 @@
             data() {
                 return {
                     appointment_booking: {!! json_encode($bookingProduct && $bookingProduct->appointment_slot
-                        ? $bookingProduct->appointment_slot
+                        ? [
+                            ...$bookingProduct->appointment_slot->toArray(),
+
+                            'same_slot_all_days' => (int) $bookingProduct->appointment_slot->same_slot_all_days,
+                        ]
                         : [
                             'duration' => 45,
 

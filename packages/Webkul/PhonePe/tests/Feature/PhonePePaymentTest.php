@@ -2,6 +2,7 @@
 
 use Webkul\Checkout\Facades\Cart;
 use Webkul\PhonePe\Payment\PhonePe;
+use Webkul\Sales\Models\Order;
 
 beforeEach(function () {
     $this->setConfig([
@@ -87,4 +88,37 @@ it('should redirect to the cart when PhonePe will not start the payment', functi
     $response->assertRedirect(route('shop.checkout.cart.index'));
 
     $response->assertSessionHas('error');
+});
+
+// ============================================================================
+// Callback
+// ============================================================================
+
+it('should show the success page for the order the shopper\'s return places', function () {
+    $cart = $this->createCartWithItems('phonepe', ['base_currency_code' => 'INR']);
+
+    Cart::setCart($cart);
+
+    Cart::collectTotals();
+
+    $this->mock(PhonePe::class)->makePartial()
+        ->shouldReceive('checkPaymentStatus')
+        ->andReturn([
+            'data' => [
+                'state' => 'COMPLETED',
+                'amount' => (int) round(Cart::getCart()->base_grand_total * 100),
+                'currency' => 'INR',
+                'metaInfo' => ['udf1' => (string) $cart->id],
+                'paymentDetails' => [['transactionId' => 'PHONEPE-TXN-1']],
+                'token' => 'token',
+            ],
+            'raw' => [],
+        ]);
+
+    $response = $this->get(route('phonepe.callback', ['merchantOrderId' => 'PHONEPE-ORDER-1']));
+
+    $order = Order::query()->where('cart_id', $cart->id)->sole();
+
+    $response->assertRedirect(route('shop.checkout.onepage.success'))
+        ->assertSessionHas('order_id', $order->id);
 });

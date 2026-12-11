@@ -1368,6 +1368,7 @@ return [
         'already' => '您已经订阅了我们的新闻通讯。',
         'subscribe-success' => '您已成功订阅我们的新闻通讯。',
         'unsubscribe-success' => '您已成功取消订阅我们的新闻通讯。',
+        'unsubscribe-link-invalid' => '此取消订阅链接已失效。',
     ],
 
     'emails' => [

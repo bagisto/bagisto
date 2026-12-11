@@ -119,7 +119,11 @@ class OrderInvoiceDataGrid extends DataGrid
                     return '<div class="flex flex-col gap-1"><p class="label-canceled">'.trans('admin::app.sales.invoices.index.datagrid.overdue').'</p><p class="block text-xs italic leading-5 text-red-600 dark:text-gray-300">'.$extra.'</p></div>';
                 }
 
-                return $row->state;
+                if ($row->state == Invoice::STATUS_REFUNDED) {
+                    return '<p class="label-canceled">'.trans('admin::app.sales.invoices.index.datagrid.refunded').'</p>';
+                }
+
+                return e($row->state);
             },
         ]);
 

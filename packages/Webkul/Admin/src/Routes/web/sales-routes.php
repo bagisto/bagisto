@@ -45,7 +45,9 @@ Route::prefix('sales')->group(function () {
 
         Route::get('create/{cartId}', 'create')->name('admin.sales.orders.create');
 
-        Route::post('create/{cartId}', 'store')->name('admin.sales.orders.store');
+        Route::post('create/{cartId}', 'store')
+            ->block()
+            ->name('admin.sales.orders.store');
 
         Route::get('view/{id}', 'view')->name('admin.sales.orders.view');
 
@@ -107,21 +109,37 @@ Route::prefix('sales')->group(function () {
 
         Route::post('create', 'store')->name('admin.sales.cart.store');
 
-        Route::post('{id}/items', 'storeItem')->name('admin.sales.cart.items.store');
+        Route::post('{id}/items', 'storeItem')
+            ->block()
+            ->name('admin.sales.cart.items.store');
 
-        Route::put('{id}/items', 'updateItem')->name('admin.sales.cart.items.update');
+        Route::put('{id}/items', 'updateItem')
+            ->block()
+            ->name('admin.sales.cart.items.update');
 
-        Route::delete('{id}/items', 'destroyItem')->name('admin.sales.cart.items.destroy');
+        Route::delete('{id}/items', 'destroyItem')
+            ->block()
+            ->name('admin.sales.cart.items.destroy');
 
-        Route::post('{id}/addresses', 'storeAddress')->name('admin.sales.cart.addresses.store');
+        Route::post('{id}/addresses', 'storeAddress')
+            ->block()
+            ->name('admin.sales.cart.addresses.store');
 
-        Route::post('{id}/shipping-methods', 'storeShippingMethod')->name('admin.sales.cart.shipping_methods.store');
+        Route::post('{id}/shipping-methods', 'storeShippingMethod')
+            ->block()
+            ->name('admin.sales.cart.shipping_methods.store');
 
-        Route::post('{id}/payment-methods', 'storePaymentMethod')->name('admin.sales.cart.payment_methods.store');
+        Route::post('{id}/payment-methods', 'storePaymentMethod')
+            ->block()
+            ->name('admin.sales.cart.payment_methods.store');
 
-        Route::post('{id}/coupon', 'storeCoupon')->name('admin.sales.cart.store_coupon');
+        Route::post('{id}/coupon', 'storeCoupon')
+            ->block()
+            ->name('admin.sales.cart.store_coupon');
 
-        Route::delete('{id}/coupon', 'destroyCoupon')->name('admin.sales.cart.remove_coupon');
+        Route::delete('{id}/coupon', 'destroyCoupon')
+            ->block()
+            ->name('admin.sales.cart.remove_coupon');
     });
 
     Route::controller(BookingController::class)->prefix('bookings')->group(function () {
