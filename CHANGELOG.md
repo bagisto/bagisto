@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The product page's attribute table now loads its attribute names and option labels in a few queries, instead of several for each attribute it shows.
+
 - A setting read through `core()->getConfigData()` is now looked up once per request and channel and locale, instead of on every read; saving or deleting a setting, or a new request or queue job, reads it afresh.
 
 - Invoice statuses now appear in the admin's language, and the invoice list labels a refunded invoice instead of showing its raw state.
