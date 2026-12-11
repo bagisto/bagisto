@@ -8,11 +8,12 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class Address implements ValidationRule
 {
     /**
-     * Run the validation rule.
+     * Accept letters and marks of any script, digits, spaces, dashes and the punctuation a street
+     * uses, up to 60 characters, and refuse angle brackets, double quotes, @, ; and =.
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! preg_match("/^[a-zA-Z0-9\s'\p{Arabic}\p{Bengali}\p{Hebrew}\p{Latin}\p{Sinhala}\p{Cyrillic}\p{Devanagari}\p{Hiragana}\p{Katakana}\p{Han}\-,\(\)]{1,60}$/iu", $value)) {
+        if (! preg_match("/^[\p{L}\p{M}\p{N}\s\p{Pd}'’,.\/#&()]{1,60}$/u", $value)) {
             $fail('core::validation.address')->translate();
         }
     }
