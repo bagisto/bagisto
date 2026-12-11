@@ -48,7 +48,7 @@ class VatValidator
         'ME' => '\d{13}',
         'MT' => '\d{8}',
         'MX' => '[A-Z&Ñ]{3,4}\d{6}[A-Z\d]{3}',
-        'MY' => '\d{12}',
+        'MY' => '\d{12}|(IG|CS|FA|PT|TA|TC|TN|TR|TP|LE|C|D|E|F|J)\d{9,11}',
         'NL' => '\d{9}B\d{2}',
         'NO' => '\d{9}(MVA)?',
         'NZ' => '\d{8,9}',

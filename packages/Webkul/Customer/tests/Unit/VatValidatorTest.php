@@ -233,3 +233,29 @@ it('should reject a malformed Brazilian CNPJ', function (string $cnpj) {
     'too long' => '12.ABC.345/01DE-356',
     'letter in the check digits' => '12.ABC.345/01DE-3A',
 ]);
+
+// ============================================================================
+// Malaysian TIN
+// ============================================================================
+
+it('should accept a Malaysian TIN with its category code', function (string $tin) {
+    expect((new VatValidator)->validate($tin, 'MY'))->toBeTrue();
+})->with([
+    'company' => 'C20880050010',
+    'partnership' => 'D4800990020',
+    'employer' => 'E91005500060',
+    'association' => 'F10234567090',
+    'individual, 9 digits' => 'IG115002000',
+    'individual, 11 digits' => 'IG56003500070',
+    'lowercase' => 'c20880050010',
+    'NRIC number' => '900101145678',
+]);
+
+it('should reject a malformed Malaysian TIN', function (string $tin) {
+    expect((new VatValidator)->validate($tin, 'MY'))->toBeFalse();
+})->with([
+    'unknown category code' => 'X20880050010',
+    'too few digits' => 'C20880050',
+    'too many digits' => 'C208800500100',
+    'no digits' => 'IG',
+]);
