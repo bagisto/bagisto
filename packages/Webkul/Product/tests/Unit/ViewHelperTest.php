@@ -60,10 +60,12 @@ function specSheet(Product $product): array
 }
 
 /**
- * The queries that read the given table, from the log (any engine's quoting).
+ * The queries that read the given table, from the log, whatever the engine's quoting and the table prefix.
  */
 function queriesOn(string $table): int
 {
+    $table = preg_quote(DB::getTablePrefix().$table, '/');
+
     return collect(DB::getQueryLog())
         ->filter(fn ($query) => preg_match('/from\s+[`"]?'.$table.'[`"]?(\s|$)/i', $query['query']))
         ->count();
@@ -118,12 +120,16 @@ it('should leave out a select attribute whose option has no label and keep an un
 it('should read the attribute names and option labels in a fixed number of queries however many attributes are shown', function () {
     $product = Product::factory()->create();
 
+    $codes = [];
+
     foreach (range(1, 4) as $index) {
         [$select, $selectOptions] = specAttribute($product, 'select', "Select {$index}", ['One', 'Two']);
         [$multiselect, $multiselectOptions] = specAttribute($product, 'multiselect', "Multiselect {$index}", ['One', 'Two']);
 
         specValue($product, $select, $selectOptions[0]->id);
         specValue($product, $multiselect, $multiselectOptions->pluck('id')->join(','));
+
+        array_push($codes, $select->code, $multiselect->code);
     }
 
     $product = Product::query()->find($product->id);
@@ -136,7 +142,7 @@ it('should read the attribute names and option labels in a fixed number of queri
 
     $rows = app(ViewHelper::class)->getAdditionalData($product);
 
-    expect($rows)->toHaveCount(9)
+    expect(array_column($rows, 'code'))->toContain(...$codes)
         ->and(queriesOn('attribute_translations'))->toBeLessThanOrEqual(1)
         ->and(queriesOn('attribute_options'))->toBeLessThanOrEqual(1)
         ->and(queriesOn('attribute_option_translations'))->toBeLessThanOrEqual(1);

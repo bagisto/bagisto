@@ -9,10 +9,10 @@ use Webkul\Product\Contracts\Product;
 class View
 {
     /**
-     * Returns the visible custom attributes.
+     * Return the product's attributes shown on the product page, each with its label and display value.
      *
      * @param  Product  $product
-     * @return void|array
+     * @return array
      */
     public function getAdditionalData($product)
     {
@@ -77,7 +77,7 @@ class View
      * Load the options every select, multiselect and checkbox value points at, with their translations,
      * in one query, keyed by id.
      */
-    protected function getOptions($product, Collection $attributes): Collection
+    protected function getOptions(Product $product, Collection $attributes): Collection
     {
         $ids = $attributes
             ->whereIn('type', ['select', 'multiselect', 'checkbox'])
