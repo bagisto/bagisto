@@ -17,6 +17,11 @@ class SystemConfig
     public array $items = [];
 
     /**
+     * Values already read in this request, by channel, locale and field.
+     */
+    protected array $values = [];
+
+    /**
      * Create a new class instance.
      *
      * @return void
@@ -224,12 +229,16 @@ class SystemConfig
             $currentLocaleCode = core()->getRequestedLocaleCode();
         }
 
-        $coreConfig = $this->getCoreConfig($field, $currentChannelCode, $currentLocaleCode);
+        $values = $this->values[$currentChannelCode][$currentLocaleCode] ?? [];
 
-        if (! $coreConfig) {
-            return $this->getDefaultConfig($field);
+        if (array_key_exists($field, $values)) {
+            return $values[$field];
         }
 
-        return $coreConfig->value;
+        $coreConfig = $this->getCoreConfig($field, $currentChannelCode, $currentLocaleCode);
+
+        return $this->values[$currentChannelCode][$currentLocaleCode][$field] = $coreConfig
+            ? $coreConfig->value
+            : $this->getDefaultConfig($field);
     }
 }

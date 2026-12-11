@@ -23,7 +23,9 @@ use Webkul\Core\Filesystem\StorageConfigurator;
 use Webkul\Core\Helpers\Database\Grammar\MySqlGrammar;
 use Webkul\Core\Helpers\Database\Grammar\PgSqlGrammar;
 use Webkul\Core\Helpers\Locales;
+use Webkul\Core\Models\CoreConfigProxy;
 use Webkul\Core\Models\LocaleProxy;
+use Webkul\Core\SystemConfig;
 use Webkul\Core\View\Compilers\BladeCompiler;
 use Webkul\Theme\ViewRenderEventManager;
 
@@ -42,6 +44,8 @@ class CoreServiceProvider extends ServiceProvider
 
         $this->registerLocalesHelper();
 
+        $this->registerSystemConfig();
+
         $this->registerDatabaseGrammar();
     }
 
@@ -59,6 +63,8 @@ class CoreServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'core');
 
         $this->refreshLocalesHelperOnLocaleChange();
+
+        $this->refreshSystemConfigOnConfigChange();
 
         Event::listen('bagisto.shop.layout.body.after', static function (ViewRenderEventManager $viewRenderEventManager) {
             $viewRenderEventManager->addTemplate('core::blade.tracer.style');
@@ -154,6 +160,30 @@ class CoreServiceProvider extends ServiceProvider
         $model = LocaleProxy::modelClass();
 
         $forget = fn () => app()->forgetInstance(Locales::class);
+
+        $model::saved($forget);
+
+        $model::deleted($forget);
+    }
+
+    /**
+     * Keep one system config per request, so a setting read many times in a request (every product,
+     * every view) is read from the database once.
+     */
+    protected function registerSystemConfig(): void
+    {
+        $this->app->scopedIf(SystemConfig::class);
+    }
+
+    /**
+     * Drop the request's system config when a setting is saved or deleted, so a read later in the same
+     * request sees the change. app() is the copy of the application an Octane request runs in.
+     */
+    protected function refreshSystemConfigOnConfigChange(): void
+    {
+        $model = CoreConfigProxy::modelClass();
+
+        $forget = fn () => app()->forgetInstance(SystemConfig::class);
 
         $model::saved($forget);
 
