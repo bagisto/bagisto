@@ -74,21 +74,23 @@ class StandardController extends Controller
             return $this->paymentNotStarted();
         }
 
-        if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
+        return $this->ipnHelper->withOrderLock($cartId, function () use ($cartId) {
+            if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
+                return $this->orderPlaced($order);
+            }
+
+            $cart = Cart::getCart();
+
+            if ($cart?->id !== $cartId) {
+                return $this->paymentNotStarted();
+            }
+
+            $order = $this->orderRepository->create((new OrderResource($cart))->jsonSerialize());
+
+            Cart::deActivateCart();
+
             return $this->orderPlaced($order);
-        }
-
-        $cart = Cart::getCart();
-
-        if ($cart?->id !== $cartId) {
-            return $this->paymentNotStarted();
-        }
-
-        $order = $this->orderRepository->create((new OrderResource($cart))->jsonSerialize());
-
-        Cart::deActivateCart();
-
-        return $this->orderPlaced($order);
+        });
     }
 
     /**

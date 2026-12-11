@@ -231,6 +231,24 @@ export class ProductEditPage extends BasePage {
             .filter({ visible: true });
     }
 
+    private bookingSelect(name: string) {
+        return this.page.locator(`select[name="booking[${name}]"]`);
+    }
+
+    private bookingInput(name: string) {
+        return this.page.locator(`input[name="booking[${name}]"]`);
+    }
+
+    private sharedSlotInput(index: number, bound: "from" | "to") {
+        return this.page.locator(
+            `input[name="booking[slots][${index}][${bound}]"]`,
+        );
+    }
+
+    private sharedSlotLabel(from: string, to: string) {
+        return this.page.locator("p").filter({ hasText: `${from} - ${to}` });
+    }
+
     private async saveVariantDrawer(): Promise<void> {
         await this.variantDrawerSaveButton.click();
 
@@ -294,6 +312,11 @@ export class ProductEditPage extends BasePage {
 
     async openProduct(name: string) {
         await new ProductListPage(this.page).openProduct(name);
+        await this.waitForForm();
+    }
+
+    async openEditUrl(url: string) {
+        await this.page.goto(url);
         await this.waitForForm();
     }
 
@@ -539,5 +562,23 @@ export class ProductEditPage extends BasePage {
 
     async expectStillOnEditForm(): Promise<void> {
         await expect(this.page).toHaveURL(/catalog\/products\/edit\/\d+/);
+    }
+
+    async expectWeeklyBookingWithSharedSlot(
+        from: string,
+        to: string,
+    ): Promise<void> {
+        await expect(this.bookingSelect("available_every_week")).toHaveValue(
+            "1",
+        );
+        await expect(this.bookingSelect("same_slot_all_days")).toHaveValue("1");
+        await expect(this.bookingSelect("allow_cancellation")).toHaveValue("1");
+
+        await expect(this.bookingInput("available_from")).toHaveCount(0);
+        await expect(this.bookingInput("available_to")).toHaveCount(0);
+
+        await expect(this.sharedSlotLabel(from, to)).toBeVisible();
+        await expect(this.sharedSlotInput(0, "from")).toHaveValue(from);
+        await expect(this.sharedSlotInput(0, "to")).toHaveValue(to);
     }
 }

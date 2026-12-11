@@ -5,7 +5,10 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Webkul\Core\Models\SubscribersList;
+use Webkul\Core\Repositories\SubscribersListRepository;
 use Webkul\Customer\Models\CompareItem;
+use Webkul\Customer\Models\Customer;
+use Webkul\Customer\Repositories\CompareItemRepository;
 use Webkul\MagicAI\Facades\MagicAI;
 use Webkul\Product\Repositories\SearchRepository;
 use Webkul\Shop\Mail\Customer\SubscriptionNotification;
@@ -200,6 +203,52 @@ it('should unsubscribe via token', function () {
     $this->assertDatabaseMissing('subscribers_list', ['id' => $subscriber->id]);
 });
 
+it('should stop campaigns to every customer account of an email unsubscribed through its link', function () {
+    $customer = Customer::factory()->create(['subscribed_to_news_letter' => true]);
+
+    $subscriber = SubscribersList::factory()->create([
+        'email' => $customer->email,
+        'customer_id' => $customer->id,
+    ]);
+
+    get(route('shop.subscription.destroy', ['token' => $subscriber->token]))
+        ->assertRedirect(route('shop.home.index'));
+
+    expect($customer->refresh()->subscribed_to_news_letter)->toBeFalse();
+
+    $this->assertDatabaseMissing('subscribers_list', ['id' => $subscriber->id]);
+});
+
+it('should warn when an unsubscribe link no longer names a subscription', function () {
+    get(route('shop.subscription.destroy', ['token' => Str::random(64)]))
+        ->assertRedirect(route('shop.home.index'))
+        ->assertSessionHas('warning', trans('shop::app.subscription.unsubscribe-link-invalid'));
+});
+
+it('should keep one subscriber row when another request subscribed the same email a moment earlier', function () {
+    $subscriber = SubscribersList::factory()->create();
+
+    $this->instance(SubscribersListRepository::class, new class(app()) extends SubscribersListRepository
+    {
+        public function findOneWhere(array $where, $columns = ['*'])
+        {
+            return null;
+        }
+
+        public function findOneByField($field, $value = null, $columns = ['*'])
+        {
+            return null;
+        }
+    });
+
+    postJson(route('shop.subscription.store'), [
+        'email' => $subscriber->email,
+    ])
+        ->assertRedirect();
+
+    expect(SubscribersList::query()->where('email', $subscriber->email)->pluck('id')->all())->toBe([$subscriber->id]);
+});
+
 // ============================================================================
 // Compare
 // ============================================================================
@@ -214,6 +263,38 @@ it('should add a product to the compare list', function () {
     ])
         ->assertOk()
         ->assertSeeText(trans('shop::app.compare.item-add-success'));
+});
+
+it('should refuse a product another request added to the compare list a moment earlier', function () {
+    $product = $this->createSimpleProduct();
+
+    $customer = $this->loginAsCustomer();
+
+    $compareItem = CompareItem::factory()->create([
+        'customer_id' => $customer->id,
+        'product_id' => $product->id,
+    ]);
+
+    $this->instance(CompareItemRepository::class, new class(app()) extends CompareItemRepository
+    {
+        public function findOneWhere(array $where, $columns = ['*'])
+        {
+            return null;
+        }
+
+        public function findOneByField($field, $value = null, $columns = ['*'])
+        {
+            return null;
+        }
+    });
+
+    postJson(route('shop.api.compare.store'), [
+        'product_id' => $product->id,
+    ])
+        ->assertUnprocessable()
+        ->assertSeeText(trans('shop::app.compare.already-added'));
+
+    expect(CompareItem::query()->where('customer_id', $customer->id)->pluck('id')->all())->toBe([$compareItem->id]);
 });
 
 it('should fail validation when product_id is missing on compare store', function () {

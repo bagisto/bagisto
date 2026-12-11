@@ -166,6 +166,32 @@ it('should reject a malformed Swiss VAT number', function (string $vat) {
 ]);
 
 // ============================================================================
+// Chinese Unified Social Credit Codes
+// ============================================================================
+
+it('should accept a Chinese unified social credit code that contains letters', function (string $uscc) {
+    expect((new VatValidator)->validate($uscc, 'CN'))->toBeTrue();
+})->with([
+    'check character a letter' => '91100000100003962T',
+    'letter in the organization code' => '91350100M000100Y43',
+    'digits only' => '911100001000044477',
+    'lowercase' => '91100000100003962t',
+    'country prefix' => 'CN91100000100003962T',
+]);
+
+it('should reject a malformed Chinese unified social credit code', function (string $uscc) {
+    expect((new VatValidator)->validate($uscc, 'CN'))->toBeFalse();
+})->with([
+    'too short' => '91100000100003962',
+    'too long' => '91100000100003962TT',
+    'I is never used' => '91100000100003962I',
+    'O is never used' => '9110000010000396O2',
+    'S is never used' => '91100000S00003962T',
+    'V is never used' => '91100000V00003962T',
+    'Z is never used' => '91100000100003962Z',
+]);
+
+// ============================================================================
 // Japanese Invoice Registration Numbers
 // ============================================================================
 

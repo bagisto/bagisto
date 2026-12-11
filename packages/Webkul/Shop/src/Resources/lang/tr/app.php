@@ -1368,6 +1368,7 @@ return [
         'already' => 'Zaten bültenimize abonesiniz.',
         'subscribe-success' => 'Bültene başarıyla abone oldunuz.',
         'unsubscribe-success' => 'Abonelikten başarıyla ayrıldınız.',
+        'unsubscribe-link-invalid' => 'Bu abonelikten ayrılma bağlantısı artık geçerli değil.',
     ],
 
     'emails' => [

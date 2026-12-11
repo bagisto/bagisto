@@ -20,7 +20,7 @@ class VatValidator
         'BR' => '\d{14}',
         'CH' => 'E\d{9}(MWST|TVA|IVA|TPV)?',
         'CL' => '\d{7,8}[\dK]',
-        'CN' => '\d{15}|\d{18}|\d{20}',
+        'CN' => '\d{15}|[0-9A-HJ-NP-RTUWXY]{18}|\d{20}',
         'CO' => '\d{9,10}',
         'CY' => '\d{8}[A-Z]',
         'CZ' => '\d{8,10}',

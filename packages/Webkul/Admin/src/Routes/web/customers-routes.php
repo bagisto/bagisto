@@ -56,7 +56,9 @@ Route::prefix('customers')->group(function () {
 
             Route::get('items', 'items')->name('admin.customers.customers.cart.items');
 
-            Route::delete('items', 'destroy')->name('admin.customers.customers.cart.items.delete');
+            Route::delete('items', 'destroy')
+                ->block()
+                ->name('admin.customers.customers.cart.items.delete');
         });
 
         Route::controller(OrderController::class)->group(function () {

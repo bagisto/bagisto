@@ -1368,6 +1368,7 @@ return [
         'already' => '既にニュースレターに登録されています。',
         'subscribe-success' => 'ニュースレターに正常に登録されました。',
         'unsubscribe-success' => 'ニュースレターの登録を解除しました。',
+        'unsubscribe-link-invalid' => 'この登録解除リンクは無効になっています。',
     ],
 
     'emails' => [

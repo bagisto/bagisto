@@ -32,6 +32,9 @@
 - [The Product Import Refuses A Bundle Option Quantity Below 1](#the-product-import-refuses-a-bundle-option-quantity-below-1)
 - [The Exchange Rate Grid Shows Each Rate Against The Base Currency](#the-exchange-rate-grid-shows-each-rate-against-the-base-currency)
 - [The Stock Threshold Report Returns Products, Not Inventory Rows](#the-stock-threshold-report-returns-products-not-inventory-rows)
+- [Concurrent Requests Take Turns](#concurrent-requests-take-turns)
+- [Order And Invoice Statuses Are Translated](#order-and-invoice-statuses-are-translated)
+- [Campaign Emails Carry An Unsubscribe Link](#campaign-emails-carry-an-unsubscribe-link)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -59,13 +62,19 @@ What this changes for custom code:
 
 **Impact Probability: Low**
 
-The Tax ID field, labelled Vat ID before, is checked at checkout, in the customer's address book and on the admin's customer addresses. Three changes make the check stricter:
+The Tax ID field, labelled Vat ID before, is checked at checkout, in the customer's address book and on the admin's customer addresses. Four changes make the check stricter:
 
 - **An Indian GSTIN needs `Z` as its 14th character and anything but `0` as its 13th,** as every issued GSTIN has. A letter in the 13th place and a digit in the 15th, both refused before, are now accepted.
 - **A French number's two-character key can mix a letter and a digit, but no longer uses `I` or `O`,** which are never issued.
 - **The whole number has to match its country's pattern.** A pattern with alternatives, as China's, Spain's, the United Kingdom's, Indonesia's, Ireland's, Japan's, Russia's, Ukraine's, Vietnam's and Northern Ireland's have, matched when only the start or the end of the number fitted, so `RU1234567890XYZ` passed.
+- **An `&` or `Ñ` is kept rather than stripped,** as a Mexican RFC can contain one, so another country's number that carries one, such as `DE123&456789`, is refused where the character used to be dropped and the rest accepted.
 
-The check also accepts more in one case: a number whose first two letters are another country's code, such as the Mexican RFC `SAHM800101AB1`, is now checked against the address's country as well.
+The check also accepts more:
+
+- **A number whose first two letters are another country's code,** such as the Mexican RFC `SAHM800101AB1`, is now checked against the address's country as well.
+- **A Mexican RFC with `&` or `Ñ`,** such as `M&O800101AB1`.
+- **A Norwegian number ending in `MVA`,** such as `NO 995 525 828 MVA`.
+- **A Swiss number ending in `MWST`, `TVA`, `IVA` or `TPV`,** such as `CHE-107.787.577 MWST`.
 
 A saved address is checked again whenever it is edited or chosen at checkout, where the error shows under the saved addresses, so a customer whose Tax ID was stored under the old rules has to correct it before that address can be used to place an order.
 
@@ -191,6 +200,45 @@ The admin's exchange rate grid, at `admin/settings/exchange-rates`, lists each r
 `Webkul\Admin\Helpers\Reporting\Product::getStockThresholdProducts()`, behind the dashboard's Stock Threshold list, returned `ProductInventory` rows carrying `product_id`, `total_qty` and the `product` relation. It now returns products, one for each inventory source that stocks them, each carrying `total_qty`, `inventory_source_id` and `inventory_source_name`, and leaves out a product whose stock management is off in every channel the dashboard shows. Code that read `$row->product` or `$row->product_id` from it reads the product itself and `$row->id` instead.
 
 `Webkul\Admin\Helpers\Dashboard::getStockThresholdProducts()` keeps its keys and adds `inventory_source_name`, which the shipped `admin::dashboard.stock-threshold-products` view prints under the SKU. A theme overriding that view keeps working, without the source.
+
+---
+
+### Concurrent Requests Take Turns
+
+**Impact Probability: Low**
+
+Requests arriving at the same moment could give two orders one number, place two orders from one cart, oversell stock or a booking, cancel an order twice, or store a cart line, wishlist item, coupon use, subscriber or compare item twice. The database or a lock now settles each of these. Run `php artisan migrate`, which:
+
+- **creates `sequence_counters`,** the table order and invoice numbers are now reserved from;
+- **makes `subscribers_list` unique by `email` and `channel_id`,** first merging each email's rows on a channel into the oldest one, which stays subscribed only when every duplicate was;
+- **makes `compare_items` unique by `customer_id` and `product_id`,** first deleting every duplicate but the oldest.
+
+What this changes for deployments and custom code:
+
+- **The cache store has to share atomic locks between every server: database, redis, memcached or dynamodb.** Placing an order holds a lock on its cart, and the storefront's cart and checkout routes and the admin's create order routes use Laravel's [session blocking](https://laravel.com/docs/session#session-blocking), both through the cache store. The file store locks within one server only.
+- **A reserved order or invoice number is never reserved again,** so the number of a deleted newest order is not reused, and an order that fails to save leaves a gap. A custom number generator that overrides `generate()` is unaffected; one that overrides only `getLastId()` now sets the lowest number the counter may reserve.
+- **A route of your own that changes the cart should call `->block()`,** and so should an override of one of the shipped routes. A request that waits more than ten seconds for the one before it fails with `Illuminate\Contracts\Cache\LockTimeoutException`.
+- **Inserting a subscriber or compare item that already exists now fails.** Add them through `Webkul\Core\Repositories\SubscribersListRepository::insertOrFirst()` and `Webkul\Customer\Repositories\CompareItemRepository::addIfMissing()`.
+- **More work runs inside a transaction.** A failure in a `sales.order.cancel.before` listener rolls the whole cancellation back, `customer.wishlist.*` listeners run while the customer's row is held, and `BookingRepository::create()` throws `Webkul\Sales\Exceptions\InsufficientInventoryException` for a booking with no room left, rolling the order back as a stock shortage does.
+- **Some flows moved into new protected methods, so an override of the public one keeps its own behaviour, without the lock:** `Webkul\Shop\Http\Controllers\API\OnepageController::storeOrder()` places the order in `placeOrderForCart()`, the storefront's and the admin's RMA `store()` create the request in `createRequest()`, and the booking helpers' `getBookedQuantity()` reads through `BookingRepository::bookedQuantity()`. `OnepageController`'s constructor takes an optional `CartRepository` after its existing arguments.
+
+---
+
+### Order And Invoice Statuses Are Translated
+
+**Impact Probability: Low**
+
+The admin printed order and invoice statuses in English, from the models' `status_label`, everywhere but the order page's badge. Each admin view now reads `admin::app.sales.orders.view.<status>` or `admin::app.sales.invoices.view.<state>`, with underscores as hyphens, so a custom order status or invoice state needs those keys. The `status_label` the dashboard and the admin order search return is translated the same way, and the dashboard's `increment_id` is now the order's number, where it repeated the order's id.
+
+The invoice grid's Update Status mass action now answers `422` and changes none of the selection when it includes a refunded invoice, or one paid in full through its transactions, as `Webkul\Sales\Repositories\InvoiceRepository::isSettled()` decides.
+
+---
+
+### Campaign Emails Carry An Unsubscribe Link
+
+**Impact Probability: Low**
+
+Every campaign email now ends with an unsubscribe link and carries a `List-Unsubscribe` header, so a template that prints its own link shows two. Unsubscribing clears the newsletter flag of every customer account with that email, and a customer subscribed only through their account gets a subscriber row the first time a campaign reaches them, so the admin's subscriber list shows them too. `Webkul\Marketing\Mail\NewsletterMail` takes the link as an optional third constructor argument.
 
 ---
 

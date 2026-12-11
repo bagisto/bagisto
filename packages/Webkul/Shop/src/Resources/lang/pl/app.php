@@ -1368,6 +1368,7 @@ return [
         'already' => 'Jesteś już zapisany do naszego newslettera.',
         'subscribe-success' => 'Zostałeś pomyślnie zapisany do naszego newslettera.',
         'unsubscribe-success' => 'Zostałeś pomyślnie wypisany z naszego newslettera.',
+        'unsubscribe-link-invalid' => 'Ten link do wypisania się z newslettera jest już nieważny.',
     ],
 
     'emails' => [

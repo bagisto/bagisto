@@ -16,7 +16,7 @@
                 @lang('admin::app.sales.invoices.view.title', ['invoice_id' => $invoice->increment_id ?? $invoice->id])
 
                 <span class="{{ $invoice->status_label_class }} mx-1.5 text-sm">
-                    {{ $invoice->status_label }}
+                    @lang('admin::app.sales.invoices.view.' . str_replace('_', '-', $invoice->state))
                 </span>
             </p>
 
@@ -463,14 +463,14 @@
 
                             <!-- Order Status -->
                             <p class="text-gray-600 dark:text-gray-300">
-                                {{ $order->status_label }}
+                                @lang('admin::app.sales.orders.view.' . str_replace('_', '-', $order->status))
                             </p>
 
                             {!! view_render_event('bagisto.admin.sales.invoice.status_label.after', ['order' => $order]) !!}
 
                             <!-- Invoice Status -->
                             <p class="text-gray-600 dark:text-gray-300">
-                                {{ $invoice->status_label }}
+                                @lang('admin::app.sales.invoices.view.' . str_replace('_', '-', $invoice->state))
                             </p>
 
                             <!-- Order Channel -->

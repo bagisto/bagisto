@@ -1368,6 +1368,7 @@ return [
         'already' => 'כבר רשום לניוזלטר שלנו.',
         'subscribe-success' => 'נרשמת בהצלחה לניוזלטר שלנו.',
         'unsubscribe-success' => 'בוצע הסרה מהניוזלטר שלנו בהצלחה.',
+        'unsubscribe-link-invalid' => 'קישור ההסרה הזה כבר אינו תקף.',
     ],
 
     'emails' => [

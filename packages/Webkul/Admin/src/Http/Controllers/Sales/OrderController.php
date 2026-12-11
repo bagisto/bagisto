@@ -71,7 +71,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Store order
+     * Place the order from the admin cart.
      */
     public function store(int $cartId)
     {
@@ -136,6 +136,8 @@ class OrderController extends Controller
      */
     public function reorder(int $id)
     {
+        abort_unless(core()->getConfigData('sales.order_settings.reorder.admin'), 404);
+
         $order = $this->orderRepository->findOrFail($id);
 
         if (! $order->customer) {
@@ -192,7 +194,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Add comment to the order
+     * Add a comment to the order.
      *
      * @return Response
      */
@@ -232,13 +234,11 @@ class OrderController extends Controller
                 ->orderBy('created_at', 'desc');
         })->paginate(10);
 
-        foreach ($orders as $key => $order) {
-            $orders[$key]['formatted_created_at'] = core()->formatDate($order->created_at, 'd M Y');
-
-            $orders[$key]['status_label'] = $order->status_label;
-
-            $orders[$key]['customer_full_name'] = $order->customer_full_name;
-        }
+        $orders->getCollection()->transform(fn ($order) => array_merge($order->toArray(), [
+            'formatted_created_at' => core()->formatDate($order->created_at, 'd M Y'),
+            'status_label' => trans('admin::app.sales.orders.view.'.str_replace('_', '-', $order->status)),
+            'customer_full_name' => $order->customer_full_name,
+        ]));
 
         return response()->json($orders);
     }

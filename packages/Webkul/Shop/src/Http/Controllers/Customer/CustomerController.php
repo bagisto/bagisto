@@ -6,6 +6,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Webkul\Core\Repositories\SubscribersListRepository;
 use Webkul\Customer\Repositories\CustomerRepository;
@@ -100,12 +101,12 @@ class CustomerController extends Controller
                         'is_subscribed' => 1,
                     ], $subscription->id);
                 } else {
-                    $this->subscriptionRepository->create([
+                    $this->subscriptionRepository->insertOrFirst([
                         'email' => $data['email'],
                         'customer_id' => $customer->id,
                         'channel_id' => core()->getCurrentChannel()->id,
-                        'is_subscribed' => 1,
-                        'token' => $token = uniqid(),
+                        'is_subscribed' => true,
+                        'token' => Str::random(64),
                     ]);
                 }
             } else {
@@ -174,7 +175,7 @@ class CustomerController extends Controller
             session()->flash('error', trans('shop::app.customers.account.profile.index.wrong-password'));
 
             return redirect()->back();
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             session()->flash('error', trans('shop::app.customers.account.profile.index.delete-failed'));
 
             return redirect()->route('shop.customers.account.profile.index');

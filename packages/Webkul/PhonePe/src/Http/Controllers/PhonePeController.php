@@ -2,9 +2,11 @@
 
 namespace Webkul\PhonePe\Http\Controllers;
 
+use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Cache;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\PhonePe\Payment\PhonePe;
@@ -126,65 +128,67 @@ class PhonePeController extends Controller
                 return redirect()->route('phonepe.cancel', ['merchantOrderId' => $merchantOrderId]);
             }
 
-            $existingOrder = $this->orderRepository->findOneWhere(['cart_id' => $cartId]);
+            return $this->withOrderLock($cartId, function () use ($cart, $cartId, $merchantOrderId, $response, $state) {
+                $order = $this->orderRepository->findOneWhere(['cart_id' => $cartId]);
 
-            if (! $existingOrder) {
-                Cart::setCart($cart);
+                if (! $order) {
+                    Cart::setCart($cart);
 
-                Cart::collectTotals();
+                    Cart::collectTotals();
 
-                $cart = Cart::getCart();
+                    $cart = Cart::getCart();
 
-                if (! $cart) {
-                    session()->flash('info', trans('phonepe::app.response.cart-not-found'));
+                    if (! $cart) {
+                        session()->flash('info', trans('phonepe::app.response.cart-not-found'));
 
-                    return redirect()->route('phonepe.cancel', ['merchantOrderId' => $merchantOrderId]);
+                        return redirect()->route('phonepe.cancel', ['merchantOrderId' => $merchantOrderId]);
+                    }
+
+                    if (
+                        Cart::hasError()
+                        || ! $this->paidAmountCoversCart($response, $cart)
+                    ) {
+                        session()->flash('warning', trans('phonepe::app.response.phonepe-payment-failed'));
+
+                        return redirect()->route('phonepe.cancel', ['merchantOrderId' => $merchantOrderId]);
+                    }
+
+                    $data = (new OrderResource($cart))->jsonSerialize();
+
+                    $data['payment']['additional'] = [
+                        'phonePe_merchant_order_id' => $merchantOrderId ?? '',
+                        'phonePe_token' => $response['data']['token'] ?? '',
+                        'phonePe_status' => $state ?? '',
+                    ];
+
+                    $order = $this->orderRepository->create($data);
+
+                    $this->orderRepository->update(['status' => 'processing'], $order->id);
+
+                    if ($order->canInvoice()) {
+                        $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
+
+                        $this->orderTransactionRepository->create([
+                            'transaction_id' => $response['data']['paymentDetails'][0]['transactionId'] ?? '',
+                            'status' => self::PAYMENT_SUCCESS,
+                            'type' => $order->payment->method,
+                            'payment_method' => $order->payment->method,
+                            'order_id' => $order->id,
+                            'invoice_id' => $invoice->id,
+                            'amount' => $order->base_grand_total,
+                            'data' => json_encode($response['raw']),
+                        ]);
+                    }
+
+                    Cart::deActivateCart();
                 }
 
-                if (
-                    Cart::hasError()
-                    || ! $this->paidAmountCoversCart($response, $cart)
-                ) {
-                    session()->flash('warning', trans('phonepe::app.response.phonepe-payment-failed'));
+                session()->flash('order_id', $order->id);
 
-                    return redirect()->route('phonepe.cancel', ['merchantOrderId' => $merchantOrderId]);
-                }
+                session()->flash('success', trans('phonepe::app.response.payment-success'));
 
-                $data = (new OrderResource($cart))->jsonSerialize();
-
-                $data['payment']['additional'] = [
-                    'phonePe_merchant_order_id' => $merchantOrderId ?? '',
-                    'phonePe_token' => $response['data']['token'] ?? '',
-                    'phonePe_status' => $state ?? '',
-                ];
-
-                $order = $this->orderRepository->create($data);
-
-                $this->orderRepository->update(['status' => 'processing'], $order->id);
-
-                if ($order->canInvoice()) {
-                    $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
-
-                    $this->orderTransactionRepository->create([
-                        'transaction_id' => $response['data']['paymentDetails'][0]['transactionId'] ?? '',
-                        'status' => self::PAYMENT_SUCCESS,
-                        'type' => $order->payment->method,
-                        'payment_method' => $order->payment->method,
-                        'order_id' => $order->id,
-                        'invoice_id' => $invoice->id,
-                        'amount' => $order->base_grand_total,
-                        'data' => json_encode($response['raw']),
-                    ]);
-                }
-
-                Cart::deActivateCart();
-            }
-
-            session()->flash('order_id', $existingOrder?->id);
-
-            session()->flash('success', trans('phonepe::app.response.payment-success'));
-
-            return redirect()->route('shop.checkout.onepage.success');
+                return redirect()->route('shop.checkout.onepage.success');
+            });
         } catch (\Exception $e) {
             report($e);
 
@@ -240,69 +244,71 @@ class PhonePeController extends Controller
                 return response()->json(['status' => 'cart_not_found'], 200);
             }
 
-            $cart = $this->cartRepository->find($cartId);
+            return $this->withOrderLock($cartId, function () use ($cartId, $merchantOrderId, $response, $verifiedState) {
+                $cart = $this->cartRepository->find($cartId);
 
-            if (
-                ! $cart
-                || (
-                    ! $cart->is_active
-                    && ! $cart->is_buy_now
-                )
-            ) {
-                return response()->json(['status' => 'cart_inactive'], 200);
-            }
+                if (
+                    ! $cart
+                    || (
+                        ! $cart->is_active
+                        && ! $cart->is_buy_now
+                    )
+                ) {
+                    return response()->json(['status' => 'cart_inactive'], 200);
+                }
 
-            $existingOrder = $this->orderRepository->findOneWhere(['cart_id' => $cartId]);
+                $existingOrder = $this->orderRepository->findOneWhere(['cart_id' => $cartId]);
 
-            if ($existingOrder) {
-                return response()->json(['status' => 'order_already_exists', 'order_id' => $existingOrder->id], 200);
-            }
+                if ($existingOrder) {
+                    return response()->json(['status' => 'order_already_exists', 'order_id' => $existingOrder->id], 200);
+                }
 
-            Cart::setCart($cart);
+                Cart::setCart($cart);
 
-            Cart::collectTotals();
+                Cart::collectTotals();
 
-            $cart = Cart::getCart();
+                $cart = Cart::getCart();
 
-            if (! $cart) {
-                return response()->json(['status' => 'cart_inactive'], 200);
-            }
+                if (! $cart) {
+                    return response()->json(['status' => 'cart_inactive'], 200);
+                }
 
-            if (! $this->paidAmountCoversCart($response, $cart)) {
-                return response()->json(['status' => 'amount_mismatch'], 200);
-            }
+                if (! $this->paidAmountCoversCart($response, $cart)) {
+                    return response()->json(['status' => 'amount_mismatch'], 200);
+                }
 
-            $data = (new OrderResource($cart))->jsonSerialize();
+                $data = (new OrderResource($cart))->jsonSerialize();
 
-            $data['payment']['additional'] = [
-                'phonePe_merchant_order_id' => $merchantOrderId,
-                'phonePe_token' => $response['data']['token'] ?? '',
-                'phonePe_status' => $verifiedState,
-                'phonePe_source' => 'webhook',
-            ];
+                $data['payment']['additional'] = [
+                    'phonePe_merchant_order_id' => $merchantOrderId,
+                    'phonePe_token' => $response['data']['token'] ?? '',
+                    'phonePe_status' => $verifiedState,
+                    'phonePe_source' => 'webhook',
+                ];
 
-            $order = $this->orderRepository->create($data);
+                $order = $this->orderRepository->create($data);
 
-            $this->orderRepository->update(['status' => 'processing'], $order->id);
+                $this->orderRepository->update(['status' => 'processing'], $order->id);
 
-            if ($order->canInvoice()) {
-                $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
+                if ($order->canInvoice()) {
+                    $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
 
-                $this->orderTransactionRepository->create([
-                    'transaction_id' => $response['data']['paymentDetails'][0]['transactionId'] ?? '',
-                    'status' => self::PAYMENT_SUCCESS,
-                    'type' => $order->payment->method,
-                    'payment_method' => $order->payment->method,
-                    'order_id' => $order->id,
-                    'invoice_id' => $invoice->id,
-                    'amount' => $order->base_grand_total,
-                    'data' => json_encode($response['raw']),
-                ]);
-            }
+                    $this->orderTransactionRepository->create([
+                        'transaction_id' => $response['data']['paymentDetails'][0]['transactionId'] ?? '',
+                        'status' => self::PAYMENT_SUCCESS,
+                        'type' => $order->payment->method,
+                        'payment_method' => $order->payment->method,
+                        'order_id' => $order->id,
+                        'invoice_id' => $invoice->id,
+                        'amount' => $order->base_grand_total,
+                        'data' => json_encode($response['raw']),
+                    ]);
+                }
 
-            Cart::deActivateCart();
+                Cart::deActivateCart();
 
-            return response()->json(['status' => 'order_created', 'order_id' => $order->id], 200);
+                return response()->json(['status' => 'order_created', 'order_id' => $order->id], 200);
+            });
         } catch (\Exception $e) {
             report($e);
 
@@ -310,6 +316,15 @@ class PhonePeController extends Controller
                 'status' => 'error',
             ], 500);
         }
+    }
+
+    /**
+     * Run a step that may place the order for a cart under that cart's lock, which the shopper's return and
+     * PhonePe's webhook both take, so only one of them places it.
+     */
+    protected function withOrderLock(int|string $cartId, Closure $callback): mixed
+    {
+        return Cache::lock('phonepe.order.'.$cartId, 30)->block(10, $callback);
     }
 
     /**
