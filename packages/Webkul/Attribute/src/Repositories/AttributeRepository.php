@@ -12,7 +12,7 @@ use Webkul\Core\Eloquent\Repository;
 class AttributeRepository extends Repository
 {
     /**
-     * Attributes.
+     * Family attribute lists, by family id.
      *
      * @var array
      */
@@ -214,7 +214,7 @@ class AttributeRepository extends Repository
      * Get family attributes.
      *
      * @param  AttributeFamily  $attributeFamily
-     * @return Attribute
+     * @return Collection
      */
     public function getFamilyAttributes($attributeFamily)
     {
@@ -227,11 +227,8 @@ class AttributeRepository extends Repository
 
     /**
      * Get the family attribute with the given code, or null when the family has none.
-     *
-     * @param  AttributeFamily  $attributeFamily
-     * @return Attribute|null
      */
-    public function getFamilyAttributeByCode($attributeFamily, string $code)
+    public function getFamilyAttributeByCode(AttributeFamily $attributeFamily, string $code): ?Attribute
     {
         $this->attributesByCode[$attributeFamily->id] ??= $this->getFamilyAttributes($attributeFamily)->keyBy('code');
 
