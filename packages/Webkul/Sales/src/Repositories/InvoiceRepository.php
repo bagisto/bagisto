@@ -323,6 +323,28 @@ class InvoiceRepository extends Repository
     }
 
     /**
+     * Whether the invoice is settled, refunded or paid by transactions covering its total in the order's
+     * currency or the base one, as transactions are recorded in either, so its state no longer changes by hand.
+     */
+    public function isSettled($invoice): bool
+    {
+        if ($invoice->state === Invoice::STATUS_REFUNDED) {
+            return true;
+        }
+
+        if ($invoice->state !== Invoice::STATUS_PAID) {
+            return false;
+        }
+
+        $paid = (float) app(OrderTransactionRepository::class)->getModel()->newQuery()
+            ->where('invoice_id', $invoice->id)
+            ->sum('amount');
+
+        return $paid > 0
+            && $paid >= min((float) $invoice->grand_total, (float) $invoice->base_grand_total);
+    }
+
+    /**
      * Get total amount of pending invoices.
      */
     public function getTotalPendingInvoicesAmount(): float

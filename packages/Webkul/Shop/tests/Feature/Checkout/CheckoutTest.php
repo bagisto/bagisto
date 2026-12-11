@@ -7,8 +7,10 @@ use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartAddress;
 use Webkul\Customer\Models\Customer;
 use Webkul\Product\Models\ProductOrderedInventory;
+use Webkul\Sales\Generators\OrderSequencer;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderItem;
+use Webkul\Sales\Models\SequenceCounter;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
@@ -467,7 +469,7 @@ it('should reserve the ordered quantity against a configurable variant rather th
     ]);
 });
 
-it('should not place a second order from a cart that has already been ordered', function () {
+it('should answer a repeated submission with the order already placed, not a second order', function () {
     $product = $this->createSimpleProduct();
 
     $this->loginAsCustomer();
@@ -477,7 +479,8 @@ it('should not place a second order from a cart that has already been ordered', 
     postJson(route('shop.checkout.onepage.orders.store'))
         ->assertOk()
         ->assertJsonPath('data.redirect', true)
-        ->assertJsonPath('data.redirect_url', route('shop.checkout.cart.index'));
+        ->assertJsonPath('data.redirect_url', route('shop.checkout.onepage.success'))
+        ->assertSessionHas('order_id', $order->id);
 
     expect(Order::query()->where('cart_id', $order->cart_id)->count())->toBe(1);
 });
@@ -549,6 +552,38 @@ it('should refuse to place the order when the stock ran out after the product wa
         ->assertJsonPath('data.redirect_url', route('shop.checkout.cart.index'));
 
     $this->assertDatabaseMissing('orders', ['customer_email' => $address['email']]);
+});
+
+it('should place a new order for a basket that still carries an order a gateway payment left behind', function () {
+    $cartId = $this->prepareCartForCheckout($this->createSimpleProduct()->id);
+
+    $abandoned = $this->createOrder(['cart_id' => $cartId]);
+
+    $order = $this->assertOrderPlaced(postJson(route('shop.checkout.onepage.orders.store')));
+
+    expect($order->id)->not->toBe($abandoned->id)
+        ->and($order->cart_id)->toBe($cartId);
+});
+
+it('should place the order under the following number when another order already holds the one reserved', function () {
+    $this->setConfig([
+        'sales.order_settings.order_number.order_number_prefix' => 'ORD-',
+        'sales.order_settings.order_number.order_number_length' => '8',
+        'sales.order_settings.order_number.order_number_suffix' => '',
+    ]);
+
+    $holder = $this->createOrder();
+
+    $next = max(
+        (int) Order::query()->max('id'),
+        (int) SequenceCounter::query()->where('code', OrderSequencer::COUNTER_CODE)->value('last_number'),
+    ) + 1;
+
+    $holder->update(['increment_id' => sprintf('ORD-%08d', $next)]);
+
+    $order = $this->assertOrderPlaced($this->placeOrder($this->createSimpleProduct()->id));
+
+    expect($order->increment_id)->toBe(sprintf('ORD-%08d', $next + 1));
 });
 
 // ============================================================================

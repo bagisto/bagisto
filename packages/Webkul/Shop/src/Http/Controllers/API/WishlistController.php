@@ -64,26 +64,28 @@ class WishlistController extends APIController
             'customer_id' => auth()->guard()->user()->id,
         ];
 
-        if (! $this->wishlistRepository->findOneWhere($data)) {
-            Event::dispatch('customer.wishlist.create.before', $productId);
+        return $this->wishlistRepository->withCustomerLock($data['customer_id'], function () use ($data, $productId) {
+            if (! $this->wishlistRepository->findOneWhere($data)) {
+                Event::dispatch('customer.wishlist.create.before', $productId);
 
-            $wishlist = $this->wishlistRepository->create($data);
+                $wishlist = $this->wishlistRepository->create($data);
 
-            Event::dispatch('customer.wishlist.create.after', $wishlist);
+                Event::dispatch('customer.wishlist.create.after', $wishlist);
+
+                return new JsonResource([
+                    'message' => trans('shop::app.customers.account.wishlist.success'),
+                ]);
+            }
+
+            $this->wishlistRepository->deleteWhere([
+                'product_id' => $data['product_id'],
+                'customer_id' => $data['customer_id'],
+            ]);
 
             return new JsonResource([
-                'message' => trans('shop::app.customers.account.wishlist.success'),
+                'message' => trans('shop::app.customers.account.wishlist.removed'),
             ]);
-        }
-
-        $this->wishlistRepository->deleteWhere([
-            'product_id' => $product->id,
-            'customer_id' => auth()->guard()->user()->id,
-        ]);
-
-        return new JsonResource([
-            'message' => trans('shop::app.customers.account.wishlist.removed'),
-        ]);
+        });
     }
 
     /**

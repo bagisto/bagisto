@@ -89,6 +89,16 @@ export class OrderViewPage extends DatagridPage {
         return this.page.getByRole("link", { name: "Cancel", exact: true });
     }
 
+    private get recordTransactionOption() {
+        return this.page
+            .locator('label[for="can_create_transaction"]')
+            .filter({ hasText: /\S/ });
+    }
+
+    private get recordTransactionCheckbox() {
+        return this.page.locator("input#can_create_transaction");
+    }
+
     private get reorderLink() {
         return this.page.getByRole("link", { name: "Reorder" });
     }
@@ -124,6 +134,19 @@ export class OrderViewPage extends DatagridPage {
 
     async createInvoice(): Promise<void> {
         await this.invoiceAction.click();
+        await this.createInvoiceButton.click();
+
+        await expect(
+            this.flashMessage("Invoice created successfully"),
+        ).toBeVisible();
+    }
+
+    async createInvoiceWithTransaction(): Promise<void> {
+        await this.invoiceAction.click();
+        await this.recordTransactionOption.click();
+
+        await expect(this.recordTransactionCheckbox).toBeChecked();
+
         await this.createInvoiceButton.click();
 
         await expect(
@@ -196,6 +219,25 @@ export class OrderViewPage extends DatagridPage {
 
     async expectCancelNotOffered(): Promise<void> {
         await expect(this.cancelLink).toHaveCount(0);
+    }
+
+    async expectReorderNotOffered(): Promise<void> {
+        await expect(this.reorderLink).toHaveCount(0);
+    }
+
+    async expectReorderLinkRefused(): Promise<void> {
+        const orderId = new URL(this.page.url()).pathname.split("/").pop();
+
+        const response = await this.page.goto(`admin/sales/orders/reorder/${orderId}`);
+
+        expect(response?.status()).toBe(404);
+    }
+
+    async expectOrdersListedFor(customerEmail: string, count: number): Promise<void> {
+        await this.openGrid();
+        await this.searchFor(customerEmail);
+
+        await expect(this.row(customerEmail)).toHaveCount(count);
     }
 
     async expectListedWithStatus(

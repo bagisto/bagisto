@@ -747,37 +747,46 @@ class Cart
     }
 
     /**
-     * Move a cart item to the customer's wishlist.
+     * Move a cart item to the customer's wishlist, holding the customer's row from finding the item to
+     * moving it, so a repeated request finds the item already moved.
      */
     public function moveToWishlist(int $itemId, int $quantity = 1): bool
     {
-        if (! $this->cart) {
+        if (! $this->cart?->customer_id) {
             return false;
         }
 
-        $cartItem = $this->cart->items()->find($itemId);
+        $moved = $this->wishlistRepository->withCustomerLock($this->cart->customer_id, function () use ($itemId, $quantity) {
+            $cartItem = $this->cart->items()->find($itemId);
 
-        if (! $cartItem) {
+            if (! $cartItem) {
+                return false;
+            }
+
+            $existingWishlistItem = $this->matchingWishlistItem($cartItem);
+
+            $event = $existingWishlistItem
+                ? 'customer.wishlist.update'
+                : 'customer.wishlist.create';
+
+            Event::dispatch($event.'.before', $cartItem->product_id);
+
+            Shipping::removeAllShippingRates();
+
+            Event::dispatch('checkout.cart.delete.before', $cartItem->id);
+
+            $movedWishlistItem = $this->moveItemToWishlist($cartItem, $existingWishlistItem, $quantity);
+
+            Event::dispatch('checkout.cart.delete.after', $cartItem->id);
+
+            Event::dispatch($event.'.after', $movedWishlistItem);
+
+            return true;
+        });
+
+        if (! $moved) {
             return false;
         }
-
-        $existingWishlistItem = $this->matchingWishlistItem($cartItem);
-
-        $event = $existingWishlistItem
-            ? 'customer.wishlist.update'
-            : 'customer.wishlist.create';
-
-        Event::dispatch($event.'.before', $cartItem->product_id);
-
-        Shipping::removeAllShippingRates();
-
-        Event::dispatch('checkout.cart.delete.before', $cartItem->id);
-
-        $movedWishlistItem = $this->moveItemToWishlist($cartItem, $existingWishlistItem, $quantity);
-
-        Event::dispatch('checkout.cart.delete.after', $cartItem->id);
-
-        Event::dispatch($event.'.after', $movedWishlistItem);
 
         $this->refreshCart();
 

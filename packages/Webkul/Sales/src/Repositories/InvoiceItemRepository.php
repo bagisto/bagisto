@@ -17,7 +17,8 @@ class InvoiceItemRepository extends Repository
     }
 
     /**
-     * Move the invoiced quantity of an item out of its ordered inventory.
+     * Move the invoiced quantity of an item out of its ordered inventory, holding the stock rows and then the
+     * ordered row, as placing an order does, so concurrent invoices for the product take turns.
      *
      * @param  array  $data
      * @return void
@@ -32,8 +33,16 @@ class InvoiceItemRepository extends Repository
             return;
         }
 
+        $inventories = $data['product']->inventories()
+            ->where('vendor_id', $data['vendor_id'])
+            ->whereIn('inventory_source_id', $data['invoice']->order->channel->inventory_sources()->pluck('id'))
+            ->orderBy('qty', 'desc')
+            ->lockForUpdate()
+            ->get();
+
         $orderedInventory = $data['product']->ordered_inventories()
             ->where('channel_id', $data['invoice']->order->channel->id)
+            ->lockForUpdate()
             ->first();
 
         if ($orderedInventory) {
@@ -43,12 +52,6 @@ class InvoiceItemRepository extends Repository
 
             $orderedInventory->update(['qty' => $orderedQty]);
         }
-
-        $inventories = $data['product']->inventories()
-            ->where('vendor_id', $data['vendor_id'])
-            ->whereIn('inventory_source_id', $data['invoice']->order->channel->inventory_sources()->pluck('id'))
-            ->orderBy('qty', 'desc')
-            ->get();
 
         foreach ($inventories as $inventory) {
             if ($inventory->qty >= $data['qty']) {

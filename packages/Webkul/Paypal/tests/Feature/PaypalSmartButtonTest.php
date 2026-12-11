@@ -123,7 +123,7 @@ it('should not capture when PayPal approved another currency', function () {
 
     $order = paypalOrder($cart);
 
-    $order['purchase_units'][0]['amount']['currency_code'] = 'INR';
+    $order['purchase_units'][0]['amount']['currency_code'] = $cart->cart_currency_code === 'EUR' ? 'USD' : 'EUR';
 
     fakeSmartButton($order, captures: false);
 

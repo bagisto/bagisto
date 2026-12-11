@@ -1368,6 +1368,7 @@ return [
         'already' => 'Sie sind bereits für unseren Newsletter angemeldet.',
         'subscribe-success' => 'Sie haben sich erfolgreich für unseren Newsletter angemeldet.',
         'unsubscribe-success' => 'Sie haben sich erfolgreich von unserem Newsletter abgemeldet.',
+        'unsubscribe-link-invalid' => 'Dieser Abmeldelink ist nicht mehr gültig.',
     ],
 
     'emails' => [

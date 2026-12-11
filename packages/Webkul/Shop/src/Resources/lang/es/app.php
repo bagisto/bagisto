@@ -1368,6 +1368,7 @@ return [
         'already' => 'Ya está suscrito a nuestro boletín.',
         'subscribe-success' => 'Se ha suscrito con éxito a nuestro boletín.',
         'unsubscribe-success' => 'Se ha dado de baja con éxito de nuestro boletín.',
+        'unsubscribe-link-invalid' => 'Este enlace para darse de baja ya no es válido.',
     ],
 
     'emails' => [
