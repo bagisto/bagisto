@@ -17,7 +17,7 @@ class VatValidator
         'AU' => '\d{11}',
         'BE' => '(0\d{9}|\d{10})',
         'BG' => '\d{9,10}',
-        'BR' => '\d{14}',
+        'BR' => '[A-Z\d]{12}\d{2}',
         'CH' => 'E\d{9}(MWST|TVA|IVA|TPV)?',
         'CL' => '\d{7,8}[\dK]',
         'CN' => '\d{15}|[0-9A-HJ-NP-RTUWXY]{18}|\d{20}',
