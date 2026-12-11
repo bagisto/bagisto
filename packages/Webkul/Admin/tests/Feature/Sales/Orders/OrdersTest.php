@@ -1,10 +1,14 @@
 <?php
 
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Webkul\Admin\Mail\Order\CreatedNotification;
 use Webkul\Checkout\Models\Cart;
+use Webkul\Product\Helpers\Indexers\Flat as FlatIndexer;
 use Webkul\Product\Models\ProductOrderedInventory;
+use Webkul\Product\Repositories\ProductFlatRepository;
+use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Sales\Models\Order;
 use Webkul\Shop\Mail\Order\CommentedNotification;
 
@@ -175,6 +179,34 @@ it('should refuse to cancel an order whose items are already invoiced', function
     $this->assertDatabaseHas('order_items', [
         'order_id' => $order->id,
         'qty_canceled' => 0,
+    ]);
+});
+
+it('should cancel an order when refreshing the product listing hits a deadlock', function () {
+    $order = $this->createOrder(items: [['product' => $this->createSimpleProduct(), 'qty_ordered' => 2]]);
+
+    $indexer = Mockery::mock(FlatIndexer::class.'[refreshDerivedColumns]', [
+        app(ProductRepository::class),
+        app(ProductFlatRepository::class),
+    ]);
+
+    $indexer->shouldReceive('refreshDerivedColumns')->once()->andThrow(new QueryException('mysql', 'update product_flat', [], new PDOException(
+        'SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock; try restarting transaction'
+    )));
+
+    $indexer->shouldReceive('refreshDerivedColumns')->once();
+
+    app()->instance(FlatIndexer::class, $indexer);
+
+    $this->loginAsAdmin();
+
+    postJson(route('admin.sales.orders.cancel', $order->id))
+        ->assertRedirect(route('admin.sales.orders.view', $order->id))
+        ->assertSessionHas('success', trans('admin::app.sales.orders.view.cancel-success'));
+
+    $this->assertDatabaseHas('orders', [
+        'id' => $order->id,
+        'status' => Order::STATUS_CANCELED,
     ]);
 });
 
