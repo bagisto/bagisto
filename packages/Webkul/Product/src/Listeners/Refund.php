@@ -17,7 +17,7 @@ class Refund
     /**
      * After refund is created.
      *
-     * @param  \Webkul\Sale\Contracts\Refund  $refund
+     * @param  \Webkul\Sales\Contracts\Refund  $refund
      * @return void
      */
     public function afterCreate($refund)
@@ -29,7 +29,7 @@ class Refund
             ->values()
             ->toArray();
 
-        $this->flatIndexer->refreshDerivedColumns($productIds);
+        $this->flatIndexer->refreshDerivedColumnsAfterCommit($productIds);
 
         UpdateCreateInventoryIndexJob::dispatch($productIds);
     }
