@@ -411,7 +411,7 @@ class Product extends Model implements ProductContract
                 'parent_id',
                 'attribute_family_id',
             ])
-            && ! isset($this->attributes[$key])
+            && ! array_key_exists($key, $this->attributes)
         ) {
             if (isset($this->id)) {
                 $attribute = $this->getFamilyAttribute($key);

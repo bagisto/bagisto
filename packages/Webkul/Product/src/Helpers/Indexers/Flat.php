@@ -5,8 +5,10 @@ namespace Webkul\Product\Helpers\Indexers;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Throwable;
 use Webkul\Category\Models\CategoryProxy;
 use Webkul\Core\Contracts\Channel;
+use Webkul\DataTransfer\Jobs\Concerns\RetriesOnDeadlock;
 use Webkul\Product\Contracts\Product;
 use Webkul\Product\Helpers\ProductType;
 use Webkul\Product\Repositories\ProductFlatRepository;
@@ -14,6 +16,8 @@ use Webkul\Product\Repositories\ProductRepository;
 
 class Flat extends AbstractIndexer
 {
+    use RetriesOnDeadlock;
+
     /**
      * The attributes copied into a product_flat column of 255 characters, so a longer value cannot be saved.
      */
@@ -215,6 +219,21 @@ class Flat extends AbstractIndexer
 
             'category_name' => DB::raw($this->categoryPathsExpression($tablePrefix)),
         ]);
+    }
+
+    /**
+     * Refresh the derived columns once the surrounding transaction commits, so they never wait on inventory rows it
+     * holds, retrying a deadlock and reporting a failure rather than throwing it out of the caller's commit.
+     */
+    public function refreshDerivedColumnsAfterCommit(array $productIds): void
+    {
+        DB::afterCommit(function () use ($productIds) {
+            try {
+                $this->retryOnDeadlock(fn () => $this->refreshDerivedColumns($productIds));
+            } catch (Throwable $e) {
+                report($e);
+            }
+        });
     }
 
     /**

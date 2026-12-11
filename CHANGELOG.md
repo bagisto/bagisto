@@ -6,6 +6,10 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - Reading a product attribute now finds the attribute by its code directly instead of searching the product family's attribute list each time.
 
+- A product attribute with no value is now worked out once per product, like any other value, instead of again on every read.
+
+- The product page's attribute table now loads its attribute names and option labels in a few queries, instead of several for each attribute it shows.
+
 - A setting read through `core()->getConfigData()` is now looked up once per request and channel and locale, instead of on every read; saving or deleting a setting, or a new request or queue job, reads it afresh.
 
 - Invoice statuses now appear in the admin's language, and the invoice list labels a refunded invoice instead of showing its raw state.
@@ -35,6 +39,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 - #9834 [feature] - Customers can now leave an order note at checkout, such as delivery instructions, once Configuration > Sales > Checkout > Shopping Cart > Order Note is on for the channel. It shows on the admin order page, in the admin's new order mail and on the customer's order page.
 
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
+
+- #11652 [fixed] - Canceling an order while orders for the same products are being placed no longer fails with a server error on MySQL.
 
 - #11634 [fixed] - Reorder no longer works by direct URL while it is turned off, in the admin or on the storefront.
 

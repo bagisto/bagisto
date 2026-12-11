@@ -1,6 +1,8 @@
 <?php
 
+use Illuminate\Database\QueryException;
 use Illuminate\Pagination\Cursor;
+use Illuminate\Support\Facades\Exceptions;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\Helpers\CacheGeneration;
 use Webkul\Core\Models\Channel;
@@ -9,6 +11,9 @@ use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Product\Helpers\Indexers\Flat as FlatIndexer;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductFlat;
+use Webkul\Product\Models\ProductInventory;
+use Webkul\Product\Repositories\ProductFlatRepository;
+use Webkul\Product\Repositories\ProductRepository;
 
 /**
  * Write a product's name in the given locale without reindexing it.
@@ -45,6 +50,27 @@ function flatRowOn(int $productId, string $channelCode, string $localeCode): ?Pr
         ->where('channel', $channelCode)
         ->where('locale', $localeCode)
         ->first();
+}
+
+/**
+ * A real flat indexer whose derived column statement is mocked, so the way that statement fails can be staged.
+ */
+function flatIndexerWithMockedRefresh(): FlatIndexer
+{
+    return Mockery::mock(FlatIndexer::class.'[refreshDerivedColumns]', [
+        app(ProductRepository::class),
+        app(ProductFlatRepository::class),
+    ]);
+}
+
+/**
+ * The error MySQL raises for the statement it picks as the victim of a deadlock.
+ */
+function deadlockVictimError(): QueryException
+{
+    return new QueryException('mysql', 'update product_flat', [], new PDOException(
+        'SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock; try restarting transaction'
+    ));
 }
 
 beforeEach(function () {
@@ -140,4 +166,41 @@ it('should reindex every product in a full flat reindex when an earlier batched 
     expect(flatRowOn($product->id, core()->getDefaultChannel()->code, app()->getLocale()))
         ->not->toBeNull()
         ->sku->toBe($product->sku);
+});
+
+// ============================================================================
+// Refreshing The Derived Columns After A Commit
+// ============================================================================
+
+it('should retry a refresh of the derived columns that the database picked as a deadlock victim', function () {
+    $product = $this->createSimpleProduct();
+
+    ProductInventory::query()->where('product_id', $product->id)->update(['qty' => 7]);
+
+    $indexer = flatIndexerWithMockedRefresh();
+
+    $indexer->shouldReceive('refreshDerivedColumns')->once()->andThrow(deadlockVictimError());
+
+    $indexer->shouldReceive('refreshDerivedColumns')->once()->passthru();
+
+    $indexer->refreshDerivedColumnsAfterCommit([$product->id]);
+
+    expect(ProductFlat::query()->where('product_id', $product->id)->pluck('quantity')->unique()->values()->all())
+        ->toBe([7]);
+});
+
+it('should report a refresh of the derived columns that fails for another reason instead of throwing it', function () {
+    Exceptions::fake();
+
+    $error = new QueryException('mysql', 'update product_flat', [], new PDOException(
+        "SQLSTATE[42S22]: Column not found: 1054 Unknown column 'quantity' in 'field list'"
+    ));
+
+    $indexer = flatIndexerWithMockedRefresh();
+
+    $indexer->shouldReceive('refreshDerivedColumns')->once()->andThrow($error);
+
+    $indexer->refreshDerivedColumnsAfterCommit([$this->createSimpleProduct()->id]);
+
+    Exceptions::assertReported(fn (QueryException $reported) => $reported === $error);
 });
