@@ -100,9 +100,8 @@ class CoreServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the exchange rate update schedule based on core configuration.
-     *
-     * Skipped when the database is not yet available, as during installation.
+     * Register the exchange rate update schedule from core configuration, skipped while the database is
+     * not yet available, as during installation.
      */
     protected function registerExchangeRateSchedule(Schedule $schedule): void
     {

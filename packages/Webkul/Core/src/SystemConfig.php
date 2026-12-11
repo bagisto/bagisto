@@ -50,20 +50,6 @@ class SystemConfig
     }
 
     /**
-     * Retrieve Core Config
-     */
-    private function retrieveCoreConfig(): array
-    {
-        static $items;
-
-        if ($items) {
-            return $items;
-        }
-
-        return $items = config('core');
-    }
-
-    /**
      * Prepare configuration items.
      */
     public function prepareConfigurationItems()
@@ -92,32 +78,6 @@ class SystemConfig
                 layout: $configItem['layout'] ?? null,
             ));
         }
-    }
-
-    /**
-     * Process sub config items.
-     */
-    private function processSubConfigItems($configItem): Collection
-    {
-        return collect($configItem)
-            ->sortBy('sort')
-            ->filter(fn ($value) => is_array($value) && isset($value['name']))
-            ->map(function ($subConfigItem) {
-                $configItemChildren = $this->processSubConfigItems($subConfigItem);
-
-                return new Item(
-                    children: $configItemChildren,
-                    fields: $subConfigItem['fields'] ?? null,
-                    icon: $subConfigItem['icon'] ?? null,
-                    icon_class: $subConfigItem['icon_class'] ?? null,
-                    info: trans($subConfigItem['info']) ?? null,
-                    key: $subConfigItem['key'],
-                    name: trans($subConfigItem['name']),
-                    route: $subConfigItem['route'] ?? null,
-                    sort: $subConfigItem['sort'] ?? null,
-                    layout: $subConfigItem['layout'] ?? null,
-                );
-            });
     }
 
     /**
@@ -162,6 +122,32 @@ class SystemConfig
         }
 
         return null;
+    }
+
+    /**
+     * Get the config data.
+     */
+    public function getConfigData(string $field, ?string $currentChannelCode = null, ?string $currentLocaleCode = null): mixed
+    {
+        if (empty($currentChannelCode)) {
+            $currentChannelCode = core()->getRequestedChannelCode();
+        }
+
+        if (empty($currentLocaleCode)) {
+            $currentLocaleCode = core()->getRequestedLocaleCode();
+        }
+
+        $values = $this->values[$currentChannelCode][$currentLocaleCode] ?? [];
+
+        if (array_key_exists($field, $values)) {
+            return $values[$field];
+        }
+
+        $coreConfig = $this->getCoreConfig($field, $currentChannelCode, $currentLocaleCode);
+
+        return $this->values[$currentChannelCode][$currentLocaleCode][$field] = $coreConfig
+            ? $coreConfig->value
+            : $this->getDefaultConfig($field);
     }
 
     /**
@@ -217,28 +203,42 @@ class SystemConfig
     }
 
     /**
-     * Get the config data.
+     * Retrieve the core config.
      */
-    public function getConfigData(string $field, ?string $currentChannelCode = null, ?string $currentLocaleCode = null): mixed
+    private function retrieveCoreConfig(): array
     {
-        if (empty($currentChannelCode)) {
-            $currentChannelCode = core()->getRequestedChannelCode();
+        static $items;
+
+        if ($items) {
+            return $items;
         }
 
-        if (empty($currentLocaleCode)) {
-            $currentLocaleCode = core()->getRequestedLocaleCode();
-        }
+        return $items = config('core');
+    }
 
-        $values = $this->values[$currentChannelCode][$currentLocaleCode] ?? [];
+    /**
+     * Process sub config items.
+     */
+    private function processSubConfigItems($configItem): Collection
+    {
+        return collect($configItem)
+            ->sortBy('sort')
+            ->filter(fn ($value) => is_array($value) && isset($value['name']))
+            ->map(function ($subConfigItem) {
+                $configItemChildren = $this->processSubConfigItems($subConfigItem);
 
-        if (array_key_exists($field, $values)) {
-            return $values[$field];
-        }
-
-        $coreConfig = $this->getCoreConfig($field, $currentChannelCode, $currentLocaleCode);
-
-        return $this->values[$currentChannelCode][$currentLocaleCode][$field] = $coreConfig
-            ? $coreConfig->value
-            : $this->getDefaultConfig($field);
+                return new Item(
+                    children: $configItemChildren,
+                    fields: $subConfigItem['fields'] ?? null,
+                    icon: $subConfigItem['icon'] ?? null,
+                    icon_class: $subConfigItem['icon_class'] ?? null,
+                    info: trans($subConfigItem['info']) ?? null,
+                    key: $subConfigItem['key'],
+                    name: trans($subConfigItem['name']),
+                    route: $subConfigItem['route'] ?? null,
+                    sort: $subConfigItem['sort'] ?? null,
+                    layout: $subConfigItem['layout'] ?? null,
+                );
+            });
     }
 }

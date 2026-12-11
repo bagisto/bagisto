@@ -8,14 +8,8 @@ use Webkul\Core\Models\CoreConfig;
 trait OmnibusEnablement
 {
     /**
-     * Toggle the Omnibus is_enabled setting for the current channel.
-     *
-     * Writes an explicit '1' or '0' to the core_config row for the current
-     * channel — the same row the admin settings page creates — so the test's
-     * desired state wins over whatever fallback lives in config or env.
-     * Saves through the model so the request's system config drops what it
-     * has read, and flushes the Prettus repository cache so
-     * CoreConfigRepository picks the new value up.
+     * Write the Omnibus is_enabled setting for the current channel through the model, so the request's system
+     * config drops what it has read, and flush the repository cache so the new value is picked up.
      */
     protected function setOmnibusEnabled(bool $enabled): void
     {
