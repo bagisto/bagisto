@@ -190,3 +190,25 @@ it('should reject a malformed Chinese unified social credit code', function (str
     'V is never used' => '91100000V00003962T',
     'Z is never used' => '91100000100003962Z',
 ]);
+
+// ============================================================================
+// Japanese Invoice Registration Numbers
+// ============================================================================
+
+it('should accept a Japanese qualified invoice registration number', function (string $number) {
+    expect((new VatValidator)->validate($number, 'JP'))->toBeTrue();
+})->with([
+    'T and the corporate number' => 'T7000012050002',
+    'lowercase t' => 't7000012050002',
+    'with hyphens' => 'T7-0000-1205-0002',
+    'country prefix' => 'JPT7000012050002',
+    'corporate number alone' => '7000012050002',
+]);
+
+it('should reject a malformed Japanese qualified invoice registration number', function (string $number) {
+    expect((new VatValidator)->validate($number, 'JP'))->toBeFalse();
+})->with([
+    'too short' => 'T700001205000',
+    'too long' => 'T70000120500021',
+    'another letter' => 'X7000012050002',
+]);
