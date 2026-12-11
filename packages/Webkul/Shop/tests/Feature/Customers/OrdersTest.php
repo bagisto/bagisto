@@ -192,6 +192,34 @@ it('should refuse to reorder while reorder is turned off for the storefront', fu
     $this->assertCartIsEmpty();
 });
 
+it('should offer reorder on the order page while reorder is turned on for the storefront', function () {
+    $customer = Customer::factory()->create();
+
+    $order = $this->createOrder(['status' => Order::STATUS_COMPLETED], [['product' => $this->createSimpleProduct()]], $customer);
+
+    $this->setConfig('sales.order_settings.reorder.shop', 1);
+
+    $this->loginAsCustomer($customer);
+
+    get(route('shop.customers.account.orders.view', $order->id))
+        ->assertOk()
+        ->assertSee(route('shop.customers.account.orders.reorder', $order->id));
+});
+
+it('should offer no reorder link on the order page while reorder is turned off for the storefront', function () {
+    $customer = Customer::factory()->create();
+
+    $order = $this->createOrder(['status' => Order::STATUS_COMPLETED], [['product' => $this->createSimpleProduct()]], $customer);
+
+    $this->setConfig('sales.order_settings.reorder.shop', 0);
+
+    $this->loginAsCustomer($customer);
+
+    get(route('shop.customers.account.orders.view', $order->id))
+        ->assertOk()
+        ->assertDontSee(route('shop.customers.account.orders.reorder', $order->id));
+});
+
 it('should not reorder the order of another customer', function () {
     $order = $this->createOrder(['status' => Order::STATUS_COMPLETED], [['product' => $this->createSimpleProduct()]]);
 

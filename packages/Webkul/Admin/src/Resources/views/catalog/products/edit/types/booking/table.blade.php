@@ -134,7 +134,7 @@
 
             <x-admin::form.control-group.control
                 type="select"
-                name="booking[same_slot_all_days]`"
+                name="booking[same_slot_all_days]"
                 rules="required"
                 v-model="table_booking.same_slot_all_days"
                 :label="trans('admin::app.catalog.products.edit.types.booking.table.same-slot-for-all-days.title')"
@@ -148,7 +148,7 @@
                 </option>
             </x-admin::form.control-group.control>
 
-            <x-admin::form.control-group.error control-name="booking[same_slot_all_days]`" />
+            <x-admin::form.control-group.error control-name="booking[same_slot_all_days]" />
         </x-admin::form.control-group>
 
         <!-- Allow Slot Overlap -->
@@ -192,7 +192,11 @@
 
             data() {
                 return {
-                    table_booking: @json($bookingProduct && $bookingProduct?->table_slot) ? @json($bookingProduct?->table_slot) : {
+                    table_booking: @json($bookingProduct && $bookingProduct?->table_slot) ? {
+                        ...@json($bookingProduct?->table_slot),
+
+                        same_slot_all_days: @json((int) $bookingProduct?->table_slot?->same_slot_all_days),
+                    } : {
                         price_type: 'guest',
 
                         guest_limit: 2,
