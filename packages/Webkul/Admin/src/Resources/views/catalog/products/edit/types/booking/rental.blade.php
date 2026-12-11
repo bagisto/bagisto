@@ -128,7 +128,11 @@
 
             data() {
                 return {
-                    rental_booking: @json($bookingProduct && $bookingProduct?->rental_slot) ? @json($bookingProduct?->rental_slot) : {
+                    rental_booking: @json($bookingProduct && $bookingProduct?->rental_slot) ? {
+                        ...@json($bookingProduct?->rental_slot),
+
+                        same_slot_all_days: @json((int) $bookingProduct?->rental_slot?->same_slot_all_days),
+                    } : {
                         renting_type: 'daily',
 
                         daily_price: '',
