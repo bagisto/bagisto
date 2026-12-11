@@ -233,3 +233,22 @@ it('should reject a malformed Brazilian CNPJ', function (string $cnpj) {
     'too long' => '12.ABC.345/01DE-356',
     'letter in the check digits' => '12.ABC.345/01DE-3A',
 ]);
+
+// ============================================================================
+// Turkish tax numbers
+// ============================================================================
+
+it('should accept a Turkish VKN and an individual taxpayer\'s identity number', function (string $number) {
+    expect((new VatValidator)->validate($number, 'TR'))->toBeTrue();
+})->with([
+    'VKN' => '4540536920',
+    'T.C. Kimlik No' => '10000000146',
+    'country prefix' => 'TR10000000146',
+]);
+
+it('should reject a malformed Turkish tax number', function (string $number) {
+    expect((new VatValidator)->validate($number, 'TR'))->toBeFalse();
+})->with([
+    'nine digits' => '454053692',
+    'twelve digits' => '100000001460',
+]);
