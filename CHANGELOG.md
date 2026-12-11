@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Reading a product attribute now finds the attribute by its code directly instead of searching the product family's attribute list each time.
+
 - A setting read through `core()->getConfigData()` is now looked up once per request and channel and locale, instead of on every read; saving or deleting a setting, or a new request or queue job, reads it afresh.
 
 - Invoice statuses now appear in the admin's language, and the invoice list labels a refunded invoice instead of showing its raw state.

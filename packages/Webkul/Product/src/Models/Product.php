@@ -413,7 +413,7 @@ class Product extends Model implements ProductContract
             && ! isset($this->attributes[$key])
         ) {
             if (isset($this->id)) {
-                $attribute = $this->checkInLoadedFamilyAttributes()->where('code', $key)->first();
+                $attribute = $this->getFamilyAttribute($key);
 
                 $this->attributes[$key] = $this->getCustomAttributeValue($attribute);
 
@@ -531,6 +531,15 @@ class Product extends Model implements ProductContract
     {
         return core()->getSingletonInstance(AttributeRepository::class)
             ->getFamilyAttributes($this->attribute_family);
+    }
+
+    /**
+     * Get the attribute of the product's family with the given code.
+     */
+    public function getFamilyAttribute(string $code): ?object
+    {
+        return core()->getSingletonInstance(AttributeRepository::class)
+            ->getFamilyAttributeByCode($this->attribute_family, $code);
     }
 
     /**
