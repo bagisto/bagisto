@@ -4886,6 +4886,7 @@ return [
                     'title' => 'Kursy walut',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'Domyślne źródło',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',

@@ -4886,6 +4886,7 @@ return [
                     'title' => '汇率',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => '默认服务',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',

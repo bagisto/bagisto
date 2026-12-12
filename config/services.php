@@ -47,6 +47,10 @@ return [
             'key' => env('EXCHANGE_RATES_API_KEY'),
             'class' => 'Webkul\Core\Helpers\Exchange\ExchangeRates',
         ],
+
+        'allratestoday' => [
+            'class' => 'Webkul\Core\Helpers\Exchange\AllRatesTodayExchange',
+        ],
     ],
 
     'facebook' => [

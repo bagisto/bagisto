@@ -4886,6 +4886,7 @@ return [
                     'title' => 'විනිමය අනුපාත',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'පෙරනිමි සේවාව',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',

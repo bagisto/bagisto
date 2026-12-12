@@ -4886,6 +4886,7 @@ return [
                     'title' => 'أسعار الصرف',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'الخدمة الافتراضية',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',

@@ -4886,6 +4886,7 @@ return [
                     'title' => 'বিনিময় হার',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'ডিফল্ট পরিষেবা',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',

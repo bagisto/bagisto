@@ -4886,6 +4886,7 @@ return [
                     'title' => 'विनिमय दरें',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'डिफ़ॉल्ट सेवा',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',
