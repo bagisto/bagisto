@@ -116,6 +116,10 @@
                 },
 
                 rejectCookie() {
+                    this.rejectOptionalCookies();
+
+                    this.consentWithCookies();
+
                     this.hideCookieDialog();
                 },
 
@@ -133,6 +137,11 @@
 
                 acceptAllConsentWithCookies() {
                     this.setCookie('ip_address', this.cookieIp, 365 * 20);
+                },
+
+                rejectOptionalCookies() {
+                    ['basic_interaction', 'experience_enhancement', 'measurement', 'targeting_advertising']
+                        .forEach(name => this.setCookie(name, false, 365 * 20));
                 },
 
                 cookieExists() {
