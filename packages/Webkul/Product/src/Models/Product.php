@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Contracts\AttributeGroup;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
 use Webkul\Attribute\Models\AttributeProxy;
@@ -413,7 +414,7 @@ class Product extends Model implements ProductContract
             && ! array_key_exists($key, $this->attributes)
         ) {
             if (isset($this->id)) {
-                $attribute = $this->checkInLoadedFamilyAttributes()->where('code', $key)->first();
+                $attribute = $this->getFamilyAttribute($key);
 
                 $this->attributes[$key] = $this->getCustomAttributeValue($attribute);
 
@@ -531,6 +532,15 @@ class Product extends Model implements ProductContract
     {
         return core()->getSingletonInstance(AttributeRepository::class)
             ->getFamilyAttributes($this->attribute_family);
+    }
+
+    /**
+     * Get the attribute of the product's family with the given code.
+     */
+    public function getFamilyAttribute(string $code): ?Attribute
+    {
+        return core()->getSingletonInstance(AttributeRepository::class)
+            ->getFamilyAttributeByCode($this->attribute_family, $code);
     }
 
     /**
