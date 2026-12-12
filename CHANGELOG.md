@@ -40,6 +40,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
 
+- #11653 [fixed] - Rejecting the cookie notice is now remembered, so the notice no longer comes back on the next page.
+
 - #11652 [fixed] - Canceling an order while orders for the same products are being placed no longer fails with a server error on MySQL.
 
 - #11634 [fixed] - Reorder no longer works by direct URL while it is turned off, in the admin or on the storefront.

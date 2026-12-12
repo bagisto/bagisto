@@ -118,7 +118,6 @@
                 rejectCookie() {
                     this.rejectOptionalCookies();
 
-                    // Record that the visitor answered, so the notice is not shown again
                     this.consentWithCookies();
 
                     this.hideCookieDialog();
@@ -141,7 +140,6 @@
                 },
 
                 rejectOptionalCookies() {
-                    // Same preference cookies as the "Learn more and customize" page, all declined
                     ['basic_interaction', 'experience_enhancement', 'measurement', 'targeting_advertising']
                         .forEach(name => this.setCookie(name, false, 365 * 20));
                 },
