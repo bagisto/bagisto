@@ -35,6 +35,7 @@
 - [Concurrent Requests Take Turns](#concurrent-requests-take-turns)
 - [Order And Invoice Statuses Are Translated](#order-and-invoice-statuses-are-translated)
 - [Campaign Emails Carry An Unsubscribe Link](#campaign-emails-carry-an-unsubscribe-link)
+- [A Product Attribute Is Found By Its Code](#a-product-attribute-is-found-by-its-code)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -239,6 +240,14 @@ The invoice grid's Update Status mass action now answers `422` and changes none 
 **Impact Probability: Low**
 
 Every campaign email now ends with an unsubscribe link and carries a `List-Unsubscribe` header, so a template that prints its own link shows two. Unsubscribing clears the newsletter flag of every customer account with that email, and a customer subscribed only through their account gets a subscriber row the first time a campaign reaches them, so the admin's subscriber list shows them too. `Webkul\Marketing\Mail\NewsletterMail` takes the link as an optional third constructor argument.
+
+---
+
+### A Product Attribute Is Found By Its Code
+
+**Impact Probability: Low**
+
+`Webkul\Product\Models\Product::getAttribute()` now finds a custom attribute through the new `getFamilyAttribute($code)`, which asks `Webkul\Attribute\Repositories\AttributeRepository::getFamilyAttributeByCode()` for the family's attributes keyed by code, instead of searching the list `checkInLoadedFamilyAttributes()` returns on every first read. `checkInLoadedFamilyAttributes()` is unchanged and `attributesToArray()` still goes through it, but a model that overrides it to change which attributes a product has must also override `getFamilyAttribute()`, or reads keep resolving against the family's own attributes.
 
 ---
 

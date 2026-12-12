@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Reading a product attribute now finds the attribute by its code directly instead of searching the product family's attribute list each time.
+
 - A product attribute with no value is now worked out once per product, like any other value, instead of again on every read.
 
 - The product page's attribute table now loads its attribute names and option labels in a few queries, instead of several for each attribute it shows.
