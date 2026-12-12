@@ -198,6 +198,39 @@ it('should update rates from the configured exchange rate service', function () 
     ]);
 });
 
+it('should update rates from the allratestoday exchange rate service', function () {
+    $this->setConfig('general.exchange_rates.settings.default_service', 'allratestoday');
+
+    $currency = Currency::factory()->create([
+        'code' => 'EUR',
+        'name' => 'Euro',
+    ]);
+
+    Http::fake([
+        'allratestoday.com/*' => Http::response([
+            'amount' => 1,
+            'base' => config('app.currency'),
+            'date' => '2026-12-11',
+            'rates' => [
+                'EUR' => 0.92,
+            ],
+        ]),
+    ]);
+
+    $this->loginAsAdmin();
+
+    get(route('admin.settings.exchange_rates.update_rates'))
+        ->assertRedirect(route('admin.settings.exchange_rates.index'))
+        ->assertSessionHas('success', trans('admin::app.settings.exchange-rates.index.update-success'));
+
+    $this->assertDatabaseHas('currency_exchange_rates', [
+        'target_currency' => $currency->id,
+        'rate' => 0.92,
+    ]);
+
+    Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://allratestoday.com/api/compat/frankfurter/latest?'));
+});
+
 it('should flash a generic message instead of the raw error when the exchange rate service fails', function () {
     Http::fake([
         '*' => Http::response([

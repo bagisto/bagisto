@@ -4886,6 +4886,7 @@ return [
                     'title' => 'Nilai Tukar',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'Layanan Default',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',

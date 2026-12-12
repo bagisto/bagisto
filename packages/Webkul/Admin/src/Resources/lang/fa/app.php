@@ -4886,6 +4886,7 @@ return [
                     'title' => 'نرخ‌های ارز',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'سرویس پیش‌فرض',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',

@@ -4886,6 +4886,7 @@ return [
                     'title' => 'Viwango vya Kubadilisha',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'Huduma ya Kawaida',
                         'exchange-rates-api' => 'API ya Viwango vya Kubadilisha',
                         'fixer-api' => 'Fixer API',

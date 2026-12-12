@@ -289,6 +289,9 @@ return [
                     ], [
                         'title' => 'admin::app.configuration.index.general.exchange-rates.settings.fixer-api',
                         'value' => 'fixer',
+                    ], [
+                        'title' => 'admin::app.configuration.index.general.exchange-rates.settings.allratestoday',
+                        'value' => 'allratestoday',
                     ],
                 ],
             ],

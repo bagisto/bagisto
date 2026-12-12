@@ -4886,6 +4886,7 @@ return [
                     'title' => 'Tassi di Cambio',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'Servizio Predefinito',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',

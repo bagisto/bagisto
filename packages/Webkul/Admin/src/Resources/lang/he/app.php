@@ -4886,6 +4886,7 @@ return [
                     'title' => 'שערי חליפין',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'שירות ברירת מחדל',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',

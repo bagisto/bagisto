@@ -4886,6 +4886,7 @@ return [
                     'title' => 'Обмінні курси',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'Сервіс за замовчуванням',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',

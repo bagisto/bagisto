@@ -4886,6 +4886,7 @@ return [
                     'title' => 'Döviz Kurları',
 
                     'settings' => [
+                        'allratestoday' => 'AllRatesToday (ECB, no API key)',
                         'default-service' => 'Varsayılan Hizmet',
                         'exchange-rates-api' => 'Exchange Rates API',
                         'fixer-api' => 'Fixer API',
