@@ -32,6 +32,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - Added `PageRepository::isUrlKeyUniqueInChannels()`, which checks a CMS page's URL key only among the given channels. `isUrlKeyUnique()` still works and is deprecated.
 
+- A fixed discount to the whole cart no longer breaks the cart when all of its items are free.
+
 - #11498 [feature] - Configuration > Catalog > Products > Category View Page can now show the category description below the products, and collapse a long one behind a Read More button. Both are set per channel, and the defaults keep the current layout.
 
 - #11495 [feature] - CMS pages on different channels can now share a URL key, so each channel can have its own page at the same path. A URL key is still refused when another page already uses it on one of the same channels.
