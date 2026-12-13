@@ -261,7 +261,7 @@
                                         id="refund[shipping]"
                                         name="refund[shipping]"
                                         v-model="refund.shipping"
-                                        :rules="'required|min_value:0|max_value:' . $order->base_shipping_invoiced - $order->base_shipping_refunded"
+                                        :rules="'required|min_value:0|max_value:' . $order->baseRefundableShippingAmount()"
                                         :label="trans('admin::app.sales.refunds.create.refund-shipping')"
                                     />
 
@@ -359,7 +359,7 @@
                     refund: {
                         items: {},
 
-                        shipping: "{{ $order->base_shipping_invoiced - $order->base_shipping_refunded - $order->base_shipping_discount_amount }}",
+                        shipping: "{{ $order->baseRefundableShippingAmount() }}",
 
                         adjustment_refund: 0,
 

@@ -425,6 +425,30 @@ class Order extends Model implements OrderContract
     }
 
     /**
+     * The invoiced shipping amount less the discount on it, in the order currency.
+     */
+    public function paidShippingAmount(): float
+    {
+        return $this->shipping_invoiced - $this->shipping_discount_amount;
+    }
+
+    /**
+     * The invoiced shipping amount less the discount on it, in the base currency.
+     */
+    public function basePaidShippingAmount(): float
+    {
+        return $this->base_shipping_invoiced - $this->base_shipping_discount_amount;
+    }
+
+    /**
+     * What is left to refund of the paid shipping amount, in the base currency.
+     */
+    public function baseRefundableShippingAmount(): float
+    {
+        return max(0, $this->basePaidShippingAmount() - $this->base_shipping_refunded);
+    }
+
+    /**
      * Checks if order can be reorder or not.
      */
     public function canReorder(): bool
