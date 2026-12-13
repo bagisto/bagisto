@@ -44,6 +44,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11634 [fixed] - Reorder no longer works by direct URL while it is turned off, in the admin or on the storefront.
 
+- The graph of the sold quantities now counts the sold units, like the total above it, instead of the order lines.
+
 - #11633 [fixed] - Paying a partly shipped order's invoice in full no longer marks the order Completed.
 
 - #11632 [fixed] - The invoice list's Update Status no longer moves a refunded invoice, or one paid through its transactions, back to Pending or Overdue.

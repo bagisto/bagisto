@@ -392,7 +392,7 @@ class Product extends AbstractReporting
             ->leftJoin('orders', 'order_items.order_id', '=', 'orders.id')
             ->select(
                 DB::raw("$groupColumn AS date"),
-                DB::raw('COUNT(*) AS total')
+                DB::raw('SUM(qty_invoiced - qty_refunded) AS total')
             )
             ->whereIn('channel_id', $this->channelIds)
             ->whereBetween('order_items.created_at', [$startDate, $endDate])

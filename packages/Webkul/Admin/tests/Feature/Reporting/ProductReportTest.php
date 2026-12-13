@@ -45,11 +45,13 @@ it('should return total sold quantities stats', function () {
 
     $this->loginAsAdmin();
 
-    get(route('admin.reporting.products.stats', ['type' => 'total-sold-quantities', 'channel' => $channel->code]))
+    $response = get(route('admin.reporting.products.stats', ['type' => 'total-sold-quantities', 'channel' => $channel->code]))
         ->assertOk()
         ->assertJsonPath('statistics.quantities.previous', 0)
         ->assertJsonPath('statistics.quantities.current', 3)
         ->assertJsonPath('statistics.quantities.progress', 100);
+
+    expect((int) collect($response->json('statistics.over_time.current'))->sum('total'))->toBe(3);
 });
 
 it('should return total products added to wishlist stats', function () {
