@@ -181,9 +181,9 @@ class CartRule
                 case 'by_percent':
                     $rulePercent = min(100, $rule->discount_amount);
 
-                    $discountAmount = ($quantity * $item->price - $item->discount_amount) * ($rulePercent / 100);
+                    $discountAmount = ($item->quantity * $item->price - $item->discount_amount) * ($quantity / $item->quantity) * ($rulePercent / 100);
 
-                    $baseDiscountAmount = ($quantity * $item->base_price - $item->base_discount_amount) * ($rulePercent / 100);
+                    $baseDiscountAmount = ($item->quantity * $item->base_price - $item->base_discount_amount) * ($quantity / $item->quantity) * ($rulePercent / 100);
 
                     if (
                         ! $rule->discount_quantity
@@ -248,12 +248,12 @@ class CartRule
             }
 
             $item->discount_amount = min(
-                $item->discount_amount + $discountAmount,
-                $item->price * $quantity
+                $item->discount_amount + min($discountAmount, $item->price * $quantity),
+                $item->price * $item->quantity
             );
             $item->base_discount_amount = min(
-                $item->base_discount_amount + $baseDiscountAmount,
-                $item->base_price * $quantity
+                $item->base_discount_amount + min($baseDiscountAmount, $item->base_price * $quantity),
+                $item->base_price * $item->quantity
             );
 
             $appliedRuleIds[$rule->id] = $rule->id;
