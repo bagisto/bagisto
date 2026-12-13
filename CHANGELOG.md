@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Pages and emails from a payment gateway's return, such as the order and invoice emails after a Stripe payment, now use the store's theme, locale and currency.
+
 - Reading a product attribute now finds the attribute by its code directly instead of searching the product family's attribute list each time.
 
 - A product attribute with no value is now worked out once per product, like any other value, instead of again on every read.
