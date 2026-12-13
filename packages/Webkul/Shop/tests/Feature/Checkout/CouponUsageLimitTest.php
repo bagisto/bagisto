@@ -384,3 +384,31 @@ it('should increment existing per-customer coupon usage instead of creating dupl
         ->count()
     )->toBe(1);
 });
+
+it('should count the usage of a coupon that only makes the shipping free', function () {
+    $this->createCouponCartRule('FREESHIPPING', [
+        'action_type' => 'by_percent',
+        'discount_amount' => 0,
+        'free_shipping' => 1,
+        'conditions' => null,
+    ]);
+
+    $coupon = CartRuleCoupon::query()->where('code', 'FREESHIPPING')->sole();
+
+    $coupon->update(['usage_limit' => 1]);
+
+    $cartId = $this->prepareCartForCheckout($this->createSimpleProduct(), [], 'flatrate_flatrate');
+
+    $this->applyCoupon('FREESHIPPING')->assertOk();
+
+    $this->postJson(route('shop.checkout.onepage.orders.store'))->assertOk();
+
+    $this->assertDatabaseHas('orders', [
+        'cart_id' => $cartId,
+        'coupon_code' => 'FREESHIPPING',
+        'shipping_amount' => 0,
+        'discount_amount' => 0,
+    ]);
+
+    expect((int) $coupon->fresh()->times_used)->toBe(1);
+});

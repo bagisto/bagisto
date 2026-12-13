@@ -50,6 +50,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11628 [fixed] - Requests arriving at the same moment no longer give two orders one number, place an order twice, oversell stock or a booking, or store a cart line, coupon use, wishlist item, subscriber or compare item twice.
 
+- A coupon that only makes the shipping free now counts its usage, so its limits apply.
+
 - #11627 [fixed] - The admin order view page now shows "Pending Payment" as the status of an order awaiting payment, instead of the raw translation key.
 
 - #11609 [fixed] - A valid Indian GSTIN is now accepted at checkout and in address forms, where one ending in a digit was refused. The Vat ID field is now labelled Tax ID (VAT, GSTIN, etc.).

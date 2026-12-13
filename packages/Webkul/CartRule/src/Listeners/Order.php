@@ -34,13 +34,31 @@ class Order
      */
     public function manageCartRule($order)
     {
-        if (! $order->discount_amount) {
+        if (
+            ! $order->discount_amount
+            && ! $this->hasFreeShippingRule($order)
+        ) {
             return;
         }
 
         $this->processCartRuleUsage($order);
 
         $this->processCouponUsage($order);
+    }
+
+    /**
+     * Whether a cart rule applied to the order makes its shipping free.
+     *
+     * @param  \Webkul\Sales\Contracts\Order  $order
+     */
+    protected function hasFreeShippingRule($order): bool
+    {
+        return $this->cartRuleRepository
+            ->getModel()
+            ->newQuery()
+            ->whereIn('id', array_filter(explode(',', (string) $order->applied_cart_rule_ids)))
+            ->where('free_shipping', 1)
+            ->exists();
     }
 
     /**
