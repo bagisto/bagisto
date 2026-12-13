@@ -38,6 +38,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #9834 [feature] - Customers can now leave an order note at checkout, such as delivery instructions, once Configuration > Sales > Checkout > Shopping Cart > Order Note is on for the channel. It shows on the admin order page, in the admin's new order mail and on the customer's order page.
 
+- The graphs and tables of the reports now count every order, customer and product of the selected dates exactly once, also for ranges that cross a new year or start in the middle of a month.
+
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
 
 - #11652 [fixed] - Canceling an order while orders for the same products are being placed no longer fails with a server error on MySQL.
