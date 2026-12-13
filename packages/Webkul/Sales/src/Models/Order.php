@@ -406,11 +406,19 @@ class Order extends Model implements OrderContract
             }
         }
 
-        if ($this->base_grand_total_invoiced - $this->base_grand_total_refunded - $this->refunds()->sum('base_adjustment_fee') > 0) {
+        if ($this->baseRefundableAmount() > 0) {
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * What is left to refund of the invoiced amount, without the fees kept from earlier refunds.
+     */
+    public function baseRefundableAmount(): float
+    {
+        return $this->base_grand_total_invoiced - $this->base_grand_total_refunded - $this->refunds()->sum('base_adjustment_fee');
     }
 
     /**

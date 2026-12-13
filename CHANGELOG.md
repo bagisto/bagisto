@@ -20,6 +20,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - Admin return requests can no longer claim more of an item than earlier requests have left.
 
+- A refund can again carry an adjustment on top of its items, up to what is left of the invoiced amount, and a fee can no longer turn a refund negative.
+
 - Guest newsletter campaigns no longer go to guests who unsubscribed, and an unsubscribe link that no longer works now says so.
 
 - The storefront no longer waits for Google Fonts before its first paint, and screen readers now name the image search control "Search".

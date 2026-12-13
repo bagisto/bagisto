@@ -96,11 +96,11 @@ class RefundController extends Controller
             return redirect()->back();
         }
 
-        $maxRefundAmount = $totals['grand_total']['price'] - $order->refunds()->sum('base_adjustment_refund');
+        $maxRefundAmount = round($order->baseRefundableAmount(), 2);
 
-        $refundAmount = $totals['grand_total']['price'] - $totals['shipping']['price'] + $data['refund']['shipping'] + $data['refund']['adjustment_refund'] - $data['refund']['adjustment_fee'];
+        $refundAmount = round($totals['grand_total']['price'], 2);
 
-        if (! $refundAmount) {
+        if ($refundAmount <= 0) {
             session()->flash('error', trans('admin::app.sales.refunds.create.invalid-refund-amount-error'));
 
             return redirect()->back();
