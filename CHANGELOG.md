@@ -14,6 +14,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - Invoice statuses now appear in the admin's language, and the invoice list labels a refunded invoice instead of showing its raw state.
 
+- The unit price including tax on an invoice no longer contains the tax of the whole invoiced quantity.
+
 - Campaign emails now carry an unsubscribe link, and unsubscribing stops every newsletter to that email, customer group campaigns included.
 
 - Order statuses now appear in the admin's language across the admin, and on the customer's order page on phones.

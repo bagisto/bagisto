@@ -105,6 +105,27 @@ it('should invoice the ordered quantity, record it on the item and move the orde
         ->and((float) $order->total_due)->toBePrice(0);
 });
 
+it('should keep the unit price including tax of the order item, whatever quantity is invoiced', function (int $qty) {
+    $order = $this->createOrder(items: [[
+        'product' => $this->createSimpleProduct(),
+        'qty_ordered' => 4,
+        'price' => 100,
+        'price_incl_tax' => 110,
+        'base_price_incl_tax' => 110,
+        'tax_percent' => 10,
+        'tax_amount' => 40,
+        'base_tax_amount' => 40,
+    ]]);
+
+    $invoice = $this->invoiceOrder($order, [$order->items->first()->id => $qty]);
+
+    $invoiceItem = $invoice->items()->firstOrFail();
+
+    expect((float) $invoiceItem->price_incl_tax)->toBePrice(110)
+        ->and((float) $invoiceItem->base_price_incl_tax)->toBePrice(110)
+        ->and((float) $invoiceItem->total_incl_tax)->toBePrice(110 * $qty);
+})->with([1, 3, 4]);
+
 it('should record a payment transaction when the admin asks for one with the invoice', function () {
     $order = $this->createOrder(['payment_method' => 'cashondelivery']);
 
