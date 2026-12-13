@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Invoice and other PDFs no longer raise a PHP deprecation for each document generated, and render the same characters as before.
+
 - Reading a product attribute now finds the attribute by its code directly instead of searching the product family's attribute list each time.
 
 - A product attribute with no value is now worked out once per product, like any other value, instead of again on every read.
