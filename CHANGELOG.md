@@ -8,6 +8,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - A product attribute with no value is now worked out once per product, like any other value, instead of again on every read.
 
+- An order with a shipping discount that is invoiced in three or more parts no longer adds up to more than the order.
+
 - The product page's attribute table now loads its attribute names and option labels in a few queries, instead of several for each attribute it shows.
 
 - A setting read through `core()->getConfigData()` is now looked up once per request and channel and locale, instead of on every read; saving or deleting a setting, or a new request or queue job, reads it afresh.
