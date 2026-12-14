@@ -27,9 +27,9 @@ class CustomerRepository extends Repository
      */
     public function haveActiveOrders($customer)
     {
-        return $customer->orders->pluck('status')->contains(function ($val) {
-            return $val === 'pending' || $val === 'processing';
-        });
+        return $customer->orders()
+            ->whereIn('status', ['pending', 'processing'])
+            ->exists();
     }
 
     /**
