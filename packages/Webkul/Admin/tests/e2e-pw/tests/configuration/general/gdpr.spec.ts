@@ -94,6 +94,28 @@ test.describe("gdpr configuration", () => {
         await shop.expectCookieNoticeHidden();
     });
 
+    test("should keep the cookie notice hidden once a visitor rejects it", async ({
+        shopPage,
+    }) => {
+        const shop = new GdprShopPage(shopPage);
+        const description = `This website uses cookies ${uniqueStamp()}`;
+
+        await gdprPage.applySettings({
+            enabled: true,
+            cookieEnabled: true,
+            cookiePosition: "bottom-left",
+            cookieBlockIdentifier: "cookie block",
+            cookieDescription: description,
+        });
+
+        await shop.expectCookieNoticeAt("bottom-left", description);
+        await shop.rejectCookies();
+
+        await shop.expectPreferenceCookie("basic_interaction", "false");
+        await shop.expectPreferenceCookie("targeting_advertising", "false");
+        await shop.expectCookieNoticeHidden();
+    });
+
     test("should store the consent preference a signed in customer saves as a cookie", async ({
         shopPage,
     }) => {
