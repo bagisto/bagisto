@@ -40,6 +40,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
 
+- #11672 [fixed] - The WebMCP add-to-wishlist tool now posts its form, so a link on another site can no longer add products to a signed-in customer's wishlist.
+
 - #11669 [fixed] - Changing a return request's status in the admin can no longer move the request onto another order.
 
 - #11668 [fixed] - The page cache no longer serves one guest's chosen sort, page size or view on a category page to every guest after them.
