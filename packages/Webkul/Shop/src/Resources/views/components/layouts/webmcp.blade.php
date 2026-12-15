@@ -21,11 +21,13 @@
 
     <form
         action="{{ route('shop.webmcp.wishlist.add') }}"
-        method="GET"
+        method="POST"
         toolname="add_to_wishlist"
         tooldescription="{{ trans('shop::app.components.layouts.webmcp.add-to-wishlist') }}"
         toolautosubmit
     >
+        @csrf
+
         <input
             type="text"
             name="query"
