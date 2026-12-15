@@ -49,7 +49,7 @@ class InvoiceRepository extends Repository
         try {
             Event::dispatch('sales.invoice.save.before', $data);
 
-            $order = $this->orderRepository->find($data['order_id']);
+            $order = $this->orderRepository->findForUpdate($data['order_id']);
 
             $totalQty = array_sum($data['invoice']['items']);
 
@@ -75,7 +75,7 @@ class InvoiceRepository extends Repository
                     continue;
                 }
 
-                $orderItem = $this->orderItemRepository->find($itemId);
+                $orderItem = $this->orderItemRepository->findForUpdate($itemId);
 
                 if ($qty > $orderItem->qty_to_invoice) {
                     $qty = $orderItem->qty_to_invoice;

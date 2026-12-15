@@ -34,6 +34,10 @@ export class GdprShopPage extends BasePage {
         return this.cookieNotice.getByRole("button", { name: "Accept" });
     }
 
+    private get rejectCookiesButton() {
+        return this.cookieNotice.getByRole("button", { name: "Reject" });
+    }
+
     private consentOption(name: string) {
         return this.page.locator(`label[for="${name}"]`).filter({ hasText: /\S/ });
     }
@@ -48,6 +52,16 @@ export class GdprShopPage extends BasePage {
         await expect(this.cookieNotice).toBeVisible();
 
         await this.acceptCookiesButton.click();
+
+        await expect(this.cookieNotice).toBeHidden();
+    }
+
+    async rejectCookies(): Promise<void> {
+        await this.visit("");
+
+        await expect(this.cookieNotice).toBeVisible();
+
+        await this.rejectCookiesButton.click();
 
         await expect(this.cookieNotice).toBeHidden();
     }
