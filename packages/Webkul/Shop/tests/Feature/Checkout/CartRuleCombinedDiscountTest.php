@@ -35,7 +35,7 @@ it('should add the discount of a cart rule with a maximum quantity to the one of
     'fixed amount' => [['action_type' => 'by_fixed', 'discount_amount' => 10, 'discount_quantity' => 1], 210.0],
     'percentage of the price left by the earlier rule' => [['action_type' => 'by_percent', 'discount_amount' => 10, 'discount_quantity' => 1], 205.0],
     'fixed amount to the whole cart' => [['action_type' => 'cart_fixed', 'discount_amount' => 10, 'discount_quantity' => 1], 210.0],
-    'buy x get y free' => [['action_type' => 'buy_x_get_y', 'discount_amount' => 1, 'discount_step' => 1, 'discount_quantity' => 2], 300.0],
+    'buy x get y free on what the earlier rule left' => [['action_type' => 'buy_x_get_y', 'discount_amount' => 1, 'discount_step' => 1, 'discount_quantity' => 2], 250.0],
 ]);
 
 it('should not discount more than the price of the maximum quantity with one cart rule', function () {
@@ -49,8 +49,17 @@ it('should not discount more than the price of the maximum quantity with one car
 it('should not discount more than the price of the item with several cart rules', function () {
     $discount = discountWithCartRules([
         ['action_type' => 'by_fixed', 'discount_amount' => 80],
-        ['action_type' => 'by_fixed', 'discount_amount' => 60, 'discount_quantity' => 3],
+        ['action_type' => 'by_fixed', 'discount_amount' => 60],
     ], 4);
 
     expect($discount)->toBe(400.0);
+});
+
+it('should not let a cart rule discount the units beyond its maximum quantity', function () {
+    $discount = discountWithCartRules([
+        ['action_type' => 'by_fixed', 'discount_amount' => 80],
+        ['action_type' => 'by_fixed', 'discount_amount' => 60, 'discount_quantity' => 3],
+    ], 4);
+
+    expect($discount)->toBe(380.0);
 });
