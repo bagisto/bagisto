@@ -1,7 +1,7 @@
 @props(['attributeCount' => 3, 'productCount' => 3])
 
 <div class="flex items-center justify-between">
-    <h2 class="shimmer h-8 w-50 max-sm:w-45"></h2>
+    <div class="shimmer h-8 w-50 max-sm:w-45"></div>
 
     <div class="shimmer h-12.5 w-37.5 rounded-xl max-md:h-10.5 max-md:w-28.75 max-sm:h-8.5 max-sm:rounded-xl"></div>
 </div>

@@ -2,7 +2,7 @@
 
 <html
     class="{{ request()->cookie('dark_mode') ?? 0 ? 'dark' : '' }}"
-    lang="{{ app()->getLocale() }}"
+    lang="{{ str_replace('_', '-', app()->getLocale()) }}"
     dir="{{ core()->getCurrentLocale()->direction }}"
 >
 
