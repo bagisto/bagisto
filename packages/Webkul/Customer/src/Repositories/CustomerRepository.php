@@ -7,6 +7,7 @@ use Webkul\Core\Eloquent\Repository;
 use Webkul\Customer\Contracts\Customer as CustomerContract;
 use Webkul\Customer\Models\Customer;
 use Webkul\Customer\Models\CustomerGroup;
+use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderProxy;
 
 class CustomerRepository extends Repository
@@ -20,15 +21,15 @@ class CustomerRepository extends Repository
     }
 
     /**
-     * Check if customer has order pending or processing.
+     * Check whether the customer has a pending or processing order.
      *
-     * @param  Customer
+     * @param  Customer  $customer
      * @return bool
      */
     public function haveActiveOrders($customer)
     {
         return $customer->orders()
-            ->whereIn('status', ['pending', 'processing'])
+            ->whereIn('status', [Order::STATUS_PENDING, Order::STATUS_PROCESSING])
             ->exists();
     }
 
