@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Забыли пароль?',
             'password' => 'Пароль',
             'powered-by-description' => 'Работает на :bagisto, проект с открытым исходным кодом от :webkul.',
+            'show-password' => 'Показать пароль',
             'submit-btn' => 'Войти',
             'title' => 'Войти',
         ],
@@ -6269,6 +6270,7 @@ return [
                 'actions' => 'Действия',
                 'no-records-available' => 'Нет доступных записей.',
                 'no-records-hint' => 'Попробуйте настроить фильтры или вернитесь позже после добавления данных.',
+                'select-all' => 'Выделить все',
             ],
         ],
 

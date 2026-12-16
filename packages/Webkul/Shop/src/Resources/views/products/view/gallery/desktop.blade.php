@@ -32,19 +32,19 @@
                     />
                 </video>
 
-                <img
+                <button
+                    type="button"
                     v-else
-                    :class="`transparent max-h-25 min-w-25 cursor-pointer rounded-xl border ${isActiveMedia(index) ? 'pointer-events-none border border-navyBlue' : 'border-white'}`"
-                    :src="media.small_image_url"
-                    :alt="media.alt"
-                    width="100"
-                    height="100"
-                    role="button"
-                    tabindex="0"
-                    @click="change(media, index)"
-                    @keydown.enter="isActiveMedia(index) || change(media, index)"
-                    @keydown.space.prevent="isActiveMedia(index) || change(media, index)"
-                />
+                    @click="isActiveMedia(index) || change(media, index)"
+                >
+                    <img
+                        :class="`transparent max-h-25 min-w-25 cursor-pointer rounded-xl border ${isActiveMedia(index) ? 'pointer-events-none border border-navyBlue' : 'border-white'}`"
+                        :src="media.small_image_url"
+                        :alt="media.alt"
+                        width="100"
+                        height="100"
+                    />
+                </button>
             </template>
         </div>
 
@@ -72,22 +72,22 @@
         class="max-h-152.5 max-w-140"
         v-show="! isMediaLoading"
     >
-        <img
-            class="min-w-112.5 cursor-pointer rounded-xl"
-            :src="baseFile.path"
+        <button
+            type="button"
             v-if="baseFile.type == 'image'"
-            :alt="baseFile.alt"
-            width="560"
-            height="610"
-            role="button"
-            tabindex="0"
             @click="isImageZooming = !isImageZooming"
-            @keydown.enter="isImageZooming = !isImageZooming"
-            @keydown.space.prevent="isImageZooming = !isImageZooming"
-            @load="onMediaLoad()"
-            v-on:error="onMediaError($event)"
-            fetchpriority="high"
-        />
+        >
+            <img
+                class="min-w-112.5 cursor-pointer rounded-xl"
+                :src="baseFile.path"
+                :alt="baseFile.alt"
+                width="560"
+                height="610"
+                fetchpriority="high"
+                @load="onMediaLoad()"
+                v-on:error="onMediaError($event)"
+            />
+        </button>
 
         <div
             class="min-w-112.5 cursor-pointer rounded-xl"
