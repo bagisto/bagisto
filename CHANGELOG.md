@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A refund of a discounted shipping amount is limited to what the customer paid for it and returns all of its tax.
+
 - A coupon that only makes the shipping free now counts its usage, so its limits apply.
 
 - A refund can again carry an adjustment on top of its items, up to what is left of the invoiced amount, and a fee can no longer turn a refund negative.

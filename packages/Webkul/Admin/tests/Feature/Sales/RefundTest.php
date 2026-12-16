@@ -36,6 +36,33 @@ function refundPayload(int $orderItemId, int $qty, array $overrides = []): array
     ];
 }
 
+/**
+ * Create an invoiced order of two 50.00 items with 20.00 shipping, half of it discounted and 1.00 tax on the rest.
+ */
+function invoicedOrderWithDiscountedShipping(): Order
+{
+    $order = test()->createOrder([
+        'sub_total' => 100,
+        'base_sub_total' => 100,
+        'shipping_amount' => 20,
+        'base_shipping_amount' => 20,
+        'shipping_discount_amount' => 10,
+        'base_shipping_discount_amount' => 10,
+        'shipping_tax_amount' => 1,
+        'base_shipping_tax_amount' => 1,
+        'discount_amount' => 10,
+        'base_discount_amount' => 10,
+        'tax_amount' => 1,
+        'base_tax_amount' => 1,
+        'grand_total' => 111,
+        'base_grand_total' => 111,
+    ], [['product' => test()->createSimpleProduct(), 'qty_ordered' => 2, 'price' => 50]]);
+
+    test()->invoiceOrder($order);
+
+    return $order->refresh()->load('items');
+}
+
 // ============================================================================
 // Index
 // ============================================================================
@@ -126,6 +153,34 @@ it('should subtract an adjustment fee from the refund total', function () {
         ->and((float) $refund->grand_total)->toBePrice(45);
 
     expect((float) $order->refresh()->grand_total_refunded)->toBePrice(45);
+});
+
+it('should refund the paid part of a discounted shipping amount with all of its tax', function () {
+    $order = invoicedOrderWithDiscountedShipping();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.sales.refunds.store', $order->id), refundPayload($order->items->first()->id, 2, [
+        'shipping' => 10,
+    ]))->assertSessionHas('success');
+
+    $refund = Refund::query()->where('order_id', $order->id)->sole();
+
+    expect((float) $refund->base_shipping_tax_amount)->toBePrice(1)
+        ->and((float) $refund->base_grand_total)->toBePrice(111)
+        ->and((float) $order->refresh()->base_grand_total_refunded)->toBePrice(111);
+});
+
+it('should refuse to refund the discounted part of a shipping amount', function () {
+    $order = invoicedOrderWithDiscountedShipping();
+
+    $this->loginAsAdmin();
+
+    postJson(route('admin.sales.refunds.store', $order->id), refundPayload($order->items->first()->id, 2, [
+        'shipping' => 20,
+    ]))->assertJsonValidationErrorFor('refund.shipping');
+
+    $this->assertDatabaseMissing('refunds', ['order_id' => $order->id]);
 });
 
 it('should return the refunded quantity of a shipped product to its inventory source', function () {
