@@ -6,6 +6,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - A refund can again carry an adjustment on top of its items, up to what is left of the invoiced amount, and a fee can no longer turn a refund negative.
 
+- The unit price including tax on an invoice no longer contains the tax of the whole invoiced quantity.
+
 - Checking whether a customer has active orders no longer loads their entire order history before deletion.
 
 - An order with a shipping discount that is invoiced in three or more parts no longer adds up to more than the order.
