@@ -39,8 +39,11 @@
                     :alt="media.alt"
                     width="100"
                     height="100"
+                    role="button"
                     tabindex="0"
                     @click="change(media, index)"
+                    @keydown.enter="isActiveMedia(index) || change(media, index)"
+                    @keydown.space.prevent="isActiveMedia(index) || change(media, index)"
                 />
             </template>
         </div>
@@ -76,8 +79,11 @@
             :alt="baseFile.alt"
             width="560"
             height="610"
+            role="button"
             tabindex="0"
             @click="isImageZooming = !isImageZooming"
+            @keydown.enter="isImageZooming = !isImageZooming"
+            @keydown.space.prevent="isImageZooming = !isImageZooming"
             @load="onMediaLoad()"
             v-on:error="onMediaError($event)"
             fetchpriority="high"
@@ -85,7 +91,6 @@
 
         <div
             class="min-w-112.5 cursor-pointer rounded-xl"
-            tabindex="0"
             v-if="baseFile.type == 'video'"
         >
             <video

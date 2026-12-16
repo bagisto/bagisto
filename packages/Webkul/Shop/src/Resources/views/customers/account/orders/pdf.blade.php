@@ -1,6 +1,6 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html
-    lang="{{ app()->getLocale() }}"
+    lang="{{ str_replace('_', '-', app()->getLocale()) }}"
     dir="{{ core()->getCurrentLocale()->direction }}"
 >
     <head>
@@ -13,6 +13,8 @@
             http-equiv="Content-Type"
             content="text/html; charset=utf-8"
         />
+
+        <title>@lang('shop::app.customers.account.orders.view.invoices.individual-invoice', ['invoice_id' => $invoice->increment_id ?? $invoice->id])</title>
 
         @php
             $fontPath = [];
@@ -253,7 +255,10 @@
 
             <div class="page-content">
                 <!-- Invoice Information -->
-                <table class="{{ core()->getCurrentLocale()->direction }}">
+                <table
+                    class="{{ core()->getCurrentLocale()->direction }}"
+                    role="presentation"
+                >
                     <tbody>
                         <tr>
                             @if (core()->getConfigData('sales.invoice_settings.pdf_print_outs.invoice_id'))
@@ -306,7 +311,10 @@
                 </table>
 
                 <!-- Invoice Information -->
-                <table class="{{ core()->getCurrentLocale()->direction }}">
+                <table
+                    class="{{ core()->getCurrentLocale()->direction }}"
+                    role="presentation"
+                >
                     <tbody>
                         <tr>
                             @if (! empty(core()->getConfigData('sales.shipping.origin.country')))

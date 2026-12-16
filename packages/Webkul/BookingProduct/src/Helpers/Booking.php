@@ -17,14 +17,14 @@ use Webkul\Product\DataTypes\CartItemValidationResult;
 class Booking
 {
     /**
-     * Summary of typeRepositories
+     * The slot repository of each booking type, keyed by type.
      *
      * @var array
      */
     protected $typeRepositories = [];
 
     /**
-     * Summary of typeHelpers
+     * The slot helper class of each booking type, keyed by type.
      *
      * @var array
      */
@@ -37,7 +37,7 @@ class Booking
     ];
 
     /**
-     * Summary of daysOfWeek
+     * The days of the week, indexed from Sunday as Carbon's `w` format numbers them.
      *
      * @var array
      */
@@ -394,7 +394,7 @@ class Booking
                             'from' => $currentTime->format('h:i A'),
                             'to' => $to->format('h:i A'),
                             'timestamp' => $currentTime->getTimestamp().'-'.$to->getTimestamp(),
-                            'qty' => $timeDuration['qty'] ?? 1,
+                            'qty' => 1,
                         ];
                     }
 
@@ -660,7 +660,7 @@ class Booking
     }
 
     /**
-     * Convert time from 24 to 12 hour format
+     * Convert time from 24 to 12 hour format.
      */
     private function convert24To12Hours(array $slots): array
     {
