@@ -188,6 +188,7 @@
                                         <x-admin::form.control-group.control
                                             type="switch"
                                             name="two_factor_auth_enable"
+                                            :label="trans('admin::app.account.setup.enable')"
                                             :value="1"
                                             :checked="$user->two_factor_enabled ? true : false"
                                             @change="handleToggleChange($event)"
