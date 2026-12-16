@@ -184,15 +184,47 @@
         });
     </script>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.13.4/codemirror.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.13.4/mode/xml/xml.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.13.4/mode/javascript/javascript.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.13.4/mode/css/css.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.13.4/mode/htmlmixed/htmlmixed.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.13.4/codemirror.js"
+        integrity="sha512-RdrqLgDPueUIClNqBf+fQReBtok4qOOm17OCRAsk0FtKTL6ANJng8aJ/EVTk+VqMc4aPwk0Qq+IvjZwlF3vf6A=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+    ></script>
+
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.13.4/mode/xml/xml.js"
+        integrity="sha512-NUipcdDUDrKejuZjCDPY8rEx+Bhvdk7fMhKL15wP/aI0KKnKtSp4a5Jpavgh78WFOuyOLE794PT1p3IybRMPkA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+    ></script>
+
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.13.4/mode/javascript/javascript.js"
+        integrity="sha512-hHcwDUCQRMTzxQAyQ51gj0nEukkph/0cIMhjxGP1dWHCrNZqsrjcZRsP5nctVFT9TKAJcQKSyo75Q1vi7tVgxQ=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+    ></script>
+
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.13.4/mode/css/css.js"
+        integrity="sha512-O9A4HAbzETHPyLEjiTSL+S154lFRMNyzqWN52fHnLSRa9iagNItz6YVrMa90DoI9028ru6nIWpQveuzy5dwvIg=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+    ></script>
+
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.13.4/mode/htmlmixed/htmlmixed.js"
+        integrity="sha512-qkIiUYgIzUg5pLYXFI+e9ffrRH7uWpd564fIAx7QiTvvyRjkXdY7Six7RNmW8vRgfsqHW3RMu771OANUnlUI4Q=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+    ></script>
 
     <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.13.4/codemirror.css"
+        integrity="sha512-G5/eYGJ2pLZ0agG3g+waJ2sVp/NrNXXIDfbWQeQoHyzC8SmMPB/gS8tm5EAOq/PuqxVKwlsA6A8AEQPMkD/HSA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
     />
 
     <link
