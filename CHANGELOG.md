@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Pages and emails from a payment gateway's return, such as the order and invoice emails after a Stripe payment, now use the store's theme, locale and currency.
+
 - Invoice and other PDFs no longer raise a PHP deprecation for each document generated, and render the same characters as before.
 
 - Reading a product attribute now finds the attribute by its code directly instead of searching the product family's attribute list each time.
