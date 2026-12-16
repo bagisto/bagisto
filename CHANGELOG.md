@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A fixed discount to the whole cart no longer breaks the cart when all of its items are free.
+
 - Pages and emails from a payment gateway's return, such as the order and invoice emails after a Stripe payment, now use the store's theme, locale and currency.
 
 - Invoice and other PDFs no longer raise a PHP deprecation for each document generated, and render the same characters as before.
@@ -35,8 +37,6 @@ This changelog consists of the bug & security fixes and new features being inclu
 - A storefront path that is not a product or category slug, such as `/wp-login.php`, now answers 404 instead of showing the home page.
 
 - Added `PageRepository::isUrlKeyUniqueInChannels()`, which checks a CMS page's URL key only among the given channels. `isUrlKeyUnique()` still works and is deprecated.
-
-- A fixed discount to the whole cart no longer breaks the cart when all of its items are free.
 
 - #11498 [feature] - Configuration > Catalog > Products > Category View Page can now show the category description below the products, and collapse a long one behind a Read More button. Both are set per channel, and the defaults keep the current layout.
 
