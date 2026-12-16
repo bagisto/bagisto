@@ -14,7 +14,7 @@ jobs:
         operating-systems: [ubuntu-24.04]
         php-versions: ['8.5']
 
-    name: PHP ${{ matrix.php-versions }}
+    name: Pint · PHP ${{ matrix.php-versions }}
 
     steps:
       - name: Checkout

@@ -59,7 +59,7 @@ jobs:
   # Resolve the version + tagging decisions once, then fan out to the variants.
   # --------------------------------------------------------------------------
   resolve:
-    name: Resolve Version & Tags
+    name: Docker · Resolve Version & Tags
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -141,7 +141,7 @@ jobs:
   # `publish` job.
   # --------------------------------------------------------------------------
   build:
-    name: Build ${{ matrix.variant }}-${{ matrix.database }} (amd64 + arm64)
+    name: Docker · Build ${{ matrix.variant }}-${{ matrix.database }} (amd64 + arm64)
     needs: resolve
     runs-on: ubuntu-24.04
     permissions:
@@ -211,7 +211,7 @@ jobs:
   # the top of the repository page.
   # --------------------------------------------------------------------------
   publish:
-    name: Tag & Publish (Ordered)
+    name: Docker · Tag & Publish (Ordered)
     needs: [resolve, build]
     runs-on: ubuntu-24.04
     permissions:

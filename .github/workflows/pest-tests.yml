@@ -106,7 +106,7 @@ jobs:
             db-health: pg_isready
             php-db-ext: pdo_pgsql
 
-    name: PHP ${{ matrix.php }} - ${{ matrix.db-label }}
+    name: Pest · PHP ${{ matrix.php }} · ${{ matrix.db-label }}
 
     services:
       database:
