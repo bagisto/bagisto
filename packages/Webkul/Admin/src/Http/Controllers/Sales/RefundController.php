@@ -4,9 +4,11 @@ namespace Webkul\Admin\Http\Controllers\Sales;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Sales\OrderRefundDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Exceptions\InvalidRefundQuantityException;
 use Webkul\Sales\Repositories\OrderItemRepository;
 use Webkul\Sales\Repositories\OrderRepository;
@@ -52,14 +54,54 @@ class RefundController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a refund for the order, holding its row so a second submission waits and is then checked
+     * against what the first left.
      *
      * @return Response
      */
     public function store(int $orderId)
     {
-        $order = $this->orderRepository->findOrFail($orderId);
+        return DB::transaction(fn () => $this->storeRefund($this->orderRepository->findForUpdate($orderId)));
+    }
 
+    /**
+     * Calculate the refund totals for the posted quantities.
+     *
+     * @return JsonResponse|mixed
+     */
+    public function updateTotals(int $orderId)
+    {
+        try {
+            $data = $this->refundRepository->getOrderItemsRefundSummary(request()->input(), $orderId);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 400);
+        }
+
+        return response()->json($data);
+    }
+
+    /**
+     * Show the view for the specified resource.
+     *
+     * @param  int  $id
+     * @return View
+     */
+    public function view($id)
+    {
+        $refund = $this->refundRepository->findOrFail($id);
+
+        return view('admin::sales.refunds.view', compact('refund'));
+    }
+
+    /**
+     * Validate and create the refund for an order whose row the caller holds.
+     *
+     * @return Response
+     */
+    protected function storeRefund(OrderContract $order)
+    {
         if (! $order->canRefund()) {
             session()->flash('error', trans('admin::app.sales.refunds.create.creation-error'));
 
@@ -85,7 +127,7 @@ class RefundController extends Controller
         }
 
         try {
-            $totals = $this->refundRepository->getOrderItemsRefundSummary($data['refund'], $orderId);
+            $totals = $this->refundRepository->getOrderItemsRefundSummary($data['refund'], $order->id);
 
             if (! $totals) {
                 throw new InvalidRefundQuantityException(trans('admin::app.sales.refunds.create.invalid-qty'));
@@ -114,41 +156,10 @@ class RefundController extends Controller
             return redirect()->back();
         }
 
-        $this->refundRepository->create(array_merge($data, ['order_id' => $orderId]));
+        $this->refundRepository->create(array_merge($data, ['order_id' => $order->id]));
 
         session()->flash('success', trans('admin::app.sales.refunds.create.create-success'));
 
-        return redirect()->route('admin.sales.orders.view', $orderId);
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @return JsonResponse|mixed
-     */
-    public function updateTotals(int $orderId)
-    {
-        try {
-            $data = $this->refundRepository->getOrderItemsRefundSummary(request()->input(), $orderId);
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => $e->getMessage(),
-            ], 400);
-        }
-
-        return response()->json($data);
-    }
-
-    /**
-     * Show the view for the specified resource.
-     *
-     * @param  int  $id
-     * @return View
-     */
-    public function view($id)
-    {
-        $refund = $this->refundRepository->findOrFail($id);
-
-        return view('admin::sales.refunds.view', compact('refund'));
+        return redirect()->route('admin.sales.orders.view', $order->id);
     }
 }

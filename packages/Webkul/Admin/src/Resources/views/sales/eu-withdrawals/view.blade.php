@@ -391,12 +391,16 @@
                     >
                         @csrf
 
-                        <label class="text-sm font-medium text-gray-700 dark:text-gray-200">
+                        <label
+                            class="text-sm font-medium text-gray-700 dark:text-gray-200"
+                            for="refund_note"
+                        >
                             @lang('admin::app.eu-withdrawal.view.refund-note-label')
                         </label>
 
                         <input
                             type="text"
+                            id="refund_note"
                             name="refund_note"
                             maxlength="500"
                             placeholder="@lang('admin::app.eu-withdrawal.view.refund-note-placeholder')"
@@ -429,12 +433,16 @@
                     >
                         @csrf
 
-                        <label class="text-sm font-medium text-gray-700 dark:text-gray-200">
+                        <label
+                            class="text-sm font-medium text-gray-700 dark:text-gray-200"
+                            for="declined_reason"
+                        >
                             @lang('admin::app.eu-withdrawal.view.decline-reason-label')
                         </label>
 
                         <input
                             type="text"
+                            id="declined_reason"
                             name="declined_reason"
                             ref="declineReasonInput"
                             maxlength="500"

@@ -122,7 +122,7 @@
             {{ $attributes->only(['name', ':name', 'value', ':value', 'v-model', 'rules', ':rules', 'label', ':label']) }}
             name="{{ $name }}"
         >
-            <x-admin::flat-picker.date {{ $attributes }}>
+            <x-admin::flat-picker.date {{ $attributes->except(['id', ':id']) }}>
                 <input
                     name="{{ $name }}"
                     v-bind="field"

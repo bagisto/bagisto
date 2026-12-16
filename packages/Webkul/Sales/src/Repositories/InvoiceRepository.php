@@ -49,7 +49,7 @@ class InvoiceRepository extends Repository
         try {
             Event::dispatch('sales.invoice.save.before', $data);
 
-            $order = $this->orderRepository->find($data['order_id']);
+            $order = $this->orderRepository->findForUpdate($data['order_id']);
 
             $totalQty = array_sum($data['invoice']['items']);
 
@@ -75,7 +75,7 @@ class InvoiceRepository extends Repository
                     continue;
                 }
 
-                $orderItem = $this->orderItemRepository->find($itemId);
+                $orderItem = $this->orderItemRepository->findForUpdate($itemId);
 
                 if ($qty > $orderItem->qty_to_invoice) {
                     $qty = $orderItem->qty_to_invoice;
@@ -263,8 +263,10 @@ class InvoiceRepository extends Repository
         $invoice->base_shipping_amount = $invoice->order->base_shipping_amount;
         $invoice->base_shipping_amount_incl_tax = $invoice->order->base_shipping_amount_incl_tax;
 
-        $invoice->discount_amount += $invoice->order->shipping_discount_amount;
-        $invoice->base_discount_amount += $invoice->order->base_shipping_discount_amount;
+        if (! $invoice->order->invoices->contains(fn ($prevInvoice) => $prevInvoice->id != $invoice->id)) {
+            $invoice->discount_amount += $invoice->order->shipping_discount_amount;
+            $invoice->base_discount_amount += $invoice->order->base_shipping_discount_amount;
+        }
 
         if ($invoice->order->shipping_tax_amount) {
             $invoice->shipping_tax_amount = $invoice->order->shipping_tax_amount;
@@ -291,11 +293,6 @@ class InvoiceRepository extends Repository
                 if ((float) $prevInvoice->shipping_amount) {
                     $invoice->shipping_amount = $invoice->base_shipping_amount = 0;
                     $invoice->shipping_amount_incl_tax = $invoice->base_shipping_amount_incl_tax = 0;
-                }
-
-                if ($prevInvoice->id != $invoice->id) {
-                    $invoice->discount_amount -= $invoice->order->shipping_discount_amount;
-                    $invoice->base_discount_amount -= $invoice->order->base_shipping_discount_amount;
                 }
             }
         }

@@ -96,7 +96,6 @@
                     <span
                         class="icon-cancel text-2xl"
                         role="presentation"
-                        tabindex="0"
                     >
                     </span>
 

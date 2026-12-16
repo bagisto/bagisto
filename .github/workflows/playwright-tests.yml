@@ -106,7 +106,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Install Node.js Dependencies
-        run: npm install
+        run: npm install --ignore-scripts
         working-directory: packages/Webkul/Installer
 
       - name: Install Playwright Browsers
@@ -239,7 +239,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Install Node.js Dependencies
-        run: npm install
+        run: npm install --ignore-scripts
         working-directory: packages/Webkul/${{ matrix.project }}
 
       - name: Install Playwright Browsers

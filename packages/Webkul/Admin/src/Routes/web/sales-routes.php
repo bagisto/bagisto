@@ -26,7 +26,9 @@ Route::prefix('sales')->group(function () {
     Route::controller(InvoiceController::class)->prefix('invoices')->group(function () {
         Route::get('', 'index')->name('admin.sales.invoices.index');
 
-        Route::post('create/{order_id}', 'store')->name('admin.sales.invoices.store');
+        Route::post('create/{order_id}', 'store')
+            ->block()
+            ->name('admin.sales.invoices.store');
 
         Route::get('view/{id}', 'view')->name('admin.sales.invoices.view');
 
@@ -66,7 +68,9 @@ Route::prefix('sales')->group(function () {
     Route::controller(RefundController::class)->prefix('refunds')->group(function () {
         Route::get('', 'index')->name('admin.sales.refunds.index');
 
-        Route::post('create/{order_id}', 'store')->name('admin.sales.refunds.store');
+        Route::post('create/{order_id}', 'store')
+            ->block()
+            ->name('admin.sales.refunds.store');
 
         Route::post('update-totals/{order_id}', 'updateTotals')->name('admin.sales.refunds.update_totals');
 
@@ -79,7 +83,9 @@ Route::prefix('sales')->group(function () {
     Route::controller(ShipmentController::class)->prefix('shipments')->group(function () {
         Route::get('', 'index')->name('admin.sales.shipments.index');
 
-        Route::post('create/{order_id}', 'store')->name('admin.sales.shipments.store');
+        Route::post('create/{order_id}', 'store')
+            ->block()
+            ->name('admin.sales.shipments.store');
 
         Route::get('view/{id}', 'view')->name('admin.sales.shipments.view');
     });
