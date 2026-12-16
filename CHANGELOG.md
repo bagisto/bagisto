@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A fixed discount to the whole cart no longer breaks the cart when all of its items are free.
+
 - A cart rule with a maximum quantity no longer reduces the discount that earlier cart rules gave to the rest of the item's quantity.
 
 - Pages and emails from a payment gateway's return, such as the order and invoice emails after a Stripe payment, now use the store's theme, locale and currency.

@@ -214,7 +214,9 @@ class CartRule
 
                         $baseDiscountAmount = min($item->base_price * $quantity, $rule->discount_amount);
                     } else {
-                        $discountRate = $item->base_price * $quantity / $this->itemTotals[$rule->id]['base_total_price'];
+                        $baseTotalPrice = $this->itemTotals[$rule->id]['base_total_price'];
+
+                        $discountRate = $baseTotalPrice > 0 ? $item->base_price * $quantity / $baseTotalPrice : 0;
 
                         $maxDiscount = $rule->discount_amount * $discountRate;
 
