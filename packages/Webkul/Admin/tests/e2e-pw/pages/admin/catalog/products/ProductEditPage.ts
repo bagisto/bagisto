@@ -166,7 +166,9 @@ export class ProductEditPage extends BasePage {
     }
 
     private get linkFileUploadInput() {
-        return this.downloadablePanel.locator('input[type="file"][name="file"]');
+        return this.downloadablePanel.locator(
+            'input[type="file"][name="file"]',
+        );
     }
 
     private get linkUploadedFilePath() {
@@ -201,7 +203,9 @@ export class ProductEditPage extends BasePage {
     }
 
     private get variantDrawerPrice() {
-        return this.page.locator('input[name="price"]').filter({ visible: true });
+        return this.page
+            .locator('input[name="price"]')
+            .filter({ visible: true });
     }
 
     private get variantDrawerForm() {
@@ -270,7 +274,7 @@ export class ProductEditPage extends BasePage {
     async readVideoLimit(): Promise<number> {
         const hint = await this.videoLimitHint.innerText();
 
-        return Number(hint.match(/(\d+) KB/)?.[1]);
+        return Number(hint.match(/(?<!\d)(\d+) KB/)?.[1]);
     }
 
     async attachVariantImage(sku: string, image: MediaFile): Promise<void> {
@@ -293,11 +297,17 @@ export class ProductEditPage extends BasePage {
 
         await expect(this.variantDrawerPrice).toBeVisible();
 
-        await this.variantDrawerForm.locator('input[name="name"]').fill(variant.name);
-        await this.variantDrawerForm.locator('input[name="weight"]').fill(variant.weight);
+        await this.variantDrawerForm
+            .locator('input[name="name"]')
+            .fill(variant.name);
+        await this.variantDrawerForm
+            .locator('input[name="weight"]')
+            .fill(variant.weight);
 
         if (variant.image) {
-            await new MediaGalleryField(this.variantDrawerForm).attach(variant.image);
+            await new MediaGalleryField(this.variantDrawerForm).attach(
+                variant.image,
+            );
         }
 
         await this.saveVariantDrawer();
@@ -473,7 +483,9 @@ export class ProductEditPage extends BasePage {
     async expectPriceInEditForm(name: string, price: string): Promise<void> {
         await this.openProduct(name);
 
-        await expect(this.priceInput).toHaveValue(new RegExp(`^${price}(\\.0+)?$`));
+        await expect(this.priceInput).toHaveValue(
+            new RegExp(`^${price}(\\.0+)?$`),
+        );
     }
 
     async expectValidationError(message: string): Promise<void> {
@@ -556,7 +568,11 @@ export class ProductEditPage extends BasePage {
         await expect(image).toHaveAttribute("src", /storage\/product/);
 
         await expect
-            .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
+            .poll(() =>
+                image.evaluate(
+                    (element: HTMLImageElement) => element.naturalWidth,
+                ),
+            )
             .toBeGreaterThan(0);
     }
 

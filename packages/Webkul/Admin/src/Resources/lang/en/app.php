@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Forget Password ?',
             'password' => 'Password',
             'powered-by-description' => 'Powered by :bagisto, an open-source project by :webkul.',
+            'show-password' => 'Show Password',
             'submit-btn' => 'Sign In',
             'title' => 'Sign In',
         ],
@@ -6269,6 +6270,7 @@ return [
                 'actions' => 'Actions',
                 'no-records-available' => 'No Records Available.',
                 'no-records-hint' => 'Try adjusting your filters, or check back later once data is added.',
+                'select-all' => 'Select All',
             ],
         ],
 

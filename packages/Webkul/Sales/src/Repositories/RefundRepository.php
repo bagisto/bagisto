@@ -44,7 +44,12 @@ class RefundRepository extends Repository
         try {
             Event::dispatch('sales.refund.save.before', $data);
 
-            $order = $this->orderRepository->find($data['order_id']);
+            $order = $this->orderRepository->findForUpdate($data['order_id']);
+
+            $data['refund']['shipping'] = max(0, min(
+                (float) ($data['refund']['shipping'] ?? 0),
+                (float) ($order->base_shipping_invoiced - $order->base_shipping_refunded),
+            ));
 
             $totalQty = array_sum($data['refund']['items'] ?? []) ?? 0;
 
@@ -68,7 +73,7 @@ class RefundRepository extends Repository
                     continue;
                 }
 
-                $orderItem = $this->orderItemRepository->find($itemId);
+                $orderItem = $this->orderItemRepository->findForUpdate($itemId);
 
                 if ($qty > $orderItem->qty_to_refund) {
                     $qty = $orderItem->qty_to_refund;

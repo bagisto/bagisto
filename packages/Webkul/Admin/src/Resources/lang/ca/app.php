@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Has oblidat la contrasenya?',
             'password' => 'Contrasenya',
             'powered-by-description' => 'Impulsat per :bagisto, un projecte de codi obert de :webkul.',
+            'show-password' => 'Mostrar contrasenya',
             'submit-btn' => 'Iniciar sessió',
             'title' => 'Iniciar sessió',
         ],
@@ -6269,6 +6270,7 @@ return [
                 'actions' => 'Accions',
                 'no-records-available' => 'No hi ha registres disponibles.',
                 'no-records-hint' => 'Proveu d\'ajustar els filtres o torneu més tard quan s\'hagin afegit dades.',
+                'select-all' => 'Seleccionar tot',
             ],
         ],
 
