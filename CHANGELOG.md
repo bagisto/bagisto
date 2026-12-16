@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A coupon that only makes the shipping free now counts its usage, so its limits apply.
+
 - A refund can again carry an adjustment on top of its items, up to what is left of the invoiced amount, and a fee can no longer turn a refund negative.
 
 - The unit price including tax on an invoice no longer contains the tax of the whole invoiced quantity.
