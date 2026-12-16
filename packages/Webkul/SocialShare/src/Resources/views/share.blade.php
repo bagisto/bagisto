@@ -10,12 +10,13 @@
         <div class="md:hidden flex gap-2.5 justify-center items-center max-sm:gap-1.5">
             <span class="icon-share text-2xl"></span>
 
-            <span
+            <button
+                type="button"
                 class="max-sm:text-base cursor-pointer"
                 onclick="shareProduct()"
             >
                 @lang('admin::app.configuration.index.catalog.products.social-share.share')
-            </span>
+            </button>
         </div>
 
         <!-- For Desktop View -->

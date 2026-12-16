@@ -315,6 +315,15 @@ it('should handle a payment failure gracefully', function () {
     $response->assertSessionHas('error');
 });
 
+it('should show the store\'s own payment error rather than text from the link', function () {
+    $this->get(route('razorpay.payment.success', [
+        'razorpay_order_id' => 'order_fail_123',
+        'error' => ['description' => 'Your payment failed, call +1 555 0100 to complete it'],
+    ]))
+        ->assertRedirect(route('shop.checkout.cart.index'))
+        ->assertSessionHas('error', trans('razorpay::app.response.something-went-wrong'));
+});
+
 it('should redirect to the cart when the signature verification fails', function () {
     $cart = CartModel::factory()->create([
         'base_grand_total' => 100.00,
