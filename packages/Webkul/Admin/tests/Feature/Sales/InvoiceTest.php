@@ -188,11 +188,17 @@ it('should take the shipping discount off the first of several partial invoices 
 
     $itemId = $order->items->first()->id;
 
-    $invoices = collect(range(1, 3))->map(fn () => $this->invoiceOrder($order->fresh(), [$itemId => 1])->fresh());
+    [$first, $second, $third] = collect(range(1, 3))
+        ->map(fn () => $this->invoiceOrder($order->fresh(), [$itemId => 1])->fresh())
+        ->all();
 
-    expect($invoices->map(fn (Invoice $invoice) => (float) $invoice->base_discount_amount)->all())->toBe([10.0, 0.0, 0.0])
-        ->and($invoices->map(fn (Invoice $invoice) => (float) $invoice->base_grand_total)->all())->toBe([110.0, 100.0, 100.0])
-        ->and((float) $order->refresh()->base_grand_total_invoiced)->toBePrice(310);
+    expect($first->base_discount_amount)->toBePrice(10)
+        ->and($first->base_grand_total)->toBePrice(110)
+        ->and($second->base_discount_amount)->toBePrice(0)
+        ->and($second->base_grand_total)->toBePrice(100)
+        ->and($third->base_discount_amount)->toBePrice(0)
+        ->and($third->base_grand_total)->toBePrice(100)
+        ->and($order->refresh()->base_grand_total_invoiced)->toBePrice(310);
 });
 
 it('should refuse an invoice for more than the quantity left to invoice', function () {
