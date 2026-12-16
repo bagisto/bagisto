@@ -11,7 +11,6 @@ use Illuminate\View\View;
 use Webkul\Core\Repositories\SubscribersListRepository;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Product\Repositories\ProductReviewRepository;
-use Webkul\Sales\Models\Order;
 use Webkul\Shop\Http\Controllers\Controller;
 use Webkul\Shop\Http\Requests\Customer\ProfileRequest;
 
@@ -159,7 +158,7 @@ class CustomerController extends Controller
 
         try {
             if (Hash::check(request()->input('password'), $customerRepository->password)) {
-                if ($customerRepository->orders->whereIn('status', [Order::STATUS_PENDING, Order::STATUS_PROCESSING])->first()) {
+                if ($this->customerRepository->haveActiveOrders($customerRepository)) {
                     session()->flash('error', trans('shop::app.customers.account.profile.index.order-pending'));
 
                     return redirect()->route('shop.customers.account.profile.index');
