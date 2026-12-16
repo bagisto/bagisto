@@ -172,6 +172,35 @@ it('should accumulate partial invoices on the order item', function () {
     ]);
 });
 
+it('should take the shipping discount off the first of several partial invoices only', function () {
+    $order = $this->createOrder([
+        'sub_total' => 300,
+        'base_sub_total' => 300,
+        'shipping_amount' => 20,
+        'base_shipping_amount' => 20,
+        'shipping_discount_amount' => 10,
+        'base_shipping_discount_amount' => 10,
+        'discount_amount' => 10,
+        'base_discount_amount' => 10,
+        'grand_total' => 310,
+        'base_grand_total' => 310,
+    ], [['product' => $this->createSimpleProduct(), 'qty_ordered' => 3, 'price' => 100]]);
+
+    $itemId = $order->items->first()->id;
+
+    [$first, $second, $third] = collect(range(1, 3))
+        ->map(fn () => $this->invoiceOrder($order->fresh(), [$itemId => 1])->fresh())
+        ->all();
+
+    expect($first->base_discount_amount)->toBePrice(10)
+        ->and($first->base_grand_total)->toBePrice(110)
+        ->and($second->base_discount_amount)->toBePrice(0)
+        ->and($second->base_grand_total)->toBePrice(100)
+        ->and($third->base_discount_amount)->toBePrice(0)
+        ->and($third->base_grand_total)->toBePrice(100)
+        ->and($order->refresh()->base_grand_total_invoiced)->toBePrice(310);
+});
+
 it('should refuse an invoice for more than the quantity left to invoice', function () {
     $order = $this->createOrder(items: [['product' => $this->createSimpleProduct(), 'qty_ordered' => 2]]);
 

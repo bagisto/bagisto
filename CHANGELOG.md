@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- An order with a shipping discount that is invoiced in three or more parts no longer adds up to more than the order.
+
 - A fixed discount to the whole cart no longer breaks the cart when all of its items are free.
 
 - A cart rule with a maximum quantity no longer reduces the discount that earlier cart rules gave to the rest of the item's quantity.
