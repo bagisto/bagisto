@@ -149,13 +149,13 @@
     <x-shop::form.control-group>
         <x-shop::form.control-group.control
             type="radio"
-            id="is_unique"
+            id="is_unique_radio"
             name="is_unique"
             value="1"
-            for="is_unique"
+            for="is_unique_radio"
         />
 
-        <x-shop::form.control-group.label for="is_unique" />
+        <x-shop::form.control-group.label for="is_unique_radio">
             @lang('shop::app.catalog.attributes.edit.is-unique')
         </x-shop::form.control-group.label>
     </x-shop::form.control-group>

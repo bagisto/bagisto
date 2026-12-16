@@ -59,7 +59,10 @@
 
                     <!-- Name -->
                     <x-admin::form.control-group>
-                        <x-admin::form.control-group.label class="required">
+                        <x-admin::form.control-group.label
+                            class="required"
+                            for="name"
+                        >
                             @lang('admin::app.catalog.categories.create.name')
                         </x-admin::form.control-group.label>
 
@@ -88,9 +91,9 @@
 
                     <div>
                         <!-- Parent category -->
-                        <label class="mb-2.5 block text-xs font-medium leading-6 text-gray-800 dark:text-white">
+                        <div class="mb-2.5 block text-xs font-medium leading-6 text-gray-800 dark:text-white">
                             @lang('admin::app.catalog.categories.create.parent-category')
-                        </label>
+                        </div>
 
                         <!-- Radio select button -->
                         <div class="flex flex-col gap-3">
@@ -214,7 +217,10 @@
 
                         <!-- Slug -->
                         <x-admin::form.control-group>
-                            <x-admin::form.control-group.label class="required">
+                            <x-admin::form.control-group.label
+                                class="required"
+                                for="slug"
+                            >
                                 @lang('admin::app.catalog.categories.create.slug')
                             </x-admin::form.control-group.label>
 

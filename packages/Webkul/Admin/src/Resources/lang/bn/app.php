@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'পাসওয়ার্ড ভুলে গিয়েছেন?',
             'password' => 'পাসওয়ার্ড',
             'powered-by-description' => ':bagisto দ্বারা চালিত, :webkul দ্বারা একটি ওপেন-সোর্স প্রকল্প।',
+            'show-password' => 'পাসওয়ার্ড দেখুন',
             'submit-btn' => 'সাইন ইন করুন',
             'title' => 'সাইন ইন',
         ],
@@ -6269,6 +6270,7 @@ return [
                 'actions' => 'কার্যক্ষমতা',
                 'no-records-available' => 'কোন রেকর্ড উপলব্ধ নেই।',
                 'no-records-hint' => 'আপনার ফিল্টার সামঞ্জস্য করুন, অথবা ডেটা যোগ হওয়ার পরে আবার চেক করুন।',
+                'select-all' => 'সব চেক করুন',
             ],
         ],
 

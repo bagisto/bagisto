@@ -36,6 +36,7 @@
 - [Order And Invoice Statuses Are Translated](#order-and-invoice-statuses-are-translated)
 - [Campaign Emails Carry An Unsubscribe Link](#campaign-emails-carry-an-unsubscribe-link)
 - [A Product Attribute Is Found By Its Code](#a-product-attribute-is-found-by-its-code)
+- [The WebMCP Add To Wishlist Tool Posts](#the-webmcp-add-to-wishlist-tool-posts)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -248,6 +249,14 @@ Every campaign email now ends with an unsubscribe link and carries a `List-Unsub
 **Impact Probability: Low**
 
 `Webkul\Product\Models\Product::getAttribute()` now finds a custom attribute through the new `getFamilyAttribute($code)`, which asks `Webkul\Attribute\Repositories\AttributeRepository::getFamilyAttributeByCode()` for the family's attributes keyed by code, instead of searching the list `checkInLoadedFamilyAttributes()` returns on every first read. `checkInLoadedFamilyAttributes()` is unchanged and `attributesToArray()` still goes through it, but a model that overrides it to change which attributes a product has must also override `getFamilyAttribute()`, or reads keep resolving against the family's own attributes.
+
+---
+
+### The WebMCP Add To Wishlist Tool Posts
+
+**Impact Probability: Low**
+
+`shop.webmcp.wishlist.add` now answers `POST` only, so a link opened on another site can no longer add a product to a signed-in customer's wishlist. The `add_to_wishlist` form in `shop::components.layouts.webmcp` posts with `@csrf`, and a theme that overrides that view has to do the same, or the agent's tool is refused. A `GET` to the old path now reaches the storefront's 404.
 
 ---
 

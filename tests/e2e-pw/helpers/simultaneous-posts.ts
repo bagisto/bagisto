@@ -13,10 +13,11 @@ export async function postSimultaneously(
     request: SimultaneousPosts,
 ): Promise<SimultaneousPostResponse[]> {
     const baseUrl =
-        document.querySelector('meta[name="base-url"]')?.getAttribute("content") ??
-        window.location.origin;
+        document
+            .querySelector('meta[name="base-url"]')
+            ?.getAttribute("content") ?? window.location.origin;
 
-    const url = `${baseUrl.replace(/\/+$/, "")}/${request.path.replace(/^\/+/, "")}`;
+    const url = `${baseUrl.replace(/(?<!\/)\/+$/, "")}/${request.path.replace(/^\/+/, "")}`;
 
     const send = () =>
         (window as any).axios.post(url, request.payload ?? {}, {

@@ -559,6 +559,7 @@
                                 type="switch"
                                 id="maintenance-mode-status"
                                 name="is_maintenance_on"
+                                :label="trans('admin::app.settings.channels.create.status')"
                                 :value="1"
                                 :checked="false"
                             />
