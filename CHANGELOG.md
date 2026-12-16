@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The unit price including tax on an invoice no longer contains the tax of the whole invoiced quantity.
+
 - Checking whether a customer has active orders no longer loads their entire order history before deletion.
 
 - An order with a shipping discount that is invoiced in three or more parts no longer adds up to more than the order.
@@ -25,8 +27,6 @@ This changelog consists of the bug & security fixes and new features being inclu
 - A setting read through `core()->getConfigData()` is now looked up once per request and channel and locale, instead of on every read; saving or deleting a setting, or a new request or queue job, reads it afresh.
 
 - Invoice statuses now appear in the admin's language, and the invoice list labels a refunded invoice instead of showing its raw state.
-
-- The unit price including tax on an invoice no longer contains the tax of the whole invoiced quantity.
 
 - Campaign emails now carry an unsubscribe link, and unsubscribing stops every newsletter to that email, customer group campaigns included.
 
