@@ -47,6 +47,9 @@ on:
         required: false
         type: string
 
+permissions:
+  contents: read
+
 env:
   IMAGE_NAME: webkul/bagisto
   BUILD_CONTEXT: docker/production
