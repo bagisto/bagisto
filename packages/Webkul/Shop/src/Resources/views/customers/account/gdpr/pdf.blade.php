@@ -82,9 +82,11 @@
                 text-align: left;
             }
 
-            table tbody td {
+            table tbody td,
+            table tbody th {
                 padding: 9px 18px;
                 border-bottom: 1px solid #E9EFFC;
+                font-weight: normal;
                 text-align: left;
                 vertical-align: top;
             }
@@ -167,37 +169,37 @@
                         <table>
                             <tbody>
                                 <tr>
-                                    <td>@lang('shop::app.customers.account.gdpr.pdf.account-info.first-name')</td>
+                                    <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.account-info.first-name')</th>
 
                                     <td>{{ $param['customerInformation']->first_name ?? 'NA' }}</td>
                                 </tr>
 
                                 <tr>
-                                    <td>@lang('shop::app.customers.account.gdpr.pdf.account-info.last-name')</td>
+                                    <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.account-info.last-name')</th>
 
                                     <td>{{ $param['customerInformation']->last_name ?? 'NA' }}</td>
                                 </tr>
 
                                 <tr>
-                                    <td>@lang('shop::app.customers.account.gdpr.pdf.account-info.email')</td>
+                                    <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.account-info.email')</th>
 
                                     <td>{{ $param['customerInformation']->email ?? 'NA' }}</td>
                                 </tr>
 
                                 <tr>
-                                    <td>@lang('shop::app.customers.account.gdpr.pdf.account-info.gender')</td>
+                                    <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.account-info.gender')</th>
 
                                     <td>{{ $param['customerInformation']->gender ?? 'NA' }}</td>
                                 </tr>
 
                                 <tr>
-                                    <td>@lang('shop::app.customers.account.gdpr.pdf.account-info.dob')</td>
+                                    <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.account-info.dob')</th>
 
                                     <td>{{ $param['customerInformation']->date_of_birth?->format('Y-m-d') ?? 'NA' }}</td>
                                 </tr>
 
                                 <tr>
-                                    <td>@lang('shop::app.customers.account.gdpr.pdf.account-info.phone')</td>
+                                    <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.account-info.phone')</th>
 
                                     <td>{{ $param['customerInformation']->phone ?? 'NA' }}</td>
                                 </tr>
@@ -229,61 +231,61 @@
                                 <table>
                                     <tbody>
                                         <tr>
-                                            <td>@lang('shop::app.customers.account.gdpr.pdf.address-info.city')</td>
+                                            <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.address-info.city')</th>
 
                                             <td>{{ $params['city'] ?? 'NA' }}</td>
                                         </tr>
 
                                         <tr>
-                                            <td>@lang('shop::app.customers.account.gdpr.pdf.address-info.company')</td>
+                                            <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.address-info.company')</th>
 
                                             <td>{{ $params['company_name'] ?? 'NA' }}</td>
                                         </tr>
 
                                         <tr>
-                                            <td>@lang('shop::app.customers.account.gdpr.pdf.address-info.country')</td>
+                                            <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.address-info.country')</th>
 
                                             <td>{{ $params['country'] ?? 'NA' }}</td>
                                         </tr>
 
                                         <tr>
-                                            <td>@lang(key: 'shop::app.customers.account.gdpr.pdf.address-info.first-name')</td>
+                                            <th scope="row">@lang(key: 'shop::app.customers.account.gdpr.pdf.address-info.first-name')</th>
 
                                             <td>{{ $params['first_name'] ?? 'NA' }}</td>
                                         </tr>
 
                                         <tr>
-                                            <td>@lang('shop::app.customers.account.gdpr.pdf.address-info.last-name')</td>
+                                            <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.address-info.last-name')</th>
 
                                             <td>{{ $params['last_name'] ?? 'N/A' }}</td>
                                         </tr>
 
                                         <tr>
-                                            <td>@lang('shop::app.customers.account.gdpr.pdf.address-info.postcode')</td>
+                                            <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.address-info.postcode')</th>
 
                                             <td>{{ $params['postcode'] ?? 'N/A' }}</td>
                                         </tr>
 
                                         <tr>
-                                            <td>@lang('shop::app.customers.account.gdpr.pdf.address-info.address1')</td>
+                                            <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.address-info.address1')</th>
 
                                             <td>{{ $params['address1'] ?? 'N/A' }}</td>
                                         </tr>
 
                                         <tr>
-                                            <td>@lang('shop::app.customers.account.gdpr.pdf.address-info.address2')</td>
+                                            <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.address-info.address2')</th>
 
                                             <td>{{ $params['address2'] ?? 'N/A' }}</td>
                                         </tr>
 
                                         <tr>
-                                            <td>@lang('shop::app.customers.account.gdpr.pdf.address-info.phone')</td>
+                                            <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.address-info.phone')</th>
 
                                             <td>{{ $params['phone'] ?? 'N/A' }}</td>
                                         </tr>
 
                                         <tr>
-                                            <td>@lang('shop::app.customers.account.gdpr.pdf.address-info.vat-id')</td>
+                                            <th scope="row">@lang('shop::app.customers.account.gdpr.pdf.address-info.vat-id')</th>
 
                                             <td>{{ $params['vat_id'] ?? 'N/A' }}</td>
                                         </tr>

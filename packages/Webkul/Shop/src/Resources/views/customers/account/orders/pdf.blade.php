@@ -14,6 +14,8 @@
             content="text/html; charset=utf-8"
         />
 
+        <title>@lang('shop::app.customers.account.orders.view.invoices.individual-invoice', ['invoice_id' => $invoice->increment_id ?? $invoice->id])</title>
+
         @php
             $fontPath = [];
 
@@ -253,7 +255,10 @@
 
             <div class="page-content">
                 <!-- Invoice Information -->
-                <table class="{{ core()->getCurrentLocale()->direction }}">
+                <table
+                    class="{{ core()->getCurrentLocale()->direction }}"
+                    role="presentation"
+                >
                     <tbody>
                         <tr>
                             @if (core()->getConfigData('sales.invoice_settings.pdf_print_outs.invoice_id'))
@@ -306,7 +311,10 @@
                 </table>
 
                 <!-- Invoice Information -->
-                <table class="{{ core()->getCurrentLocale()->direction }}">
+                <table
+                    class="{{ core()->getCurrentLocale()->direction }}"
+                    role="presentation"
+                >
                     <tbody>
                         <tr>
                             @if (! empty(core()->getConfigData('sales.shipping.origin.country')))

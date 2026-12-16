@@ -3,9 +3,9 @@
 
     @if ($product->downloadable_samples->count())
         <div class="sample-list mb-6 mt-8">
-            <label class="mb-3 flex font-medium">
+            <p class="mb-3 flex font-medium">
                 @lang('shop::app.products.view.type.downloadable.samples')
-            </label>
+            </p>
 
             <ul>
                 @foreach ($product->downloadable_samples as $sample)
@@ -25,9 +25,9 @@
     @endif
 
     @if ($product->downloadable_links->count())
-        <label class="mb-4 mt-8 flex font-medium max-sm:mb-1.5 max-sm:mt-3">
+        <p class="mb-4 mt-8 flex font-medium max-sm:mb-1.5 max-sm:mt-3">
             @lang('shop::app.products.view.type.downloadable.links')
-        </label>
+        </p>
 
         <div class="grid gap-4 max-sm:gap-1">
             @foreach ($product->downloadable_links as $link)

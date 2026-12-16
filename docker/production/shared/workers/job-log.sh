@@ -20,32 +20,32 @@ DAYS="${JOB_LOG_DAYS:-14}"
 
 APP_TIMEZONE="$(sed -n 's/^APP_TIMEZONE=//p' /var/www/bagisto/.env 2>/dev/null | tr -d "\"'")"
 
-[ -n "$APP_TIMEZONE" ] && export TZ="$APP_TIMEZONE"
+[[ -n "$APP_TIMEZONE" ]] && export TZ="$APP_TIMEZONE"
 
 mkdir -p "$DIR"
 
 current=""
 
 prune() {
-    [[ "$DAYS" =~ ^[0-9]+$ ]] && [ "$DAYS" -gt 0 ] || return 0
+    [[ "$DAYS" =~ ^[0-9]+$ ]] && [[ "$DAYS" -gt 0 ]] || return 0
 
     local cutoff file
 
     cutoff="$(date -d "${current} -$((DAYS - 1)) days" +%Y-%m-%d)"
 
     for file in "$DIR"/*.log; do
-        [ -e "$file" ] || continue
+        [[ -e "$file" ]] || continue
 
         [[ "$(basename "$file" .log)" < "$cutoff" ]] && rm -f "$file"
     done
 }
 
-while IFS= read -r line || [ -n "$line" ]; do
-    [ -z "${line//[[:space:]]/}" ] && continue
+while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ -z "${line//[[:space:]]/}" ]] && continue
 
     printf -v today '%(%Y-%m-%d)T' -1
 
-    if [ "$today" != "$current" ]; then
+    if [[ "$today" != "$current" ]]; then
         current="$today"
 
         exec 3>>"${DIR}/${current}.log"

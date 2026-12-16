@@ -53,7 +53,7 @@ RUN apt-get update && apt-get install -y \
 # The lsphp packages are LiteSpeed's native LSAPI PHP, from the apt
 # repository that repo.litespeed.sh adds.
 # ---------------------------------------------------------------------------
-RUN wget -qO - https://repo.litespeed.sh | bash \
+RUN curl --proto '=https' --tlsv1.2 -fsSL https://repo.litespeed.sh | bash \
     && apt-get update && apt-get install -y \
         openlitespeed \
         lsphp${LSPHP_VERSION} \
