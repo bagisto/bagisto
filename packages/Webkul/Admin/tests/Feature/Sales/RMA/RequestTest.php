@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Mail;
 use Webkul\RMA\Enums\DefaultRMAResolution;
 use Webkul\RMA\Enums\DefaultRMAStatusEnum;
 use Webkul\RMA\Models\RMA;
@@ -92,4 +93,48 @@ it('should refuse an item that belongs to another order', function () {
         ->assertJsonPath('redirect_url', route('admin.sales.rma.requests.create'));
 
     expect(RMA::query()->where('order_id', $order->id)->exists())->toBeFalse();
+});
+
+// ============================================================================
+// Update Status
+// ============================================================================
+
+it('should change only the status of a request, whatever else is posted with it', function () {
+    Mail::fake();
+
+    $this->loginAsAdmin();
+
+    $order = returnableOrder();
+
+    $rma = RMA::query()->create([
+        'order_id' => $order->id,
+        'rma_status_id' => DefaultRMAStatusEnum::PENDING->value,
+        'information' => 'Arrived damaged',
+    ]);
+
+    postJson(route('admin.sales.rma.requests.update_status', $rma->id), [
+        'rma_status_id' => DefaultRMAStatusEnum::ACCEPT->value,
+        'order_id' => returnableOrder()->id,
+        'information' => 'Rewritten',
+    ])->assertOk();
+
+    expect($rma->fresh())
+        ->rma_status_id->toBe(DefaultRMAStatusEnum::ACCEPT->value)
+        ->order_id->toBe($order->id)
+        ->information->toBe('Arrived damaged');
+});
+
+it('should refuse a status that does not exist', function () {
+    $this->loginAsAdmin();
+
+    $rma = RMA::query()->create([
+        'order_id' => returnableOrder()->id,
+        'rma_status_id' => DefaultRMAStatusEnum::PENDING->value,
+    ]);
+
+    postJson(route('admin.sales.rma.requests.update_status', $rma->id), ['rma_status_id' => 999999])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrorFor('rma_status_id');
+
+    expect($rma->fresh()->rma_status_id)->toBe(DefaultRMAStatusEnum::PENDING->value);
 });

@@ -3,11 +3,13 @@
 namespace Webkul\Admin\Http\Controllers\Sales;
 
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Sales\OrderShipmentDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Product\Contracts\Product;
+use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Repositories\OrderItemRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Repositories\ShipmentRepository;
@@ -61,46 +63,14 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a shipment for the order, holding its row so a second submission waits and is then checked
+     * against what the first left.
      *
      * @return Response
      */
     public function store(int $orderId)
     {
-        $order = $this->orderRepository->findOrFail($orderId);
-
-        if (! $order->canShip()) {
-            session()->flash('error', trans('admin::app.sales.shipments.create.order-error'));
-
-            return redirect()->back();
-        }
-
-        $this->validate(request(), [
-            'shipment.source' => ['required', Rule::in($order->channel?->inventory_sources->pluck('id')->all() ?? [])],
-            'shipment.items.*.*' => 'required|numeric|min:0',
-        ]);
-
-        $data = request()->only(['shipment', 'carrier_name']);
-
-        if (! $order->ownsItems(array_keys((array) ($data['shipment']['items'] ?? [])))) {
-            session()->flash('error', trans('admin::app.sales.shipments.create.quantity-invalid'));
-
-            return redirect()->back();
-        }
-
-        if (! $this->isInventoryValidate($data)) {
-            session()->flash('error', trans('admin::app.sales.shipments.create.quantity-invalid'));
-
-            return redirect()->back();
-        }
-
-        $this->shipmentRepository->create(array_merge($data, [
-            'order_id' => $orderId,
-        ]));
-
-        session()->flash('success', trans('admin::app.sales.shipments.create.success'));
-
-        return redirect()->route('admin.sales.orders.view', $orderId);
+        return DB::transaction(fn () => $this->storeShipment($this->orderRepository->findForUpdate($orderId)));
     }
 
     /**
@@ -167,6 +137,47 @@ class ShipmentController extends Controller
         $shipment = $this->shipmentRepository->findOrFail($id);
 
         return view('admin::sales.shipments.view', compact('shipment'));
+    }
+
+    /**
+     * Validate and create the shipment for an order whose row the caller holds.
+     *
+     * @return Response
+     */
+    protected function storeShipment(OrderContract $order)
+    {
+        if (! $order->canShip()) {
+            session()->flash('error', trans('admin::app.sales.shipments.create.order-error'));
+
+            return redirect()->back();
+        }
+
+        $this->validate(request(), [
+            'shipment.source' => ['required', Rule::in($order->channel?->inventory_sources->pluck('id')->all() ?? [])],
+            'shipment.items.*.*' => 'required|numeric|min:0',
+        ]);
+
+        $data = request()->only(['shipment', 'carrier_name']);
+
+        if (! $order->ownsItems(array_keys((array) ($data['shipment']['items'] ?? [])))) {
+            session()->flash('error', trans('admin::app.sales.shipments.create.quantity-invalid'));
+
+            return redirect()->back();
+        }
+
+        if (! $this->isInventoryValidate($data)) {
+            session()->flash('error', trans('admin::app.sales.shipments.create.quantity-invalid'));
+
+            return redirect()->back();
+        }
+
+        $this->shipmentRepository->create(array_merge($data, [
+            'order_id' => $order->id,
+        ]));
+
+        session()->flash('success', trans('admin::app.sales.shipments.create.success'));
+
+        return redirect()->route('admin.sales.orders.view', $order->id);
     }
 
     /**
