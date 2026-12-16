@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A refund can again carry an adjustment on top of its items, up to what is left of the invoiced amount, and a fee can no longer turn a refund negative.
+
 - Checking whether a customer has active orders no longer loads their entire order history before deletion.
 
 - An order with a shipping discount that is invoiced in three or more parts no longer adds up to more than the order.
@@ -31,8 +33,6 @@ This changelog consists of the bug & security fixes and new features being inclu
 - Order statuses now appear in the admin's language across the admin, and on the customer's order page on phones.
 
 - Admin return requests can no longer claim more of an item than earlier requests have left.
-
-- A refund can again carry an adjustment on top of its items, up to what is left of the invoiced amount, and a fee can no longer turn a refund negative.
 
 - Guest newsletter campaigns no longer go to guests who unsubscribed, and an unsubscribe link that no longer works now says so.
 
