@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A refund of a discounted shipping amount is limited to what the customer paid for it and returns all of its tax.
+
 - A coupon that only makes the shipping free now counts its usage, so its limits apply.
 
 - A refund can again carry an adjustment on top of its items, up to what is left of the invoiced amount, and a fee can no longer turn a refund negative.
@@ -43,8 +45,6 @@ This changelog consists of the bug & security fixes and new features being inclu
 - The storefront no longer waits for Google Fonts before its first paint, and screen readers now name the image search control "Search".
 
 - A translated value, such as an attribute, category or product name, no longer reloads every locale each time it is read; the locales are read once per request.
-
-- A refund of a discounted shipping amount is limited to what the customer paid for it and returns all of its tax.
 
 - A queue worker or Octane worker now picks up locales, configuration and other cached settings changed elsewhere when its next job or request starts, instead of keeping its own copy until it restarts.
 

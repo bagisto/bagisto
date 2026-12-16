@@ -236,3 +236,48 @@ it('should refuse the refund for a returned item once the invoiced amount is use
     expect(Refund::query()->where('order_id', $order->id)->pluck('id')->all())->toBe([$earlierRefund->id])
         ->and($rma->fresh()->rma_status_id)->toBe(DefaultRMAStatusEnum::PENDING->value);
 });
+
+it('should refund no more of a discounted shipping amount for a returned item than the customer paid', function () {
+    Mail::fake();
+
+    $this->loginAsAdmin();
+
+    $order = $this->createOrder([
+        'sub_total' => 100,
+        'base_sub_total' => 100,
+        'shipping_amount' => 20,
+        'base_shipping_amount' => 20,
+        'shipping_discount_amount' => 10,
+        'base_shipping_discount_amount' => 10,
+        'shipping_tax_amount' => 1,
+        'base_shipping_tax_amount' => 1,
+        'discount_amount' => 10,
+        'base_discount_amount' => 10,
+        'tax_amount' => 1,
+        'base_tax_amount' => 1,
+        'grand_total' => 111,
+        'base_grand_total' => 111,
+    ], [[
+        'product' => $this->createSimpleProduct(),
+        'qty_ordered' => 2,
+        'price' => 50,
+        'rma_return_period' => 30,
+    ]]);
+
+    $this->invoiceOrder($order);
+
+    $rma = receivedPackageRequest($order->refresh()->load('items'), 1);
+
+    postJson(route('admin.sales.rma.requests.update_status', $rma->id), [
+        'rma_status_id' => DefaultRMAStatusEnum::RECEIVED_PACKAGE->value,
+        'shipping' => 20,
+    ])
+        ->assertOk()
+        ->assertJsonMissingPath('error');
+
+    $refund = Refund::query()->where('order_id', $order->id)->sole();
+
+    expect($refund->base_shipping_amount)->toBePrice(10)
+        ->and($refund->base_shipping_tax_amount)->toBePrice(1)
+        ->and($refund->base_grand_total)->toBePrice(61);
+});

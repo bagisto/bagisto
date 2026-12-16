@@ -48,7 +48,7 @@ class RefundRepository extends Repository
 
             $data['refund']['shipping'] = max(0, min(
                 (float) ($data['refund']['shipping'] ?? 0),
-                (float) ($order->base_shipping_invoiced - $order->base_shipping_refunded),
+                $order->baseRefundableShippingAmount(),
             ));
 
             $totalQty = array_sum($data['refund']['items'] ?? []) ?? 0;
