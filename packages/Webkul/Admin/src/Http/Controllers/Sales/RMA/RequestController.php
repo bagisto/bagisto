@@ -354,11 +354,15 @@ class RequestController extends Controller
     }
 
     /**
-     * Update RMA status by admin.
+     * Update a request's status, the only field this form changes, so a posted order or note is ignored.
      */
     public function updateStatus(int $id): JsonResponse
     {
-        $data = request()->input();
+        $this->validate(request(), [
+            'rma_status_id' => 'required|integer|exists:rma_statuses,id',
+        ]);
+
+        $data = request()->only(['rma_status_id']);
 
         $rma = $this->rmaRepository->findOrFail($id);
 

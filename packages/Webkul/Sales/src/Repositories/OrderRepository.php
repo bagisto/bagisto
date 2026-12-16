@@ -141,7 +141,7 @@ class OrderRepository extends Repository
         $orderId = $this->resolveOrderInstance($orderOrId)->id;
 
         $canceledOrder = DB::transaction(function () use ($orderId, $force) {
-            $order = $this->getModel()->newQuery()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+            $order = $this->findForUpdate($orderId);
 
             if (! $order->canCancel($force)) {
                 return null;
@@ -169,6 +169,15 @@ class OrderRepository extends Repository
         Event::dispatch('sales.order.cancel.after', $canceledOrder);
 
         return true;
+    }
+
+    /**
+     * Read an order with its row held until the transaction ends, so the invoices, shipments and refunds
+     * raised against it take turns and each reads what the one before it left.
+     */
+    public function findForUpdate(int $orderId): OrderContract
+    {
+        return $this->getModel()->newQuery()->whereKey($orderId)->lockForUpdate()->firstOrFail();
     }
 
     /**

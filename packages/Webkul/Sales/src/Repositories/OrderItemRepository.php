@@ -267,10 +267,19 @@ class OrderItemRepository extends Repository
     public function withItemLock(int $orderItemId, Closure $callback): mixed
     {
         return DB::transaction(function () use ($orderItemId, $callback) {
-            $this->getModel()->newQuery()->whereKey($orderItemId)->lockForUpdate()->first();
+            $this->findForUpdate($orderItemId);
 
             return $callback();
         });
+    }
+
+    /**
+     * Read an order item with its row held until the transaction ends, so what it has left to invoice, ship
+     * or refund is the latest committed value rather than one read before a concurrent step finished.
+     */
+    public function findForUpdate(int $orderItemId): ?OrderItem
+    {
+        return $this->getModel()->newQuery()->whereKey($orderItemId)->lockForUpdate()->first();
     }
 
     /**
