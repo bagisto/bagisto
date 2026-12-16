@@ -36,7 +36,9 @@ export class AuthPage extends BasePage {
     }
 
     private get agreementLabel() {
-        return this.page.locator('label[for="agreement"]').filter({ hasText: /\S/ });
+        return this.page
+            .locator('label[for="agreement"]')
+            .filter({ hasText: /\S/ });
     }
 
     private get registerButton() {
@@ -60,7 +62,9 @@ export class AuthPage extends BasePage {
     }
 
     private passwordField(field: PasswordField) {
-        return field === "password" ? this.passwordInput : this.confirmPasswordInput;
+        return field === "password"
+            ? this.passwordInput
+            : this.confirmPasswordInput;
     }
 
     private passwordVisibilityToggle(field: PasswordField) {
@@ -92,7 +96,9 @@ export class AuthPage extends BasePage {
 
         await this.registerButton.click();
 
-        await expect(this.page.getByText(expectedMessage).first()).toBeVisible();
+        await expect(
+            this.page.getByText(expectedMessage).first(),
+        ).toBeVisible();
     }
 
     async attemptRegister(
@@ -152,7 +158,7 @@ export class AuthPage extends BasePage {
         await this.profileMenu.click();
         await this.logoutLink.click();
 
-        await expect(this.page).toHaveURL(/customer\/login|\/$/);
+        await expect(this.page).toHaveURL(/customer\/login|(?:\/$)/);
 
         await this.waitForBackgroundRequestsToSettle();
     }
@@ -175,7 +181,9 @@ export class AuthPage extends BasePage {
         await expect(this.page).toHaveURL(/customer\/account\/profile/);
 
         for (const part of fullName.split(" ")) {
-            await expect(this.page.getByText(part, { exact: true })).toBeVisible();
+            await expect(
+                this.page.getByText(part, { exact: true }),
+            ).toBeVisible();
         }
     }
 
@@ -195,7 +203,9 @@ export class AuthPage extends BasePage {
     async expectLoginRefused(): Promise<void> {
         await expect(this.page).toHaveURL(/customer\/login/);
         await expect(
-            this.page.getByText("Please check your credentials and try again.").first(),
+            this.page
+                .getByText("Please check your credentials and try again.")
+                .first(),
         ).toBeVisible();
     }
 
@@ -215,12 +225,24 @@ export class AuthPage extends BasePage {
     }
 
     async expectPasswordMasked(field: PasswordField): Promise<void> {
-        await expect(this.passwordVisibilityToggle(field)).toHaveAttribute("aria-pressed", "false");
-        await expect(this.passwordField(field)).toHaveAttribute("type", "password");
+        await expect(this.passwordVisibilityToggle(field)).toHaveAttribute(
+            "aria-pressed",
+            "false",
+        );
+        await expect(this.passwordField(field)).toHaveAttribute(
+            "type",
+            "password",
+        );
     }
 
-    async expectPasswordRevealed(field: PasswordField, value: string): Promise<void> {
-        await expect(this.passwordVisibilityToggle(field)).toHaveAttribute("aria-pressed", "true");
+    async expectPasswordRevealed(
+        field: PasswordField,
+        value: string,
+    ): Promise<void> {
+        await expect(this.passwordVisibilityToggle(field)).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
         await expect(this.passwordField(field)).toHaveAttribute("type", "text");
         await expect(this.passwordField(field)).toHaveValue(value);
     }

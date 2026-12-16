@@ -82,7 +82,9 @@ export class TaxRateApplyPage extends BasePage {
     }
 
     private get freeShippingOption() {
-        return this.page.locator('label[for="free_free"]').filter({ hasText: /\S/ });
+        return this.page
+            .locator('label[for="free_free"]')
+            .filter({ hasText: /\S/ });
     }
 
     private get freeShippingInput() {
@@ -90,7 +92,9 @@ export class TaxRateApplyPage extends BasePage {
     }
 
     private get moneyTransferOption() {
-        return this.page.locator('label[for="moneytransfer"]').filter({ hasText: /\S/ });
+        return this.page
+            .locator('label[for="moneytransfer"]')
+            .filter({ hasText: /\S/ });
     }
 
     private get moneyTransferInput() {
@@ -102,7 +106,9 @@ export class TaxRateApplyPage extends BasePage {
     }
 
     private get couponInput() {
-        return this.page.locator('input[name="code"]').filter({ visible: true });
+        return this.page
+            .locator('input[name="code"]')
+            .filter({ visible: true });
     }
 
     private get couponSubmitButton() {
@@ -113,7 +119,9 @@ export class TaxRateApplyPage extends BasePage {
         return this.page
             .locator("div.flex.justify-between")
             .filter({
-                has: this.page.locator(`xpath=./p[normalize-space()="${label}"]`),
+                has: this.page.locator(
+                    `xpath=./p[normalize-space()="${label}"]`,
+                ),
             })
             .filter({ visible: true });
     }
@@ -131,7 +139,7 @@ export class TaxRateApplyPage extends BasePage {
 
         const text = await this.summaryAmount(label).innerText();
 
-        return parseFloat(text.replace(/[^0-9.]/g, ""));
+        return Number.parseFloat(text.replace(/[^0-9.]/g, ""));
     }
 
     async addProductToCart(productName: string): Promise<void> {

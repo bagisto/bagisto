@@ -1,7 +1,7 @@
 @props(['count' => 0])
 
 <div class="journal-scroll flex items-center justify-between overflow-auto">
-    <h2 class="shimmer h-9.75 w-27.5"></h2>
+    <div class="shimmer h-9.75 w-27.5"></div>
 
     <div class="shimmer flex items-center gap-x-2.5 rounded-xl px-5 py-3 max-md:px-1 max-md:py-2 max-sm:py-1.5">
         <span class="h-6 w-27"></span>
