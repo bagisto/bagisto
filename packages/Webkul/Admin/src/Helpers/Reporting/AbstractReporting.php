@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Helpers\Reporting;
 
+use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -262,9 +263,9 @@ abstract class AbstractReporting
     /**
      * Returns an interval for each start date, which lasts until the next one or the end date.
      *
-     * @param  array<int, Carbon>  $starts
+     * @param  array<int, CarbonInterface>  $starts
      */
-    protected function buildIntervals(array $starts, Carbon $endDate): array
+    protected function buildIntervals(array $starts, CarbonInterface $endDate): array
     {
         $intervals = [];
 

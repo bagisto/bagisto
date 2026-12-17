@@ -1,5 +1,6 @@
 <?php
 
+use Carbon\Carbon as BaseCarbon;
 use Illuminate\Support\Carbon;
 use Webkul\Admin\Helpers\Reporting\Sale;
 use Webkul\Core\Models\Channel;
@@ -92,4 +93,19 @@ it('should return an empty graph instead of failing for a range that ends before
     'days' => ['2026-01-10'],
     'weeks' => ['2026-03-31'],
     'months' => ['2026-12-31'],
+]);
+
+it('should accept base Carbon dates, as the public reporting methods document', function (string $end) {
+    $stats = app(Sale::class)->getTotalSalesOverTime(
+        BaseCarbon::parse('2026-01-15')->startOfDay(),
+        BaseCarbon::parse($end)->endOfDay(),
+        'auto',
+        true
+    );
+
+    expect($stats[0]['label'])->toBe('15 Jan');
+})->with([
+    'days' => ['2026-01-20'],
+    'weeks' => ['2026-03-31'],
+    'months' => ['2026-08-10'],
 ]);
