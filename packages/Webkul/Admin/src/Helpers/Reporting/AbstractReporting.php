@@ -64,9 +64,6 @@ abstract class AbstractReporting
 
     /**
      * Set the start date or default to 30 days ago if not provided.
-     *
-     * @param  \Carbon\Carbon|null  $startDate
-     * @return void
      */
     public function setStartDate(?Carbon $startDate = null): self
     {
@@ -80,9 +77,6 @@ abstract class AbstractReporting
     /**
      * Sets the end date to the provided date's end of day, or to the current
      * date if not provided or if the provided date is in the future.
-     *
-     * @param  \Carbon\Carbon|null  $endDate
-     * @return void
      */
     public function setEndDate(?Carbon $endDate = null): self
     {
@@ -289,10 +283,15 @@ abstract class AbstractReporting
     }
 
     /**
-     * Returns the expression that gives the index of the interval a row was created in.
+     * Returns the expression that gives the index of the interval a row was created in, or a constant
+     * when a range that ends before it starts leaves no intervals.
      */
     protected function getIntervalGroupColumn(array $intervals): string
     {
+        if (! $intervals) {
+            return '0';
+        }
+
         $cases = array_map(
             fn (array $interval) => "WHEN created_at >= '{$interval['from']}' THEN {$interval['filter']}",
             array_reverse($intervals)

@@ -78,3 +78,18 @@ it('should label the first interval of the graph with the start of the range', f
     'weeks' => ['2026-03-31', 12],
     'months' => ['2026-08-10', 7],
 ]);
+
+it('should return an empty graph instead of failing for a range that ends before it starts', function (string $start) {
+    $stats = app(Sale::class)->getTotalSalesOverTime(
+        Carbon::parse($start)->startOfDay(),
+        Carbon::parse('2026-01-01')->endOfDay(),
+        'auto',
+        true
+    );
+
+    expect($stats)->toBe([]);
+})->with([
+    'days' => ['2026-01-10'],
+    'weeks' => ['2026-03-31'],
+    'months' => ['2026-12-31'],
+]);
