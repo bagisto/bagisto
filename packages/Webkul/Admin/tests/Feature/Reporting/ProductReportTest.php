@@ -5,8 +5,31 @@ use Webkul\Customer\Models\Customer;
 use Webkul\Customer\Models\Wishlist;
 use Webkul\Marketing\Models\SearchTerm;
 use Webkul\Product\Models\ProductReview;
+use Webkul\Sales\Models\Order;
 
 use function Pest\Laravel\get;
+
+/**
+ * Create an order on the channel for a configurable product, with the variant ordered as its child line.
+ */
+function configurableOrderOnChannel(Channel $channel, int $qty): Order
+{
+    $parent = test()->createConfigurableProduct();
+
+    $variant = test()->createSimpleProduct();
+
+    $variant->update(['parent_id' => $parent->id]);
+
+    $order = test()->createOrder(['channel_id' => $channel->id], [['product' => $parent, 'qty_ordered' => $qty]]);
+
+    test()->createOrderItem($order, [
+        'product' => $variant,
+        'parent_id' => $order->items->first()->id,
+        'qty_ordered' => $qty,
+    ]);
+
+    return $order->refresh()->load('items');
+}
 
 // ============================================================================
 // Index
@@ -52,6 +75,22 @@ it('should return total sold quantities stats', function () {
         ->assertJsonPath('statistics.quantities.progress', 100);
 
     expect((int) collect($response->json('statistics.over_time.current'))->sum('total'))->toBe(3);
+});
+
+it('should count a sold configurable product once in the sold quantities', function () {
+    $channel = Channel::factory()->create();
+
+    $order = configurableOrderOnChannel($channel, 2);
+
+    $this->invoiceOrder($order, [$order->items->whereNull('parent_id')->first()->id => 2]);
+
+    $this->loginAsAdmin();
+
+    $response = get(route('admin.reporting.products.stats', ['type' => 'total-sold-quantities', 'channel' => $channel->code]))
+        ->assertOk()
+        ->assertJsonPath('statistics.quantities.current', 2);
+
+    expect((int) collect($response->json('statistics.over_time.current'))->sum('total'))->toBe(2);
 });
 
 it('should return total products added to wishlist stats', function () {

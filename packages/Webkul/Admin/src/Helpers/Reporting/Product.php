@@ -81,6 +81,7 @@ class Product extends AbstractReporting
             ->resetModel()
             ->leftJoin('orders', 'order_items.order_id', '=', 'orders.id')
             ->whereIn('orders.channel_id', $this->channelIds)
+            ->whereNull('order_items.parent_id')
             ->whereBetween('order_items.created_at', [$startDate, $endDate])
             ->sum(DB::raw('qty_invoiced - qty_refunded'));
     }
@@ -395,6 +396,7 @@ class Product extends AbstractReporting
                 DB::raw('SUM(qty_invoiced - qty_refunded) AS total')
             )
             ->whereIn('channel_id', $this->channelIds)
+            ->whereNull('order_items.parent_id')
             ->whereBetween('order_items.created_at', [$startDate, $endDate])
             ->groupBy('date')
             ->get();

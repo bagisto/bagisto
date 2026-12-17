@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The graph of the sold quantities now counts the sold units, like the total above it, instead of the order lines.
+
 - A refund of a discounted shipping amount is limited to what the customer paid for it and returns all of its tax.
 
 - A coupon that only makes the shipping free now counts its usage, so its limits apply.
@@ -71,8 +73,6 @@ This changelog consists of the bug & security fixes and new features being inclu
 - #11652 [fixed] - Canceling an order while orders for the same products are being placed no longer fails with a server error on MySQL.
 
 - #11634 [fixed] - Reorder no longer works by direct URL while it is turned off, in the admin or on the storefront.
-
-- The graph of the sold quantities now counts the sold units, like the total above it, instead of the order lines.
 
 - #11633 [fixed] - Paying a partly shipped order's invoice in full no longer marks the order Completed.
 
