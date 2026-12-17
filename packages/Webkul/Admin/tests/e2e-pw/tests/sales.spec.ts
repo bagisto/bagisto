@@ -1,4 +1,5 @@
 import { notAnImage, validImage } from "@shared/media-files";
+import { formatPrice } from "@shared/prices";
 import { expect, test, type AdminPage } from "../setup";
 import { ProductCreatePage } from "../pages/admin/catalog/products/ProductCreatePage";
 import { ProductListPage } from "../pages/admin/catalog/products/ProductListPage";
@@ -82,10 +83,18 @@ async function createCustomerWithAddress(adminPage: AdminPage): Promise<Customer
     return customer;
 }
 
-async function placeOrderForNewCustomer(adminPage: AdminPage, productName: string): Promise<string> {
+async function placeOrderForNewCustomer(
+    adminPage: AdminPage,
+    productName: string,
+    shipping: "free" | "flatrate" = "free",
+): Promise<string> {
     const customer = await createCustomerWithAddress(adminPage);
 
-    return new OrderCreatePage(adminPage).placeOrderForCustomer(customer.email, productName);
+    return new OrderCreatePage(adminPage).placeOrderForCustomer(
+        customer.email,
+        productName,
+        shipping,
+    );
 }
 
 test.describe("order management", () => {
@@ -278,6 +287,46 @@ test.describe("shipping a product that does not manage its stock", () => {
         await orderViewPage.submitShipment(generateName(), `${uniqueStamp()}`);
 
         await orderViewPage.expectStatus("Completed");
+    });
+});
+
+test.describe("refunding an adjustment on top of the items", () => {
+    test.setTimeout(240000);
+
+    let productName: string;
+
+    test.beforeEach(async ({ adminPage }) => {
+        productName = await createSimpleProduct(
+            new ProductCreatePage(adminPage),
+        );
+    });
+
+    test.afterEach(async ({ adminPage }) => {
+        await new ProductListPage(adminPage).deleteProductsIfPresent([
+            productName,
+        ]);
+    });
+
+    test("should refund an adjustment on top of the items only up to what is left of the invoice", async ({
+        adminPage,
+    }) => {
+        const orderViewPage = new OrderViewPage(adminPage);
+        const orderId = await placeOrderForNewCustomer(
+            adminPage,
+            productName,
+            "flatrate",
+        );
+
+        await orderViewPage.open(orderId);
+        await orderViewPage.createInvoice();
+
+        await orderViewPage.attemptRefundWithAdjustment(10, 5);
+        await orderViewPage.expectRefundRefusedOverInvoice(formatPrice(209));
+
+        await orderViewPage.open(orderId);
+        await orderViewPage.refundWithAdjustment(0, 5);
+
+        await orderViewPage.expectTotalRefunded(formatPrice(204));
     });
 });
 

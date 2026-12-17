@@ -317,6 +317,21 @@ export class RuleCreatePage extends BasePage {
         return { name, couponCode: "" };
     }
 
+    async createWholeCartRuleWithCoupon(
+        couponCode: string,
+        discountAmount: number,
+    ): Promise<string> {
+        await this.visit("admin/marketing/promotions/cart-rules");
+
+        const name = await this.fillGeneralCartDetails(couponCode);
+
+        await this.setDiscount("cart_fixed", discountAmount);
+        await this.configureSettings();
+        await this.saveCartRule();
+
+        return name;
+    }
+
     async createFixedCartRuleWithCoupon(
         couponCode: string,
         discountAmount: string = "10",

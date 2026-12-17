@@ -277,6 +277,12 @@ export class ProductEditPage extends BasePage {
         return Number(hint.match(/(?<!\d)(\d+) KB/)?.[1]);
     }
 
+    async readUrlKey(): Promise<string> {
+        await expect(this.urlKeyInput).toHaveValue(/.+/);
+
+        return this.urlKeyInput.inputValue();
+    }
+
     async attachVariantImage(sku: string, image: MediaFile): Promise<void> {
         await this.variantRow(sku).getByText("Edit", { exact: true }).click();
 

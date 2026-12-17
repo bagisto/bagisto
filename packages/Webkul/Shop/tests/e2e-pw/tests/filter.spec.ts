@@ -1,8 +1,10 @@
 import { expect, test } from "../setup";
 import { ProductCreatePage } from "../pages/admin/catalog/products/ProductCreatePage";
 import { ProductListPage } from "../pages/admin/catalog/products/ProductListPage";
+import { CategoryPage } from "../pages/shop/CategoryPage";
 import { SearchPage } from "../pages/shop/SearchPage";
 import { uniqueStamp } from "../utils/faker";
+import { createCategory, deleteCategory } from "../utils/locales";
 
 test.describe("product sorting", () => {
     let prefix: string;
@@ -79,5 +81,43 @@ test.describe("product sorting", () => {
         await expect.poll(() => searchPage.readProductPrices()).toEqual(
             [...products.map((p) => p.price)].sort((a, b) => a - b),
         );
+    });
+});
+
+test.describe("listing view chosen by another visitor", () => {
+    let categoryId: string;
+    let slug: string;
+
+    test.beforeEach(async ({ adminPage }) => {
+        const stamp = uniqueStamp();
+
+        categoryId = "";
+        slug = `listing-${stamp}`;
+
+        categoryId = await createCategory(adminPage, {
+            name: `Listing ${stamp}`,
+            slug,
+        });
+    });
+
+    test.afterEach(async ({ adminPage }) => {
+        if (categoryId) {
+            await deleteCategory(adminPage, categoryId);
+        }
+    });
+
+    test("should show the default grid view to a visitor after another one asked for the list view", async ({
+        shopPage,
+        page,
+    }) => {
+        const firstVisitor = new CategoryPage(shopPage);
+
+        await firstVisitor.open(slug, "mode=list");
+        await firstVisitor.expectListView();
+
+        const secondVisitor = new CategoryPage(page);
+
+        await secondVisitor.open(slug);
+        await secondVisitor.expectGridView();
     });
 });

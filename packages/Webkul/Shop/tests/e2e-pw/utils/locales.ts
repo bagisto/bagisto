@@ -116,6 +116,22 @@ async function isLocaleOfferedOnDefaultChannel(
     return adminPage.locator(`input#locales_${localeId}`).isChecked();
 }
 
+async function categorySettings(adminPage: Page): Promise<[string, string][]> {
+    await adminPage.goto(CATEGORY_CREATE_PATH);
+
+    const priceAttribute = (await adminPage
+        .locator('input[name="attributes[]"][id="Price"]')
+        .getAttribute("value")) as string;
+
+    return [
+        ["parent_id", ROOT_CATEGORY_ID],
+        ["position", "0"],
+        ["display_mode", "products_only"],
+        ["status", "1"],
+        ["attributes[]", priceAttribute],
+    ];
+}
+
 export async function createLocale(
     adminPage: Page,
     code: string,
@@ -222,31 +238,15 @@ export async function deleteLocale(
     ).toBeTruthy();
 }
 
-export async function createCategoryNamedInTwoLocales(
+export async function createCategory(
     adminPage: Page,
-    defaultName: CategoryName,
-    localeCode: string,
-    translatedName: CategoryName,
+    name: CategoryName,
 ): Promise<string> {
-    await adminPage.goto(CATEGORY_CREATE_PATH);
-
-    const priceAttribute = (await adminPage
-        .locator('input[name="attributes[]"][id="Price"]')
-        .getAttribute("value")) as string;
-
-    const settings: [string, string][] = [
-        ["parent_id", ROOT_CATEGORY_ID],
-        ["position", "0"],
-        ["display_mode", "products_only"],
-        ["status", "1"],
-        ["attributes[]", priceAttribute],
-    ];
-
     const created = await submitAdminForm(adminPage, CATEGORY_CREATE_PATH, [
         ["locale", "all"],
-        ["name", defaultName.name],
-        ["slug", defaultName.slug],
-        ...settings,
+        ["name", name.name],
+        ["slug", name.slug],
+        ...(await categorySettings(adminPage)),
     ]);
 
     expect(created, "The category was not created").not.toContain("/create");
@@ -254,11 +254,20 @@ export async function createCategoryNamedInTwoLocales(
     const search = await adminPage.request.get(
         "admin/catalog/categories/search",
         {
-            params: { query: defaultName.name },
+            params: { query: name.name },
         },
     );
 
-    const categoryId = String((await search.json()).data[0].id);
+    return String((await search.json()).data[0].id);
+}
+
+export async function createCategoryNamedInTwoLocales(
+    adminPage: Page,
+    defaultName: CategoryName,
+    localeCode: string,
+    translatedName: CategoryName,
+): Promise<string> {
+    const categoryId = await createCategory(adminPage, defaultName);
 
     const translated = await submitAdminForm(
         adminPage,
@@ -268,7 +277,7 @@ export async function createCategoryNamedInTwoLocales(
             ["locale", localeCode],
             [`${localeCode}[name]`, translatedName.name],
             [`${localeCode}[slug]`, translatedName.slug],
-            ...settings,
+            ...(await categorySettings(adminPage)),
         ],
     );
 

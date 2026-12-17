@@ -201,3 +201,66 @@ test.describe("cart management", () => {
         });
     });
 });
+
+test.describe("cart of free items", () => {
+    let productListPage: ProductListPage;
+    let cartPage: CartPage;
+    let productNames: string[];
+    let ruleName: string;
+    let couponCode: string;
+
+    test.beforeEach(async ({ adminPage, shopPage }) => {
+        productListPage = new ProductListPage(adminPage);
+        cartPage = new CartPage(shopPage);
+        productNames = [];
+        ruleName = "";
+
+        const productCreatePage = new ProductCreatePage(adminPage);
+
+        for (let index = 0; index < 2; index++) {
+            const product = await productCreatePage.createProduct({
+                ...buildSimpleProduct(),
+                price: 0,
+            });
+
+            productNames.push(product.name);
+        }
+
+        couponCode = `FREE${uniqueStamp()}`;
+
+        ruleName = await new RuleCreatePage(
+            adminPage,
+        ).createWholeCartRuleWithCoupon(couponCode, 10);
+    });
+
+    test.afterEach(async ({ adminPage }) => {
+        try {
+            if (ruleName) {
+                await new RuleDeletePage(adminPage).deleteCartRulesIfPresent([
+                    ruleName,
+                ]);
+            }
+        } finally {
+            await productListPage.deleteProductsIfPresent(productNames);
+        }
+    });
+
+    test("should keep a cart holding only free items open when a fixed amount comes off the whole cart", async () => {
+        for (const productName of productNames) {
+            await cartPage.addProductToCart(productName);
+        }
+
+        await cartPage.openCart();
+        await cartPage.applyCoupon(couponCode);
+
+        await cartPage.expectSummaryAmount("Grand Total", formatPrice(0));
+
+        await cartPage.openCart();
+
+        for (const productName of productNames) {
+            await cartPage.expectCartLines(productName, 1);
+        }
+
+        await cartPage.expectSummaryAmount("Grand Total", formatPrice(0));
+    });
+});
