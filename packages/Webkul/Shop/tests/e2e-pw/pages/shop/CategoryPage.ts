@@ -14,6 +14,16 @@ export class CategoryPage extends BasePage {
         return this.page.getByRole("button", { name: "List", exact: true });
     }
 
+    private get gridViewSelected() {
+        return this.gridViewToggle.and(
+            this.page.locator(".icon-grid-view-fill"),
+        );
+    }
+
+    private get listViewSelected() {
+        return this.listViewToggle.and(this.page.locator(".icon-listing-fill"));
+    }
+
     async open(slug: string, query = ""): Promise<void> {
         await this.visit(query ? `${slug}?${query}` : slug);
 
@@ -21,14 +31,12 @@ export class CategoryPage extends BasePage {
     }
 
     async expectGridView(): Promise<void> {
-        await expect(this.gridViewToggle).toHaveClass(/icon-grid-view-fill/);
-        await expect(this.listViewToggle).not.toHaveClass(/icon-listing-fill/);
+        await expect(this.gridViewSelected).toBeVisible();
+        await expect(this.listViewSelected).toHaveCount(0);
     }
 
     async expectListView(): Promise<void> {
-        await expect(this.listViewToggle).toHaveClass(/icon-listing-fill/);
-        await expect(this.gridViewToggle).not.toHaveClass(
-            /icon-grid-view-fill/,
-        );
+        await expect(this.listViewSelected).toBeVisible();
+        await expect(this.gridViewSelected).toHaveCount(0);
     }
 }

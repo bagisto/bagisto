@@ -53,6 +53,10 @@ export class AuthPage extends BasePage {
         return this.signInForm.locator("[data-field-error]");
     }
 
+    private get signInFormSubmit() {
+        return this.signInForm.locator('button[type="submit"]');
+    }
+
     private get signInButton() {
         return this.page.getByRole("button", { name: "Sign In" });
     }
@@ -140,11 +144,13 @@ export class AuthPage extends BasePage {
 
     async openSignInFormIn(localeCode: string): Promise<void> {
         await this.visit(`customer/login?locale=${localeCode}`);
-        await this.waitForBackgroundRequestsToSettle();
+        await this.waitForVueMount();
+
+        await expect(this.signInFormSubmit).toBeVisible();
     }
 
     async submitEmptySignInForm(): Promise<void> {
-        await this.signInForm.locator('button[type="submit"]').click();
+        await this.signInFormSubmit.click();
     }
 
     async fillSignInForm(email: string, password: string): Promise<void> {

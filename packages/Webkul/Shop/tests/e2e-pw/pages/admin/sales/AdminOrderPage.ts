@@ -16,14 +16,6 @@ export class AdminOrderPage extends BasePage {
         );
     }
 
-    private orderRow(incrementId: string) {
-        return this.gridRows.filter({
-            has: this.page.locator("p", {
-                hasText: new RegExp(`^\\s*#${incrementId}\\s*$`),
-            }),
-        });
-    }
-
     private get orderHeading() {
         return this.page.locator("p").filter({ hasText: /^\s*Order #\s*\d+\s*$/ });
     }
@@ -52,6 +44,14 @@ export class AdminOrderPage extends BasePage {
 
     private get orderNoteLabel() {
         return this.page.getByText("Order Note", { exact: true });
+    }
+
+    private orderRow(incrementId: string) {
+        return this.gridRows.filter({
+            has: this.page.locator("p", {
+                hasText: new RegExp(`^\\s*#${incrementId}\\s*$`),
+            }),
+        });
     }
 
     private orderNoteText(note: string) {

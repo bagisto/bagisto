@@ -39,12 +39,6 @@ export class OrderViewPage extends DatagridPage {
         return this.page.getByRole("button", { name: "Submit Comment" });
     }
 
-    private actionTrigger(label: string) {
-        return this.page.locator("div.transparent-button").filter({
-            hasText: new RegExp(`^\\s*${label}\\s*$`),
-        });
-    }
-
     private get invoiceAction() {
         return this.actionTrigger("Invoice");
     }
@@ -93,24 +87,6 @@ export class OrderViewPage extends DatagridPage {
         return this.page.locator('input[name="refund[adjustment_refund]"]');
     }
 
-    private refundOverInvoiceError(maxAmount: string) {
-        return this.page.getByText(
-            `Refund Amount ${maxAmount} can not proceed.`,
-        );
-    }
-
-    private summaryAmount(label: string) {
-        return this.page
-            .locator("div.flex.w-full.justify-between")
-            .filter({
-                has: this.page.locator("p", {
-                    hasText: new RegExp(`^\\s*${label}\\s*$`),
-                }),
-            })
-            .locator("p")
-            .last();
-    }
-
     private get cancelLink() {
         return this.page.getByRole("link", { name: "Cancel", exact: true });
     }
@@ -127,6 +103,30 @@ export class OrderViewPage extends DatagridPage {
 
     private get reorderLink() {
         return this.page.getByRole("link", { name: "Reorder" });
+    }
+
+    private actionTrigger(label: string) {
+        return this.page.locator("div.transparent-button").filter({
+            hasText: new RegExp(`^\\s*${label}\\s*$`),
+        });
+    }
+
+    private refundOverInvoiceError(maxAmount: string) {
+        return this.page.getByText(
+            `Refund Amount ${maxAmount} can not proceed.`,
+        );
+    }
+
+    private summaryAmount(label: string) {
+        return this.page
+            .locator("div.flex.w-full.justify-between")
+            .filter({
+                has: this.page.locator("p", {
+                    hasText: new RegExp(`^\\s*${label}\\s*$`),
+                }),
+            })
+            .locator("p")
+            .last();
     }
 
     private orderViewLink(incrementId: string) {

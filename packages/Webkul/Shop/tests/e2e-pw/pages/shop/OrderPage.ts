@@ -8,12 +8,6 @@ export class OrderPage extends BasePage {
         super(page);
     }
 
-    private orderCard(orderId: string) {
-        return this.page.locator("div.rounded-md").filter({
-            hasText: new RegExp(`Order ID:\\s*#${orderId}\\b`),
-        });
-    }
-
     private get orderCards() {
         return this.page
             .locator("div.rounded-md")
@@ -44,16 +38,22 @@ export class OrderPage extends BasePage {
         return this.page.locator('td[data-value="Item Status"]');
     }
 
-    private statusLabel(status: string) {
-        return this.page.locator('p[class^="label-"]', {
-            hasText: new RegExp(`^\\s*${status}\\s*$`),
-        });
-    }
-
     private get orderNoteLabel() {
         return this.page
             .getByText("Order Note", { exact: true })
             .filter({ visible: true });
+    }
+
+    private orderCard(orderId: string) {
+        return this.page.locator("div.rounded-md").filter({
+            hasText: new RegExp(`Order ID:\\s*#${orderId}\\b`),
+        });
+    }
+
+    private statusLabel(status: string) {
+        return this.page.locator('p[class^="label-"]', {
+            hasText: new RegExp(`^\\s*${status}\\s*$`),
+        });
     }
 
     private orderNoteText(note: string) {

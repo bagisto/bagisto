@@ -51,30 +51,6 @@ export class CheckoutHelper extends BasePage {
         return this.page.getByRole("textbox", { name: "Search products here" });
     }
 
-    protected productCard(productName: string) {
-        return this.page
-            .locator("div.group")
-            .filter({ has: this.page.locator(`p:text-is("${productName}")`) });
-    }
-
-    protected cardSellingPrice(productName: string) {
-        return this.productCard(productName)
-            .locator("div.flex-wrap > p:not(.line-through):not(.price-label)")
-            .filter({ visible: true });
-    }
-
-    protected cardStruckPrice(productName: string) {
-        return this.productCard(productName)
-            .locator("div.flex-wrap > p.line-through")
-            .filter({ visible: true });
-    }
-
-    private summaryItemName(productName: string) {
-        return this.page
-            .getByText(productName, { exact: true })
-            .filter({ visible: true });
-    }
-
     protected get productForm() {
         return this.page.locator('form:has(input[name="product_id"])');
     }
@@ -93,14 +69,6 @@ export class CheckoutHelper extends BasePage {
 
     private get cookieAcceptButton() {
         return this.page.locator(".js-cookie-consent").getByRole("button", { name: "Accept" });
-    }
-
-    private async dismissCookieNoticeIfShown() {
-        if (await this.cookieAcceptButton.isVisible()) {
-            await this.cookieAcceptButton.click();
-
-            await expect(this.cookieAcceptButton).toBeHidden();
-        }
     }
 
     private get addNewAddressOption() {
@@ -161,13 +129,6 @@ export class CheckoutHelper extends BasePage {
 
     protected get downloadableLinkOption() {
         return this.page.locator("label.icon-uncheck");
-    }
-
-    protected downloadableLinkByTitle(title: string) {
-        return this.page
-            .locator("div.flex.select-none.items-center")
-            .filter({ hasText: title })
-            .locator("label.icon-uncheck");
     }
 
     protected get eventTicket() {
@@ -269,6 +230,45 @@ export class CheckoutHelper extends BasePage {
 
     protected get shoppingCartButton() {
         return this.page.getByRole("button", { name: "Shopping Cart" });
+    }
+
+    protected productCard(productName: string) {
+        return this.page
+            .locator("div.group")
+            .filter({ has: this.page.locator(`p:text-is("${productName}")`) });
+    }
+
+    protected cardSellingPrice(productName: string) {
+        return this.productCard(productName)
+            .locator("div.flex-wrap > p:not(.line-through):not(.price-label)")
+            .filter({ visible: true });
+    }
+
+    protected cardStruckPrice(productName: string) {
+        return this.productCard(productName)
+            .locator("div.flex-wrap > p.line-through")
+            .filter({ visible: true });
+    }
+
+    private summaryItemName(productName: string) {
+        return this.page
+            .getByText(productName, { exact: true })
+            .filter({ visible: true });
+    }
+
+    protected downloadableLinkByTitle(title: string) {
+        return this.page
+            .locator("div.flex.select-none.items-center")
+            .filter({ hasText: title })
+            .locator("label.icon-uncheck");
+    }
+
+    private async dismissCookieNoticeIfShown() {
+        if (await this.cookieAcceptButton.isVisible()) {
+            await this.cookieAcceptButton.click();
+
+            await expect(this.cookieAcceptButton).toBeHidden();
+        }
     }
 
     protected async goToNextFlatpickrMonth() {
@@ -456,14 +456,6 @@ export class CheckoutHelper extends BasePage {
         return this.placeOrder();
     }
 
-    async expectCheckoutSummaryShowsOnly(present: string, absent: string): Promise<void> {
-        await expect(this.page).toHaveURL(/checkout\/onepage/);
-
-        await expect(this.summaryItemName(present)).toHaveCount(1);
-
-        await expect(this.summaryItemName(absent)).toHaveCount(0);
-    }
-
     async proceedWithNewAddress(
         address: GuestAddress = guestAddress(),
     ): Promise<GuestAddress> {
@@ -622,6 +614,14 @@ export class CheckoutHelper extends BasePage {
 
     async proceedWithEditedAddress(): Promise<void> {
         await this.proceedButton.click();
+    }
+
+    async expectCheckoutSummaryShowsOnly(present: string, absent: string): Promise<void> {
+        await expect(this.page).toHaveURL(/checkout\/onepage/);
+
+        await expect(this.summaryItemName(present)).toHaveCount(1);
+
+        await expect(this.summaryItemName(absent)).toHaveCount(0);
     }
 
     async expectOrderNoteNotOffered(): Promise<void> {

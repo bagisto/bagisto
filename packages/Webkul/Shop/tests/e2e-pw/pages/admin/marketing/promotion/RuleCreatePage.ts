@@ -64,22 +64,6 @@ export class RuleCreatePage extends BasePage {
         return this.page.locator('div.secondary-button:has-text("Add Condition")');
     }
 
-    private conditionAttributeSelect(index = 0) {
-        return this.page.locator(`select[id="conditions[${index}][attribute]"]`);
-    }
-
-    private conditionOperatorSelect(index = 0) {
-        return this.page.locator(`select[name="conditions[${index}][operator]"]`);
-    }
-
-    private conditionValueInput(index = 0) {
-        return this.page.locator(`input[name="conditions[${index}][value]"]`);
-    }
-
-    private conditionValueSelect(index = 0) {
-        return this.page.locator(`select[name="conditions[${index}][value]"]`);
-    }
-
     private get actionTypeSelect() {
         return this.page.locator("#action_type");
     }
@@ -110,6 +94,22 @@ export class RuleCreatePage extends BasePage {
 
     private get applyToShippingSelect() {
         return this.page.locator("select[name='apply_to_shipping']");
+    }
+
+    private conditionAttributeSelect(index = 0) {
+        return this.page.locator(`select[id="conditions[${index}][attribute]"]`);
+    }
+
+    private conditionOperatorSelect(index = 0) {
+        return this.page.locator(`select[name="conditions[${index}][operator]"]`);
+    }
+
+    private conditionValueInput(index = 0) {
+        return this.page.locator(`input[name="conditions[${index}][value]"]`);
+    }
+
+    private conditionValueSelect(index = 0) {
+        return this.page.locator(`select[name="conditions[${index}][value]"]`);
     }
 
     private checkboxLabel(forId: string) {
