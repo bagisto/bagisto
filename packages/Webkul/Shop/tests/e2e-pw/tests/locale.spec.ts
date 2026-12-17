@@ -1,12 +1,16 @@
 import { test } from "../setup";
 import { uniqueStamp } from "../utils/faker";
+import { AuthPage } from "../pages/shop/AuthPage";
 import { HeaderPage } from "../pages/shop/HeaderPage";
 import {
     createCategoryNamedInTwoLocales,
     createLocale,
     deleteCategory,
     deleteLocale,
+    offerLocaleCodeOnDefaultChannel,
     offerLocaleOnDefaultChannel,
+    restoreOfferedLocale,
+    type OfferedLocale,
 } from "../utils/locales";
 
 test.describe("locale switching", () => {
@@ -62,5 +66,40 @@ test.describe("locale switching", () => {
 
         await header.expectCategoryInMenu(translatedCategoryName);
         await header.expectCategoryNotInMenu(defaultCategoryName);
+    });
+});
+
+test.describe("form validation in a regional locale", () => {
+    let brazilianPortuguese: OfferedLocale | null;
+
+    test.beforeEach(async ({ adminPage }) => {
+        brazilianPortuguese = null;
+
+        brazilianPortuguese = await offerLocaleCodeOnDefaultChannel(
+            adminPage,
+            "pt_BR",
+            `Portuguese ${uniqueStamp()}`,
+        );
+    });
+
+    test.afterEach(async ({ adminPage }) => {
+        if (brazilianPortuguese) {
+            await restoreOfferedLocale(adminPage, brazilianPortuguese);
+        }
+    });
+
+    test("should show the validation messages of a regional locale whose page language is hyphenated", async ({
+        shopPage,
+    }) => {
+        const authPage = new AuthPage(shopPage);
+
+        await authPage.openSignInFormIn("pt_BR");
+        await authPage.expectPageLanguage("pt-BR");
+
+        await authPage.submitEmptySignInForm();
+
+        await authPage.expectEverySignInFieldRequired(
+            /^O campo .+ é obrigatório$/,
+        );
     });
 });

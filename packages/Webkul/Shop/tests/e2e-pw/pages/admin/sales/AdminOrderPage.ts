@@ -50,6 +50,14 @@ export class AdminOrderPage extends BasePage {
         return this.orderHeading.locator("xpath=following-sibling::span[1]");
     }
 
+    private get orderNoteLabel() {
+        return this.page.getByText("Order Note", { exact: true });
+    }
+
+    private orderNoteText(note: string) {
+        return this.page.getByText(note, { exact: true });
+    }
+
     async open(incrementId: string): Promise<void> {
         await this.visit("admin/sales/orders");
 
@@ -96,6 +104,13 @@ export class AdminOrderPage extends BasePage {
         await expect(
             this.page.getByText("Refund created successfully"),
         ).toBeVisible();
+    }
+
+    async expectOrderNote(incrementId: string, note: string): Promise<void> {
+        await this.open(incrementId);
+
+        await expect(this.orderNoteLabel).toBeVisible();
+        await expect(this.orderNoteText(note)).toBeVisible();
     }
 
     async expectStatus(incrementId: string, status: string): Promise<void> {

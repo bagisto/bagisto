@@ -35,6 +35,8 @@ export function guestAddress(): GuestAddress {
     };
 }
 
+const ORDER_NOTE_PATH = "api/checkout/onepage/order-note";
+
 const SHIPPING_IDS: Record<ShippingMethod, string> = {
     free: "free_free",
     flatrate: "flatrate_flatrate",
@@ -147,6 +149,10 @@ export class CheckoutHelper extends BasePage {
 
     private get placeOrderButton() {
         return this.page.getByRole("button", { name: "Place Order" });
+    }
+
+    private get orderNoteInput() {
+        return this.page.getByLabel("Order Note");
     }
 
     protected get orderIdHeading() {
@@ -512,6 +518,35 @@ export class CheckoutHelper extends BasePage {
         return this.readOrderId();
     }
 
+    async writeOrderNote(note: string): Promise<void> {
+        await expect(this.orderNoteInput).toBeVisible();
+
+        await this.orderNoteInput.fill(note);
+    }
+
+    async writeOrderNoteWhoseSaveFails(note: string): Promise<void> {
+        let markSaveFailed: () => void = () => {};
+
+        const saveFailed = new Promise<void>((resolve) => {
+            markSaveFailed = resolve;
+        });
+
+        await this.page.route(
+            `**/${ORDER_NOTE_PATH}`,
+            async (route) => {
+                await route.abort();
+
+                markSaveFailed();
+            },
+            { times: 1 },
+        );
+
+        await this.writeOrderNote(note);
+        await this.orderNoteInput.blur();
+
+        await saveFailed;
+    }
+
     async placeOrderTwiceAtOnce(): Promise<string> {
         await this.waitForPaymentMethodSaved();
 
@@ -587,6 +622,12 @@ export class CheckoutHelper extends BasePage {
 
     async proceedWithEditedAddress(): Promise<void> {
         await this.proceedButton.click();
+    }
+
+    async expectOrderNoteNotOffered(): Promise<void> {
+        await expect(this.placeOrderButton).toBeVisible();
+
+        await expect(this.orderNoteInput).toHaveCount(0);
     }
 
     async expectNoShippingStep(): Promise<void> {

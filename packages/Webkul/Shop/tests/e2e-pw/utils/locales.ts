@@ -12,6 +12,12 @@ export interface CategoryName {
     slug: string;
 }
 
+export interface OfferedLocale {
+    id: string;
+    created: boolean;
+    wasOffered: boolean;
+}
+
 async function csrfHeaders(adminPage: Page): Promise<Record<string, string>> {
     const cookie = (await adminPage.context().cookies()).find(
         ({ name }) => name === "XSRF-TOKEN",
@@ -73,6 +79,43 @@ async function setLocaleOfferedOnDefaultChannel(
     ).toBeVisible();
 }
 
+async function findLocaleId(
+    adminPage: Page,
+    code: string,
+): Promise<string | null> {
+    const response = await adminPage.request.get("admin/settings/locales", {
+        headers: {
+            Accept: "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+        },
+        params: {
+            "filters[code][]": code,
+            "pagination[per_page]": "50",
+        },
+    });
+
+    expect(
+        response.ok(),
+        `Listing locales answered ${response.status()}`,
+    ).toBeTruthy();
+
+    const body = await response.json();
+    const record = (body.records as { id: number; code: string }[]).find(
+        (locale) => locale.code === code,
+    );
+
+    return record ? String(record.id) : null;
+}
+
+async function isLocaleOfferedOnDefaultChannel(
+    adminPage: Page,
+    localeId: string,
+): Promise<boolean> {
+    await adminPage.goto(DEFAULT_CHANNEL_EDIT_PATH);
+
+    return adminPage.locator(`input#locales_${localeId}`).isChecked();
+}
+
 export async function createLocale(
     adminPage: Page,
     code: string,
@@ -111,6 +154,50 @@ export async function offerLocaleOnDefaultChannel(
     localeId: string,
 ): Promise<void> {
     await setLocaleOfferedOnDefaultChannel(adminPage, localeId, true);
+}
+
+export async function offerLocaleCodeOnDefaultChannel(
+    adminPage: Page,
+    code: string,
+    name: string,
+): Promise<OfferedLocale> {
+    const existingId = await findLocaleId(adminPage, code);
+
+    const locale: OfferedLocale = existingId
+        ? {
+              id: existingId,
+              created: false,
+              wasOffered: await isLocaleOfferedOnDefaultChannel(
+                  adminPage,
+                  existingId,
+              ),
+          }
+        : {
+              id: await createLocale(adminPage, code, name),
+              created: true,
+              wasOffered: false,
+          };
+
+    await offerLocaleOnDefaultChannel(adminPage, locale.id);
+
+    return locale;
+}
+
+export async function restoreOfferedLocale(
+    adminPage: Page,
+    locale: OfferedLocale,
+): Promise<void> {
+    if (locale.created) {
+        await deleteLocale(adminPage, locale.id);
+
+        return;
+    }
+
+    await setLocaleOfferedOnDefaultChannel(
+        adminPage,
+        locale.id,
+        locale.wasOffered,
+    );
 }
 
 export async function deleteLocale(

@@ -48,6 +48,18 @@ export class OrderPage extends BasePage {
         });
     }
 
+    private get orderNoteLabel() {
+        return this.page
+            .getByText("Order Note", { exact: true })
+            .filter({ visible: true });
+    }
+
+    private orderNoteText(note: string) {
+        return this.page
+            .getByText(note, { exact: true })
+            .filter({ visible: true });
+    }
+
     private cartItem(productName: string) {
         return this.page
             .locator("div.grid.gap-y-6")
@@ -138,6 +150,13 @@ export class OrderPage extends BasePage {
         await this.openOrder(orderId);
 
         await expect(this.cancelLink).toHaveCount(0);
+    }
+
+    async expectOrderNote(orderId: string, note: string): Promise<void> {
+        await this.openOrder(orderId);
+
+        await expect(this.orderNoteLabel).toBeVisible();
+        await expect(this.orderNoteText(note)).toBeVisible();
     }
 
     async expectCartContains(productName: string): Promise<void> {
