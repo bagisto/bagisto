@@ -19,10 +19,7 @@ class UpdateCreateSearchTerm implements ShouldQueue
      * @param  array  $data
      * @return void
      */
-    public function __construct(protected $data)
-    {
-        $this->data = $data;
-    }
+    public function __construct(protected $data) {}
 
     /**
      * Execute the job.
