@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Helpers\Reporting;
 
+use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -64,9 +65,6 @@ abstract class AbstractReporting
 
     /**
      * Set the start date or default to 30 days ago if not provided.
-     *
-     * @param  \Carbon\Carbon|null  $startDate
-     * @return void
      */
     public function setStartDate(?Carbon $startDate = null): self
     {
@@ -80,9 +78,6 @@ abstract class AbstractReporting
     /**
      * Sets the end date to the provided date's end of day, or to the current
      * date if not provided or if the provided date is in the future.
-     *
-     * @param  \Carbon\Carbon|null  $endDate
-     * @return void
      */
     public function setEndDate(?Carbon $endDate = null): self
     {
@@ -160,30 +155,16 @@ abstract class AbstractReporting
     public function getTimeInterval($startDate, $endDate, $period)
     {
         if ($period == 'auto') {
-            $intervals = $this->getMonthsInterval($startDate, $endDate);
-
-            if (! empty($intervals)) {
-                return [
-                    'group_column' => db_grammar()->extractDatePart('MONTH', 'created_at'),
-                    'intervals' => $intervals,
-                ];
-            }
-
-            $intervals = $this->getWeeksInterval($startDate, $endDate);
-
-            if (! empty($intervals)) {
-                return [
-                    'group_column' => db_grammar()->extractDatePart('WEEK', 'created_at'),
-                    'intervals' => $intervals,
-                ];
-            }
+            $intervals = $this->getMonthsInterval($startDate, $endDate)
+                ?: $this->getWeeksInterval($startDate, $endDate)
+                ?: $this->getDaysInterval($startDate, $endDate);
 
             return [
-                'group_column' => db_grammar()->extractDatePart('DAYOFYEAR', 'created_at'),
-                'intervals' => $this->getDaysInterval($startDate, $endDate),
+                'group_column' => $this->getIntervalGroupColumn($intervals),
+                'intervals' => $intervals,
             ];
         } else {
-            $datePeriod = CarbonPeriod::create($this->startDate, "1 $period", $this->endDate);
+            $datePeriod = CarbonPeriod::create($startDate->clone()->startOf($period), "1 $period", $endDate);
 
             if ($period == 'year') {
                 $formatter = '?';
@@ -222,37 +203,21 @@ abstract class AbstractReporting
      */
     public function getMonthsInterval($startDate, $endDate)
     {
-        $intervals = [];
-
-        $totalMonths = (int) abs($startDate->diffInMonths($endDate)) + 1;
-
-        if ($totalMonths <= 5) {
-            return $intervals;
+        if ((int) abs($startDate->diffInMonths($endDate)) + 1 <= 5) {
+            return [];
         }
 
-        for ($i = 0; $i < $totalMonths; $i++) {
-            $intervalStartDate = clone $startDate;
+        $starts = [];
 
-            $intervalStartDate->addMonths($i);
-
-            $start = $intervalStartDate->startOfDay();
-
-            $end = ($totalMonths - 1 == $i)
-                ? $endDate
-                : $intervalStartDate->addMonth()->subDay()->endOfDay();
-
-            $intervals[] = [
-                'filter' => $start->month,
-                'start' => $start->translatedFormat('d M'),
-                'end' => $end->translatedFormat('d M'),
-            ];
+        for ($i = 0; ($start = $startDate->clone()->startOfDay()->addMonthsNoOverflow($i)) <= $endDate; $i++) {
+            $starts[] = $start;
         }
 
-        return $intervals;
+        return $this->buildIntervals($starts, $endDate);
     }
 
     /**
-     * Returns weekly intervals, or none for a range of six weeks or less.
+     * Returns weekly intervals, or none for a range that touches seven weeks or less.
      *
      * @param  \Carbon\Carbon  $startDate
      * @param  \Carbon\Carbon  $endDate
@@ -260,39 +225,21 @@ abstract class AbstractReporting
      */
     public function getWeeksInterval($startDate, $endDate)
     {
-        $intervals = [];
+        $starts = [$startDate->clone()->startOfDay()];
 
-        $startWeekDay = Carbon::createFromTimeString(core()->xWeekRange($startDate, 0).' 00:00:01');
+        $nextWeek = Carbon::parse(core()->xWeekRange($startDate, 0))->addWeek();
 
-        $endWeekDay = Carbon::createFromTimeString(core()->xWeekRange($endDate, 1).' 23:59:59');
+        while ($nextWeek <= $endDate) {
+            $starts[] = $nextWeek->clone();
 
-        $totalWeeks = (int) abs($startWeekDay->diffInWeeks($endWeekDay));
-
-        if ($totalWeeks <= 6) {
-            return $intervals;
+            $nextWeek->addWeek();
         }
 
-        for ($i = 0; $i < $totalWeeks; $i++) {
-            $intervalStartDate = clone $startDate;
-
-            $intervalStartDate->addWeeks($i);
-
-            $start = $i == 0
-                ? $startDate
-                : Carbon::createFromTimeString(core()->xWeekRange($intervalStartDate, 0).' 00:00:01');
-
-            $end = ($totalWeeks - 1 == $i)
-                ? $endDate
-                : Carbon::createFromTimeString(core()->xWeekRange($intervalStartDate->subDay(), 1).' 23:59:59');
-
-            $intervals[] = [
-                'filter' => $start->week,
-                'start' => $start->translatedFormat('d M'),
-                'end' => $end->translatedFormat('d M'),
-            ];
+        if (count($starts) <= 7) {
+            return [];
         }
 
-        return $intervals;
+        return $this->buildIntervals($starts, $endDate);
     }
 
     /**
@@ -304,23 +251,54 @@ abstract class AbstractReporting
      */
     public function getDaysInterval($startDate, $endDate)
     {
+        $starts = [];
+
+        for ($i = 0; ($start = $startDate->clone()->startOfDay()->addDays($i)) <= $endDate; $i++) {
+            $starts[] = $start;
+        }
+
+        return $this->buildIntervals($starts, $endDate);
+    }
+
+    /**
+     * Returns an interval for each start date, which lasts until the next one or the end date.
+     *
+     * @param  array<int, CarbonInterface>  $starts
+     */
+    protected function buildIntervals(array $starts, CarbonInterface $endDate): array
+    {
         $intervals = [];
 
-        $totalDays = (int) abs($startDate->diffInDays($endDate)) + 1;
-
-        for ($i = 0; $i < $totalDays; $i++) {
-            $intervalStartDate = clone $startDate;
-
-            $intervalStartDate->addDays($i);
+        foreach ($starts as $index => $start) {
+            $end = isset($starts[$index + 1]) ? $starts[$index + 1]->clone()->subSecond() : $endDate;
 
             $intervals[] = [
-                'filter' => $intervalStartDate->dayOfYear,
-                'start' => $intervalStartDate->startOfDay()->translatedFormat('d M'),
-                'end' => $intervalStartDate->endOfDay()->translatedFormat('d M'),
+                'filter' => $index,
+                'from' => $start->format('Y-m-d H:i:s'),
+                'start' => $start->translatedFormat('d M'),
+                'end' => $end->translatedFormat('d M'),
             ];
         }
 
         return $intervals;
+    }
+
+    /**
+     * Returns the expression that gives the index of the interval a row was created in, or a constant
+     * when a range that ends before it starts leaves no intervals.
+     */
+    protected function getIntervalGroupColumn(array $intervals): string
+    {
+        if (! $intervals) {
+            return '0';
+        }
+
+        $cases = array_map(
+            fn (array $interval) => "WHEN created_at >= '{$interval['from']}' THEN {$interval['filter']}",
+            array_reverse($intervals)
+        );
+
+        return 'CASE '.implode(' ', $cases).' ELSE 0 END';
     }
 
     /**
