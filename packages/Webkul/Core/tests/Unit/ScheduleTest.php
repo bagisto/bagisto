@@ -19,7 +19,7 @@ function scheduledExchangeRateUpdate(array $settings): ?Event
     app()->forgetInstance(Schedule::class);
 
     return collect(app(Schedule::class)->events())
-        ->first(fn (Event $event) => str_contains($event->command, 'exchange-rate:update'));
+        ->first(fn (Event $event): bool => str_contains($event->command, 'exchange-rate:update'));
 }
 
 // ============================================================================

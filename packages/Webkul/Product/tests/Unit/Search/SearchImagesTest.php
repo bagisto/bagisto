@@ -63,7 +63,7 @@ it('should leave a folder that is not a day of uploads alone', function (string 
     expect(Storage::exists($kept))->toBeTrue();
 })->with([
     'folder of another name' => ['keep'],
-    'folder named after a past day with more after it' => [fn () => now()->subDay()->toDateString().'-backup'],
+    'folder named after a past day with more after it' => [fn (): string => now()->subDay()->toDateString().'-backup'],
 ]);
 
 it('should prune nothing when no image search was ever made', function (): void {
@@ -87,7 +87,7 @@ it('should fail, naming the folder in its output and in the log, when a day of u
 
     Log::shouldHaveReceived('error')
         ->once()
-        ->withArgs(fn (string $message) => str_contains($message, dirname($yesterday)));
+        ->withArgs(fn (string $message): bool => str_contains($message, dirname($yesterday)));
 
     expect(Storage::exists($yesterday))->toBeTrue();
 });
@@ -100,7 +100,7 @@ it('should prune the image search uploads every day shortly after midnight', fun
     app()->forgetInstance(Schedule::class);
 
     $event = collect(app(Schedule::class)->events())
-        ->first(fn (Event $event) => str_contains($event->command, 'search-images:prune'));
+        ->first(fn (Event $event): bool => str_contains($event->command, 'search-images:prune'));
 
     expect($event)->not->toBeNull()
         ->expression->toBe('5 0 * * *');

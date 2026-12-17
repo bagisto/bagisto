@@ -31,6 +31,6 @@ class CategoryFactory extends Factory
      */
     public function inactive(): static
     {
-        return $this->state(fn () => ['status' => 0]);
+        return $this->state(fn (): array => ['status' => 0]);
     }
 }

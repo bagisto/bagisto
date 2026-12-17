@@ -202,5 +202,5 @@ it('should report a refresh of the derived columns that fails for another reason
 
     $indexer->refreshDerivedColumnsAfterCommit([$this->createSimpleProduct()->id]);
 
-    Exceptions::assertReported(fn (QueryException $reported) => $reported === $error);
+    Exceptions::assertReported(fn (QueryException $reported): bool => $reported === $error);
 });

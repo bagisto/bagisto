@@ -463,6 +463,6 @@ class ImageCacheController extends Controller
      */
     protected function applyChannelTheme(): void
     {
-        app(Theme::class)->handle(request(), fn () => null);
+        app(Theme::class)->handle(request(), fn (): null => null);
     }
 }

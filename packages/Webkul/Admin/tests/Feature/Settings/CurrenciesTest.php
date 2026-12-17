@@ -175,7 +175,7 @@ it('should announce a currency creation exactly once from the controller', funct
 
     Event::assertDispatchedTimes('core.currency.create.after', 1);
 
-    Event::assertDispatched('core.currency.create.after', fn ($event, $payload) => $payload instanceof Currency
+    Event::assertDispatched('core.currency.create.after', fn ($event, $payload): bool => $payload instanceof Currency
         && $payload->code === $data['code']);
 });
 
@@ -195,9 +195,9 @@ it('should announce a currency update exactly once, carrying the id then the mod
 
     Event::assertDispatchedTimes('core.currency.update.after', 1);
 
-    Event::assertDispatched('core.currency.update.before', fn ($event, $payload) => $payload == $currency->id);
+    Event::assertDispatched('core.currency.update.before', fn ($event, $payload): bool => $payload == $currency->id);
 
-    Event::assertDispatched('core.currency.update.after', fn ($event, $payload) => $payload instanceof Currency
+    Event::assertDispatched('core.currency.update.after', fn ($event, $payload): bool => $payload instanceof Currency
         && $payload->name === $name);
 });
 
@@ -214,5 +214,5 @@ it('should announce a currency deletion exactly once from the repository', funct
 
     Event::assertDispatchedTimes('core.currency.delete.after', 1);
 
-    Event::assertDispatched('core.currency.delete.after', fn ($event, $payload) => $payload == $currency->id);
+    Event::assertDispatched('core.currency.delete.after', fn ($event, $payload): bool => $payload == $currency->id);
 });

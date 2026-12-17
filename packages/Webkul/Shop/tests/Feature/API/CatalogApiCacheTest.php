@@ -38,15 +38,15 @@ it('should count every flush so invalidations are not collapsed', function (): v
 it('should cache a value until the catalog version is bumped', function (): void {
     $cache = app(CatalogApiCache::class);
 
-    $first = $cache->remember('products', ['limit' => 10], fn () => 'first');
-    $second = $cache->remember('products', ['limit' => 10], fn () => 'second');
+    $first = $cache->remember('products', ['limit' => 10], fn (): string => 'first');
+    $second = $cache->remember('products', ['limit' => 10], fn (): string => 'second');
 
     expect($first)->toBe('first')
         ->and($second)->toBe('first');
 
     $cache->flush();
 
-    $third = $cache->remember('products', ['limit' => 10], fn () => 'third');
+    $third = $cache->remember('products', ['limit' => 10], fn (): string => 'third');
 
     expect($third)->toBe('third');
 });
@@ -60,7 +60,7 @@ it('should not cache catalog responses for logged-in customers', function (): vo
 
     expect($cache->shouldCache())->toBeFalse();
 
-    $resolved = $cache->remember('products', [], fn () => 'fresh-each-time');
+    $resolved = $cache->remember('products', [], fn (): string => 'fresh-each-time');
 
     expect($resolved)->toBe('fresh-each-time');
 });
@@ -71,8 +71,8 @@ it('should not cache a catalog response whose images are pinned to a theme', fun
     $cache = app(CatalogApiCache::class);
 
     expect($cache->shouldCache())->toBeFalse()
-        ->and($cache->remember('products', ['limit' => 10], fn () => 'first'))->toBe('first')
-        ->and($cache->remember('products', ['limit' => 10], fn () => 'second'))->toBe('second');
+        ->and($cache->remember('products', ['limit' => 10], fn (): string => 'first'))->toBe('first')
+        ->and($cache->remember('products', ['limit' => 10], fn (): string => 'second'))->toBe('second');
 });
 
 // ============================================================================

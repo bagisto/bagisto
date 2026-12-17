@@ -103,7 +103,7 @@ it('should translate every Full Page Cache string in every admin locale', functi
     foreach ($keys as $key) {
         expect(trans($key, [], $locale))->not->toBe($key, "{$key} is missing from the {$locale} locale.");
     }
-})->with(fn () => array_map(
+})->with(fn (): array => array_map(
     'basename',
     glob(dirname(__DIR__, 3).'/Admin/src/Resources/lang/*', GLOB_ONLYDIR)
 ));

@@ -350,9 +350,9 @@ it('should show the core placeholder where the theme ships one its build cannot 
     expect($image['small_image_url'])->toContain('small-product-placeholder')
         ->and($image['medium_image_url'])->toContain('medium-product-placeholder');
 
-    Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[images/not-in-the-build.webp]'));
+    Exceptions::assertReported(fn (InvalidTemplate $exception): bool => str_contains($exception->getMessage(), '[images/not-in-the-build.webp]'));
 
-    Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[medium]'));
+    Exceptions::assertReported(fn (InvalidTemplate $exception): bool => str_contains($exception->getMessage(), '[medium]'));
 });
 
 it('should give admin requests the core placeholders, whatever placeholders the channel theme ships', function (): void {
@@ -458,9 +458,9 @@ it('should leave out an unusable template or a product image name that is not re
     expect(array_keys(baseImageOn($channel, $this->product)))
         ->toBe(['small_image_url', 'medium_image_url', 'large_image_url', 'card_image_url', 'original_image_url', 'alt']);
 
-    Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[missing]'));
+    Exceptions::assertReported(fn (InvalidTemplate $exception): bool => str_contains($exception->getMessage(), '[missing]'));
 
-    Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[thumb]'));
+    Exceptions::assertReported(fn (InvalidTemplate $exception): bool => str_contains($exception->getMessage(), '[thumb]'));
 });
 
 // ============================================================================

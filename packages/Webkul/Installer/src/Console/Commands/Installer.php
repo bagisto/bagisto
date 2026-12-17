@@ -311,7 +311,7 @@ class Installer extends Command
         $adminEmail = text(
             label    : 'Enter the email address of the admin user',
             default  : 'admin@example.com',
-            validate : fn (string $value) => match (true) {
+            validate : fn (string $value): ?string => match (true) {
                 ! filter_var($value, FILTER_VALIDATE_EMAIL) => 'The email address you entered is not valid please try again.',
                 default => null
             }

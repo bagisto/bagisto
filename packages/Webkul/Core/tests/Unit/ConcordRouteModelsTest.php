@@ -9,7 +9,7 @@ use function Pest\Laravel\get;
 // ============================================================================
 
 it('should pass a route parameter named after a model through as a plain value', function (string $parameter): void {
-    Route::middleware('web')->get("concord-route-parameter/{{$parameter}}", fn (string $value) => $value);
+    Route::middleware('web')->get("concord-route-parameter/{{$parameter}}", fn (string $value): string => $value);
 
     get('concord-route-parameter/hello')
         ->assertOk()

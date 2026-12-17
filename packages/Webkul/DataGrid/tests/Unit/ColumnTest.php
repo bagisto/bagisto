@@ -39,7 +39,7 @@ it('should reject an unknown column type', function (): void {
 })->throws(InvalidColumnTypeException::class, 'Invalid column type: uuid');
 
 it('should require the index, label and type keys', function (array $column, string $missingKey): void {
-    expect(fn () => Column::resolveType($column))
+    expect(fn (): Column => Column::resolveType($column))
         ->toThrow(InvalidColumnException::class, "The `{$missingKey}` key is required.");
 })->with([
     'index' => [['label' => 'Field', 'type' => 'string'], 'index'],
@@ -72,7 +72,7 @@ it('should apply the column defaults and expose them through toArray', function 
 });
 
 it('should honour the flags a column is declared with', function (): void {
-    $closure = fn ($row) => strtoupper($row->name);
+    $closure = fn ($row): string => strtoupper($row->name);
 
     $column = Column::resolveType([
         'index' => 'name',
@@ -112,7 +112,7 @@ it('should resolve filterable options given as a closure', function (): void {
         'type' => 'string',
         'filterable' => true,
         'filterable_type' => 'dropdown',
-        'filterable_options' => fn () => [['label' => 'General', 'value' => 1]],
+        'filterable_options' => fn (): array => [['label' => 'General', 'value' => 1]],
     ]);
 
     expect($column->getFilterableOptions())->toBe([['label' => 'General', 'value' => 1]]);
@@ -161,7 +161,7 @@ it('should only accept the matching range filter on date and datetime columns', 
     $column = Column::resolveType(['index' => 'created_at', 'label' => 'Created', 'type' => $type, 'filterable_type' => $accepted]);
 
     expect($column->getFilterableType())->toBe($accepted)
-        ->and(fn () => Column::resolveType(['index' => 'created_at', 'label' => 'Created', 'type' => $type, 'filterable_type' => $rejected]))
+        ->and(fn (): Column => Column::resolveType(['index' => 'created_at', 'label' => 'Created', 'type' => $type, 'filterable_type' => $rejected]))
         ->toThrow(InvalidColumnException::class);
 })->with([
     'date' => ['date', 'date_range', 'datetime_range'],

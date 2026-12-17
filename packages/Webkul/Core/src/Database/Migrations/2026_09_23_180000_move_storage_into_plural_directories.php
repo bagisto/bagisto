@@ -102,7 +102,7 @@ return new class extends Migration
                 $column,
                 $disk,
                 $from.'%',
-                fn ($value) => $to.substr($value, strlen($from)),
+                fn ($value): string => $to.substr($value, strlen($from)),
             );
         }
     }
@@ -117,7 +117,7 @@ return new class extends Migration
             'file',
             'private',
             'product_downloadable_links/%',
-            fn ($value, $row) => 'products/'.$row->product_id.'/'.$directory.'/'.basename($value),
+            fn ($value, $row): string => 'products/'.$row->product_id.'/'.$directory.'/'.basename($value),
         );
     }
 
@@ -131,7 +131,7 @@ return new class extends Migration
             'file',
             'private',
             'products/%/downloadable-%',
-            fn ($value, $row) => 'product_downloadable_links/'.$row->product_id.'/'.basename($value),
+            fn ($value, $row): string => 'product_downloadable_links/'.$row->product_id.'/'.basename($value),
         );
     }
 
@@ -145,7 +145,7 @@ return new class extends Migration
             'attachment_path',
             'private',
             'rma-conversation/%',
-            fn ($value, $row) => 'rmas/'.$row->rma_id.'/conversations/'.$row->id.'/'.basename($value),
+            fn ($value, $row): string => 'rmas/'.$row->rma_id.'/conversations/'.$row->id.'/'.basename($value),
         );
     }
 
@@ -159,7 +159,7 @@ return new class extends Migration
             'attachment_path',
             'private',
             'rmas/%/conversations/%',
-            fn ($value, $row) => 'rma-conversation/'.$row->id.'/'.basename($value),
+            fn ($value, $row): string => 'rma-conversation/'.$row->id.'/'.basename($value),
         );
     }
 

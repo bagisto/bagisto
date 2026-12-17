@@ -26,8 +26,8 @@ use function Pest\Laravel\get;
 use function Pest\Laravel\travel;
 
 dataset('worker polls', [
-    'a queue:work loop' => [fn () => new Looping('database', 'default')],
-    'a queue:listen fetch from an empty queue' => [fn () => new JobPopping('database', 'default')],
+    'a queue:work loop' => [fn (): Looping => new Looping('database', 'default')],
+    'a queue:listen fetch from an empty queue' => [fn (): JobPopping => new JobPopping('database', 'default')],
 ]);
 
 /**
@@ -181,7 +181,7 @@ it('should report a scheduler that has stayed silent past its limit', function (
 
 it('should schedule the scheduler heartbeat every minute', function (): void {
     $event = collect(app(Schedule::class)->events())
-        ->first(fn ($event) => $event->description === 'admin:system-health:scheduler-heartbeat');
+        ->first(fn ($event): bool => $event->description === 'admin:system-health:scheduler-heartbeat');
 
     expect($event)->not->toBeNull()
         ->and($event->expression)->toBe('* * * * *');
@@ -219,7 +219,7 @@ it('should report a loopback SMTP host only on a production store', function (st
 
     $this->setConfig('emails.configure.smtp.host', '127.0.0.1');
 
-    app()->detectEnvironment(fn () => $environment);
+    app()->detectEnvironment(fn (): string => $environment);
 
     app(SystemHealth::class)->inspect();
 
@@ -252,7 +252,7 @@ it('should accept a real SMTP host, and leave another mailer alone', function ()
 it('should report debug mode only on a production store', function (string $environment, int $expected): void {
     config(['app.debug' => true]);
 
-    app()->detectEnvironment(fn () => $environment);
+    app()->detectEnvironment(fn (): string => $environment);
 
     app(SystemHealth::class)->inspect();
 
@@ -367,7 +367,7 @@ it('should report a Reverb server that does not answer', function (): void {
         'broadcasting.connections.reverb.options' => ['host' => 'reverb.example', 'port' => 8080, 'scheme' => 'http'],
     ]);
 
-    Http::fake(fn () => throw new ConnectionException('Connection refused.'));
+    Http::fake(fn (): never => throw new ConnectionException('Connection refused.'));
 
     app(SystemHealth::class)->inspect();
 
@@ -386,7 +386,7 @@ it('should count any reply from Reverb as reachable, and ignore other broadcaste
 
     config(['broadcasting.default' => 'log']);
 
-    Http::fake(fn () => throw new ConnectionException('Connection refused.'));
+    Http::fake(fn (): never => throw new ConnectionException('Connection refused.'));
 
     app(SystemHealth::class)->inspect();
 

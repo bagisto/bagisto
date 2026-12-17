@@ -58,7 +58,7 @@ class SectionController extends Controller
             'locales' => $channel->locales,
             'sections' => $this->editableSections($code, $channel->id),
             'sectionTypes' => $this->sectionSchema->types($code)
-                ->map(fn (SectionType $type) => $type->toArray())
+                ->map(fn (SectionType $type): array => $type->toArray())
                 ->values()
                 ->all(),
             'previewUrl' => route('shop.appearance.preview', [
@@ -367,7 +367,7 @@ class SectionController extends Controller
         $sections = $this->sectionRepository->findWhereIn('id', request()->input('sections'));
 
         abort_if(
-            $sections->contains(fn ($section) => ! $this->isCustomizable($section)),
+            $sections->contains(fn ($section): bool => ! $this->isCustomizable($section)),
             $this->inactiveThemeResponse()
         );
 
@@ -382,7 +382,7 @@ class SectionController extends Controller
         Event::dispatch('section.reorder.after', $sections);
 
         return new JsonResponse([
-            'pending' => $sections->mapWithKeys(fn ($section) => [
+            'pending' => $sections->mapWithKeys(fn ($section): array => [
                 $section->id => $this->sectionRepository->hasDraft($section),
             ]),
         ]);
@@ -516,8 +516,8 @@ class SectionController extends Controller
                 'channel_id' => $channelId,
                 'theme_code' => $themeCode,
             ])
-            ->sortBy(fn ($section) => $this->isPinned($section) ? 1 : 0)
-            ->map(fn ($section) => $this->sectionRow($section))
+            ->sortBy(fn ($section): int => $this->isPinned($section) ? 1 : 0)
+            ->map(fn ($section): array => $this->sectionRow($section))
             ->values()
             ->toArray();
     }
@@ -528,7 +528,7 @@ class SectionController extends Controller
     protected function withPinnedLast(array $sectionIds, $sections): array
     {
         $pinned = $sections
-            ->filter(fn ($section) => $this->isPinned($section))
+            ->filter(fn ($section): bool => $this->isPinned($section))
             ->pluck('id')
             ->all();
 
@@ -565,7 +565,7 @@ class SectionController extends Controller
                 'theme_code' => $themeCode,
                 'channel_id' => $channelId,
             ])
-            ->filter(fn ($section) => $section->id !== $ignoreId);
+            ->filter(fn ($section): bool => $section->id !== $ignoreId);
 
         if ($existing->isEmpty()) {
             return;

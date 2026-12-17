@@ -784,7 +784,7 @@ it('should offer categories to search rather than an id to type', function (): v
 
     $labels = collect($categoryId['options'])->pluck('label');
 
-    expect($labels->filter(fn ($label) => $label === ''))->toBeEmpty()
+    expect($labels->filter(fn ($label): bool => $label === ''))->toBeEmpty()
         ->and($labels->duplicates())->toBeEmpty();
 });
 
@@ -793,7 +793,7 @@ it('should label every category a filter can hold, so none falls back to a bare 
 
     $offered = collect($options)->pluck('value')->sort()->values();
 
-    $all = Category::query()->pluck('id')->map(fn ($id) => (string) $id)->sort()->values();
+    $all = Category::query()->pluck('id')->map(fn ($id): string => (string) $id)->sort()->values();
 
     expect($offered)->toEqual($all);
 });

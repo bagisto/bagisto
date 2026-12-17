@@ -30,7 +30,7 @@ function permissionWithAncestors(string $permission): array
 {
     $segments = explode('.', $permission);
 
-    return array_map(fn ($depth) => implode('.', array_slice($segments, 0, $depth)), range(1, count($segments)));
+    return array_map(fn ($depth): string => implode('.', array_slice($segments, 0, $depth)), range(1, count($segments)));
 }
 
 /**
@@ -59,7 +59,7 @@ function assertNotDeniedByAcl(TestResponse $response): void
 
 it('should deny an admin holding every permission except the one governing the route', function (string $routeName, string $permission): void {
     $this->loginAsAdminWithPermissions(
-        collect(config('acl'))->pluck('key')->reject(fn ($key) => $key === $permission)->values()->all()
+        collect(config('acl'))->pluck('key')->reject(fn ($key): bool => $key === $permission)->values()->all()
     );
 
     requestAclRoute($routeName)->assertUnauthorized();

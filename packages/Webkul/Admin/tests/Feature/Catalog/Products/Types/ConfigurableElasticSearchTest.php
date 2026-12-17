@@ -49,12 +49,12 @@ it('should reindex the configurable parent instead of deleting it from the searc
 
     Queue::assertPushed(
         DeleteSearchIndexJob::class,
-        fn ($job) => searchJobProductIds($job) === [$variant->id],
+        fn ($job): bool => searchJobProductIds($job) === [$variant->id],
     );
 
     Queue::assertPushed(
         IndexSearchJob::class,
-        fn ($job) => in_array($configurable->id, searchJobProductIds($job)),
+        fn ($job): bool => in_array($configurable->id, searchJobProductIds($job)),
     );
 });
 
@@ -71,7 +71,7 @@ it('should not include a surviving parent in the search index delete job when a 
 
     Queue::assertPushed(
         DeleteSearchIndexJob::class,
-        fn ($job) => ! in_array($configurable->id, searchJobProductIds($job)),
+        fn ($job): bool => ! in_array($configurable->id, searchJobProductIds($job)),
     );
 });
 

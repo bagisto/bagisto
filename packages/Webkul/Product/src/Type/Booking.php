@@ -532,7 +532,7 @@ class Booking extends AbstractType
             $rates = array_filter([
                 (float) $slot->hourly_price,
                 (float) $slot->daily_price,
-            ], fn ($rate) => $rate > 0);
+            ], fn ($rate): bool => $rate > 0);
 
             if (! $rates) {
                 return null;

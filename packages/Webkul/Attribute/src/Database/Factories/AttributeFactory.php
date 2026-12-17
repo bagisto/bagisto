@@ -54,7 +54,7 @@ class AttributeFactory extends Factory
      */
     public function validationNumeric(): static
     {
-        return $this->state(fn () => ['validation' => 'numeric']);
+        return $this->state(fn (): array => ['validation' => 'numeric']);
     }
 
     /**
@@ -62,7 +62,7 @@ class AttributeFactory extends Factory
      */
     public function validationEmail(): static
     {
-        return $this->state(fn () => ['validation' => 'email']);
+        return $this->state(fn (): array => ['validation' => 'email']);
     }
 
     /**
@@ -70,7 +70,7 @@ class AttributeFactory extends Factory
      */
     public function validationDecimal(): static
     {
-        return $this->state(fn () => ['validation' => 'decimal']);
+        return $this->state(fn (): array => ['validation' => 'decimal']);
     }
 
     /**
@@ -78,7 +78,7 @@ class AttributeFactory extends Factory
      */
     public function validationUrl(): static
     {
-        return $this->state(fn () => ['validation' => 'url']);
+        return $this->state(fn (): array => ['validation' => 'url']);
     }
 
     /**
@@ -86,7 +86,7 @@ class AttributeFactory extends Factory
      */
     public function required(): static
     {
-        return $this->state(fn () => ['is_required' => true]);
+        return $this->state(fn (): array => ['is_required' => true]);
     }
 
     /**
@@ -94,7 +94,7 @@ class AttributeFactory extends Factory
      */
     public function unique(): static
     {
-        return $this->state(fn () => ['is_unique' => true]);
+        return $this->state(fn (): array => ['is_unique' => true]);
     }
 
     /**
@@ -102,7 +102,7 @@ class AttributeFactory extends Factory
      */
     public function filterable(): static
     {
-        return $this->state(fn () => ['is_filterable' => true]);
+        return $this->state(fn (): array => ['is_filterable' => true]);
     }
 
     /**
@@ -110,6 +110,6 @@ class AttributeFactory extends Factory
      */
     public function configurable(): static
     {
-        return $this->state(fn () => ['is_configurable' => true]);
+        return $this->state(fn (): array => ['is_configurable' => true]);
     }
 }

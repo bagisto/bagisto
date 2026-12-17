@@ -30,7 +30,7 @@ it('should create the request and send the customer a receipt', function (): voi
 
     expect(GDPRDataRequest::query()->where('customer_id', $customer->id)->where('type', 'delete')->exists())->toBeTrue();
 
-    Mail::assertQueued(NewRequestNotification::class, fn (NewRequestNotification $mail) => $mail->gdprRequest->email === $customer->email);
+    Mail::assertQueued(NewRequestNotification::class, fn (NewRequestNotification $mail): bool => $mail->gdprRequest->email === $customer->email);
 });
 
 it('should report a receipt that cannot be sent without warning the customer', function (): void {

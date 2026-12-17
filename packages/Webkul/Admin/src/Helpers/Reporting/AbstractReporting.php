@@ -294,7 +294,7 @@ abstract class AbstractReporting
         }
 
         $cases = array_map(
-            fn (array $interval) => "WHEN created_at >= '{$interval['from']}' THEN {$interval['filter']}",
+            fn (array $interval): string => "WHEN created_at >= '{$interval['from']}' THEN {$interval['filter']}",
             array_reverse($intervals)
         );
 

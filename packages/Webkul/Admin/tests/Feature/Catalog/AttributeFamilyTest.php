@@ -23,7 +23,7 @@ function buildGroupsPayloadFromFamily(AttributeFamily $family): array
     $payload = [];
 
     foreach ($family->attribute_groups as $group) {
-        $attributes = $group->custom_attributes->map(fn ($attr, $index) => [
+        $attributes = $group->custom_attributes->map(fn ($attr, $index): array => [
             'id' => (string) $attr->id,
             'position' => (string) ($index + 1),
         ])->values()->toArray();

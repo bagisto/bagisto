@@ -70,7 +70,7 @@ class CMSPageDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'dropdown',
             'filterable_options' => collect(core()->getAllChannels())
-                ->map(fn ($channel) => ['label' => $channel->name, 'value' => $channel->id])
+                ->map(fn ($channel): array => ['label' => $channel->name, 'value' => $channel->id])
                 ->values()
                 ->toArray(),
             'sortable' => false,

@@ -66,7 +66,7 @@ it('should persist text attribute values after store and update', function (): v
 
     foreach ($textAttributes as $code) {
         $attrValue = $product->attribute_values
-            ->first(fn ($av) => $av->attribute->code === $code);
+            ->first(fn ($av): bool => $av->attribute->code === $code);
 
         expect($attrValue)->not->toBeNull("Attribute value for '{$code}' should exist.")
             ->and($attrValue->text_value)->not->toBeEmpty("Text value for '{$code}' should not be empty.");
@@ -80,7 +80,7 @@ it('should persist boolean attribute values after store and update', function ()
 
     foreach ($booleanAttributes as $code) {
         $attrValue = $product->attribute_values
-            ->first(fn ($av) => $av->attribute->code === $code);
+            ->first(fn ($av): bool => $av->attribute->code === $code);
 
         expect($attrValue)->not->toBeNull("Attribute value for '{$code}' should exist.")
             ->and($attrValue->boolean_value)->toBeTrue("Boolean value for '{$code}' should be true.");
@@ -96,7 +96,7 @@ it('should persist channel-scoped boolean attribute values after store and updat
 
     foreach ($channelScoped as $code) {
         $attrValue = $product->attribute_values
-            ->first(fn ($av) => $av->attribute->code === $code);
+            ->first(fn ($av): bool => $av->attribute->code === $code);
 
         expect($attrValue)->not->toBeNull("Attribute value for '{$code}' should exist.")
             ->and($attrValue->boolean_value)->toBeTrue("Boolean value for '{$code}' should be true.")
@@ -108,7 +108,7 @@ it('should persist price as float attribute value after store and update', funct
     $product = $this->storeAndUpdateSimpleProduct();
 
     $priceAttr = $product->attribute_values
-        ->first(fn ($av) => $av->attribute->code === 'price');
+        ->first(fn ($av): bool => $av->attribute->code === 'price');
 
     expect($priceAttr)->not->toBeNull()
         ->and((float) $priceAttr->float_value)->toBe(299.99);
@@ -118,7 +118,7 @@ it('should persist weight as text attribute value after store and update', funct
     $product = $this->storeAndUpdateSimpleProduct();
 
     $weightAttr = $product->attribute_values
-        ->first(fn ($av) => $av->attribute->code === 'weight');
+        ->first(fn ($av): bool => $av->attribute->code === 'weight');
 
     expect($weightAttr)->not->toBeNull()
         ->and($weightAttr->text_value)->toBe('15');
@@ -238,9 +238,9 @@ it('should update a simple product and reflect changes in all related tables', f
 
     $updatedProduct = Product::query()->with('attribute_values.attribute')->find($product->id);
 
-    $nameAttr = $updatedProduct->attribute_values->first(fn ($av) => $av->attribute->code === 'name');
+    $nameAttr = $updatedProduct->attribute_values->first(fn ($av): bool => $av->attribute->code === 'name');
 
-    $priceAttr = $updatedProduct->attribute_values->first(fn ($av) => $av->attribute->code === 'price');
+    $priceAttr = $updatedProduct->attribute_values->first(fn ($av): bool => $av->attribute->code === 'price');
 
     expect($flat->name)->toBe('Changed Name')
         ->and($flat->short_description)->toBe('Changed short.')

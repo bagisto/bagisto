@@ -460,7 +460,7 @@ abstract class DataGrid
                 $this->queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues): void {
                     foreach ((array) $requestedValues as $value) {
                         collect($this->columns)
-                            ->filter(fn ($column) => $column->getSearchable() && ! in_array($column->getType(), [
+                            ->filter(fn ($column): bool => $column->getSearchable() && ! in_array($column->getType(), [
                                 ColumnTypeEnum::BOOLEAN->value,
                                 ColumnTypeEnum::AGGREGATE->value,
                             ]))
@@ -472,7 +472,7 @@ abstract class DataGrid
             }
 
             $column = collect($this->columns)
-                ->first(fn ($column) => $column->getIndex() === $requestedColumn);
+                ->first(fn ($column): bool => $column->getIndex() === $requestedColumn);
 
             if (! $column) {
                 continue;
@@ -501,7 +501,7 @@ abstract class DataGrid
 
         if (isset($requestedSort['column'])) {
             $column = collect($this->columns)
-                ->first(fn ($column) => $column->getIndex() === $requestedSort['column'] && $column->getSortable());
+                ->first(fn ($column): bool => $column->getIndex() === $requestedSort['column'] && $column->getSortable());
 
             if ($column) {
                 $sortColumn = $column->getColumnName();

@@ -26,7 +26,7 @@ use function Pest\Laravel\postJson;
  */
 function notificationsAboutOrder(string $type, Order $order): int
 {
-    return Notification::query()->where('type', $type)->get()->filter(fn ($notification) => $notification->data['order_id'] === $order->id)->count();
+    return Notification::query()->where('type', $type)->get()->filter(fn ($notification): bool => $notification->data['order_id'] === $order->id)->count();
 }
 
 /**
@@ -165,7 +165,7 @@ it('should broadcast a new notification on the admin channel without its id or t
 
     $notification = notifier()->notify('order.placed', $this->createOrder())->first();
 
-    Event::assertDispatched(NotificationCreated::class, fn (NotificationCreated $event) => $event->id === $notification->id
+    Event::assertDispatched(NotificationCreated::class, fn (NotificationCreated $event): bool => $event->id === $notification->id
         && $event->broadcastAs() === 'notification-created'
         && $event->broadcastWith() === []);
 });
@@ -303,7 +303,7 @@ it('should report a notification that fails rather than undo the change that rai
 
     expect(Customer::query()->whereKey($customer->id)->exists())->toBeTrue();
 
-    Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'The report data is unavailable.');
+    Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === 'The report data is unavailable.');
 });
 
 // ============================================================================

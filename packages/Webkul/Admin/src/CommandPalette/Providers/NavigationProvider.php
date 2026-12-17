@@ -66,7 +66,7 @@ class NavigationProvider implements Provider
     protected function keywords(MenuItem $menuItem): array
     {
         $segments = array_map(
-            fn ($segment) => str_replace('_', ' ', $segment),
+            fn ($segment): array|string => str_replace('_', ' ', $segment),
             explode('.', $menuItem->getKey())
         );
 

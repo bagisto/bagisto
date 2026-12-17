@@ -19,7 +19,7 @@ it('should find a product by its exact url key, not by a copy whose key contains
 
     ElasticSearch::shouldReceive('search')
         ->once()
-        ->withArgs(fn (array $params) => $params['body']['query'] === [
+        ->withArgs(fn (array $params): bool => $params['body']['query'] === [
             'term' => ['url_key.keyword' => $original->url_key],
         ])
         ->andReturn([

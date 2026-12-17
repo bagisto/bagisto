@@ -97,7 +97,7 @@ return new class extends Migration
                     continue;
                 }
 
-                DB::table('notification_reads')->insert($adminIds->map(fn ($adminId) => [
+                DB::table('notification_reads')->insert($adminIds->map(fn ($adminId): array => [
                     'notification_id' => $notification->id,
                     'reader_type' => $adminType,
                     'reader_id' => $adminId,

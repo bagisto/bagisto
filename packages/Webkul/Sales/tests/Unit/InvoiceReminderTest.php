@@ -19,7 +19,7 @@ it('should send the overdue reminder to the customer who placed the order', func
 
     Mail::assertQueued(
         InvoiceOverdueReminder::class,
-        fn (InvoiceOverdueReminder $mail) => $mail->invoice->is($invoice)
+        fn (InvoiceOverdueReminder $mail): bool => $mail->invoice->is($invoice)
             && $mail->hasTo($order->customer_email)
     );
 
@@ -35,7 +35,7 @@ it('should not send the overdue reminder to the store sender address', function 
 
     Mail::assertNotQueued(
         InvoiceOverdueReminder::class,
-        fn (InvoiceOverdueReminder $mail) => $mail->invoice->is($invoice)
+        fn (InvoiceOverdueReminder $mail): bool => $mail->invoice->is($invoice)
             && $mail->hasTo(core()->getSenderEmailDetails()['email'])
     );
 });

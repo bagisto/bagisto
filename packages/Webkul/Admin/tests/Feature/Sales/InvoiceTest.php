@@ -421,7 +421,7 @@ it('should send a duplicate invoice to the given email address', function (): vo
 
     Event::assertDispatched(
         'sales.invoice.send_duplicate_email',
-        fn ($event, array $payload) => $payload['invoice']->is($invoice) && $payload['duplicate_invoice_email'] === $email
+        fn ($event, array $payload): bool => $payload['invoice']->is($invoice) && $payload['duplicate_invoice_email'] === $email
     );
 });
 

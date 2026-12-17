@@ -61,7 +61,7 @@ class DefaultHasher extends BaseDefaultHasher
             'mode' => [$toolbar->getMode($params), $toolbar->getMode([])],
             'sort' => [$toolbar->getOrder($params)['value'], $toolbar->getOrder([])['value']],
         ])
-            ->reject(fn (array $values) => $values[0] == $values[1])
+            ->reject(fn (array $values): bool => $values[0] == $values[1])
             ->map(fn (array $values) => $values[0]);
 
         return $choices->isEmpty() ? '' : '?'.http_build_query($choices->all());

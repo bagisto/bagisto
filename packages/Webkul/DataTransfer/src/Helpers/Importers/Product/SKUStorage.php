@@ -55,7 +55,7 @@ class SKUStorage
         } else {
             $products = $this->productRepository->findWhereIn(
                 DB::raw('LOWER('.DB::getTablePrefix().'products.sku)'),
-                array_map(fn ($sku) => $this->key((string) $sku), $skus),
+                array_map(fn ($sku): string => $this->key((string) $sku), $skus),
                 $this->selectColumns
             );
         }

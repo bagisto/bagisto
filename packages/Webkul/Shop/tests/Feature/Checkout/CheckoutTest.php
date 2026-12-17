@@ -31,11 +31,11 @@ function allowGuestCheckout(bool $allowed): void
 function reservedQuantitiesFor(Order $order): Collection
 {
     return $order->all_items
-        ->filter(fn (OrderItem $item) => $item->children->isEmpty()
+        ->filter(fn (OrderItem $item): bool => $item->children->isEmpty()
             && (bool) $item->product?->manage_stock
             && $item->product->inventories->isNotEmpty()
         )
-        ->mapWithKeys(fn (OrderItem $item) => [
+        ->mapWithKeys(fn (OrderItem $item): array => [
             $item->sku => (int) ProductOrderedInventory::query()
                 ->where('product_id', $item->product_id)
                 ->where('channel_id', $order->channel_id)
@@ -448,7 +448,7 @@ it('should reserve stock against every product an order of any type will ship', 
     $reserved = reservedQuantitiesFor($order);
 
     expect($reserved)->not->toBeEmpty()
-        ->and($reserved->filter(fn (int $qty) => $qty < 1)->all())->toBe([]);
+        ->and($reserved->filter(fn (int $qty): bool => $qty < 1)->all())->toBe([]);
 })->with('stockable product types');
 
 it('should reserve the ordered quantity against a configurable variant rather than its parent', function (): void {

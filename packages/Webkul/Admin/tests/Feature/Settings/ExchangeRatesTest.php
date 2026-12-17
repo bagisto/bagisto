@@ -220,9 +220,9 @@ it('should request the rates from Fixer over HTTPS', function (): void {
     get(route('admin.settings.exchange_rates.update_rates'))
         ->assertSessionHas('success', trans('admin::app.settings.exchange-rates.index.update-success'));
 
-    Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://data.fixer.io/api/'));
+    Http::assertSent(fn ($request): bool => str_starts_with($request->url(), 'https://data.fixer.io/api/'));
 
-    Http::assertNotSent(fn ($request) => str_starts_with($request->url(), 'http://'));
+    Http::assertNotSent(fn ($request): bool => str_starts_with($request->url(), 'http://'));
 
     $this->assertDatabaseHas('currency_exchange_rates', [
         'target_currency' => $currency->id,

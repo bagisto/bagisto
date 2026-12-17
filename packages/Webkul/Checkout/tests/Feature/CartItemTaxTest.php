@@ -66,7 +66,7 @@ it('should tax a product it has just written beside the one the cart already hel
     $taxAmounts = CartItem::query()
         ->where('cart_id', $cart->id)
         ->pluck('tax_amount', 'product_id')
-        ->map(fn ($amount) => (float) $amount);
+        ->map(fn ($amount): float => (float) $amount);
 
     expect($taxAmounts[$first->id])->toBePrice(10.0)
         ->and($taxAmounts[$second->id])->toBePrice(10.0)

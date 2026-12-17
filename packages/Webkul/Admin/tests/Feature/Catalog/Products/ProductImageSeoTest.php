@@ -140,7 +140,7 @@ it('should keep the alt text of each locale apart', function (): void {
 
     $repository = app(ProductImageRepository::class);
 
-    $payload = fn (string $altText) => [
+    $payload = fn (string $altText): array => [
         'images' => [
             'files' => [$image->id => ''],
             'meta' => [$image->id => ['alt_text' => $altText]],

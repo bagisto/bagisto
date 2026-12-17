@@ -317,8 +317,8 @@ class StripeController extends Controller
     {
         $data = [
             'items' => $order->items
-                ->filter(fn ($item) => $item->qty_to_refund > 0)
-                ->mapWithKeys(fn ($item) => [$item->id => $item->qty_to_refund])
+                ->filter(fn ($item): bool => $item->qty_to_refund > 0)
+                ->mapWithKeys(fn ($item): array => [$item->id => $item->qty_to_refund])
                 ->all(),
             'shipping' => $order->baseRefundableShippingAmount(),
             'adjustment_refund' => 0,

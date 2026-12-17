@@ -58,7 +58,7 @@ it('should give a customer subscribed through their account a link that unsubscr
 
     expect($subscriber->customer_id)->toBe($customer->id);
 
-    Mail::assertQueued(NewsletterMail::class, fn (NewsletterMail $mail) => $mail->email === $customer->email
+    Mail::assertQueued(NewsletterMail::class, fn (NewsletterMail $mail): bool => $mail->email === $customer->email
         && $mail->unsubscribeUrl === route('shop.subscription.destroy', $subscriber->token));
 });
 

@@ -143,7 +143,7 @@ it('should give a color swatch no swatch image', function (): void {
 it('should size an image swatch through the image cache on a disk that is not local', function (): void {
     Storage::shouldReceive('getAdapter')->andReturn(Mockery::mock(FilesystemAdapter::class));
 
-    Storage::shouldReceive('url')->andReturnUsing(fn ($path) => 'https://cdn.example.com/'.$path);
+    Storage::shouldReceive('url')->andReturnUsing(fn ($path): string => 'https://cdn.example.com/'.$path);
 
     Storage::shouldReceive('delete');
 

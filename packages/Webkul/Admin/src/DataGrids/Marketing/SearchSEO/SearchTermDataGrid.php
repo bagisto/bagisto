@@ -92,7 +92,7 @@ class SearchTermDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'dropdown',
             'filterable_options' => core()->getAllChannels()
-                ->map(fn ($channel) => ['label' => $channel->name, 'value' => $channel->id])
+                ->map(fn ($channel): array => ['label' => $channel->name, 'value' => $channel->id])
                 ->values()
                 ->toArray(),
             'sortable' => true,
@@ -105,7 +105,7 @@ class SearchTermDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'dropdown',
             'filterable_options' => core()->getAllLocales()
-                ->map(fn ($locale) => ['label' => $locale->name, 'value' => $locale->code])
+                ->map(fn ($locale): array => ['label' => $locale->name, 'value' => $locale->code])
                 ->values()
                 ->toArray(),
             'sortable' => true,

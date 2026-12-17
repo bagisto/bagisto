@@ -138,7 +138,7 @@ it('should return user details and roles for edit', function (): void {
         ->assertOk()
         ->assertJsonPath('user.id', $admin->id)
         ->assertJsonPath('user.email', $admin->email)
-        ->assertJsonPath('roles.*.id', fn (array $ids) => in_array($admin->role_id, $ids));
+        ->assertJsonPath('roles.*.id', fn (array $ids): bool => in_array($admin->role_id, $ids));
 });
 
 it('should return 404 for an admin that does not exist on edit', function (): void {

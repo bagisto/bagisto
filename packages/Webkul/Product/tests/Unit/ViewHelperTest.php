@@ -55,7 +55,7 @@ function specValue(Product $product, Attribute $attribute, mixed $value): void
 function specSheet(Product $product): array
 {
     return collect(app(ViewHelper::class)->getAdditionalData(Product::query()->find($product->id)))
-        ->mapWithKeys(fn ($row) => [$row['code'] => [$row['label'], $row['value']]])
+        ->mapWithKeys(fn ($row): array => [$row['code'] => [$row['label'], $row['value']]])
         ->all();
 }
 

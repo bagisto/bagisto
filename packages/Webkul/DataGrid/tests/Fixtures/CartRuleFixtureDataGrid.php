@@ -104,7 +104,7 @@ class CartRuleFixtureDataGrid extends DataGrid
             'label' => 'Status',
             'type' => 'boolean',
             'filterable' => true,
-            'closure' => fn ($row) => $row->status ? 'active' : 'inactive',
+            'closure' => fn ($row): string => $row->status ? 'active' : 'inactive',
         ]);
 
         $this->addColumn([
@@ -135,15 +135,15 @@ class CartRuleFixtureDataGrid extends DataGrid
             'icon' => 'icon-edit',
             'title' => 'Edit',
             'method' => 'GET',
-            'url' => fn ($row) => '/rules/'.$row->rule_id.'/edit',
+            'url' => fn ($row): string => '/rules/'.$row->rule_id.'/edit',
         ]);
 
         $this->addAction([
             'icon' => 'icon-delete',
-            'title' => fn ($row) => 'Delete '.$row->name,
+            'title' => fn ($row): string => 'Delete '.$row->name,
             'method' => 'DELETE',
-            'url' => fn ($row) => '/rules/'.$row->rule_id,
-            'condition' => fn ($row) => $row->status === 'inactive',
+            'url' => fn ($row): string => '/rules/'.$row->rule_id,
+            'condition' => fn ($row): bool => $row->status === 'inactive',
         ]);
     }
 

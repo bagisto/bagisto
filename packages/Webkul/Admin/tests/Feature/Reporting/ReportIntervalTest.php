@@ -29,7 +29,7 @@ function salesOverTime(array $dates, string $start, string $end, string $period)
         true
     );
 
-    return array_filter(array_map(fn (array $stat) => (float) $stat['total'], $stats));
+    return array_filter(array_map(fn (array $stat): float => (float) $stat['total'], $stats));
 }
 
 // ============================================================================

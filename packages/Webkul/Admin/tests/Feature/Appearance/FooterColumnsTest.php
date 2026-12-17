@@ -45,7 +45,7 @@ function footerWith(array $options, ?Channel $channel = null): Section
  */
 function footerColumn(string ...$titles): array
 {
-    return array_map(fn ($title) => ['title' => $title, 'url' => '/'.strtolower($title)], $titles);
+    return array_map(fn ($title): array => ['title' => $title, 'url' => '/'.strtolower($title)], $titles);
 }
 
 beforeEach(function (): void {
@@ -106,7 +106,7 @@ it('should not let an empty column take one of the columns a theme footer lays o
         'options' => [
             'columns' => [
                 ['links' => []],
-                ...array_map(fn ($number) => ['links' => footerColumn('Link '.$number)], range(1, 3)),
+                ...array_map(fn ($number): array => ['links' => footerColumn('Link '.$number)], range(1, 3)),
             ],
         ],
     ])->assertOk();
@@ -251,7 +251,7 @@ it('should hold a theme footer to the number of columns it lays out', function (
 
     postJson(route('admin.appearance.sections.draft', $section->id), [
         'options' => [
-            'columns' => array_map(fn ($number) => ['links' => footerColumn('Link '.$number)], range(1, 5)),
+            'columns' => array_map(fn ($number): array => ['links' => footerColumn('Link '.$number)], range(1, 5)),
         ],
     ])->assertOk();
 

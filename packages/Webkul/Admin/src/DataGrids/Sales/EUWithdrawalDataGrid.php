@@ -114,7 +114,7 @@ class EUWithdrawalDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'dropdown',
             'filterable_options' => core()->getAllChannels()
-                ->map(fn ($channel) => ['label' => $channel->name, 'value' => $channel->code])
+                ->map(fn ($channel): array => ['label' => $channel->name, 'value' => $channel->code])
                 ->values()
                 ->toArray(),
         ]);

@@ -30,7 +30,7 @@ class PgSqlGrammar implements DatabaseGrammar
     public function concat(string ...$parts): string
     {
         $safeParts = array_map(
-            fn (string $part) => "COALESCE({$part}, '')",
+            fn (string $part): string => "COALESCE({$part}, '')",
             $parts
         );
 

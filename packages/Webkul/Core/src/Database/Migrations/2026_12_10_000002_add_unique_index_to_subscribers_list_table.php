@@ -46,7 +46,7 @@ return new class extends Migration
             ->get();
 
         DB::table('subscribers_list')->where('id', $rows->first()->id)->update([
-            'is_subscribed' => $rows->every(fn ($row) => (bool) $row->is_subscribed),
+            'is_subscribed' => $rows->every(fn ($row): bool => (bool) $row->is_subscribed),
             'customer_id' => $rows->pluck('customer_id')->filter()->first(),
         ]);
 

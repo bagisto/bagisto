@@ -242,7 +242,7 @@ class Grouped extends AbstractType
 
                 $products = $this->productRepository->findWhereIn('id', $associatedProductIds)
                     ->pluck('type')
-                    ->filter(fn ($type) => $type !== 'simple')
+                    ->filter(fn ($type): bool => $type !== 'simple')
                     ->count();
 
                 if ($products) {

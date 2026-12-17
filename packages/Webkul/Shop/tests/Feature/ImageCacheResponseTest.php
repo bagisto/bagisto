@@ -83,7 +83,7 @@ function reportedUnprocessableImages(): array
 {
     return collect(Exceptions::reported())
         ->whereInstanceOf(UnprocessableImage::class)
-        ->map(fn (UnprocessableImage $exception) => $exception->context())
+        ->map(fn (UnprocessableImage $exception): array => $exception->context())
         ->values()
         ->all();
 }
@@ -202,9 +202,9 @@ it('should report a stored image it cannot process, naming the image, the templa
     getOnChannel($channel, 'cache/small/imagecache-responses/broken.png')
         ->assertNotFound();
 
-    Exceptions::assertReported(fn (UnprocessableImage $exception) => str_starts_with($exception->getMessage(), 'Image [imagecache-responses/broken.png] could not be processed through template [small]: '));
+    Exceptions::assertReported(fn (UnprocessableImage $exception): bool => str_starts_with($exception->getMessage(), 'Image [imagecache-responses/broken.png] could not be processed through template [small]: '));
 
-    Exceptions::assertReported(fn (UnprocessableImage $exception) => $exception->context() === [
+    Exceptions::assertReported(fn (UnprocessableImage $exception): bool => $exception->context() === [
         'template' => 'small',
         'filename' => 'imagecache-responses/broken.png',
         'theme' => 'store-theme',
@@ -222,7 +222,7 @@ it('should report a broken image cut for the theme its url names under that them
     getOnChannel($channel, 'cache/small@default/imagecache-responses/broken.png')
         ->assertNotFound();
 
-    Exceptions::assertReported(fn (UnprocessableImage $exception) => $exception->context() === [
+    Exceptions::assertReported(fn (UnprocessableImage $exception): bool => $exception->context() === [
         'template' => 'small',
         'filename' => 'imagecache-responses/broken.png',
         'theme' => 'default',
@@ -346,9 +346,9 @@ it('should report an image the disk holds but cannot read, answering it as not f
     get('cache/original/imagecache-responses/held.png')
         ->assertNotFound();
 
-    Exceptions::assertReported(fn (UnreadableImage $exception) => $exception->getPrevious() instanceof UnableToReadFile);
+    Exceptions::assertReported(fn (UnreadableImage $exception): bool => $exception->getPrevious() instanceof UnableToReadFile);
 
-    Exceptions::assertReported(fn (UnreadableImage $exception) => $exception->context() === [
+    Exceptions::assertReported(fn (UnreadableImage $exception): bool => $exception->context() === [
         'disk' => config('filesystems.default'),
         'path' => 'imagecache-responses/held.png',
         'operation' => FilesystemOperationFailed::OPERATION_READ,
@@ -363,9 +363,9 @@ it('should report a disk it cannot reach, answering the image as not found', fun
     get('cache/small/imagecache-responses/source.png')
         ->assertNotFound();
 
-    Exceptions::assertReported(fn (UnreadableImage $exception) => $exception->getPrevious() instanceof UnableToCheckFileExistence);
+    Exceptions::assertReported(fn (UnreadableImage $exception): bool => $exception->getPrevious() instanceof UnableToCheckFileExistence);
 
-    Exceptions::assertReported(fn (UnreadableImage $exception) => $exception->context() === [
+    Exceptions::assertReported(fn (UnreadableImage $exception): bool => $exception->context() === [
         'disk' => config('filesystems.default'),
         'path' => 'imagecache-responses/source.png',
         'operation' => FilesystemOperationFailed::OPERATION_FILE_EXISTS,

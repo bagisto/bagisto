@@ -373,7 +373,7 @@ trait ValidatesInChunks
          * Process in file order so the first occurrence of a value wins and it is
          * the later row reusing it that gets flagged — matching a single pass.
          */
-        usort($fragments, fn ($a, $b) => ($a['offset'] ?? 0) <=> ($b['offset'] ?? 0));
+        usort($fragments, fn ($a, $b): int => ($a['offset'] ?? 0) <=> ($b['offset'] ?? 0));
 
         /**
          * Seed with any column/header errors captured before the windows ran.

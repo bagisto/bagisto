@@ -290,9 +290,9 @@ it('should report each invalid theme template once, however many images ask for 
 
     expect(collect(Exceptions::reported())->whereInstanceOf(InvalidTemplate::class))->toHaveCount(2);
 
-    Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[small]'));
+    Exceptions::assertReported(fn (InvalidTemplate $exception): bool => str_contains($exception->getMessage(), '[small]'));
 
-    Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[missing]'));
+    Exceptions::assertReported(fn (InvalidTemplate $exception): bool => str_contains($exception->getMessage(), '[missing]'));
 });
 
 it('should report a core template that cannot be applied and serve the package template of that name instead', function (mixed $template): void {
@@ -305,10 +305,10 @@ it('should report a core template that cannot be applied and serve the package t
     expect(app(TemplateRegistry::class)->find('small', 'plain'))->toBe(Small::class)
         ->and(dimensionsOf(imageOn('plain.test', 'small', $this->source)->assertOk()))->toBe([100, 100]);
 
-    Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[small] of config/imagecache.php'));
+    Exceptions::assertReported(fn (InvalidTemplate $exception): bool => str_contains($exception->getMessage(), '[small] of config/imagecache.php'));
 })->with([
     'class that no longer exists' => ['Webkul\\Missing\\ImageTemplate'],
-    'closure' => [fn () => fn ($image) => $image->cover(10, 10)],
+    'closure' => [fn (): Closure => fn ($image) => $image->cover(10, 10)],
     'class without a filter' => [NotATemplate::class],
     'class hiding its filter' => [HiddenFilter::class],
     'object rather than a class name' => [new ProductCard],
@@ -324,7 +324,7 @@ it('should answer a core template under a name the package does not ship as not 
 
     imageOn('plain.test', 'thumb', $this->source)->assertNotFound();
 
-    Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[thumb] of config/imagecache.php'));
+    Exceptions::assertReported(fn (InvalidTemplate $exception): bool => str_contains($exception->getMessage(), '[thumb] of config/imagecache.php'));
 });
 
 it('should report each invalid core template once, however many images ask for it', function (): void {
@@ -354,11 +354,11 @@ it('should answer an image whose template filter fails as not found, and report 
 
     imageOn('failing.test', 'small', $this->source)->assertNotFound();
 
-    Exceptions::assertReported(fn (UnprocessableImage $exception) => $exception->getPrevious() instanceof Error);
+    Exceptions::assertReported(fn (UnprocessableImage $exception): bool => $exception->getPrevious() instanceof Error);
 
-    Exceptions::assertReported(fn (UnprocessableImage $exception) => $exception->getMessage() === 'Image ['.$this->source.'] could not be processed through template [small]: The filter could not run.');
+    Exceptions::assertReported(fn (UnprocessableImage $exception): bool => $exception->getMessage() === 'Image ['.$this->source.'] could not be processed through template [small]: The filter could not run.');
 
-    Exceptions::assertReported(fn (UnprocessableImage $exception) => $exception->context() === [
+    Exceptions::assertReported(fn (UnprocessableImage $exception): bool => $exception->context() === [
         'template' => 'small',
         'filename' => $this->source,
         'theme' => 'failing',
@@ -404,9 +404,9 @@ it('should report a template filter whose constructor the container cannot satis
 
     imageOn('sized.test', 'small', $this->source)->assertNotFound();
 
-    Exceptions::assertReported(fn (UnprocessableImage $exception) => $exception->getPrevious() instanceof BindingResolutionException);
+    Exceptions::assertReported(fn (UnprocessableImage $exception): bool => $exception->getPrevious() instanceof BindingResolutionException);
 
-    Exceptions::assertReported(fn (UnprocessableImage $exception) => str_contains($exception->getMessage(), 'int $size'));
+    Exceptions::assertReported(fn (UnprocessableImage $exception): bool => str_contains($exception->getMessage(), 'int $size'));
 });
 
 // ============================================================================
@@ -430,9 +430,9 @@ it('should refuse a reserved image route name in any letter case, which the rout
 
     expect(array_keys(app(TemplateRegistry::class)->theme('poster')))->toBe(['poster_small']);
 
-    Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[Original]'));
+    Exceptions::assertReported(fn (InvalidTemplate $exception): bool => str_contains($exception->getMessage(), '[Original]'));
 
-    Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[LOGO]'));
+    Exceptions::assertReported(fn (InvalidTemplate $exception): bool => str_contains($exception->getMessage(), '[LOGO]'));
 });
 
 // ============================================================================

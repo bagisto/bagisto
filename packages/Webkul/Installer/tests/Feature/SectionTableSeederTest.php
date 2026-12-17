@@ -57,7 +57,7 @@ it('should file every seeded upload under the section that owns it', function ()
 
     $misfiled = array_values(array_filter(
         seededMediaOwnership(),
-        fn (string $entry) => ! preg_match('#^section (\d+) -> sections/\1$#', $entry),
+        fn (string $entry): bool => ! preg_match('#^section (\d+) -> sections/\1$#', $entry),
     ));
 
     expect($misfiled)->toBeEmpty();

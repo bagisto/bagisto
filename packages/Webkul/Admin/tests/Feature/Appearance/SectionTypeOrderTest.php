@@ -194,9 +194,9 @@ it('should skip and report a declared entry that is not a section type, keeping 
 
     expect(offeredCodes())->toBe([SectionTypeEnum::IMAGE_CAROUSEL->value, 'hero']);
 
-    Exceptions::assertReported(fn (InvalidSectionType $exception) => str_contains($exception->getMessage(), 'hero_without_a_class'));
+    Exceptions::assertReported(fn (InvalidSectionType $exception): bool => str_contains($exception->getMessage(), 'hero_without_a_class'));
 
-    Exceptions::assertReported(fn (InvalidSectionType $exception) => str_contains($exception->getMessage(), '[int]'));
+    Exceptions::assertReported(fn (InvalidSectionType $exception): bool => str_contains($exception->getMessage(), '[int]'));
 
     $this->loginAsAdmin();
 

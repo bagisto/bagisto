@@ -27,7 +27,7 @@ function configurationDepends(): array
 it('should name the field a depend condition reads, and the value it expects', function (): void {
     $malformed = array_filter(
         configurationDepends(),
-        fn (string $condition) => ! str_contains($condition, ':')
+        fn (string $condition): bool => ! str_contains($condition, ':')
     );
 
     expect($malformed)->toBeEmpty();
@@ -36,7 +36,7 @@ it('should name the field a depend condition reads, and the value it expects', f
 it('should write every boolean depend condition as 0 or 1, never as true or false', function (): void {
     $spelled = array_filter(
         configurationDepends(),
-        fn (string $condition) => (bool) array_intersect(
+        fn (string $condition): bool => (bool) array_intersect(
             explode(',', explode(':', $condition, 2)[1]),
             ['true', 'false']
         )

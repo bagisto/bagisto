@@ -196,10 +196,10 @@ it('should store super attribute values on each variant', function (): void {
 
     foreach ($product->variants as $variant) {
         $colorAttr = $variant->attribute_values
-            ->first(fn ($av) => $av->attribute_id === $colorId);
+            ->first(fn ($av): bool => $av->attribute_id === $colorId);
 
         $sizeAttr = $variant->attribute_values
-            ->first(fn ($av) => $av->attribute_id === $sizeId);
+            ->first(fn ($av): bool => $av->attribute_id === $sizeId);
 
         expect($colorAttr)->not->toBeNull("Variant {$variant->id} should have a color attribute value.")
             ->and($colorAttr->integer_value)->not->toBeNull()

@@ -90,7 +90,7 @@ class ProductDataGrid extends DataGrid
                 'filterable' => true,
                 'filterable_type' => 'dropdown',
                 'filterable_options' => collect($channels)
-                    ->map(fn ($channel) => ['label' => $channel->name, 'value' => $channel->code])
+                    ->map(fn ($channel): array => ['label' => $channel->name, 'value' => $channel->code])
                     ->values()
                     ->toArray(),
                 'sortable' => true,
@@ -193,7 +193,7 @@ class ProductDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'dropdown',
             'filterable_options' => collect(config('product_types'))
-                ->map(fn ($type) => ['label' => trans($type['name']), 'value' => $type['key']])
+                ->map(fn ($type): array => ['label' => trans($type['name']), 'value' => $type['key']])
                 ->values()
                 ->toArray(),
             'sortable' => true,
@@ -362,7 +362,7 @@ class ProductDataGrid extends DataGrid
 
         $ids = collect($results['hits']['hits'])
             ->pluck('_id')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn ($id): int => (int) $id)
             ->all();
 
         $this->queryBuilder

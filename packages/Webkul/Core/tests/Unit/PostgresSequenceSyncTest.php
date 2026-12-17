@@ -122,7 +122,7 @@ it('should resolve a sequence to the table that owns it, not one whose name cont
 
     expect($next)->toBe(6);
 })->skip(
-    fn () => ! SupportedDatabaseEnum::isPostgres(),
+    fn (): bool => ! SupportedDatabaseEnum::isPostgres(),
     'Sequences are a PostgreSQL concern; AUTO_INCREMENT needs no sync.'
 );
 
@@ -135,7 +135,7 @@ it('should leave no sequence handing out an id that is already taken', function 
 
     expect(tablesWithExhaustedSequence())->toBeEmpty();
 })->skip(
-    fn () => ! SupportedDatabaseEnum::isPostgres(),
+    fn (): bool => ! SupportedDatabaseEnum::isPostgres(),
     'Sequences are a PostgreSQL concern; AUTO_INCREMENT needs no sync.'
 );
 
@@ -158,6 +158,6 @@ it('should not move a sequence backwards when it is already ahead', function ():
 
     expect($next)->toBe(100000);
 })->skip(
-    fn () => ! SupportedDatabaseEnum::isPostgres(),
+    fn (): bool => ! SupportedDatabaseEnum::isPostgres(),
     'Sequences are a PostgreSQL concern; AUTO_INCREMENT needs no sync.'
 );

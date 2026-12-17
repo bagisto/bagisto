@@ -247,7 +247,7 @@ it('should keep the deprecated model constants in step with the enum', function 
 it('should mark only the footer and the service promises as drawn by the layout', function (): void {
     $layout = app(SectionSchema::class)
         ->types()
-        ->filter(fn (SectionType $type) => $type->rendersInLayout())
+        ->filter(fn (SectionType $type): bool => $type->rendersInLayout())
         ->keys()
         ->all();
 

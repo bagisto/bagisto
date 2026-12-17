@@ -15,7 +15,7 @@ use Webkul\Shipping\Facades\Shipping;
  */
 function configureCarrier(string $code, array $settings): void
 {
-    test()->setConfig(collect($settings)->mapWithKeys(fn ($value, $key) => ["sales.carriers.{$code}.{$key}" => $value])->all());
+    test()->setConfig(collect($settings)->mapWithKeys(fn ($value, $key): array => ["sales.carriers.{$code}.{$key}" => $value])->all());
 }
 
 /**

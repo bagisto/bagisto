@@ -294,7 +294,7 @@ it('should refund the items and close the order once Stripe refunds the whole pa
 
     expect($order->base_grand_total_refunded)->toBePrice((float) $order->base_grand_total)
         ->and($order->status)->toBe(Order::STATUS_CLOSED)
-        ->and($order->items->every(fn ($item) => $item->qty_refunded == $item->qty_ordered))->toBeTrue()
+        ->and($order->items->every(fn ($item): bool => $item->qty_refunded == $item->qty_ordered))->toBeTrue()
         ->and($refund->items)->toHaveCount($order->items->count())
         ->and($refund->base_grand_total)->toBePrice((float) $order->base_grand_total);
 });

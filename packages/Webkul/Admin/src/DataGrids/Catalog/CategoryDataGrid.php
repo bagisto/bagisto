@@ -207,7 +207,7 @@ class CategoryDataGrid extends DataGrid
             ->filter()
             ->unique()
             ->sort()
-            ->map(fn ($name) => [
+            ->map(fn ($name): array => [
                 'label' => $name,
                 'value' => $name,
             ])

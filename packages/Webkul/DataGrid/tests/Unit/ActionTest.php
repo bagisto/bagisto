@@ -8,13 +8,13 @@ use Webkul\DataGrid\MassAction;
 // ============================================================================
 
 it('should show an action that has no condition', function (): void {
-    $action = new Action(index: 'edit', icon: 'icon-edit', title: 'Edit', method: 'GET', url: fn ($row) => '/edit');
+    $action = new Action(index: 'edit', icon: 'icon-edit', title: 'Edit', method: 'GET', url: fn ($row): string => '/edit');
 
     expect($action->isVisible((object) []))->toBeTrue();
 });
 
 it('should decide visibility from the condition closure cast to a boolean', function (mixed $status, bool $visible): void {
-    $action = new Action(index: '', icon: '', title: 'Delete', method: 'DELETE', url: fn ($row) => '/delete', condition: fn ($row) => $row->status);
+    $action = new Action(index: '', icon: '', title: 'Delete', method: 'DELETE', url: fn ($row): string => '/delete', condition: fn ($row) => $row->status);
 
     expect($action->isVisible((object) ['status' => $status]))->toBe($visible);
 })->with([
@@ -25,15 +25,15 @@ it('should decide visibility from the condition closure cast to a boolean', func
 ]);
 
 it('should only evaluate a condition that is a closure', function (): void {
-    $action = new Action(index: '', icon: '', title: 'Delete', method: 'DELETE', url: fn ($row) => '/delete', condition: false);
+    $action = new Action(index: '', icon: '', title: 'Delete', method: 'DELETE', url: fn ($row): string => '/delete', condition: false);
 
     expect($action->isVisible((object) []))->toBeTrue();
 });
 
 it('should convert an action to its array form without the condition', function (): void {
-    $url = fn ($row) => '/edit';
+    $url = fn ($row): string => '/edit';
 
-    $action = new Action(index: 'edit', icon: 'icon-edit', title: 'Edit', method: 'GET', url: $url, condition: fn ($row) => true);
+    $action = new Action(index: 'edit', icon: 'icon-edit', title: 'Edit', method: 'GET', url: $url, condition: fn ($row): bool => true);
 
     expect($action->toArray())->toBe([
         'index' => 'edit',

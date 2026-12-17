@@ -262,7 +262,7 @@ class ProductForm extends FormRequest
     protected function passedValidation(): void
     {
         $tinyMCEFields = $this->productEditableAttributes
-            ->filter(fn ($attribute) => $attribute->type === AttributeTypeEnum::TEXTAREA->value && $attribute->enable_wysiwyg)
+            ->filter(fn ($attribute): bool => $attribute->type === AttributeTypeEnum::TEXTAREA->value && $attribute->enable_wysiwyg)
             ->pluck('code')
             ->toArray();
 

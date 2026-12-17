@@ -284,7 +284,7 @@ it('should filter a decimal column by an exact value, an operator or a range', f
 
     expect(array_column($payload['records'], 'discount_amount'))
         ->toHaveCount(count($expectedAmounts))
-        ->sequence(...array_map(fn (float $expected) => fn ($amount) => $amount->toBePrice($expected), $expectedAmounts));
+        ->sequence(...array_map(fn (float $expected): Closure => fn ($amount) => $amount->toBePrice($expected), $expectedAmounts));
 })->with([
     'exact' => ['7.5', [7.5]],
     'greater than' => ['> 7.5', [12.5]],
@@ -356,7 +356,7 @@ it('should map a filter onto its query column through addFilter', function (): v
 
     $payload = processGrid($grid, ['filters' => ['rule_id' => (string) $rule->id]]);
 
-    $column = collect($grid->getColumns())->first(fn ($column) => $column->getIndex() === 'rule_id');
+    $column = collect($grid->getColumns())->first(fn ($column): bool => $column->getIndex() === 'rule_id');
 
     expect($column->getColumnName())->toBe('cart_rules.id')
         ->and(recordIds($payload))->toBe([$rule->id]);

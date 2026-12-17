@@ -50,7 +50,7 @@ class ThemeController extends Controller
 
         $impact = $this->channelRepository
             ->findWhereIn('id', request()->input('channel_ids'))
-            ->map(fn ($channel) => [
+            ->map(fn ($channel): array => [
                 'channel_id' => $channel->id,
                 'channel' => $channel->name,
                 'current_theme' => $channel->theme ? ($themes->get($channel->theme)['name'] ?? $channel->theme) : null,
@@ -58,7 +58,7 @@ class ThemeController extends Controller
                     ? $this->themeCatalog->sectionCount($channel->id, $channel->theme)
                     : 0,
             ])
-            ->filter(fn ($row) => $row['customizations'] > 0)
+            ->filter(fn ($row): bool => $row['customizations'] > 0)
             ->values();
 
         return new JsonResponse(['impact' => $impact]);

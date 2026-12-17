@@ -14,7 +14,7 @@ return new class extends Migration
     {
         $this->rewrite(
             '#storage/(?:theme|section)/(\d+)/#',
-            fn ($row) => 'storage/themes/'.$row->theme_code.'/sections/'.$row->section_id.'/'
+            fn ($row): string => 'storage/themes/'.$row->theme_code.'/sections/'.$row->section_id.'/'
         );
 
         $this->forget('theme');
@@ -29,7 +29,7 @@ return new class extends Migration
     {
         $this->rewrite(
             '#storage/themes/[^/]+/sections/(\d+)/#',
-            fn ($row) => 'storage/theme/'.$row->section_id.'/'
+            fn ($row): string => 'storage/theme/'.$row->section_id.'/'
         );
 
         $this->forget('themes');

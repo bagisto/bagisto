@@ -497,7 +497,7 @@ class Booking
             ! empty($slots)
             && $bookingProduct->type != 'rental'
         ) {
-            usort($slots, fn ($first, $second) => strtotime($first['from']) <=> strtotime($second['from']));
+            usort($slots, fn ($first, $second): int => strtotime($first['from']) <=> strtotime($second['from']));
         }
 
         return $slots;

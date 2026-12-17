@@ -55,7 +55,7 @@ function listedActionsForRole(Role $role): array
 function aclTreeKeys(iterable $items): array
 {
     return collect($items)
-        ->flatMap(fn ($item) => [$item->key, ...aclTreeKeys($item->children)])
+        ->flatMap(fn ($item): array => [$item->key, ...aclTreeKeys($item->children)])
         ->all();
 }
 

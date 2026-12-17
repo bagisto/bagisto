@@ -39,7 +39,7 @@ function updatedAtOf(array $categoryIds): array
     return Category::query()
         ->whereIn('id', $categoryIds)
         ->pluck('updated_at', 'id')
-        ->map(fn ($value) => (string) $value)
+        ->map(fn ($value): string => (string) $value)
         ->all();
 }
 
@@ -120,9 +120,9 @@ it('should touch the whole subtree in one statement rather than one per descenda
 
     datedBack(array_merge($shallow, $deep));
 
-    $countUpdates = fn (array $statements) => count(array_filter(
+    $countUpdates = fn (array $statements): int => count(array_filter(
         $statements,
-        fn ($sql) => stripos($sql, 'update') === 0
+        fn ($sql): bool => stripos($sql, 'update') === 0
     ));
 
     $shallowUpdates = $countUpdates(statementsWhileSaving(Category::query()->findOrFail($shallow[0])));

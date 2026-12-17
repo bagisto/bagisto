@@ -174,7 +174,7 @@ class RMAController extends Controller
         ]);
 
         $rma = $orderItem
-            ? $this->orderItemRepository->withItemLock($orderItem->id, fn () => $this->createRequest($order, $data))
+            ? $this->orderItemRepository->withItemLock($orderItem->id, fn (): ?RMAContract => $this->createRequest($order, $data))
             : null;
 
         if (! $rma) {

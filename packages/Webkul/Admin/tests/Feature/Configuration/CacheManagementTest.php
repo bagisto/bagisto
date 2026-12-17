@@ -103,7 +103,7 @@ it('should answer a cache action with its own sentence rather than the command i
 ]);
 
 it('should fall back to naming an action the way its button does when it has no sentence', function (): void {
-    app()->bind(CacheManagerService::class, fn () => new class extends CacheManagerService
+    app()->bind(CacheManagerService::class, fn (): object => new class extends CacheManagerService
     {
         protected array $clearActions = [
             'clear-views' => 'view:clear',

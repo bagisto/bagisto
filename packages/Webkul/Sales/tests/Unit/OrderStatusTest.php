@@ -16,7 +16,7 @@ function refundOrder(Order $order, int $qty): void
     app(RefundRepository::class)->create([
         'order_id' => $order->id,
         'refund' => [
-            'items' => $order->items->mapWithKeys(fn ($item) => [$item->id => $qty])->all(),
+            'items' => $order->items->mapWithKeys(fn ($item): array => [$item->id => $qty])->all(),
             'shipping' => 0,
             'adjustment_refund' => 0,
             'adjustment_fee' => 0,
@@ -103,7 +103,7 @@ it('should leave every item uncanceled when canceling one of them fails', functi
         });
 
     expect(fn () => app(OrderRepository::class)->cancel($order))->toThrow(RuntimeException::class)
-        ->and($order->items()->pluck('qty_canceled')->map(fn ($qty) => (int) $qty)->all())->toBe([0, 0])
+        ->and($order->items()->pluck('qty_canceled')->map(fn ($qty): int => (int) $qty)->all())->toBe([0, 0])
         ->and($order->refresh()->status)->toBe(Order::STATUS_PENDING);
 });
 

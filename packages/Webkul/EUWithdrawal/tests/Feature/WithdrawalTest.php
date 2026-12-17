@@ -170,7 +170,7 @@ it('should email a magic link when a guest lookup matches an order', function ()
         'email' => $order->customer_email,
     ])->assertRedirect()->assertSessionHas('lookup_sent', true);
 
-    Mail::assertQueued(GuestWithdrawalLink::class, fn ($mail) => $mail->toEmail === $order->customer_email);
+    Mail::assertQueued(GuestWithdrawalLink::class, fn ($mail): bool => $mail->toEmail === $order->customer_email);
 });
 
 it('should not reveal whether a guest order exists when a lookup misses', function (): void {

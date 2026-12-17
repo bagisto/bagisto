@@ -69,7 +69,7 @@ function passThroughRevivalGuard(Store $session, ?Closure $during = null): Store
 it('should let a request whose route starts no session straight through', function (): void {
     $request = Request::create('/payglocal/callback', 'POST');
 
-    $response = (new PreventSessionRevival(new RevokedSessions))->handle($request, fn () => new Response('handled'));
+    $response = (new PreventSessionRevival(new RevokedSessions))->handle($request, fn (): Response => new Response('handled'));
 
     expect($request->hasSession())->toBeFalse()
         ->and($response->getContent())->toBe('handled');

@@ -154,7 +154,7 @@ it('should skip and report a category image name that is not a registered templa
     expect(array_keys(categoryOn($channel, $this->category)['logo']))
         ->toBe(['small_image_url', 'medium_image_url', 'large_image_url', 'category_card_image_url', 'original_image_url', 'alt']);
 
-    Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[missing]')
+    Exceptions::assertReported(fn (InvalidTemplate $exception): bool => str_contains($exception->getMessage(), '[missing]')
         && str_contains($exception->getMessage(), 'category_images'));
 });
 
@@ -180,7 +180,7 @@ it('should size every category image through the image cache on a disk that is n
 
     Storage::shouldReceive('getAdapter')->andReturn(Mockery::mock(FilesystemAdapter::class));
 
-    Storage::shouldReceive('url')->andReturnUsing(fn ($path) => 'https://cdn.example.com/'.$path);
+    Storage::shouldReceive('url')->andReturnUsing(fn ($path): string => 'https://cdn.example.com/'.$path);
 
     Storage::shouldReceive('deleteDirectory');
 

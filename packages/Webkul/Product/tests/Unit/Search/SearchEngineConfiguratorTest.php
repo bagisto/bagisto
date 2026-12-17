@@ -19,7 +19,7 @@ function elasticsearchHosts(): mixed
 function elasticsearchSettingsReads(): int
 {
     return collect(DB::getQueryLog())
-        ->filter(fn (array $query) => in_array('search_engines.elastic.settings.%', $query['bindings'], true))
+        ->filter(fn (array $query): bool => in_array('search_engines.elastic.settings.%', $query['bindings'], true))
         ->count();
 }
 

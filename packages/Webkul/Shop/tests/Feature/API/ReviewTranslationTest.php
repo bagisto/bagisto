@@ -37,7 +37,7 @@ function fakeTranslator(string $answer = 'Mooi product!'): Closure
         return $answer;
     });
 
-    return fn () => (array) $prompts;
+    return fn (): array => (array) $prompts;
 }
 
 // ============================================================================

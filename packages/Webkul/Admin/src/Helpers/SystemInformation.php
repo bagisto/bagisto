@@ -126,7 +126,7 @@ class SystemInformation
 
         $ordered = array_filter(
             array_flip(array_merge(...self::COLUMNS)),
-            fn ($key) => array_key_exists($key, $reported),
+            fn ($key): bool => array_key_exists($key, $reported),
             ARRAY_FILTER_USE_KEY
         );
 
@@ -390,7 +390,7 @@ class SystemInformation
     protected function driver(mixed $value): mixed
     {
         if (is_array($value)) {
-            return array_map(fn ($entry) => $this->driver($entry), $value);
+            return array_map(fn ($entry): mixed => $this->driver($entry), $value);
         }
 
         if (! is_string($value)) {

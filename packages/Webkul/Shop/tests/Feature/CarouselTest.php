@@ -150,7 +150,7 @@ it('should size every slide through the image cache templates rather than rewrit
 it('should serve the original slide from a disk that is not local and its sizes through the image cache', function (): void {
     Storage::shouldReceive('getAdapter')->andReturn(Mockery::mock(FilesystemAdapter::class));
 
-    Storage::shouldReceive('url')->andReturnUsing(fn ($path) => 'https://cdn.example.com/'.$path);
+    Storage::shouldReceive('url')->andReturnUsing(fn ($path): string => 'https://cdn.example.com/'.$path);
 
     $html = Blade::render('<x-shop::carousel :options="$options" />', [
         'options' => [

@@ -81,7 +81,7 @@ it('should keep the options sent, add the new ones and remove the rest', functio
 
     app(ProductCustomizableOptionRepository::class)->saveCustomizableOptions([
         'customizable_options' => [
-            $kept->id => customizableOptionInput('Size', 'select', $kept->customizable_option_prices->mapWithKeys(fn ($price) => [
+            $kept->id => customizableOptionInput('Size', 'select', $kept->customizable_option_prices->mapWithKeys(fn ($price): array => [
                 $price->id => ['label' => $price->label, 'price' => $price->price, 'sort_order' => $price->sort_order],
             ])->all()),
             'option_2' => customizableOptionInput('Engraving', 'text', ['price_0' => ['price' => 5]], 1),

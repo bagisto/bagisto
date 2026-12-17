@@ -333,7 +333,7 @@ it('should announce a locale creation exactly once from the controller', functio
 
     Event::assertDispatchedTimes('core.locale.create.after', 1);
 
-    Event::assertDispatched('core.locale.create.after', fn ($event, $payload) => $payload instanceof Locale
+    Event::assertDispatched('core.locale.create.after', fn ($event, $payload): bool => $payload instanceof Locale
         && $payload->code === $data['code']);
 });
 
@@ -355,9 +355,9 @@ it('should announce a locale update exactly once, carrying the ID then the model
 
     Event::assertDispatchedTimes('core.locale.update.after', 1);
 
-    Event::assertDispatched('core.locale.update.before', fn ($event, $payload) => $payload == $locale->id);
+    Event::assertDispatched('core.locale.update.before', fn ($event, $payload): bool => $payload == $locale->id);
 
-    Event::assertDispatched('core.locale.update.after', fn ($event, $payload) => $payload instanceof Locale
+    Event::assertDispatched('core.locale.update.after', fn ($event, $payload): bool => $payload instanceof Locale
         && $payload->name === $name);
 });
 
@@ -377,7 +377,7 @@ it('should carry the stored logo on the locale creation event', function (): voi
         ],
     ])->assertOk();
 
-    Event::assertDispatched('core.locale.create.after', fn ($event, $payload) => $payload->logo_path === 'locales/'.$code.'.png');
+    Event::assertDispatched('core.locale.create.after', fn ($event, $payload): bool => $payload->logo_path === 'locales/'.$code.'.png');
 });
 
 it('should announce a locale deletion exactly once from the repository', function (): void {
@@ -395,7 +395,7 @@ it('should announce a locale deletion exactly once from the repository', functio
 
     Event::assertDispatchedTimes('core.locale.delete.after', 1);
 
-    Event::assertDispatched('core.locale.delete.after', fn ($event, $payload) => $payload == $locale->id);
+    Event::assertDispatched('core.locale.delete.after', fn ($event, $payload): bool => $payload == $locale->id);
 });
 
 it('should remove the stored logo when a locale is deleted', function (): void {

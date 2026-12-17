@@ -97,9 +97,9 @@ class Toolbar
     public function getAvailableLimits(): Collection
     {
         $limits = collect(explode(',', (string) core()->getConfigData('catalog.products.storefront.products_per_page')))
-            ->map(fn ($limit) => trim($limit))
-            ->filter(fn ($limit) => ctype_digit($limit) && (int) $limit > 0)
-            ->map(fn ($limit) => (int) $limit)
+            ->map(fn ($limit): string => trim($limit))
+            ->filter(fn ($limit): bool => ctype_digit($limit) && (int) $limit > 0)
+            ->map(fn ($limit): int => (int) $limit)
             ->unique()
             ->values();
 
