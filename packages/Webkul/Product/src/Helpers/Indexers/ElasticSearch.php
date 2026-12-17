@@ -27,13 +27,6 @@ class ElasticSearch extends AbstractIndexer
     protected const SCROLL_TIMEOUT = '1m';
 
     /**
-     * Batch size.
-     *
-     * @var int
-     */
-    private $batchSize;
-
-    /**
      * Attributes.
      *
      * @var array
@@ -48,7 +41,7 @@ class ElasticSearch extends AbstractIndexer
     protected $channels;
 
     /**
-     * Customer groups
+     * Customer groups.
      *
      * @var array
      */
@@ -81,6 +74,13 @@ class ElasticSearch extends AbstractIndexer
      * @var array<string, array<int, string>>
      */
     protected $categoryPaths = [];
+
+    /**
+     * Batch size.
+     *
+     * @var int
+     */
+    private $batchSize;
 
     /**
      * Create a new indexer instance.
@@ -137,7 +137,7 @@ class ElasticSearch extends AbstractIndexer
     }
 
     /**
-     * Reindex every products.
+     * Reindex every product.
      *
      * @return void
      */
@@ -239,12 +239,8 @@ class ElasticSearch extends AbstractIndexer
     }
 
     /**
-     * Drop documents whose product is no longer in the catalog.
-     *
-     * A document is otherwise only dropped when the product it describes fires its delete event,
-     * so an index outlives a catalog that was wiped and re-seeded. The admin grid pages on the
-     * count Elasticsearch reports while reading its rows out of `product_flat`, so a document
-     * with no product behind it inflates the total and leaves a blank row in its place.
+     * Drop documents whose product is no longer in the catalog, since only a product's delete event
+     * drops one otherwise and a wiped catalog would leave blank rows in the admin grid.
      *
      * @return void
      */
@@ -262,7 +258,7 @@ class ElasticSearch extends AbstractIndexer
     }
 
     /**
-     * Refresh product indices.
+     * The name of the index for the current channel and locale.
      *
      * @return string
      */
@@ -272,9 +268,9 @@ class ElasticSearch extends AbstractIndexer
     }
 
     /**
-     * Get indices for the product.
+     * The document indexed for the current product in the current channel and locale.
      *
-     * @return void
+     * @return array
      */
     public function getIndices()
     {
@@ -392,11 +388,10 @@ class ElasticSearch extends AbstractIndexer
     }
 
     /**
-     * Returns filterable attribute values.
+     * The product's value for the attribute in the current channel and locale.
      *
      * @param  Attribute  $attribute
-     * @param  ProductAttributeValue
-     * @return void
+     * @return ProductAttributeValue|null
      */
     public function getAttributeValue($attribute)
     {
@@ -411,12 +406,8 @@ class ElasticSearch extends AbstractIndexer
             } else {
                 $attributeValues = $attributeValues->where('channel', $this->channel->code);
             }
-        } else {
-            if ($attribute->value_per_locale) {
-                $attributeValues = $attributeValues->where('locale', $this->locale->code);
-            } else {
-                $attributeValues = $attributeValues;
-            }
+        } elseif ($attribute->value_per_locale) {
+            $attributeValues = $attributeValues->where('locale', $this->locale->code);
         }
 
         return $attributeValues->first();
@@ -451,10 +442,8 @@ class ElasticSearch extends AbstractIndexer
     }
 
     /**
-     * Drop the documents of one index whose product is no longer in the catalog.
-     *
-     * Walked with a scroll and checked in batches, so an index far larger than the catalog costs
-     * no more memory than one batch of ids.
+     * Drop the documents of one index whose product is no longer in the catalog, walking it with a
+     * scroll so an index far larger than the catalog costs no more memory than one batch of ids.
      *
      * @param  string  $indexName
      * @return void

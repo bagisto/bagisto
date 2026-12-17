@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Lupa Kata Sandi?',
             'password' => 'Kata Sandi',
             'powered-by-description' => 'Dibuat oleh :bagisto, proyek open-source dari :webkul.',
+            'show-password' => 'Tampilkan Kata Sandi',
             'submit-btn' => 'Masuk',
             'title' => 'Masuk',
         ],
@@ -6269,6 +6270,7 @@ return [
                 'actions' => 'Tindakan',
                 'no-records-available' => 'Tidak Ada Data Tersedia.',
                 'no-records-hint' => 'Coba sesuaikan filter Anda, atau periksa kembali nanti setelah data ditambahkan.',
+                'select-all' => 'Pilih Semua',
             ],
         ],
 

@@ -4,6 +4,26 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A refund of a discounted shipping amount is limited to what the customer paid for it and returns all of its tax.
+
+- A coupon that only makes the shipping free now counts its usage, so its limits apply.
+
+- A refund can again carry an adjustment on top of its items, up to what is left of the invoiced amount, and a fee can no longer turn a refund negative.
+
+- The unit price including tax on an invoice no longer contains the tax of the whole invoiced quantity.
+
+- Checking whether a customer has active orders no longer loads their entire order history before deletion.
+
+- An order with a shipping discount that is invoiced in three or more parts no longer adds up to more than the order.
+
+- A fixed discount to the whole cart no longer breaks the cart when all of its items are free.
+
+- A cart rule with a maximum quantity no longer reduces the discount that earlier cart rules gave to the rest of the item's quantity.
+
+- Pages and emails from a payment gateway's return, such as the order and invoice emails after a Stripe payment, now use the store's theme, locale and currency.
+
+- Invoice and other PDFs no longer raise a PHP deprecation for each document generated, and render the same characters as before.
+
 - Reading a product attribute now finds the attribute by its code directly instead of searching the product family's attribute list each time.
 
 - A product attribute with no value is now worked out once per product, like any other value, instead of again on every read.
@@ -40,6 +60,14 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
 
+- #11672 [fixed] - The WebMCP add-to-wishlist tool now posts its form, so a link on another site can no longer add products to a signed-in customer's wishlist.
+
+- #11669 [fixed] - Changing a return request's status in the admin can no longer move the request onto another order.
+
+- #11668 [fixed] - The page cache no longer serves one guest's chosen sort, page size or view on a category page to every guest after them.
+
+- #11653 [fixed] - Rejecting the cookie notice is now remembered, so the notice no longer comes back on the next page.
+
 - #11652 [fixed] - Canceling an order while orders for the same products are being placed no longer fails with a server error on MySQL.
 
 - #11634 [fixed] - Reorder no longer works by direct URL while it is turned off, in the admin or on the storefront.
@@ -50,7 +78,7 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11632 [fixed] - The invoice list's Update Status no longer moves a refunded invoice, or one paid through its transactions, back to Pending or Overdue.
 
-- #11628 [fixed] - Requests arriving at the same moment no longer give two orders one number, place an order twice, oversell stock or a booking, or store a cart line, coupon use, wishlist item, subscriber or compare item twice.
+- #11628 [fixed] - Requests arriving at the same moment no longer give two orders one number, place an order twice, oversell stock or a booking, raise an invoice, shipment or refund twice, or store a cart line, coupon use, wishlist item, subscriber or compare item twice.
 
 - #11627 [fixed] - The admin order view page now shows "Pending Payment" as the status of an order awaiting payment, instead of the raw translation key.
 

@@ -1,5 +1,9 @@
 <?php
 
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
+use Webkul\Sales\Repositories\RefundRepository;
+
 use function Pest\Laravel\post;
 
 /**
@@ -108,3 +112,32 @@ it('should refuse to refund more shipping than the order was invoiced', function
 
     expect($order->refunds()->count())->toBe(0);
 });
+
+it('should not refund the shipping again for a refund checked before an earlier one was saved', function () {
+    Mail::fake();
+
+    $order = $this->createOrder(['shipping_amount' => 10, 'base_shipping_amount' => 10]);
+
+    $this->invoiceOrder($order);
+
+    $payload = array_merge(scopedRefundPayload([$order->items->first()->id => 0], 10), ['order_id' => $order->id]);
+
+    app(RefundRepository::class)->create($payload);
+
+    $second = app(RefundRepository::class)->create($payload);
+
+    expect((float) $second->base_shipping_amount)->toBe(0.0)
+        ->and((float) $order->refresh()->base_shipping_refunded)->toBe(10.0);
+});
+
+// ============================================================================
+// Taking Turns
+// ============================================================================
+
+it('should make a second submission wait for the first within one admin session', function (string $route) {
+    expect(Route::getRoutes()->getByName($route)->locksFor())->not->toBeNull();
+})->with([
+    'admin.sales.invoices.store',
+    'admin.sales.shipments.store',
+    'admin.sales.refunds.store',
+]);

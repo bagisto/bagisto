@@ -354,11 +354,15 @@ class RequestController extends Controller
     }
 
     /**
-     * Update RMA status by admin.
+     * Update a request's status, the only field this form changes, so a posted order or note is ignored.
      */
     public function updateStatus(int $id): JsonResponse
     {
-        $data = request()->input();
+        $this->validate(request(), [
+            'rma_status_id' => 'required|integer|exists:rma_statuses,id',
+        ]);
+
+        $data = request()->only(['rma_status_id']);
 
         $rma = $this->rmaRepository->findOrFail($id);
 
@@ -547,7 +551,7 @@ class RequestController extends Controller
                 );
             }
 
-            $validation = $this->validateRefundAmount($order, $totals, $refundData['refund']);
+            $validation = $this->validateRefundAmount($order, $totals);
 
             if (! $validation['valid']) {
                 session()->flash('error', $validation['message']);
@@ -571,13 +575,13 @@ class RequestController extends Controller
     /**
      * Validate refund amount against order limits.
      */
-    private function validateRefundAmount($order, array $totals, array $refundData): array
+    private function validateRefundAmount($order, array $totals): array
     {
-        $maxRefundAmount = $totals['grand_total']['price'] - $order->refunds()->sum('base_adjustment_refund');
+        $maxRefundAmount = round($order->baseRefundableAmount(), 2);
 
-        $refundAmount = $totals['grand_total']['price'] - $totals['shipping']['price'] + $refundData['shipping'] + $refundData['adjustment_refund'] - $refundData['adjustment_fee'];
+        $refundAmount = round($totals['grand_total']['price'], 2);
 
-        if (! $refundAmount) {
+        if ($refundAmount <= 0) {
             return [
                 'valid' => false,
                 'message' => trans('admin::app.sales.refunds.create.invalid-refund-amount-error'),

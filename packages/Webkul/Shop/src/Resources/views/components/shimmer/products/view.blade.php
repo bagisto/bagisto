@@ -5,7 +5,7 @@
 
         <div class="relative max-w-147.5 max-1180:w-full max-1180:max-w-full max-1180:px-5">
             <div class="flex justify-between gap-4">
-                <h1 class="shimmer h-11.5 w-2/4"></h1>
+                <div class="shimmer h-11.5 w-2/4"></div>
 
                 <div class="shimmer h-11.5 w-11.5 rounded-full"></div>
             </div>
@@ -22,7 +22,7 @@
 
             <!-- Colors -->
             <div class="mt-5">
-                <h3 class="shimmer mb-4 h-9 w-1/5"></h3>
+                <div class="shimmer mb-4 h-9 w-1/5"></div>
 
                 <div class="flex items-center space-x-3">
                     <span class="shimmer h-8 w-8 rounded-full"></span>
@@ -35,7 +35,7 @@
 
             <!-- Size -->
             <div class="mt-5">
-                <h3 class="shimmer mb-4 h-9 w-1/5"></h3>
+                <div class="shimmer mb-4 h-9 w-1/5"></div>
 
                 <div class="flex flex-wrap gap-3">
                     <span class="shimmer h-15 w-15 rounded-full"></span>

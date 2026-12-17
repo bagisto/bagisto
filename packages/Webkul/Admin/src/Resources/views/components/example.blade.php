@@ -76,6 +76,7 @@
         type="date"
         name="created_at"
         placeholder="Created At"
+        aria-label="Created At"
         @change=""
     />
 </x-admin::flat-picker.date>
@@ -88,6 +89,7 @@
         type="datetime-local"
         name="created_at"
         placeholder="Created At"
+        aria-label="Created At"
         @change=""
     />
 </x-admin::flat-picker.datetime>
@@ -302,14 +304,14 @@
 <x-admin::form.control-group>
     <x-admin::form.control-group.control
         type="radio"
-        id="is_unique"
+        id="is_unique_radio"
         name="is_unique"
         value="1"
-        for="is_unique"
+        for="is_unique_radio"
     />
 
     <x-admin::form.control-group.label
-        for="is_unique"
+        for="is_unique_radio"
     >
         Is Unique
     </x-admin::form.control-group.label>
