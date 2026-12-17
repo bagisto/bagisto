@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The graph of the sold quantities now counts the sold units, like the total above it, instead of the order lines.
+
 - The graphs and tables of the reports now count every order, customer and product of the selected dates exactly once, also for ranges that cross a new year or start in the middle of a month.
 
 - A refund of a discounted shipping amount is limited to what the customer paid for it and returns all of its tax.
