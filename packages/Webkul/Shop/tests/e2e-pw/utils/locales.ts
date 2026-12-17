@@ -1,7 +1,13 @@
 import { expect } from "../setup";
 import type { Page } from "@playwright/test";
-
-const DEFAULT_CHANNEL_EDIT_PATH = "admin/settings/channels/edit/1";
+import {
+    DEFAULT_CHANNEL_EDIT_PATH,
+    csrfHeaders,
+    isOfferedOnDefaultChannel,
+    listGridRecords,
+    setOfferedOnDefaultChannel,
+    submitAdminForm,
+} from "./admin-requests";
 
 const ROOT_CATEGORY_ID = "1";
 
@@ -18,91 +24,25 @@ export interface OfferedLocale {
     wasOffered: boolean;
 }
 
-async function csrfHeaders(adminPage: Page): Promise<Record<string, string>> {
-    const cookie = (await adminPage.context().cookies()).find(
-        ({ name }) => name === "XSRF-TOKEN",
-    );
-
-    expect(
-        cookie,
-        "The admin session carries no XSRF-TOKEN cookie",
-    ).toBeTruthy();
-
-    return { "X-XSRF-TOKEN": decodeURIComponent(cookie!.value) };
-}
-
-async function submitAdminForm(
-    adminPage: Page,
-    path: string,
-    fields: [string, string][],
-): Promise<string> {
-    const response = await adminPage.request.post(path, {
-        headers: {
-            ...(await csrfHeaders(adminPage)),
-            "Content-Type": "application/x-www-form-urlencoded",
-        },
-        data: new URLSearchParams(fields).toString(),
-    });
-
-    expect(response.ok(), `${path} answered ${response.status()}`).toBeTruthy();
-
-    return response.url();
-}
-
 async function setLocaleOfferedOnDefaultChannel(
     adminPage: Page,
     localeId: string,
     offered: boolean,
 ): Promise<void> {
-    await adminPage.goto(DEFAULT_CHANNEL_EDIT_PATH);
-
-    const checkbox = adminPage.locator(`input#locales_${localeId}`);
-
-    if ((await checkbox.isChecked()) === offered) {
-        return;
-    }
-
-    await adminPage
-        .locator(`label[for="locales_${localeId}"]`)
-        .filter({ hasText: /\S/ })
-        .click();
-
-    await expect(checkbox).toBeChecked({ checked: offered });
-
-    await adminPage
-        .locator('button[type="submit"]')
-        .filter({ hasText: "Save Channel" })
-        .click();
-
-    await expect(
-        adminPage.getByText("Update Channel Successfully"),
-    ).toBeVisible();
+    await setOfferedOnDefaultChannel(adminPage, `locales_${localeId}`, offered);
 }
 
 async function findLocaleId(
     adminPage: Page,
     code: string,
 ): Promise<string | null> {
-    const response = await adminPage.request.get("admin/settings/locales", {
-        headers: {
-            Accept: "application/json",
-            "X-Requested-With": "XMLHttpRequest",
-        },
-        params: {
-            "filters[code][]": code,
-            "pagination[per_page]": "50",
-        },
-    });
-
-    expect(
-        response.ok(),
-        `Listing locales answered ${response.status()}`,
-    ).toBeTruthy();
-
-    const body = await response.json();
-    const record = (body.records as { id: number; code: string }[]).find(
-        (locale) => locale.code === code,
+    const records = await listGridRecords<{ id: number; code: string }>(
+        adminPage,
+        "admin/settings/locales",
+        { "filters[code][]": code },
     );
+
+    const record = records.find((locale) => locale.code === code);
 
     return record ? String(record.id) : null;
 }
@@ -111,9 +51,7 @@ async function isLocaleOfferedOnDefaultChannel(
     adminPage: Page,
     localeId: string,
 ): Promise<boolean> {
-    await adminPage.goto(DEFAULT_CHANNEL_EDIT_PATH);
-
-    return adminPage.locator(`input#locales_${localeId}`).isChecked();
+    return isOfferedOnDefaultChannel(adminPage, `locales_${localeId}`);
 }
 
 async function categorySettings(adminPage: Page): Promise<[string, string][]> {

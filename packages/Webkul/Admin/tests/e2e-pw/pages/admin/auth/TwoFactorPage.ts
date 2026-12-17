@@ -86,6 +86,31 @@ export class TwoFactorPage extends BasePage {
         await expect(this.backupCodesTitle).toBeVisible();
     }
 
+    async readBackupCodes(): Promise<string[]> {
+        await expect(this.backupCodes).not.toHaveCount(0);
+
+        return (await this.backupCodes.allInnerTexts()).map((code) =>
+            code.trim(),
+        );
+    }
+
+    async switchOff(): Promise<void> {
+        await this.visit("admin/account");
+
+        await Promise.all([
+            this.page.waitForResponse(
+                (response) =>
+                    response.url().includes("/admin/two-factor/disable") &&
+                    response.ok(),
+            ),
+            this.enableSwitch.click(),
+        ]);
+
+        await expect(
+            this.page.getByText("Two-Factor Authentication has been disabled."),
+        ).toBeVisible();
+    }
+
     async closeBackupCodes(): Promise<void> {
         await this.closeSetupDialogIcon.click();
 

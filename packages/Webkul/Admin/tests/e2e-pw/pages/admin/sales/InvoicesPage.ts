@@ -35,6 +35,12 @@ export class InvoicesPage extends DatagridPage {
         await expect(this.page).toHaveURL(/sales\/invoices\/view\/\d+/);
     }
 
+    async readInvoiceIdForOrder(orderIncrementId: string): Promise<string> {
+        await this.openInvoiceForOrder(orderIncrementId);
+
+        return this.page.url().match(/sales\/invoices\/view\/(\d+)/)![1];
+    }
+
     async markInvoiceForOrder(
         orderIncrementId: string,
         status: "Paid" | "Overdue",

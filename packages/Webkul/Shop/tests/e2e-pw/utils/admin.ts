@@ -31,20 +31,59 @@ export async function setConfigSwitch(
 ): Promise<boolean> {
     await adminPage.goto(configPath);
 
-    const checkbox = adminPage.locator(`input[type="checkbox"][name="${fieldName}"]`);
+    const checkbox = adminPage.locator(
+        `input[type="checkbox"][name="${fieldName}"]`,
+    );
 
     await expect(checkbox).toBeAttached();
 
     const original = await checkbox.isChecked();
 
     if (original !== enabled) {
-        await adminPage.locator(`label:has(> input[type="checkbox"][name="${fieldName}"])`).click();
+        await adminPage
+            .locator(`label:has(> input[type="checkbox"][name="${fieldName}"])`)
+            .click();
 
         await expect(checkbox).toBeChecked({ checked: enabled });
 
-        await adminPage.getByRole("button", { name: "Save Configuration" }).click();
+        await adminPage
+            .getByRole("button", { name: "Save Configuration" })
+            .click();
 
-        await expect(adminPage.getByText("Configuration saved successfully")).toBeVisible();
+        await expect(
+            adminPage.getByText("Configuration saved successfully"),
+        ).toBeVisible();
+    }
+
+    return original;
+}
+
+export async function setConfigText(
+    adminPage: Page,
+    configPath: string,
+    fieldName: string,
+    value: string,
+): Promise<string> {
+    await adminPage.goto(configPath);
+
+    const input = adminPage.locator(`input[name="${fieldName}"]`);
+
+    await expect(input).toBeVisible();
+
+    const original = await input.inputValue();
+
+    if (original !== value) {
+        await input.fill(value);
+
+        await expect(input).toHaveValue(value);
+
+        await adminPage
+            .getByRole("button", { name: "Save Configuration" })
+            .click();
+
+        await expect(
+            adminPage.getByText("Configuration saved successfully"),
+        ).toBeVisible();
     }
 
     return original;
@@ -56,7 +95,8 @@ export interface MinimumOrderSetting {
 }
 
 const ORDER_SETTINGS_PATH = "admin/configuration/sales/order_settings";
-const MINIMUM_ORDER_ENABLED_FIELD = "sales[order_settings][minimum_order][enable]";
+const MINIMUM_ORDER_ENABLED_FIELD =
+    "sales[order_settings][minimum_order][enable]";
 const MINIMUM_ORDER_AMOUNT_FIELD =
     "sales[order_settings][minimum_order][minimum_order_amount]";
 
@@ -69,18 +109,24 @@ export async function setMinimumOrder(
     const checkbox = adminPage.locator(
         `input[type="checkbox"][name="${MINIMUM_ORDER_ENABLED_FIELD}"]`,
     );
-    const amountInput = adminPage.locator(`input[name="${MINIMUM_ORDER_AMOUNT_FIELD}"]`);
+    const amountInput = adminPage.locator(
+        `input[name="${MINIMUM_ORDER_AMOUNT_FIELD}"]`,
+    );
 
     await expect(checkbox).toBeAttached();
 
     const original: MinimumOrderSetting = {
         enabled: await checkbox.isChecked(),
-        amount: (await amountInput.count()) ? await amountInput.inputValue() : "",
+        amount: (await amountInput.count())
+            ? await amountInput.inputValue()
+            : "",
     };
 
     if (original.enabled !== setting.enabled) {
         await adminPage
-            .locator(`label:has(> input[type="checkbox"][name="${MINIMUM_ORDER_ENABLED_FIELD}"])`)
+            .locator(
+                `label:has(> input[type="checkbox"][name="${MINIMUM_ORDER_ENABLED_FIELD}"])`,
+            )
             .click();
 
         await expect(checkbox).toBeChecked({ checked: setting.enabled });
@@ -94,7 +140,9 @@ export async function setMinimumOrder(
 
     await adminPage.getByRole("button", { name: "Save Configuration" }).click();
 
-    await expect(adminPage.getByText("Configuration saved successfully")).toBeVisible();
+    await expect(
+        adminPage.getByText("Configuration saved successfully"),
+    ).toBeVisible();
 
     return original;
 }
@@ -205,7 +253,10 @@ async function deleteGridRowsIfPresent(
 
             await Promise.all([
                 page.waitForResponse((response) => {
-                    const url = decodeURIComponent(response.url()).replace(/\+/g, " ");
+                    const url = decodeURIComponent(response.url()).replace(
+                        /\+/g,
+                        " ",
+                    );
 
                     return url.includes("filters[all]") && url.includes(text);
                 }),
@@ -219,7 +270,9 @@ async function deleteGridRowsIfPresent(
             }
 
             await row.locator("span.icon-delete").click();
-            await page.getByRole("button", { name: "Agree", exact: true }).click();
+            await page
+                .getByRole("button", { name: "Agree", exact: true })
+                .click();
 
             await expect(page.getByText(successMessage)).toBeVisible();
         } catch (error) {

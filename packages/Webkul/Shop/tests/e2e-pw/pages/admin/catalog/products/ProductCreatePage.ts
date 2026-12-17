@@ -77,13 +77,6 @@ export class ProductCreatePage extends BasePage {
         return this.page.getByText("Basic", { exact: true });
     }
 
-    private panelHeaderAddButton(panelTitle: string) {
-        return this.page
-            .locator("div.box-shadow > div")
-            .filter({ has: this.page.locator(`p:text-is("${panelTitle}")`) })
-            .locator("div.secondary-button");
-    }
-
     private get addOptionButton() {
         return this.panelHeaderAddButton("Bundle Items");
     }
@@ -311,6 +304,14 @@ export class ProductCreatePage extends BasePage {
         return this.openPanel.locator('input[name="url"]');
     }
 
+    private get sampleFileUploadInput() {
+        return this.openPanel.locator('input[type="file"][name="file"]');
+    }
+
+    private get sampleUploadedFilePath() {
+        return this.openPanel.locator('input[type="hidden"][name="file"]');
+    }
+
     private get bookingLocationInput() {
         return this.page.locator('input[name="booking[location]"]');
     }
@@ -343,7 +344,6 @@ export class ProductCreatePage extends BasePage {
         return this.page.locator('input[name="booking[available_to]"]');
     }
 
-
     private get addSlotsButton() {
         return this.page.locator('div.secondary-button:text-is("Add Slots")');
     }
@@ -363,7 +363,6 @@ export class ProductCreatePage extends BasePage {
     private get toTimeTextbox() {
         return this.page.getByRole("textbox", { name: "To Time" });
     }
-
 
     private get flatpickrCalendar() {
         return this.page.locator(".flatpickr-calendar.hasTime.noCalendar.open");
@@ -391,6 +390,13 @@ export class ProductCreatePage extends BasePage {
 
     private get hourlyPriceTextbox() {
         return this.page.getByRole("textbox", { name: "Hourly Price" });
+    }
+
+    private panelHeaderAddButton(panelTitle: string) {
+        return this.page
+            .locator("div.box-shadow > div")
+            .filter({ has: this.page.locator(`p:text-is("${panelTitle}")`) })
+            .locator("div.secondary-button");
     }
 
     private bookingSelect(name: string) {
@@ -453,7 +459,6 @@ export class ProductCreatePage extends BasePage {
     private calendarSpinbutton(name: "Hour" | "Minute") {
         return this.flatpickrCalendar.getByRole("spinbutton", { name });
     }
-
 
     private async fillTimeTextbox(
         label: "From" | "To",
@@ -772,7 +777,17 @@ export class ProductCreatePage extends BasePage {
             );
         }
 
-        await this.addDownloadableSample(generateName(), generateHostname());
+        if (product.downloadableSampleFile) {
+            await this.addDownloadableFileSample(
+                `${product.name} sample`,
+                product.downloadableSampleFile,
+            );
+        } else {
+            await this.addDownloadableSample(
+                generateName(),
+                generateHostname(),
+            );
+        }
     }
 
     private async booking(product: BaseProduct) {
@@ -1381,6 +1396,20 @@ export class ProductCreatePage extends BasePage {
 
         await this.sampleTypeSelect.selectOption("url");
         await this.sampleUrlInput.fill(generateHostname());
+        await this.clickPanelSave();
+
+        await expect(this.visibleText(title)).toBeVisible();
+    }
+
+    async addDownloadableFileSample(title: string, filePath: string) {
+        await this.addSampleButton.click();
+        await this.sampleTitleInput.waitFor({ state: "visible" });
+        await this.sampleTitleInput.fill(title);
+        await this.sampleTypeDropdown.selectOption("file");
+        await this.sampleFileUploadInput.setInputFiles(filePath);
+
+        await expect(this.sampleUploadedFilePath).not.toHaveValue("");
+
         await this.clickPanelSave();
 
         await expect(this.visibleText(title)).toBeVisible();

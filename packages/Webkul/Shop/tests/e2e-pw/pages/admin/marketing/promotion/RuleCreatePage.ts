@@ -128,7 +128,7 @@ export class RuleCreatePage extends BasePage {
         await expect(this.checkboxInput(forId)).toBeChecked();
     }
 
-    private async fillGeneralCartDetails(couponCode: string): Promise<string> {
+    private async fillGeneralCartDetails(couponCode?: string): Promise<string> {
         const name = `${generateName()} ${uniqueStamp()}`;
 
         await this.createCartRuleButton.click();
@@ -137,8 +137,16 @@ export class RuleCreatePage extends BasePage {
         await this.nameInput.fill(name);
         await this.descriptionInput.fill(generateName());
         await this.couponTypeSelect.selectOption("1");
-        await this.autoGenerationSelect.selectOption("0");
-        await this.couponCodeInput.fill(couponCode);
+
+        if (couponCode === undefined) {
+            await this.autoGenerationSelect.selectOption("1");
+
+            await expect(this.couponCodeInput).toBeHidden();
+        } else {
+            await this.autoGenerationSelect.selectOption("0");
+            await this.couponCodeInput.fill(couponCode);
+        }
+
         await this.usesPerCouponInput.fill("100");
         await this.usesPerCustomerInput.fill("100");
 
@@ -324,6 +332,20 @@ export class RuleCreatePage extends BasePage {
         await this.visit("admin/marketing/promotions/cart-rules");
 
         const name = await this.fillGeneralCartDetails(couponCode);
+
+        await this.setDiscount("cart_fixed", discountAmount);
+        await this.configureSettings();
+        await this.saveCartRule();
+
+        return name;
+    }
+
+    async createWholeCartRuleWithGeneratedCoupons(
+        discountAmount: number,
+    ): Promise<string> {
+        await this.visit("admin/marketing/promotions/cart-rules");
+
+        const name = await this.fillGeneralCartDetails();
 
         await this.setDiscount("cart_fixed", discountAmount);
         await this.configureSettings();

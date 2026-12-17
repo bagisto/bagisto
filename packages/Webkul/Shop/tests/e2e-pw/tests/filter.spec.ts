@@ -3,8 +3,13 @@ import { ProductCreatePage } from "../pages/admin/catalog/products/ProductCreate
 import { ProductListPage } from "../pages/admin/catalog/products/ProductListPage";
 import { CategoryPage } from "../pages/shop/CategoryPage";
 import { SearchPage } from "../pages/shop/SearchPage";
+import { setConfigText } from "../utils/admin";
 import { uniqueStamp } from "../utils/faker";
 import { createCategory, deleteCategory } from "../utils/locales";
+
+const STOREFRONT_CONFIG_PATH = "admin/configuration/catalog/products";
+
+const PAGE_SIZES_FIELD = "catalog[products][storefront][products_per_page]";
 
 test.describe("product sorting", () => {
     let prefix: string;
@@ -119,5 +124,111 @@ test.describe("listing view chosen by another visitor", () => {
 
         await secondVisitor.open(slug);
         await secondVisitor.expectGridView();
+    });
+});
+
+test.describe("listing pages, layouts and price range", () => {
+    let prefix: string;
+    let products: { name: string; price: number }[];
+    let productListPage: ProductListPage;
+    let originalPageSizes: string | null;
+
+    test.beforeEach(async ({ adminPage }) => {
+        const productCreation = new ProductCreatePage(adminPage);
+
+        productListPage = new ProductListPage(adminPage);
+        prefix = `List${uniqueStamp()}`;
+        originalPageSizes = null;
+        products = [
+            { name: `${prefix} Bravo`, price: 250 },
+            { name: `${prefix} Alpha`, price: 120 },
+            { name: `${prefix} Charlie`, price: 180 },
+        ];
+
+        for (const product of products) {
+            await productCreation.createProduct({
+                type: "simple",
+                sku: `SKU-${uniqueStamp()}`,
+                name: product.name,
+                shortDescription: "Short desc",
+                description: "Full desc",
+                price: product.price,
+                weight: 1,
+                inventory: 100,
+            });
+        }
+
+        originalPageSizes = await setConfigText(
+            adminPage,
+            STOREFRONT_CONFIG_PATH,
+            PAGE_SIZES_FIELD,
+            "2,4",
+        );
+    });
+
+    test.afterEach(async ({ adminPage }) => {
+        try {
+            if (originalPageSizes !== null) {
+                await setConfigText(
+                    adminPage,
+                    STOREFRONT_CONFIG_PATH,
+                    PAGE_SIZES_FIELD,
+                    originalPageSizes,
+                );
+            }
+        } finally {
+            await productListPage.deleteProductsIfPresent(
+                products.map((product) => product.name),
+            );
+        }
+    });
+
+    test("should show a page of the chosen size and load the rest on demand", async ({
+        shopPage,
+    }) => {
+        const searchPage = new SearchPage(shopPage);
+
+        await searchPage.search(prefix);
+
+        await searchPage.expectProductsShown(2);
+        await searchPage.expectLoadMoreOffered(true);
+
+        await searchPage.loadMore();
+
+        await searchPage.expectProductsShown(3);
+        await searchPage.expectLoadMoreOffered(false);
+
+        await searchPage.search(prefix);
+        await searchPage.choosePageSize(4);
+
+        await searchPage.expectProductsShown(3);
+        await searchPage.expectLoadMoreOffered(false);
+    });
+
+    test("should lay the products out as a list after switching to the list view", async ({
+        shopPage,
+    }) => {
+        const searchPage = new SearchPage(shopPage);
+
+        await searchPage.search(prefix);
+        await searchPage.expectShownAsGridCard(products[1].name);
+
+        await searchPage.switchToListView();
+
+        await searchPage.expectShownAsListItem(products[1].name);
+    });
+
+    test("should show only the products within the chosen price range", async ({
+        shopPage,
+    }) => {
+        const searchPage = new SearchPage(shopPage);
+
+        await searchPage.search(prefix);
+        await searchPage.choosePageSize(4);
+        await searchPage.limitPriceTo(200);
+
+        await searchPage.expectProductShown(products[1].name);
+        await searchPage.expectProductShown(products[2].name);
+        await searchPage.expectProductAbsent(products[0].name);
     });
 });

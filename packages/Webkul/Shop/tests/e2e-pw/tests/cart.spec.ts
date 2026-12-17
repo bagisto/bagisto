@@ -1,12 +1,19 @@
 import { test } from "../setup";
 import { ProductCreatePage } from "../pages/admin/catalog/products/ProductCreatePage";
 import { ProductListPage } from "../pages/admin/catalog/products/ProductListPage";
+import { CartRuleCouponsPage } from "../pages/admin/marketing/promotion/CartRuleCouponsPage";
 import { RuleCreatePage } from "../pages/admin/marketing/promotion/RuleCreatePage";
 import { RuleDeletePage } from "../pages/admin/marketing/promotion/RuleDeletePage";
 import { CartPage } from "../pages/shop/CartPage";
 import type { BaseProduct } from "../pages/types/product.types";
+import { setConfigSwitch } from "../utils/admin";
 import { uniqueStamp } from "../utils/faker";
-import { formatPrice } from "../utils/prices";
+import { FLAT_RATE, formatPrice } from "../utils/prices";
+
+const CHECKOUT_CONFIG_PATH = "admin/configuration/sales/checkout";
+
+const ESTIMATE_SHIPPING_FIELD =
+    "sales[checkout][shopping_cart][estimate_shipping]";
 
 const PRICE = 199;
 
@@ -166,6 +173,76 @@ test.describe("cart management", () => {
         });
     });
 
+    test.describe("shipping estimate", () => {
+        let estimateWasOn: boolean | null;
+
+        test.beforeEach(() => {
+            estimateWasOn = null;
+        });
+
+        test.afterEach(async ({ adminPage }) => {
+            if (estimateWasOn !== null) {
+                await setConfigSwitch(
+                    adminPage,
+                    CHECKOUT_CONFIG_PATH,
+                    ESTIMATE_SHIPPING_FIELD,
+                    estimateWasOn,
+                );
+            }
+        });
+
+        test("should estimate the shipping of a destination and add the chosen rate to the total", async ({
+            adminPage,
+        }) => {
+            estimateWasOn = await setConfigSwitch(
+                adminPage,
+                CHECKOUT_CONFIG_PATH,
+                ESTIMATE_SHIPPING_FIELD,
+                true,
+            );
+
+            await cartPage.addProductToCart(productName);
+            await cartPage.openCart();
+            await cartPage.estimateShippingTo({
+                country: "US",
+                state: "CA",
+                postcode: "90001",
+            });
+
+            await cartPage.expectEstimatedRate(
+                "flatrate_flatrate",
+                formatPrice(FLAT_RATE),
+            );
+
+            await cartPage.chooseEstimatedRate("flatrate_flatrate");
+
+            await cartPage.expectSummaryAmount(
+                "Delivery Charges",
+                formatPrice(FLAT_RATE),
+            );
+            await cartPage.expectSummaryAmount(
+                "Grand Total",
+                formatPrice(PRICE + FLAT_RATE),
+            );
+        });
+
+        test("should not offer a shipping estimate while it is off", async ({
+            adminPage,
+        }) => {
+            estimateWasOn = await setConfigSwitch(
+                adminPage,
+                CHECKOUT_CONFIG_PATH,
+                ESTIMATE_SHIPPING_FIELD,
+                false,
+            );
+
+            await cartPage.addProductToCart(productName);
+            await cartPage.openCart();
+
+            await cartPage.expectEstimateNotOffered();
+        });
+    });
+
     test.describe("coupons", () => {
         let ruleName: string;
         let couponCode: string;
@@ -198,6 +275,43 @@ test.describe("cart management", () => {
 
             await cartPage.expectCouponRejected();
             await cartPage.expectSummaryAmount("Grand Total", formatPrice(PRICE));
+        });
+    });
+
+    test.describe("generated coupons", () => {
+        let ruleName: string;
+
+        test.beforeEach(async ({ adminPage }) => {
+            ruleName = await new RuleCreatePage(
+                adminPage,
+            ).createWholeCartRuleWithGeneratedCoupons(10);
+        });
+
+        test.afterEach(async ({ adminPage }) => {
+            await new RuleDeletePage(adminPage).deleteCartRulesIfPresent([
+                ruleName,
+            ]);
+        });
+
+        test("should discount the grand total with a coupon the admin generated", async ({
+            adminPage,
+        }) => {
+            const codes = await new CartRuleCouponsPage(
+                adminPage,
+            ).generateCoupons(ruleName, 2, `GEN${uniqueStamp()}-`);
+
+            await cartPage.addProductToCart(productName);
+            await cartPage.openCart();
+            await cartPage.applyCoupon(codes[1]);
+
+            await cartPage.expectSummaryAmount(
+                "Discount Amount",
+                formatPrice(10),
+            );
+            await cartPage.expectSummaryAmount(
+                "Grand Total",
+                formatPrice(PRICE - 10),
+            );
         });
     });
 });

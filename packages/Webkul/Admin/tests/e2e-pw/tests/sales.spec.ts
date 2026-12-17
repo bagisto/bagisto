@@ -1,19 +1,14 @@
 import { notAnImage, validImage } from "@shared/media-files";
 import { formatPrice } from "@shared/prices";
-import { expect, test, type AdminPage } from "../setup";
+import { expect, test } from "../setup";
 import { ProductCreatePage } from "../pages/admin/catalog/products/ProductCreatePage";
 import { ProductListPage } from "../pages/admin/catalog/products/ProductListPage";
-import type { BaseProduct } from "../pages/admin/types/product.types";
-import {
-    CustomersPage,
-    type CustomerData,
-} from "../pages/admin/customers/CustomersPage";
-import { CustomerDetailsPage } from "../pages/admin/customers/CustomerDetailsPage";
 import { OrderSettingsConfigurationPage } from "../pages/admin/configuration/sales/OrderSettingsConfigurationPage";
 import { InvoicesPage } from "../pages/admin/sales/InvoicesPage";
 import { OrderCreatePage } from "../pages/admin/sales/OrderCreatePage";
 import { OrderViewPage } from "../pages/admin/sales/OrderViewPage";
 import { RmaManagePage } from "../pages/admin/sales/RmaManagePage";
+import { TransactionsPage } from "../pages/admin/sales/TransactionsPage";
 import {
     RmaCustomFieldsPage,
     type RmaCustomFieldData,
@@ -22,80 +17,12 @@ import { RmaReasonsPage } from "../pages/admin/sales/RmaReasonsPage";
 import { RmaRulesPage } from "../pages/admin/sales/RmaRulesPage";
 import { RmaStatusesPage } from "../pages/admin/sales/RmaStatusesPage";
 import { RmaShopPage } from "../pages/shop/RmaShopPage";
+import { generateName, uniqueStamp } from "../utils/faker";
 import {
-    generateDescription,
-    generateFirstName,
-    generateLastName,
-    generateName,
-    generatePhoneNumber,
-    generateSKU,
-    uniqueStamp,
-} from "../utils/faker";
-
-function buildCustomer(): CustomerData {
-    const stamp = uniqueStamp();
-
-    return {
-        firstName: generateFirstName(),
-        lastName: `${generateLastName()}${stamp}`,
-        email: `order-${stamp}@example.com`,
-        phone: generatePhoneNumber(),
-        gender: "Other",
-    };
-}
-
-async function createSimpleProduct(
-    productCreatePage: ProductCreatePage,
-    overrides: Partial<BaseProduct> = {},
-): Promise<string> {
-    const name = `Simple ${uniqueStamp()}`;
-
-    await productCreatePage.createSimpleProduct({
-        name,
-        productNumber: generateSKU(),
-        shortDescription: generateDescription(),
-        description: generateDescription(),
-        price: "199",
-        weight: "1",
-        inventory: "100",
-        ...overrides,
-    });
-
-    return name;
-}
-
-async function createCustomerWithAddress(adminPage: AdminPage): Promise<CustomerData> {
-    const customer = buildCustomer();
-    const customersPage = new CustomersPage(adminPage);
-
-    await customersPage.createCustomer(customer);
-    await customersPage.openCustomer(customer.email);
-    await new CustomerDetailsPage(adminPage).addAddress({
-        firstName: customer.firstName,
-        lastName: customer.lastName,
-        email: customer.email,
-        street: "Sector 62",
-        city: "Noida",
-        postcode: "201301",
-        phone: customer.phone,
-    });
-
-    return customer;
-}
-
-async function placeOrderForNewCustomer(
-    adminPage: AdminPage,
-    productName: string,
-    shipping: "free" | "flatrate" = "free",
-): Promise<string> {
-    const customer = await createCustomerWithAddress(adminPage);
-
-    return new OrderCreatePage(adminPage).placeOrderForCustomer(
-        customer.email,
-        productName,
-        shipping,
-    );
-}
+    createCustomerWithAddress,
+    createSimpleProduct,
+    placeOrderForNewCustomer,
+} from "../utils/orders";
 
 test.describe("order management", () => {
     test.setTimeout(240000);
@@ -204,6 +131,48 @@ test.describe("order management", () => {
 
         await invoicesPage.expectSettledInvoiceRefusal();
         await invoicesPage.expectInvoiceForOrder(orderId, "Paid");
+    });
+
+    test("should settle an overdue invoice through manual transactions and refuse more than is due", async ({
+        adminPage,
+    }) => {
+        const transactionsPage = new TransactionsPage(adminPage);
+
+        await orderViewPage.open(orderId);
+        await orderViewPage.createInvoice();
+        await invoicesPage.markInvoiceForOrder(orderId, "Overdue");
+
+        const invoiceId = await invoicesPage.readInvoiceIdForOrder(orderId);
+
+        await transactionsPage.recordTransaction({
+            invoiceId,
+            paymentMethod: "Money Transfer",
+            amount: "100",
+        });
+        await invoicesPage.expectInvoiceForOrder(orderId, "Overdue");
+
+        await transactionsPage.attemptTransaction({
+            invoiceId,
+            paymentMethod: "Money Transfer",
+            amount: "100",
+        });
+        await transactionsPage.expectTransactionRefused(
+            "Transaction Amount exceeds",
+        );
+
+        await transactionsPage.recordTransaction({
+            invoiceId,
+            paymentMethod: "Money Transfer",
+            amount: "99",
+        });
+        await invoicesPage.expectInvoiceForOrder(orderId, "Paid");
+
+        await transactionsPage.expectOrderTransactions(orderId, [
+            formatPrice(100),
+            formatPrice(99),
+        ]);
+        await transactionsPage.openTransactionDetails(orderId, formatPrice(99));
+        await transactionsPage.expectDetails("Money Transfer", formatPrice(99));
     });
 
     test("should mark an invoice as overdue through the mass action", async () => {
