@@ -30,7 +30,7 @@ class Core
      *
      * @var string
      */
-    const BAGISTO_VERSION = '2.5.x-dev';
+    const BAGISTO_VERSION = '2.5.3';
 
     /**
      * Current Channel.
