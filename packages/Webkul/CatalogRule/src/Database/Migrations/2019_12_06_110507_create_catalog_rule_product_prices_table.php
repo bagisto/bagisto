@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('catalog_rule_product_prices', function (Blueprint $table) {
+        Schema::create('catalog_rule_product_prices', function (Blueprint $table): void {
             $table->increments('id');
             $table->decimal('price', 12, 4)->default(0);
             $table->date('rule_date');

@@ -53,7 +53,7 @@ function productUpdatePayload(Product $product, array $images): array
 // Edit Page
 // ============================================================================
 
-it('should render the SEO drawer on the product edit page', function () {
+it('should render the SEO drawer on the product edit page', function (): void {
     Storage::fake();
 
     [$product] = makeProductWithStoredImage();
@@ -68,7 +68,7 @@ it('should render the SEO drawer on the product edit page', function () {
         ->assertSee(trans('admin::app.components.media.images.seo.file-name'));
 });
 
-it('should not render the SEO drawer where it is not enabled', function () {
+it('should not render the SEO drawer where it is not enabled', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.channels.create'))
@@ -80,7 +80,7 @@ it('should not render the SEO drawer where it is not enabled', function () {
 // Saving Image Meta
 // ============================================================================
 
-it('should save the alt text of an existing image', function () {
+it('should save the alt text of an existing image', function (): void {
     Storage::fake();
 
     [$product, $image] = makeProductWithStoredImage();
@@ -95,7 +95,7 @@ it('should save the alt text of an existing image', function () {
     expect($image->fresh()->alt_text)->toBe('Blue running shoe from the side');
 });
 
-it('should rename the file of an existing image', function () {
+it('should rename the file of an existing image', function (): void {
     Storage::fake();
 
     [$product, $image] = makeProductWithStoredImage();
@@ -118,7 +118,7 @@ it('should rename the file of an existing image', function () {
     Storage::assertMissing($originalPath);
 });
 
-it('should reject an alt text longer than the column allows', function () {
+it('should reject an alt text longer than the column allows', function (): void {
     Storage::fake();
 
     [$product, $image] = makeProductWithStoredImage();
@@ -133,7 +133,7 @@ it('should reject an alt text longer than the column allows', function () {
         ->assertJsonValidationErrorFor("images.meta.{$image->id}.alt_text");
 });
 
-it('should keep the alt text of each locale apart', function () {
+it('should keep the alt text of each locale apart', function (): void {
     Storage::fake();
 
     [$product, $image] = makeProductWithStoredImage();
@@ -167,7 +167,7 @@ it('should keep the alt text of each locale apart', function () {
 // Uploads
 // ============================================================================
 
-it('should name a newly picked file by its label when it is not an image', function () {
+it('should name a newly picked file by its label when it is not an image', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -179,7 +179,7 @@ it('should name a newly picked file by its label when it is not an image', funct
         ->assertJsonValidationErrors(['images.files.image_0' => 'The Image field']);
 });
 
-it('should name a newly uploaded image after the requested file name', function () {
+it('should name a newly uploaded image after the requested file name', function (): void {
     Storage::fake();
 
     $product = $this->createSimpleProduct();
@@ -199,7 +199,7 @@ it('should name a newly uploaded image after the requested file name', function 
     Storage::assertExists($image->path);
 });
 
-it('should fall back to a random name for an upload without a requested file name', function () {
+it('should fall back to a random name for an upload without a requested file name', function (): void {
     Storage::fake();
 
     $product = $this->createSimpleProduct();
@@ -220,7 +220,7 @@ it('should fall back to a random name for an upload without a requested file nam
 // Storefront
 // ============================================================================
 
-it('should expose the alt text to the storefront', function () {
+it('should expose the alt text to the storefront', function (): void {
     Storage::fake();
 
     [$product, $image] = makeProductWithStoredImage();
@@ -234,7 +234,7 @@ it('should expose the alt text to the storefront', function () {
     expect($galleryImages[0]['alt'])->toBe('Blue running shoe from the side');
 });
 
-it('should fall back to the product name when an image has no alt text', function () {
+it('should fall back to the product name when an image has no alt text', function (): void {
     Storage::fake();
 
     [$product] = makeProductWithStoredImage();

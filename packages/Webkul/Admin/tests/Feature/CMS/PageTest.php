@@ -31,7 +31,7 @@ function createCmsPage(array $overrides = []): Page
 // Index
 // ============================================================================
 
-it('should return the CMS pages index page', function () {
+it('should return the CMS pages index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.cms.index'))
@@ -39,7 +39,7 @@ it('should return the CMS pages index page', function () {
         ->assertSeeText(trans('admin::app.cms.index.title'));
 });
 
-it('should list the CMS page channels by their names in the current locale', function () {
+it('should list the CMS page channels by their names in the current locale', function (): void {
     $channel = Channel::factory()->create();
 
     $channel->translations()->update(['name' => $name = 'Zeta '.fake()->unique()->lexify('??????')]);
@@ -66,7 +66,7 @@ it('should list the CMS page channels by their names in the current locale', fun
         ->assertJsonPath('records.0.channel', core()->getDefaultChannel()->name.', '.$name);
 });
 
-it('should deny guest access to the CMS pages index page', function () {
+it('should deny guest access to the CMS pages index page', function (): void {
     get(route('admin.cms.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -75,7 +75,7 @@ it('should deny guest access to the CMS pages index page', function () {
 // Create
 // ============================================================================
 
-it('should return the CMS page create page', function () {
+it('should return the CMS page create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.cms.create'))
@@ -87,7 +87,7 @@ it('should return the CMS page create page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created CMS page', function () {
+it('should store a newly created CMS page', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.cms.store'), [
@@ -107,7 +107,7 @@ it('should store a newly created CMS page', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.cms.store'))
@@ -118,7 +118,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrorFor('channels');
 });
 
-it('should fail validation when url_key already exists on store', function () {
+it('should fail validation when url_key already exists on store', function (): void {
     $existingPage = createCmsPage(['url_key' => 'existing-slug']);
 
     $this->loginAsAdmin();
@@ -133,7 +133,7 @@ it('should fail validation when url_key already exists on store', function () {
         ->assertJsonValidationErrorFor('url_key');
 });
 
-it('should store a CMS page with a url_key another channel already uses', function () {
+it('should store a CMS page with a url_key another channel already uses', function (): void {
     createCmsPage(['url_key' => 'about-us']);
 
     $channel = Channel::factory()->create();
@@ -153,7 +153,7 @@ it('should store a CMS page with a url_key another channel already uses', functi
     expect($page->translations()->where('url_key', 'about-us')->exists())->toBeTrue();
 });
 
-it('should fail validation when url_key exists on one of the requested channels on store', function () {
+it('should fail validation when url_key exists on one of the requested channels on store', function (): void {
     createCmsPage(['url_key' => 'about-us']);
 
     $channel = Channel::factory()->create();
@@ -174,7 +174,7 @@ it('should fail validation when url_key exists on one of the requested channels 
 // Edit
 // ============================================================================
 
-it('should return the CMS page edit page', function () {
+it('should return the CMS page edit page', function (): void {
     $page = createCmsPage();
 
     $this->loginAsAdmin();
@@ -188,7 +188,7 @@ it('should return the CMS page edit page', function () {
 // Update
 // ============================================================================
 
-it('should update an existing CMS page', function () {
+it('should update an existing CMS page', function (): void {
     $locale = app()->getLocale();
 
     $this->loginAsAdmin();
@@ -222,7 +222,7 @@ it('should update an existing CMS page', function () {
     ]);
 });
 
-it('should check the url_key against the pages of the requested channels on update', function () {
+it('should check the url_key against the pages of the requested channels on update', function (): void {
     $locale = app()->getLocale();
 
     createCmsPage(['url_key' => 'about-us', 'locale' => $locale]);
@@ -259,7 +259,7 @@ it('should check the url_key against the pages of the requested channels on upda
         ->assertJsonValidationErrorFor("{$locale}.url_key");
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $page = createCmsPage();
     $locale = app()->getLocale();
 
@@ -275,7 +275,7 @@ it('should fail validation when required fields are missing on update', function
         ->assertJsonValidationErrorFor('channels');
 });
 
-it('should refuse a page title or url key longer than their columns hold on update', function () {
+it('should refuse a page title or url key longer than their columns hold on update', function (): void {
     $page = createCmsPage();
     $locale = app()->getLocale();
 
@@ -298,7 +298,7 @@ it('should refuse a page title or url key longer than their columns hold on upda
 // Delete
 // ============================================================================
 
-it('should delete a CMS page', function () {
+it('should delete a CMS page', function (): void {
     $page = createCmsPage();
 
     $this->loginAsAdmin();
@@ -315,7 +315,7 @@ it('should delete a CMS page', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete CMS pages', function () {
+it('should mass delete CMS pages', function (): void {
     $pages = collect([createCmsPage(), createCmsPage()]);
 
     $this->loginAsAdmin();

@@ -457,7 +457,7 @@ abstract class DataGrid
 
         foreach ($requestedFilters as $requestedColumn => $requestedValues) {
             if ($requestedColumn === 'all') {
-                $this->queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues) {
+                $this->queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues): void {
                     foreach ((array) $requestedValues as $value) {
                         collect($this->columns)
                             ->filter(fn ($column) => $column->getSearchable() && ! in_array($column->getType(), [

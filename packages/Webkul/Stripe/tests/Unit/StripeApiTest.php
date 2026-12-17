@@ -29,7 +29,7 @@ function stripeSessionResponse(string $id, string $paymentStatus = 'unpaid'): ar
     ];
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.sandbox' => '1',
         'sales.payment_methods.stripe.api_test_key' => 'sk_test_fake_key',
@@ -44,7 +44,7 @@ beforeEach(function () {
 // Webhook Signatures
 // ============================================================================
 
-it('should read the webhook signing secret of the mode the store runs in', function (string $sandbox, string $secret) {
+it('should read the webhook signing secret of the mode the store runs in', function (string $sandbox, string $secret): void {
     $this->setConfig('sales.payment_methods.stripe.sandbox', $sandbox);
 
     expect($this->stripe->getWebhookSecret())->toBe($secret);
@@ -53,7 +53,7 @@ it('should read the webhook signing secret of the mode the store runs in', funct
     'live mode' => ['0', 'whsec_live_secret'],
 ]);
 
-it('should read an event Stripe signed with the signing secret', function () {
+it('should read an event Stripe signed with the signing secret', function (): void {
     $payload = json_encode([
         'id' => 'evt_test_signed',
         'object' => 'event',
@@ -68,7 +68,7 @@ it('should read an event Stripe signed with the signing secret', function () {
         ->and($event->data->object->id)->toBe('ch_test_signed');
 });
 
-it('should refuse an event it cannot trust', function (string $case) {
+it('should refuse an event it cannot trust', function (string $case): void {
     $payload = json_encode(['id' => 'evt_test_untrusted', 'object' => 'event', 'type' => 'charge.refunded']);
 
     $signature = match ($case) {
@@ -90,7 +90,7 @@ it('should refuse an event it cannot trust', function (string $case) {
 // Amounts
 // ============================================================================
 
-it('should convert an amount from the smallest unit of its currency', function () {
+it('should convert an amount from the smallest unit of its currency', function (): void {
     $zeroDecimalCurrency = Currency::factory()->create(['decimal' => 0]);
 
     expect($this->stripe->fromStripeAmount(13250, core()->getBaseCurrencyCode()))->toBe(13250 / (10 ** (core()->getBaseCurrency()->decimal ?? 2)))
@@ -102,7 +102,7 @@ it('should convert an amount from the smallest unit of its currency', function (
 // Checkout Sessions
 // ============================================================================
 
-it('should start a checkout charging the items, shipping and tax, and noting the cart and its total', function () {
+it('should start a checkout charging the items, shipping and tax, and noting the cart and its total', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $cart->base_shipping_amount = 10;
@@ -140,7 +140,7 @@ it('should start a checkout charging the items, shipping and tax, and noting the
         ]);
 });
 
-it('should charge the total the order is placed at once the discount, shipping and tax are counted', function () {
+it('should charge the total the order is placed at once the discount, shipping and tax are counted', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $item = $cart->items->first();
@@ -181,7 +181,7 @@ it('should charge the total the order is placed at once the discount, shipping a
         ->and($charged)->toBe((int) round($cart->base_grand_total * $unit));
 });
 
-it('should charge a price the cart holds to four decimals without losing a unit to rounding', function () {
+it('should charge a price the cart holds to four decimals without losing a unit to rounding', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $item = $cart->items->first();
@@ -208,7 +208,7 @@ it('should charge a price the cart holds to four decimals without losing a unit 
         ->toBe((int) round($cart->base_grand_total * $unit));
 });
 
-it('should price every line at a whole minor unit so Stripe accepts a fractional tax total', function () {
+it('should price every line at a whole minor unit so Stripe accepts a fractional tax total', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $cart->base_shipping_amount = 4.99;
@@ -230,7 +230,7 @@ it('should price every line at a whole minor unit so Stripe accepts a fractional
     }
 });
 
-it('should start a checkout with no discount when the cart carries none', function () {
+it('should start a checkout with no discount when the cart carries none', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $client = $this->fakeStripeApi([
@@ -243,7 +243,7 @@ it('should start a checkout with no discount when the cart carries none', functi
         ->and($client->requestsTo('POST', '/v1/checkout/sessions')[0]['params'])->not->toHaveKey('discounts');
 });
 
-it('should hand back a checkout session only once it is paid', function () {
+it('should hand back a checkout session only once it is paid', function (): void {
     $this->fakeStripeApi([
         'GET /v1/checkout/sessions/cs_test_paid' => [200, stripeSessionResponse('cs_test_paid', 'paid')],
         'GET /v1/checkout/sessions/cs_test_unpaid' => [200, stripeSessionResponse('cs_test_unpaid')],
@@ -254,7 +254,7 @@ it('should hand back a checkout session only once it is paid', function () {
         ->and($this->stripe->retrieveCheckoutSession('cs_test_missing'))->toBeFalse();
 });
 
-it('should find the checkout session a payment intent was taken through', function () {
+it('should find the checkout session a payment intent was taken through', function (): void {
     $client = $this->fakeStripeApi([
         'GET /v1/checkout/sessions' => [200, [
             'object' => 'list',
@@ -271,7 +271,7 @@ it('should find the checkout session a payment intent was taken through', functi
         ]);
 });
 
-it('should find no checkout session for a payment no checkout took', function () {
+it('should find no checkout session for a payment no checkout took', function (): void {
     $this->fakeStripeApi([
         'GET /v1/checkout/sessions' => [200, [
             'object' => 'list',

@@ -34,7 +34,7 @@ function offerStorefrontLocale(string $code): void
     $channel->unsetRelation('locales');
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->customer = $this->loginAsCustomer();
 });
 
@@ -42,7 +42,7 @@ beforeEach(function () {
 // Page Identity
 // ============================================================================
 
-it('should title the account overview as the account, not the orders page', function () {
+it('should title the account overview as the account, not the orders page', function (): void {
     $response = get(route('shop.customers.account.index'))->assertOk();
 
     expect(pageTitle($response->getContent()))
@@ -54,7 +54,7 @@ it('should title the account overview as the account, not the orders page', func
 // Account Menu
 // ============================================================================
 
-it('should greet the customer in the storefront locale', function () {
+it('should greet the customer in the storefront locale', function (): void {
     offerStorefrontLocale('de');
 
     get(route('shop.customers.account.index', ['locale' => 'de']))
@@ -65,7 +65,7 @@ it('should greet the customer in the storefront locale', function () {
         ->assertDontSee('Hello! '.$this->customer->first_name, false);
 });
 
-it('should describe the profile image in the storefront locale', function () {
+it('should describe the profile image in the storefront locale', function (): void {
     offerStorefrontLocale('de');
 
     get(route('shop.customers.account.index', ['locale' => 'de']))

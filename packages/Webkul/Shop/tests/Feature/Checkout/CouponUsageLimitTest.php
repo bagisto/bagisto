@@ -72,7 +72,7 @@ function couponUsageLimitMessage(): string
 // Usage Limits
 // ============================================================================
 
-it('should increment coupon and rule usage correctly on successful order', function () {
+it('should increment coupon and rule usage correctly on successful order', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([
         'usage_per_customer' => 5,
     ], [
@@ -107,7 +107,7 @@ it('should increment coupon and rule usage correctly on successful order', funct
     ]);
 });
 
-it('should throw when coupon global usage limit is already exhausted', function () {
+it('should throw when coupon global usage limit is already exhausted', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([], [
         'usage_limit' => 1,
         'usage_per_customer' => 0,
@@ -126,7 +126,7 @@ it('should throw when coupon global usage limit is already exhausted', function 
     expect($coupon->times_used)->toBe(1);
 });
 
-it('should throw when per-customer coupon usage limit is already exhausted', function () {
+it('should throw when per-customer coupon usage limit is already exhausted', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([], [
         'usage_limit' => 100,
         'usage_per_customer' => 1,
@@ -151,7 +151,7 @@ it('should throw when per-customer coupon usage limit is already exhausted', fun
     expect($coupon->times_used)->toBe(0);
 });
 
-it('should throw when per-customer cart rule usage limit is already exhausted', function () {
+it('should throw when per-customer cart rule usage limit is already exhausted', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([
         'usage_per_customer' => 1,
     ], [
@@ -174,7 +174,7 @@ it('should throw when per-customer cart rule usage limit is already exhausted', 
         ->toThrow(CouponUsageLimitExceededException::class, couponUsageLimitMessage());
 });
 
-it('should not throw when coupon has no usage limits', function () {
+it('should not throw when coupon has no usage limits', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([
         'usage_per_customer' => 0,
     ], [
@@ -194,7 +194,7 @@ it('should not throw when coupon has no usage limits', function () {
     expect($coupon->times_used)->toBe(1000);
 });
 
-it('should allow different customers to use coupon when global limit is not reached', function () {
+it('should allow different customers to use coupon when global limit is not reached', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([], [
         'usage_limit' => 3,
         'usage_per_customer' => 1,
@@ -230,7 +230,7 @@ it('should allow different customers to use coupon when global limit is not reac
     ]);
 });
 
-it('should refuse a second use of the same coupon by the same customer', function () {
+it('should refuse a second use of the same coupon by the same customer', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([], [
         'usage_limit' => 10,
         'usage_per_customer' => 1,
@@ -253,7 +253,7 @@ it('should refuse a second use of the same coupon by the same customer', functio
     expect($coupon->times_used)->toBe(1);
 });
 
-it('should skip coupon processing when order has no discount amount', function () {
+it('should skip coupon processing when order has no discount amount', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([], [
         'usage_limit' => 1,
         'times_used' => 0,
@@ -277,7 +277,7 @@ it('should skip coupon processing when order has no discount amount', function (
 // Transactions
 // ============================================================================
 
-it('should acquire row-level locks during coupon usage validation', function () {
+it('should acquire row-level locks during coupon usage validation', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([], [
         'usage_limit' => 2,
         'usage_per_customer' => 0,
@@ -301,7 +301,7 @@ it('should acquire row-level locks during coupon usage validation', function () 
     expect($coupon->times_used)->toBe(1);
 });
 
-it('should roll back coupon usage when transaction fails', function () {
+it('should roll back coupon usage when transaction fails', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([], [
         'usage_limit' => 5,
         'usage_per_customer' => 0,
@@ -329,7 +329,7 @@ it('should roll back coupon usage when transaction fails', function () {
 // Usage Records
 // ============================================================================
 
-it('should increment coupon usage for guest orders without per-customer tracking', function () {
+it('should increment coupon usage for guest orders without per-customer tracking', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([], [
         'usage_limit' => 10,
         'usage_per_customer' => 1,
@@ -356,7 +356,7 @@ it('should increment coupon usage for guest orders without per-customer tracking
     ]);
 });
 
-it('should increment existing per-customer coupon usage instead of creating duplicate', function () {
+it('should increment existing per-customer coupon usage instead of creating duplicate', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([], [
         'usage_limit' => 10,
         'usage_per_customer' => 5,
@@ -385,7 +385,7 @@ it('should increment existing per-customer coupon usage instead of creating dupl
     )->toBe(1);
 });
 
-it('should count the usage of a coupon that only makes the shipping free', function () {
+it('should count the usage of a coupon that only makes the shipping free', function (): void {
     $this->createCouponCartRule('FREESHIPPING', [
         'action_type' => 'by_percent',
         'discount_amount' => 0,
@@ -413,7 +413,7 @@ it('should count the usage of a coupon that only makes the shipping free', funct
     expect((int) $coupon->fresh()->times_used)->toBe(1);
 });
 
-it('should hold a customer to the per-customer limit of a coupon that only makes the shipping free', function () {
+it('should hold a customer to the per-customer limit of a coupon that only makes the shipping free', function (): void {
     [$cartRule, $coupon] = createCartRuleWithCoupon([
         'discount_amount' => 0,
         'free_shipping' => 1,

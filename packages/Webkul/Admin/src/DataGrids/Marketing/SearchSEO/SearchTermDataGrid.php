@@ -26,7 +26,7 @@ class SearchTermDataGrid extends DataGrid
                 'channel_translations.name as channel_name',
                 'search_terms.locale',
             )
-            ->leftJoin('channel_translations', function ($leftJoin) {
+            ->leftJoin('channel_translations', function ($leftJoin): void {
                 $leftJoin->on('search_terms.channel_id', '=', 'channel_translations.channel_id')
                     ->where('channel_translations.locale', app()->getLocale());
             });

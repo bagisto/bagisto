@@ -30,7 +30,7 @@ function cartWithCartRules(array $cartRules, int $quantity, array $extra = []): 
 // One Rule
 // ============================================================================
 
-it('should give a cart rule its whole discount when it is the only rule', function (array $cartRule, float $expectedDiscount) {
+it('should give a cart rule its whole discount when it is the only rule', function (array $cartRule, float $expectedDiscount): void {
     $cart = cartWithCartRules([$cartRule], 4);
 
     expect($cart->discount_amount)->toBePrice($expectedDiscount);
@@ -43,7 +43,7 @@ it('should give a cart rule its whole discount when it is the only rule', functi
     'percentage with a maximum quantity' => [['action_type' => 'by_percent', 'discount_amount' => 10, 'discount_quantity' => 1], 10],
 ]);
 
-it('should not discount more than the price of the maximum quantity with one cart rule', function () {
+it('should not discount more than the price of the maximum quantity with one cart rule', function (): void {
     $cart = cartWithCartRules([
         ['action_type' => 'by_fixed', 'discount_amount' => 150, 'discount_quantity' => 2],
     ], 4);
@@ -55,7 +55,7 @@ it('should not discount more than the price of the maximum quantity with one car
 // Rules With A Maximum Quantity
 // ============================================================================
 
-it('should add the discount of a cart rule with a maximum quantity to the one of an earlier rule', function (array $cartRule, float $expectedDiscount) {
+it('should add the discount of a cart rule with a maximum quantity to the one of an earlier rule', function (array $cartRule, float $expectedDiscount): void {
     $cart = cartWithCartRules([
         ['action_type' => 'by_fixed', 'discount_amount' => 50],
         $cartRule,
@@ -69,7 +69,7 @@ it('should add the discount of a cart rule with a maximum quantity to the one of
     'buy x get y free on what the earlier rule left' => [['action_type' => 'buy_x_get_y', 'discount_amount' => 1, 'discount_step' => 1, 'discount_quantity' => 2], 250],
 ]);
 
-it('should apply a later cart rule to the price left after a rule with a maximum quantity', function () {
+it('should apply a later cart rule to the price left after a rule with a maximum quantity', function (): void {
     $cart = cartWithCartRules([
         ['action_type' => 'by_fixed', 'discount_amount' => 50],
         ['action_type' => 'by_fixed', 'discount_amount' => 10, 'discount_quantity' => 1],
@@ -79,7 +79,7 @@ it('should apply a later cart rule to the price left after a rule with a maximum
     expect($cart->discount_amount)->toBePrice(229);
 });
 
-it('should not discount more than the price of the item with several cart rules', function () {
+it('should not discount more than the price of the item with several cart rules', function (): void {
     $cart = cartWithCartRules([
         ['action_type' => 'by_fixed', 'discount_amount' => 80],
         ['action_type' => 'by_fixed', 'discount_amount' => 60],
@@ -88,7 +88,7 @@ it('should not discount more than the price of the item with several cart rules'
     expect($cart->discount_amount)->toBePrice(400);
 });
 
-it('should not let a cart rule discount the units beyond its maximum quantity', function () {
+it('should not let a cart rule discount the units beyond its maximum quantity', function (): void {
     $cart = cartWithCartRules([
         ['action_type' => 'by_fixed', 'discount_amount' => 80],
         ['action_type' => 'by_fixed', 'discount_amount' => 60, 'discount_quantity' => 3],
@@ -101,7 +101,7 @@ it('should not let a cart rule discount the units beyond its maximum quantity', 
 // Currencies
 // ============================================================================
 
-it('should cap a cart rule with a maximum quantity in the base and the cart currency alike', function () {
+it('should cap a cart rule with a maximum quantity in the base and the cart currency alike', function (): void {
     $currency = Currency::factory()->create();
 
     CurrencyExchangeRate::factory()->create([

@@ -65,7 +65,7 @@ function dimensionsOf(TestResponse $response): array
     return [$width, $height];
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['imagecache.templates' => [
         'small' => Small::class,
         'medium' => Medium::class,
@@ -79,7 +79,7 @@ beforeEach(function () {
     File::put(storage_path('app/public/'.$this->source), UploadedFile::fake()->image('source.png', 800, 600)->getContent());
 });
 
-afterEach(function () {
+afterEach(function (): void {
     File::deleteDirectory(storage_path('app/public/imagecache-templates'));
 });
 
@@ -87,7 +87,7 @@ afterEach(function () {
 // Template Registry
 // ============================================================================
 
-it('should resolve the core templates for a theme that registers none', function () {
+it('should resolve the core templates for a theme that registers none', function (): void {
     themeWithImageTemplates('plain', null);
 
     $registry = app(TemplateRegistry::class);
@@ -98,7 +98,7 @@ it('should resolve the core templates for a theme that registers none', function
         ->and($registry->all())->toBe(config('imagecache.templates'));
 });
 
-it('should let a theme override a core template and inherit the rest', function () {
+it('should let a theme override a core template and inherit the rest', function (): void {
     themeWithImageTemplates('poster', ['small' => PosterSmall::class]);
 
     $registry = app(TemplateRegistry::class);
@@ -109,7 +109,7 @@ it('should let a theme override a core template and inherit the rest', function 
         ->and(config('imagecache.templates.small'))->toBe(Small::class);
 });
 
-it('should let a theme add a template of its own without touching the core ones', function () {
+it('should let a theme add a template of its own without touching the core ones', function (): void {
     themeWithImageTemplates('poster', ['product_card' => ProductCard::class]);
 
     $registry = app(TemplateRegistry::class);
@@ -120,11 +120,11 @@ it('should let a theme add a template of its own without touching the core ones'
         ->and(config('imagecache.templates'))->not->toHaveKey('product_card');
 });
 
-it('should share one template registry across a request', function () {
+it('should share one template registry across a request', function (): void {
     expect(app(TemplateRegistry::class))->toBe(app(TemplateRegistry::class));
 });
 
-it('should check each template only once, however many image urls a page builds', function () {
+it('should check each template only once, however many image urls a page builds', function (): void {
     app()->scoped(TemplateRegistry::class, CountingTemplateRegistry::class);
 
     $registry = app(TemplateRegistry::class);
@@ -136,7 +136,7 @@ it('should check each template only once, however many image urls a page builds'
     expect($registry->checks)->toBe(count(config('imagecache.templates')));
 });
 
-it('should keep a template registry subclass bound before the image cache registers', function () {
+it('should keep a template registry subclass bound before the image cache registers', function (): void {
     app()->bind(TemplateRegistry::class, CountingTemplateRegistry::class);
 
     (new ImageCacheServiceProvider(app()))->register();
@@ -144,7 +144,7 @@ it('should keep a template registry subclass bound before the image cache regist
     expect(app(TemplateRegistry::class))->toBeInstanceOf(CountingTemplateRegistry::class);
 });
 
-it('should check the core templates again once their configuration changes', function () {
+it('should check the core templates again once their configuration changes', function (): void {
     $registry = app(TemplateRegistry::class);
 
     expect($registry->find('small'))->toBe(Small::class);
@@ -154,7 +154,7 @@ it('should check the core templates again once their configuration changes', fun
     expect($registry->find('small'))->toBe(WideSmall::class);
 });
 
-it('should check the templates of a theme again once they change', function () {
+it('should check the templates of a theme again once they change', function (): void {
     themeWithImageTemplates('poster', ['small' => PosterSmall::class]);
 
     $registry = app(TemplateRegistry::class);
@@ -166,7 +166,7 @@ it('should check the templates of a theme again once they change', function () {
     expect($registry->find('small', 'poster'))->toBe(WideSmall::class);
 });
 
-it('should resolve the same template name to each theme own class', function () {
+it('should resolve the same template name to each theme own class', function (): void {
     themeWithImageTemplates('poster', ['small' => PosterSmall::class]);
 
     themeWithImageTemplates('wide', ['small' => WideSmall::class]);
@@ -182,7 +182,7 @@ it('should resolve the same template name to each theme own class', function () 
 // Serving Images
 // ============================================================================
 
-it('should serve each channel the dimensions its theme defines for the same image', function () {
+it('should serve each channel the dimensions its theme defines for the same image', function (): void {
     themeWithImageTemplates('poster', ['small' => PosterSmall::class, 'product_card' => ProductCard::class]);
 
     themeWithImageTemplates('wide', ['small' => WideSmall::class]);
@@ -199,14 +199,14 @@ it('should serve each channel the dimensions its theme defines for the same imag
     imageOn('plain.test', 'product_card', $this->source)->assertNotFound();
 });
 
-it('should fall back to the core template for a name the theme does not register', function () {
+it('should fall back to the core template for a name the theme does not register', function (): void {
     themeWithImageTemplates('poster', ['small' => PosterSmall::class]);
 
     expect(dimensionsOf(imageOn('poster.test', 'medium', $this->source)->assertOk()))->toBe([300, 300])
         ->and(dimensionsOf(imageOn('poster.test', 'large', $this->source)->assertOk()))->toBe([600, 600]);
 });
 
-it('should serve a core size the configuration leaves out with the package template of that name', function () {
+it('should serve a core size the configuration leaves out with the package template of that name', function (): void {
     config(['imagecache.templates' => ['small' => WideSmall::class]]);
 
     themeWithImageTemplates('plain', null);
@@ -216,7 +216,7 @@ it('should serve a core size the configuration leaves out with the package templ
         ->and(dimensionsOf(imageOn('plain.test', 'large', $this->source)->assertOk()))->toBe([600, 600]);
 });
 
-it('should never hand one theme the image another theme produced under the same name', function () {
+it('should never hand one theme the image another theme produced under the same name', function (): void {
     themeWithImageTemplates('poster', ['small' => PosterSmall::class]);
 
     themeWithImageTemplates('wide', ['small' => WideSmall::class]);
@@ -237,7 +237,7 @@ it('should never hand one theme the image another theme produced under the same 
     expect(dimensionsOf($revalidated))->toBe([400, 100]);
 });
 
-it('should only resolve a requested name against the registered templates', function (string $template) {
+it('should only resolve a requested name against the registered templates', function (string $template): void {
     themeWithImageTemplates('poster', ['small' => PosterSmall::class]);
 
     imageOn('poster.test', $template, $this->source)->assertNotFound();
@@ -252,7 +252,7 @@ it('should only resolve a requested name against the registered templates', func
 // Invalid Templates
 // ============================================================================
 
-it('should skip and report an invalid theme template, keeping the core template of that name', function () {
+it('should skip and report an invalid theme template, keeping the core template of that name', function (): void {
     Exceptions::fake();
 
     themeWithImageTemplates('broken', [
@@ -274,7 +274,7 @@ it('should skip and report an invalid theme template, keeping the core template 
     imageOn('broken.test', 'missing', $this->source)->assertNotFound();
 });
 
-it('should report each invalid theme template once, however many images ask for it', function () {
+it('should report each invalid theme template once, however many images ask for it', function (): void {
     Exceptions::fake();
 
     themeWithImageTemplates('broken', [
@@ -295,7 +295,7 @@ it('should report each invalid theme template once, however many images ask for 
     Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[missing]'));
 });
 
-it('should report a core template that cannot be applied and serve the package template of that name instead', function (mixed $template) {
+it('should report a core template that cannot be applied and serve the package template of that name instead', function (mixed $template): void {
     Exceptions::fake();
 
     config(['imagecache.templates.small' => $template]);
@@ -315,7 +315,7 @@ it('should report a core template that cannot be applied and serve the package t
     'number' => [42],
 ]);
 
-it('should answer a core template under a name the package does not ship as not found when it cannot be applied, reporting it', function () {
+it('should answer a core template under a name the package does not ship as not found when it cannot be applied, reporting it', function (): void {
     Exceptions::fake();
 
     config(['imagecache.templates.thumb' => NotATemplate::class]);
@@ -327,7 +327,7 @@ it('should answer a core template under a name the package does not ship as not 
     Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[thumb] of config/imagecache.php'));
 });
 
-it('should report each invalid core template once, however many images ask for it', function () {
+it('should report each invalid core template once, however many images ask for it', function (): void {
     Exceptions::fake();
 
     config(['imagecache.templates.small' => 'Webkul\\Missing\\ImageTemplate']);
@@ -347,7 +347,7 @@ it('should report each invalid core template once, however many images ask for i
 // Failing Templates
 // ============================================================================
 
-it('should answer an image whose template filter fails as not found, and report the failure', function () {
+it('should answer an image whose template filter fails as not found, and report the failure', function (): void {
     Exceptions::fake();
 
     themeWithImageTemplates('failing', ['small' => FailingFilter::class]);
@@ -366,7 +366,7 @@ it('should answer an image whose template filter fails as not found, and report 
     ]);
 });
 
-it('should answer an image whose template filter aborts as not found, reporting nothing', function (string $filter) {
+it('should answer an image whose template filter aborts as not found, reporting nothing', function (string $filter): void {
     Exceptions::fake();
 
     themeWithImageTemplates('aborting', ['small' => $filter]);
@@ -383,13 +383,13 @@ it('should answer an image whose template filter aborts as not found, reporting 
 // Building Templates
 // ============================================================================
 
-it('should build a template filter through the container, injecting what its constructor asks for', function () {
+it('should build a template filter through the container, injecting what its constructor asks for', function (): void {
     themeWithImageTemplates('injected', ['small' => InjectedFilter::class]);
 
     expect(dimensionsOf(imageOn('injected.test', 'small', $this->source)->assertOk()))->toBe([200, 200]);
 });
 
-it('should let a container binding replace the class of a core template', function () {
+it('should let a container binding replace the class of a core template', function (): void {
     app()->bind(Small::class, WideSmall::class);
 
     themeWithImageTemplates('plain', null);
@@ -397,7 +397,7 @@ it('should let a container binding replace the class of a core template', functi
     expect(dimensionsOf(imageOn('plain.test', 'small', $this->source)->assertOk()))->toBe([400, 100]);
 });
 
-it('should report a template filter whose constructor the container cannot satisfy, naming what it asks for', function () {
+it('should report a template filter whose constructor the container cannot satisfy, naming what it asks for', function (): void {
     Exceptions::fake();
 
     themeWithImageTemplates('sized', ['small' => SizedFilter::class]);
@@ -413,13 +413,13 @@ it('should report a template filter whose constructor the container cannot satis
 // Reserved Names
 // ============================================================================
 
-it('should not let a theme take over a reserved image route name', function () {
+it('should not let a theme take over a reserved image route name', function (): void {
     themeWithImageTemplates('poster', ['original' => PosterSmall::class]);
 
     expect(dimensionsOf(imageOn('poster.test', 'original', $this->source)->assertOk()))->toBe([800, 600]);
 });
 
-it('should refuse a reserved image route name in any letter case, which the route could never reach', function () {
+it('should refuse a reserved image route name in any letter case, which the route could never reach', function (): void {
     Exceptions::fake();
 
     themeWithImageTemplates('poster', [
@@ -439,7 +439,7 @@ it('should refuse a reserved image route name in any letter case, which the rout
 // Uninstalled Themes
 // ============================================================================
 
-it('should use the default storefront theme templates for a channel whose theme is not installed', function () {
+it('should use the default storefront theme templates for a channel whose theme is not installed', function (): void {
     config(['themes.shop.'.config('themes.shop-default').'.customize.image_cache.templates' => ['small' => WideSmall::class]]);
 
     Channel::factory()->create([
@@ -454,7 +454,7 @@ it('should use the default storefront theme templates for a channel whose theme 
 // Pinned Themes
 // ============================================================================
 
-it('should list the pinned theme templates and name that theme in every image url but the original', function () {
+it('should list the pinned theme templates and name that theme in every image url but the original', function (): void {
     themeWithImageTemplates('poster', ['product_card' => ProductCard::class]);
 
     config(['themes.shop.poster.customize.image_cache.product_images' => ['product_card']]);
@@ -470,7 +470,7 @@ it('should list the pinned theme templates and name that theme in every image ur
     ]);
 });
 
-it('should leave image urls bare when no installed theme is pinned', function (?string $pinned) {
+it('should leave image urls bare when no installed theme is pinned', function (?string $pinned): void {
     themeWithImageTemplates('poster', null);
 
     request()->attributes->set(TemplateRegistry::PINNED_THEME, $pinned);
@@ -491,7 +491,7 @@ it('should leave image urls bare when no installed theme is pinned', function (?
 // Theme Qualified Templates
 // ============================================================================
 
-it('should cut an image as the theme its url names, whatever theme the host channel runs', function () {
+it('should cut an image as the theme its url names, whatever theme the host channel runs', function (): void {
     themeWithImageTemplates('poster', ['small' => PosterSmall::class, 'product_card' => ProductCard::class]);
 
     themeWithImageTemplates('wide', ['small' => WideSmall::class]);
@@ -502,7 +502,7 @@ it('should cut an image as the theme its url names, whatever theme the host chan
         ->and(dimensionsOf(imageOn('wide.test', 'small', $this->source)->assertOk()))->toBe([400, 100]);
 });
 
-it('should serve a url that names its theme the same image on every host', function () {
+it('should serve a url that names its theme the same image on every host', function (): void {
     themeWithImageTemplates('poster', ['small' => PosterSmall::class]);
 
     themeWithImageTemplates('wide', ['small' => WideSmall::class]);
@@ -515,7 +515,7 @@ it('should serve a url that names its theme the same image on every host', funct
         ->and($onWide->headers->get('Etag'))->not->toBe(imageOn('wide.test', 'small', $this->source)->headers->get('Etag'));
 });
 
-it('should answer a url naming no installed theme, or a reserved name with a theme, as not found', function (string $template) {
+it('should answer a url naming no installed theme, or a reserved name with a theme, as not found', function (string $template): void {
     themeWithImageTemplates('poster', ['small' => PosterSmall::class]);
 
     imageOn('poster.test', $template, $this->source)->assertNotFound();

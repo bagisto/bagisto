@@ -44,14 +44,14 @@ class OrderAddress extends Address implements OrderAddressContract
      */
     protected static function boot(): void
     {
-        static::addGlobalScope('address_type', function (Builder $builder) {
+        static::addGlobalScope('address_type', function (Builder $builder): void {
             $builder->whereIn('address_type', [
                 self::ADDRESS_TYPE_BILLING,
                 self::ADDRESS_TYPE_SHIPPING,
             ]);
         });
 
-        static::creating(static function ($address) {
+        static::creating(static function ($address): void {
             switch ($address->address_type) {
                 case CartAddress::ADDRESS_TYPE_BILLING:
                     $address->address_type = self::ADDRESS_TYPE_BILLING;

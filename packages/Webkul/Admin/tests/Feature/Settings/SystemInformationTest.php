@@ -45,7 +45,7 @@ function aboutLabel(string $key): string
 // Storage
 // ============================================================================
 
-it('should report whether the public storage link is in place', function () {
+it('should report whether the public storage link is in place', function (): void {
     chooseStoreDisk(SupportedFilesystemEnum::LOCAL);
 
     $entries = storageInformation()['entries'];
@@ -54,7 +54,7 @@ it('should report whether the public storage link is in place', function () {
         ->and($entries[aboutLabel('labels.link')])->toBe(file_exists(public_path('storage')));
 });
 
-it('should report local storage by name without a status', function () {
+it('should report local storage by name without a status', function (): void {
     chooseStoreDisk(SupportedFilesystemEnum::LOCAL);
 
     $card = storageInformation();
@@ -64,7 +64,7 @@ it('should report local storage by name without a status', function () {
         ->and($card['health'])->toBe([]);
 });
 
-it('should report a remote disk as available while it is the disk in effect', function () {
+it('should report a remote disk as available while it is the disk in effect', function (): void {
     chooseStoreDisk(SupportedFilesystemEnum::S3);
 
     $card = storageInformation();
@@ -74,7 +74,7 @@ it('should report a remote disk as available while it is the disk in effect', fu
         ->and($card['health'][aboutLabel('labels.status')])->toBe('good');
 });
 
-it('should report a remote disk as not available while another disk is in effect', function () {
+it('should report a remote disk as not available while another disk is in effect', function (): void {
     chooseStoreDisk(SupportedFilesystemEnum::R2, SupportedFilesystemEnum::LOCAL);
 
     $card = storageInformation();

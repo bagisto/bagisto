@@ -14,7 +14,7 @@ use function Pest\Laravel\get;
 // Index
 // ============================================================================
 
-it('should return the sales reporting index page', function () {
+it('should return the sales reporting index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.reporting.sales.index'))
@@ -24,7 +24,7 @@ it('should return the sales reporting index page', function () {
         ->assertSeeText(trans('admin::app.reporting.sales.index.total-sales'));
 });
 
-it('should deny guest access to the sales reporting page', function () {
+it('should deny guest access to the sales reporting page', function (): void {
     get(route('admin.reporting.sales.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -33,7 +33,7 @@ it('should deny guest access to the sales reporting page', function () {
 // Stats
 // ============================================================================
 
-it('should return total sales stats', function () {
+it('should return total sales stats', function (): void {
     $channel = Channel::factory()->create();
 
     $order = $this->createOrder(['channel_id' => $channel->id], [['price' => 100]]);
@@ -53,7 +53,7 @@ it('should return total sales stats', function () {
         ->and(collect($response->json('statistics.over_time.current'))->sum('total'))->toBePrice(100);
 });
 
-it('should return abandoned carts stats', function () {
+it('should return abandoned carts stats', function (): void {
     $channel = Channel::factory()->create();
 
     $product = $this->createSimpleProduct();
@@ -100,7 +100,7 @@ it('should return abandoned carts stats', function () {
         ->assertJsonPath('statistics.products.0.count', 1);
 });
 
-it('should keep the reporting window intact while working out the abandoned cart figures', function () {
+it('should keep the reporting window intact while working out the abandoned cart figures', function (): void {
     $channel = Channel::factory()->create();
 
     Cart::factory()->create([
@@ -119,7 +119,7 @@ it('should keep the reporting window intact while working out the abandoned cart
         ->and($reporting->getEndDate()->equalTo($endDate))->toBeTrue();
 });
 
-it('should return total orders stats', function () {
+it('should return total orders stats', function (): void {
     $channel = Channel::factory()->create();
 
     $this->createOrder(['channel_id' => $channel->id]);
@@ -136,7 +136,7 @@ it('should return total orders stats', function () {
     expect(collect($response->json('statistics.over_time.current'))->sum('count'))->toBe(2);
 });
 
-it('should return average sales stats', function () {
+it('should return average sales stats', function (): void {
     $channel = Channel::factory()->create();
 
     $this->invoiceOrder($this->createOrder(['channel_id' => $channel->id], [['price' => 100]]));
@@ -153,7 +153,7 @@ it('should return average sales stats', function () {
         ->and(collect($response->json('statistics.over_time.current'))->sum('count'))->toBe(2);
 });
 
-it('should return shipping collected stats', function () {
+it('should return shipping collected stats', function (): void {
     $channel = Channel::factory()->create();
 
     $order = $this->createOrder([
@@ -177,7 +177,7 @@ it('should return shipping collected stats', function () {
         ->and($response->json('statistics.top_methods.0.total'))->toBePrice(10);
 });
 
-it('should return tax collected stats', function () {
+it('should return tax collected stats', function (): void {
     $channel = Channel::factory()->create();
 
     $order = $this->createOrder(['channel_id' => $channel->id], [['tax_amount' => 5, 'base_tax_amount' => 5]]);
@@ -194,7 +194,7 @@ it('should return tax collected stats', function () {
     expect($response->json('statistics.tax_collected.current'))->toBePrice(5);
 });
 
-it('should return refunds stats', function () {
+it('should return refunds stats', function (): void {
     $channel = Channel::factory()->create();
 
     $order = $this->createOrder(['channel_id' => $channel->id], [['price' => 100]]);
@@ -221,7 +221,7 @@ it('should return refunds stats', function () {
     expect($response->json('statistics.refunds.current'))->toBePrice(100);
 });
 
-it('should return top payment methods stats', function () {
+it('should return top payment methods stats', function (): void {
     $channel = Channel::factory()->create();
 
     $this->createOrder(['channel_id' => $channel->id, 'payment_method' => 'cashondelivery']);
@@ -243,7 +243,7 @@ it('should return top payment methods stats', function () {
 // View
 // ============================================================================
 
-it('should return the sales report view page', function () {
+it('should return the sales report view page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.reporting.sales.view', ['type' => 'total-sales']))
@@ -254,7 +254,7 @@ it('should return the sales report view page', function () {
 // Export
 // ============================================================================
 
-it('should export the sales stats', function () {
+it('should export the sales stats', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.reporting.sales.export', ['type' => 'total-sales', 'period' => 'day', 'format' => 'csv']))

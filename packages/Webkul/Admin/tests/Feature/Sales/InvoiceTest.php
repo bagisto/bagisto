@@ -30,7 +30,7 @@ function invoiceMarkup(Invoice $invoice): string
 // Index
 // ============================================================================
 
-it('should return the invoices index page', function () {
+it('should return the invoices index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.sales.invoices.index'))
@@ -38,12 +38,12 @@ it('should return the invoices index page', function () {
         ->assertSeeText(trans('admin::app.sales.invoices.index.title'));
 });
 
-it('should deny guest access to the invoices index page', function () {
+it('should deny guest access to the invoices index page', function (): void {
     get(route('admin.sales.invoices.index'))
         ->assertRedirect(route('admin.session.create'));
 });
 
-it('should label a refunded invoice in the invoices grid', function () {
+it('should label a refunded invoice in the invoices grid', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder());
 
     $invoice->update(['state' => Invoice::STATUS_REFUNDED]);
@@ -66,7 +66,7 @@ it('should label a refunded invoice in the invoices grid', function () {
 // Store
 // ============================================================================
 
-it('should invoice the ordered quantity, record it on the item and move the order to processing', function () {
+it('should invoice the ordered quantity, record it on the item and move the order to processing', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createSimpleProduct(), 'qty_ordered' => 2, 'price' => 100]]);
 
     $item = $order->items->first();
@@ -105,7 +105,7 @@ it('should invoice the ordered quantity, record it on the item and move the orde
         ->and((float) $order->total_due)->toBePrice(0);
 });
 
-it('should keep the unit price including tax of the order item, whatever quantity is invoiced', function (int $qty) {
+it('should keep the unit price including tax of the order item, whatever quantity is invoiced', function (int $qty): void {
     $order = $this->createOrder(items: [[
         'product' => $this->createSimpleProduct(),
         'qty_ordered' => 4,
@@ -126,7 +126,7 @@ it('should keep the unit price including tax of the order item, whatever quantit
         ->and((float) $invoiceItem->total_incl_tax)->toBePrice(110 * $qty);
 })->with([1, 3, 4]);
 
-it('should record a payment transaction when the admin asks for one with the invoice', function () {
+it('should record a payment transaction when the admin asks for one with the invoice', function (): void {
     $order = $this->createOrder(['payment_method' => 'cashondelivery']);
 
     $this->loginAsAdmin();
@@ -142,7 +142,7 @@ it('should record a payment transaction when the admin asks for one with the inv
     ]);
 });
 
-it('should record no payment transaction when the admin does not ask for one', function () {
+it('should record no payment transaction when the admin does not ask for one', function (): void {
     $order = $this->createOrder(['payment_method' => 'cashondelivery']);
 
     $this->loginAsAdmin();
@@ -154,7 +154,7 @@ it('should record no payment transaction when the admin does not ask for one', f
     $this->assertDatabaseMissing('order_transactions', ['order_id' => $order->id]);
 });
 
-it('should complete an order of non-stockable items as soon as it is invoiced', function () {
+it('should complete an order of non-stockable items as soon as it is invoiced', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createVirtualProduct(), 'qty_ordered' => 1]]);
 
     $this->loginAsAdmin();
@@ -170,7 +170,7 @@ it('should complete an order of non-stockable items as soon as it is invoiced', 
     ]);
 });
 
-it('should accumulate partial invoices on the order item', function () {
+it('should accumulate partial invoices on the order item', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createSimpleProduct(), 'qty_ordered' => 3]]);
 
     $item = $order->items->first();
@@ -193,7 +193,7 @@ it('should accumulate partial invoices on the order item', function () {
     ]);
 });
 
-it('should take the shipping discount off the first of several partial invoices only', function () {
+it('should take the shipping discount off the first of several partial invoices only', function (): void {
     $order = $this->createOrder([
         'sub_total' => 300,
         'base_sub_total' => 300,
@@ -222,7 +222,7 @@ it('should take the shipping discount off the first of several partial invoices 
         ->and($order->refresh()->base_grand_total_invoiced)->toBePrice(310);
 });
 
-it('should refuse an invoice for more than the quantity left to invoice', function () {
+it('should refuse an invoice for more than the quantity left to invoice', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createSimpleProduct(), 'qty_ordered' => 2]]);
 
     $this->loginAsAdmin();
@@ -236,7 +236,7 @@ it('should refuse an invoice for more than the quantity left to invoice', functi
     $this->assertDatabaseMissing('invoices', ['order_id' => $order->id]);
 });
 
-it('should refuse an invoice with no quantity at all', function () {
+it('should refuse an invoice with no quantity at all', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
@@ -250,7 +250,7 @@ it('should refuse an invoice with no quantity at all', function () {
     $this->assertDatabaseMissing('invoices', ['order_id' => $order->id]);
 });
 
-it('should refuse to invoice an order with nothing left to invoice', function () {
+it('should refuse to invoice an order with nothing left to invoice', function (): void {
     $order = $this->createOrder();
 
     $this->invoiceOrder($order);
@@ -266,7 +266,7 @@ it('should refuse to invoice an order with nothing left to invoice', function ()
     expect(Invoice::query()->where('order_id', $order->id)->count())->toBe(1);
 });
 
-it('should store an invoice and send email notification', function () {
+it('should store an invoice and send email notification', function (): void {
     Mail::fake();
 
     $this->setConfig('emails.general.notifications.emails.general.notifications.new_invoice', 1);
@@ -285,7 +285,7 @@ it('should store an invoice and send email notification', function () {
     Mail::assertQueued(InvoicedNotification::class, fn (InvoicedNotification $mail) => $mail->hasTo($order->customer_email));
 });
 
-it('should mark only the invoice it mails as emailed, leaving every other invoice as it was', function () {
+it('should mark only the invoice it mails as emailed, leaving every other invoice as it was', function (): void {
     Mail::fake();
 
     $this->setConfig('emails.general.notifications.emails.general.notifications.new_invoice', 0);
@@ -309,7 +309,7 @@ it('should mark only the invoice it mails as emailed, leaving every other invoic
         ->and((bool) $earlier->fresh()->email_sent)->toBeFalse();
 });
 
-it('should fail validation when invoice items are missing on store', function () {
+it('should fail validation when invoice items are missing on store', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
@@ -319,7 +319,7 @@ it('should fail validation when invoice items are missing on store', function ()
         ->assertJsonValidationErrorFor('invoice.items');
 });
 
-it('should fail validation when invoice item quantity is not numeric', function () {
+it('should fail validation when invoice item quantity is not numeric', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
@@ -335,7 +335,7 @@ it('should fail validation when invoice item quantity is not numeric', function 
 // View
 // ============================================================================
 
-it('should return the invoice view page', function () {
+it('should return the invoice view page', function (): void {
     $order = $this->createOrder();
 
     $invoice = $this->invoiceOrder($order);
@@ -348,7 +348,7 @@ it('should return the invoice view page', function () {
         ->assertSeeText($order->customer_email);
 });
 
-it('should show the invoice status in the admin language', function () {
+it('should show the invoice status in the admin language', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder());
 
     $invoice->update(['state' => Invoice::STATUS_PENDING_PAYMENT]);
@@ -368,7 +368,7 @@ it('should show the invoice status in the admin language', function () {
 // Print
 // ============================================================================
 
-it('should download the invoice as a pdf', function () {
+it('should download the invoice as a pdf', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder());
 
     $this->loginAsAdmin();
@@ -379,7 +379,7 @@ it('should download the invoice as a pdf', function () {
         ->assertDownload('invoice-'.$invoice->created_at->format('d-m-Y').'.pdf');
 });
 
-it('should show the saved logo on the invoice, whatever size it was saved at', function () {
+it('should show the saved logo on the invoice, whatever size it was saved at', function (): void {
     $logo = UploadedFile::fake()->image('logo.png', 3000, 2000)->get();
 
     Storage::disk(config('filesystems.default'))->put('configurations/logo.png', $logo);
@@ -390,12 +390,12 @@ it('should show the saved logo on the invoice, whatever size it was saved at', f
         ->toContain(base64_encode($logo));
 });
 
-it('should fall back to the default logo when the store has saved none', function () {
+it('should fall back to the default logo when the store has saved none', function (): void {
     expect(invoiceMarkup($this->invoiceOrder($this->createOrder())))
         ->toContain('data:image/png;base64,iVBORw0KGgo');
 });
 
-it('should fall back to the default logo when the saved one is no longer on disk', function () {
+it('should fall back to the default logo when the saved one is no longer on disk', function (): void {
     $this->setConfig('sales.invoice_settings.pdf_print_outs.logo', 'configurations/deleted.png');
 
     expect(invoiceMarkup($this->invoiceOrder($this->createOrder())))
@@ -406,7 +406,7 @@ it('should fall back to the default logo when the saved one is no longer on disk
 // Duplicate Email
 // ============================================================================
 
-it('should send a duplicate invoice to the given email address', function () {
+it('should send a duplicate invoice to the given email address', function (): void {
     Event::fake();
 
     $invoice = $this->invoiceOrder($this->createOrder());
@@ -425,7 +425,7 @@ it('should send a duplicate invoice to the given email address', function () {
     );
 });
 
-it('should fail validation when the duplicate invoice email is invalid', function () {
+it('should fail validation when the duplicate invoice email is invalid', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder());
 
     $this->loginAsAdmin();
@@ -441,7 +441,7 @@ it('should fail validation when the duplicate invoice email is invalid', functio
 // Mass Update
 // ============================================================================
 
-it('should deny a low-privilege admin from mass updating invoice state', function () {
+it('should deny a low-privilege admin from mass updating invoice state', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_PENDING);
 
     $this->loginAsAdminWithPermissions(['dashboard']);
@@ -458,7 +458,7 @@ it('should deny a low-privilege admin from mass updating invoice state', functio
     ]);
 });
 
-it('should allow an authorized admin to mass update invoice state', function () {
+it('should allow an authorized admin to mass update invoice state', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_PENDING);
 
     $this->loginAsAdmin();
@@ -476,7 +476,7 @@ it('should allow an authorized admin to mass update invoice state', function () 
     ]);
 });
 
-it('should refuse to move an invoice paid through its transactions back to pending', function () {
+it('should refuse to move an invoice paid through its transactions back to pending', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_PAID);
 
     OrderTransaction::query()->create([
@@ -506,7 +506,7 @@ it('should refuse to move an invoice paid through its transactions back to pendi
     ]);
 });
 
-it('should refuse to move an invoice whose transaction was recorded in the order currency', function () {
+it('should refuse to move an invoice whose transaction was recorded in the order currency', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_PAID);
 
     $invoice->update(['grand_total' => $invoice->base_grand_total / 80]);
@@ -535,7 +535,7 @@ it('should refuse to move an invoice whose transaction was recorded in the order
     ]);
 });
 
-it('should refuse to change the status of a refunded invoice', function () {
+it('should refuse to change the status of a refunded invoice', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_REFUNDED);
 
     $this->loginAsAdmin();
@@ -552,7 +552,7 @@ it('should refuse to change the status of a refunded invoice', function () {
     ]);
 });
 
-it('should let an invoice marked paid by hand go back to pending', function () {
+it('should let an invoice marked paid by hand go back to pending', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_PAID);
 
     $this->loginAsAdmin();
@@ -569,7 +569,7 @@ it('should let an invoice marked paid by hand go back to pending', function () {
     ]);
 });
 
-it('should fail validation when mass updating invoice state to an invalid value', function () {
+it('should fail validation when mass updating invoice state to an invalid value', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_PENDING);
 
     $this->loginAsAdmin();

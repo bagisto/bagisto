@@ -120,7 +120,7 @@ function serveThemeFromViteDevServer(string $code, string $server): void
     config(['themes.shop.'.$code.'.vite.hot_file' => $hotFile]);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake();
 
     config(['imagecache.templates' => [
@@ -143,7 +143,7 @@ beforeEach(function () {
     ]);
 });
 
-afterEach(function () {
+afterEach(function (): void {
     File::deleteDirectory(storage_path('framework/testing/vite'));
 });
 
@@ -151,7 +151,7 @@ afterEach(function () {
 // Theme Templates
 // ============================================================================
 
-it('should give an image the core sizes and the original, exactly as before, when the theme lists nothing', function () {
+it('should give an image the core sizes and the original, exactly as before, when the theme lists nothing', function (): void {
     $channel = channelRunningImageTemplates('plain', null);
 
     $image = baseImageOn($channel, $this->product);
@@ -163,7 +163,7 @@ it('should give an image the core sizes and the original, exactly as before, whe
         ->and($image['original_image_url'])->toBe(url('cache/original/'.$this->path));
 });
 
-it('should give an image a url for a template the theme lists for product images', function () {
+it('should give an image a url for a template the theme lists for product images', function (): void {
     $channel = channelRunningImageTemplates('poster', ['product_card' => ProductCard::class], ['product_card']);
 
     $image = baseImageOn($channel, $this->product);
@@ -173,7 +173,7 @@ it('should give an image a url for a template the theme lists for product images
         ->and($image['small_image_url'])->toBe(url('cache/small/'.$this->path));
 });
 
-it('should keep templates meant for other images out of product images', function () {
+it('should keep templates meant for other images out of product images', function (): void {
     config(['imagecache.templates.thumb' => WideSmall::class]);
 
     $channel = channelRunningImageTemplates('poster', [
@@ -187,21 +187,21 @@ it('should keep templates meant for other images out of product images', functio
         ->not->toHaveKey('thumb_image_url');
 });
 
-it('should not add a template to product images that the theme registers but does not list', function () {
+it('should not add a template to product images that the theme registers but does not list', function (): void {
     $channel = channelRunningImageTemplates('poster', ['product_card' => ProductCard::class]);
 
     expect(baseImageOn($channel, $this->product))->not->toHaveKey('product_card_image_url')
         ->and(app(TemplateRegistry::class)->has('product_card', 'poster'))->toBeTrue();
 });
 
-it('should keep the same urls when a theme only overrides a core template', function () {
+it('should keep the same urls when a theme only overrides a core template', function (): void {
     $channel = channelRunningImageTemplates('poster', ['small' => PosterSmall::class], ['small']);
 
     expect(array_keys(baseImageOn($channel, $this->product)))
         ->toBe(['small_image_url', 'medium_image_url', 'large_image_url', 'original_image_url', 'alt']);
 });
 
-it('should give each channel the product images of the theme it runs', function () {
+it('should give each channel the product images of the theme it runs', function (): void {
     $poster = channelRunningImageTemplates('poster', ['small' => PosterSmall::class, 'product_card' => ProductCard::class], ['product_card']);
 
     $square = channelRunningImageTemplates('square', ['product_card' => SquareProductCard::class], ['product_card']);
@@ -217,7 +217,7 @@ it('should give each channel the product images of the theme it runs', function 
 // Serving Images
 // ============================================================================
 
-it('should serve the helper urls at the sizes each channel theme defines', function () {
+it('should serve the helper urls at the sizes each channel theme defines', function (): void {
     $poster = channelRunningImageTemplates('poster', ['small' => PosterSmall::class, 'product_card' => ProductCard::class], ['product_card']);
 
     $square = channelRunningImageTemplates('square', ['product_card' => SquareProductCard::class], ['product_card']);
@@ -239,7 +239,7 @@ it('should serve the helper urls at the sizes each channel theme defines', funct
     fetchImageOn($plain, $posterImage['product_card_image_url'])->assertNotFound();
 });
 
-it('should never reuse one theme image for another theme that defines the same template differently', function () {
+it('should never reuse one theme image for another theme that defines the same template differently', function (): void {
     $poster = channelRunningImageTemplates('poster', ['product_card' => ProductCard::class], ['product_card']);
 
     $square = channelRunningImageTemplates('square', ['product_card' => SquareProductCard::class], ['product_card']);
@@ -260,7 +260,7 @@ it('should never reuse one theme image for another theme that defines the same t
 // Image Cache Route
 // ============================================================================
 
-it('should serve every template of a product image from the image cache route the store configures', function () {
+it('should serve every template of a product image from the image cache route the store configures', function (): void {
     config(['imagecache.route' => 'img/cache']);
 
     app()->getProvider(ImageCacheServiceProvider::class)->boot();
@@ -275,7 +275,7 @@ it('should serve every template of a product image from the image cache route th
         ->and(sizeOfImage(fetchImageOn($channel, $image['product_card_image_url'])->assertOk()))->toBe([240, 320]);
 });
 
-it('should link every template of a product image to its stored file when the image cache route is off', function (?string $route) {
+it('should link every template of a product image to its stored file when the image cache route is off', function (?string $route): void {
     config(['imagecache.route' => $route]);
 
     $channel = channelRunningImageTemplates('poster', ['product_card' => ProductCard::class], ['product_card']);
@@ -289,7 +289,7 @@ it('should link every template of a product image to its stored file when the im
     'only a slash' => ['/'],
 ]);
 
-it('should register no image cache route for an empty route, leaving every path to the storefront', function (string $route) {
+it('should register no image cache route for an empty route, leaving every path to the storefront', function (string $route): void {
     config(['imagecache.route' => $route]);
 
     app()->getProvider(ImageCacheServiceProvider::class)->boot();
@@ -307,7 +307,7 @@ it('should register no image cache route for an empty route, leaving every path 
 // Placeholders
 // ============================================================================
 
-it('should give a product without an image a placeholder for every product image template', function () {
+it('should give a product without an image a placeholder for every product image template', function (): void {
     $channel = channelRunningImageTemplates('poster', ['product_card' => ProductCard::class], ['product_card']);
 
     $imageless = $this->createSimpleProduct();
@@ -319,7 +319,7 @@ it('should give a product without an image a placeholder for every product image
         ->and($image['small_image_url'])->toContain('small-product-placeholder');
 });
 
-it('should give a product without an image the placeholders its theme ships in its own build', function () {
+it('should give a product without an image the placeholders its theme ships in its own build', function (): void {
     $channel = channelRunningImageTemplates('poster', ['product_card' => ProductCard::class], ['product_card'], [
         'small' => 'images/poster-small.webp',
         'large' => 'images/poster-large.webp',
@@ -337,7 +337,7 @@ it('should give a product without an image the placeholders its theme ships in i
         ->and($image['medium_image_url'])->toContain('medium-product-placeholder');
 });
 
-it('should show the core placeholder where the theme ships one its build cannot resolve, reporting it', function () {
+it('should show the core placeholder where the theme ships one its build cannot resolve, reporting it', function (): void {
     Exceptions::fake();
 
     $channel = channelRunningImageTemplates('broken', null, [], [
@@ -355,7 +355,7 @@ it('should show the core placeholder where the theme ships one its build cannot 
     Exceptions::assertReported(fn (InvalidTemplate $exception) => str_contains($exception->getMessage(), '[medium]'));
 });
 
-it('should give admin requests the core placeholders, whatever placeholders the channel theme ships', function () {
+it('should give admin requests the core placeholders, whatever placeholders the channel theme ships', function (): void {
     $channel = channelRunningImageTemplates('poster', null, [], ['small' => 'images/poster-small.webp']);
 
     serveThemeFromViteDevServer('poster', 'http://poster-vite.test');
@@ -367,7 +367,7 @@ it('should give admin requests the core placeholders, whatever placeholders the 
     expect(product_image()->getPlaceholderUrl('small'))->toContain('small-product-placeholder');
 });
 
-it('should hand the product gallery the placeholder the theme ships', function () {
+it('should hand the product gallery the placeholder the theme ships', function (): void {
     config(['responsecache.enabled' => false]);
 
     $theme = core()->getDefaultChannel()->theme;
@@ -386,7 +386,7 @@ it('should hand the product gallery the placeholder the theme ships', function (
 // Storefront API
 // ============================================================================
 
-it('should carry the theme product images into the storefront product api', function () {
+it('should carry the theme product images into the storefront product api', function (): void {
     config(['themes.shop.'.core()->getDefaultChannel()->theme.'.customize.image_cache' => [
         'templates' => ['product_card' => ProductCard::class],
         'product_images' => ['product_card'],
@@ -399,7 +399,7 @@ it('should carry the theme product images into the storefront product api', func
         ->and($baseImage['small_image_url'])->toEndWith('/cache/small/'.$this->path);
 });
 
-it('should not serve a cached product listing built for the theme a channel ran before', function () {
+it('should not serve a cached product listing built for the theme a channel ran before', function (): void {
     $channel = core()->getDefaultChannel();
 
     config(['themes.shop.'.$channel->theme.'.customize.image_cache' => [
@@ -424,7 +424,7 @@ it('should not serve a cached product listing built for the theme a channel ran 
 // Admin Requests
 // ============================================================================
 
-it('should give admin requests the core product images only, whatever theme the channel runs', function () {
+it('should give admin requests the core product images only, whatever theme the channel runs', function (): void {
     $channel = channelRunningImageTemplates('poster', ['product_card' => ProductCard::class], ['product_card']);
 
     core()->setCurrentChannel($channel);
@@ -444,7 +444,7 @@ it('should give admin requests the core product images only, whatever theme the 
 // Invalid Templates
 // ============================================================================
 
-it('should leave out an unusable template or a product image name that is not registered', function () {
+it('should leave out an unusable template or a product image name that is not registered', function (): void {
     Exceptions::fake();
 
     $channel = channelRunningImageTemplates('broken', [
@@ -467,11 +467,11 @@ it('should leave out an unusable template or a product image name that is not re
 // Rich Snippets
 // ============================================================================
 
-it('should give the product rich snippet the full size urls of the product image helper', function () {
+it('should give the product rich snippet the full size urls of the product image helper', function (): void {
     expect(app(SEO::class)->getProductImages($this->product->fresh()))->toBe([url('cache/original/'.$this->path)]);
 });
 
-it('should give the product rich snippet no images for a product without a stored one', function () {
+it('should give the product rich snippet no images for a product without a stored one', function (): void {
     $product = $this->createSimpleProduct();
 
     expect(app(SEO::class)->getProductImages($product))->toBe([]);
@@ -481,7 +481,7 @@ it('should give the product rich snippet no images for a product without a store
 // Customer Pages
 // ============================================================================
 
-it('should show a customer review with the product image of the product image helper', function () {
+it('should show a customer review with the product image of the product image helper', function (): void {
     $customer = Customer::factory()->create();
 
     ProductReview::factory()->create([
@@ -497,7 +497,7 @@ it('should show a customer review with the product image of the product image he
         ->assertDontSee('storage/'.$this->path);
 });
 
-it('should show the item of an rma request with the product image of the product image helper', function () {
+it('should show the item of an rma request with the product image of the product image helper', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(items: [['product' => $this->product]], customer: $customer);
@@ -525,7 +525,7 @@ it('should show the item of an rma request with the product image of the product
         ->assertDontSee('storage/'.$this->path);
 });
 
-it('should hand the rma form each order item with the product image of the product image helper', function () {
+it('should hand the rma form each order item with the product image of the product image helper', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(customer: $customer);

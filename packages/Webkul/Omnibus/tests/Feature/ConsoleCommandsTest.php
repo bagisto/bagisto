@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Artisan;
 use Webkul\Omnibus\Models\OmnibusPrice;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setOmnibusEnabled(false);
 
     OmnibusPrice::query()->delete();
@@ -13,7 +13,7 @@ beforeEach(function () {
 // Snapshot Prices Command
 // ============================================================================
 
-it('should capture snapshots when Omnibus is enabled', function () {
+it('should capture snapshots when Omnibus is enabled', function (): void {
     $this->createSimpleProduct();
 
     $this->setOmnibusEnabled(true);
@@ -24,7 +24,7 @@ it('should capture snapshots when Omnibus is enabled', function () {
         ->and(OmnibusPrice::query()->count())->toBeGreaterThan(0);
 });
 
-it('should warn and exit when Omnibus is disabled on every configured channel', function () {
+it('should warn and exit when Omnibus is disabled on every configured channel', function (): void {
     $this->createSimpleProduct();
 
     Artisan::call('omnibus:snapshot-prices');
@@ -37,7 +37,7 @@ it('should warn and exit when Omnibus is disabled on every configured channel', 
 // Purge Old Snapshots Command
 // ============================================================================
 
-it('should purge snapshots older than the retention window and keep recent ones', function () {
+it('should purge snapshots older than the retention window and keep recent ones', function (): void {
     $product = $this->createSimpleProduct();
     $channelId = core()->getCurrentChannel()->id;
     $currencyCode = core()->getCurrentCurrencyCode();
@@ -69,7 +69,7 @@ it('should purge snapshots older than the retention window and keep recent ones'
 // Purge Every Snapshot Command
 // ============================================================================
 
-it('should delete every snapshot when --all and --force are passed', function () {
+it('should delete every snapshot when --all and --force are passed', function (): void {
     $product = $this->createSimpleProduct();
     $channelId = core()->getCurrentChannel()->id;
     $currencyCode = core()->getCurrentCurrencyCode();
@@ -96,7 +96,7 @@ it('should delete every snapshot when --all and --force are passed', function ()
         ->and(Artisan::output())->toContain(trans('omnibus::app.console.all-deleted'));
 });
 
-it('should abort --all without --force when running non-interactively', function () {
+it('should abort --all without --force when running non-interactively', function (): void {
     $product = $this->createSimpleProduct();
     $channelId = core()->getCurrentChannel()->id;
     $currencyCode = core()->getCurrentCurrencyCode();

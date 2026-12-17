@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('admins', function (Blueprint $table) {
+        Schema::table('admins', function (Blueprint $table): void {
             $table->text('two_factor_secret')->after('remember_token')->nullable();
             $table->boolean('two_factor_enabled')->after('two_factor_secret')->default(false);
             $table->jsonb('two_factor_backup_codes')->after('two_factor_enabled')->nullable();
@@ -24,7 +24,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('admins', function (Blueprint $table) {
+        Schema::table('admins', function (Blueprint $table): void {
             $table->dropColumn('two_factor_verified_at');
             $table->dropColumn('two_factor_backup_codes');
             $table->dropColumn('two_factor_enabled');

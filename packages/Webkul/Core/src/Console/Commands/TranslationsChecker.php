@@ -142,7 +142,7 @@ class TranslationsChecker extends Command
             ->when($targetPackage, fn ($collection) => $collection->filter(
                 fn ($path) => Str::lower(basename($path)) === Str::lower($targetPackage)
             ))
-            ->each(function ($packageDir) use ($targetLocale) {
+            ->each(function ($packageDir) use ($targetLocale): void {
                 $packageName = basename($packageDir);
 
                 $langPath = collect(self::PACKAGE_LANG_PATHS)
@@ -189,7 +189,7 @@ class TranslationsChecker extends Command
             ->sort()
             ->values();
 
-        $missingLocales->each(function ($locale) use ($name) {
+        $missingLocales->each(function ($locale) use ($name): void {
             $this->results->push([
                 'package' => $name,
                 'locale' => $locale,
@@ -219,7 +219,7 @@ class TranslationsChecker extends Command
             return;
         }
 
-        $locales->each(function ($locale) use ($name, $langRoot, $enPath, $enFilesRel) {
+        $locales->each(function ($locale) use ($name, $langRoot, $enPath, $enFilesRel): void {
             $result = $this->checkLocale($name, $langRoot, $enPath, $enFilesRel, $locale);
             $this->results->push($result);
 
@@ -279,7 +279,7 @@ class TranslationsChecker extends Command
         $extraKeys = [];
         $structureIssues = [];
 
-        $enFilesRel->each(function ($relFile) use ($enPath, $localePath, &$missingKeys, &$extraKeys, &$structureIssues, &$issues) {
+        $enFilesRel->each(function ($relFile) use ($enPath, $localePath, &$missingKeys, &$extraKeys, &$structureIssues, &$issues): void {
             $enFile = "{$enPath}/{$relFile}";
 
             $localeFile = "{$localePath}/{$relFile}";
@@ -427,7 +427,7 @@ class TranslationsChecker extends Command
 
         $failCount = 0;
 
-        $grouped->each(function ($localeResults, $package) use (&$passCount, &$failCount) {
+        $grouped->each(function ($localeResults, $package) use (&$passCount, &$failCount): void {
             $this->info("📦 {$package}");
 
             $tableRows = $localeResults->map(function ($result) use (&$passCount, &$failCount) {
@@ -501,7 +501,7 @@ class TranslationsChecker extends Command
 
         $grouped = $this->errors->groupBy(fn ($error) => "{$error['package']}:{$error['locale']}");
 
-        $grouped->each(function ($errors, $key) {
+        $grouped->each(function ($errors, $key): void {
             [$package, $locale] = explode(':', $key);
 
             $this->line("<fg=cyan>[{$package}]</> <fg=yellow>{$locale}</>");
@@ -569,7 +569,7 @@ class TranslationsChecker extends Command
     {
         $this->line('  <fg=red>Missing keys:</>');
 
-        collect($data)->each(function ($keys, $file) {
+        collect($data)->each(function ($keys, $file): void {
             $this->line("    <fg=white;options=bold>{$file}:</>");
 
             $this->displayKeysWithLines($keys, 'Missing key');
@@ -585,7 +585,7 @@ class TranslationsChecker extends Command
     {
         $this->line('  <fg=magenta>Extra keys (not in EN):</>');
 
-        collect($data)->each(function ($keys, $file) {
+        collect($data)->each(function ($keys, $file): void {
             $this->line("    <fg=white;options=bold>{$file}:</>");
 
             $this->displayKeysWithLines($keys, 'Extra key');
@@ -633,15 +633,15 @@ class TranslationsChecker extends Command
     {
         $this->line('  <fg=yellow>Structure differs from EN:</>');
 
-        collect($data)->each(function ($mismatches, $file) {
+        collect($data)->each(function ($mismatches, $file): void {
             $this->line("    <fg=white;options=bold>{$file}:</>");
 
-            collect($mismatches)->each(function ($mismatch) {
+            collect($mismatches)->each(function ($mismatch): void {
                 if (isset($mismatch['line'])) {
                     $this->line("      <fg=cyan>Line {$mismatch['line']}:</> {$mismatch['message']}");
 
                     collect(['en_structure', 'locale_structure', 'en_content', 'locale_content'])
-                        ->each(function ($field) use ($mismatch) {
+                        ->each(function ($field) use ($mismatch): void {
                             if (isset($mismatch[$field])) {
                                 $label = Str::startsWith($field, 'en_') ? 'EN' : 'Locale';
 
@@ -866,7 +866,7 @@ class TranslationsChecker extends Command
 
         $keyStack = [];
 
-        $lines->each(function ($line, $lineNum) use (&$result, &$keyStack) {
+        $lines->each(function ($line, $lineNum) use (&$result, &$keyStack): void {
             $displayLine = $lineNum + 1;
 
             if (preg_match('/^(\s*)[\'"]([^\'"]+)[\'"]\s*=>/', $line, $matches)) {

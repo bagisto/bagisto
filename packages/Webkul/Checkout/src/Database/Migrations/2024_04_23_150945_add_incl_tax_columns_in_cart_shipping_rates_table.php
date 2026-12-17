@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('cart_shipping_rates', function (Blueprint $table) {
+        Schema::table('cart_shipping_rates', function (Blueprint $table): void {
             $table->decimal('tax_percent', 12, 4)->default(0)->after('base_discount_amount');
             $table->decimal('tax_amount', 12, 4)->default(0)->after('tax_percent');
             $table->decimal('base_tax_amount', 12, 4)->default(0)->after('tax_amount');
@@ -34,7 +34,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('cart_shipping_rates', function (Blueprint $table) {
+        Schema::table('cart_shipping_rates', function (Blueprint $table): void {
             $table->dropColumn('applied_tax_rate');
 
             $table->dropColumn('base_price_incl_tax');

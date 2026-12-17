@@ -29,7 +29,7 @@ function cachePriceBearingPage(string $path): array
 function recordReindexAnnouncements(string $event, array &$sequence): void
 {
     foreach (['before', 'after'] as $moment) {
-        Event::listen($event.'.'.$moment, function (...$payload) use ($moment, &$sequence) {
+        Event::listen($event.'.'.$moment, function (...$payload) use ($moment, &$sequence): void {
             $sequence[] = [$moment, $payload];
         });
     }
@@ -46,14 +46,14 @@ function priceIndexerRecordingBatches(array &$sequence): PriceIndexer
         app(ProductPriceIndexRepository::class),
     ]);
 
-    $indexer->shouldReceive('reindexBatch')->andReturnUsing(function () use (&$sequence) {
+    $indexer->shouldReceive('reindexBatch')->andReturnUsing(function () use (&$sequence): void {
         $sequence[] = ['reindex'];
     });
 
     return $indexer;
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useIsolatedPageCache();
 
     $this->otherHostScope = $this->addChannelOnHost('shop-two.test');
@@ -69,7 +69,7 @@ beforeEach(function () {
 // Page Invalidation
 // ============================================================================
 
-it('should drop the pages of the products whose prices were reindexed everywhere, and leave other products alone', function (string $event) {
+it('should drop the pages of the products whose prices were reindexed everywhere, and leave other products alone', function (string $event): void {
     $copies = [
         ...cachePriceBearingPage('/'.$this->product->url_key),
         ...cachePriceBearingPage('/'),
@@ -89,7 +89,7 @@ it('should drop the pages of the products whose prices were reindexed everywhere
     'a selective price reindex' => ['catalog.product.price.reindex.after'],
 ]);
 
-it('should clear every page when every product price was reindexed', function () {
+it('should clear every page when every product price was reindexed', function (): void {
     $otherProductPage = $this->cachePage('/'.$this->otherProduct->url_key);
 
     Event::dispatch('catalog.product.price.reindex.after');
@@ -97,7 +97,7 @@ it('should clear every page when every product price was reindexed', function ()
     $this->assertPageNotCached($otherProductPage, 'A full price reindex left a page with a price that may have changed.');
 });
 
-it('should clear every page when more products than the per-product limit were reindexed', function () {
+it('should clear every page when more products than the per-product limit were reindexed', function (): void {
     $otherProductPage = $this->cachePage('/'.$this->otherProduct->url_key);
 
     $unrelatedIds = range($this->otherProduct->id + 1, $this->otherProduct->id + PriceListener::PER_PRODUCT_FORGET_LIMIT + 1);
@@ -111,7 +111,7 @@ it('should clear every page when more products than the per-product limit were r
 // Reindex Announcements
 // ============================================================================
 
-it('should announce a saved catalog rule only after the prices of its products are reindexed', function () {
+it('should announce a saved catalog rule only after the prices of its products are reindexed', function (): void {
     $sequence = [];
 
     $catalogRule = CatalogRule::factory()->make(['status' => 0]);
@@ -122,7 +122,7 @@ it('should announce a saved catalog rule only after the prices of its products a
 
     $this->mock(PriceIndexer::class)
         ->shouldReceive('reindexProducts')
-        ->andReturnUsing(function ($productIds) use (&$sequence) {
+        ->andReturnUsing(function ($productIds) use (&$sequence): void {
             $sequence[] = ['reindex', $productIds];
         });
 
@@ -137,12 +137,12 @@ it('should announce a saved catalog rule only after the prices of its products a
     ]);
 });
 
-it('should announce a removed catalog rule only after the prices of its products are reindexed', function () {
+it('should announce a removed catalog rule only after the prices of its products are reindexed', function (): void {
     $sequence = [];
 
     $this->mock(PriceIndexer::class)
         ->shouldReceive('reindexProducts')
-        ->andReturnUsing(function ($productIds) use (&$sequence) {
+        ->andReturnUsing(function ($productIds) use (&$sequence): void {
             $sequence[] = ['reindex', $productIds];
         });
 
@@ -157,7 +157,7 @@ it('should announce a removed catalog rule only after the prices of its products
     ]);
 });
 
-it('should announce a full price reindex after it runs, without product ids', function () {
+it('should announce a full price reindex after it runs, without product ids', function (): void {
     $sequence = [];
 
     $indexer = priceIndexerRecordingBatches($sequence);
@@ -171,7 +171,7 @@ it('should announce a full price reindex after it runs, without product ids', fu
         ->and($sequence)->toContain(['reindex']);
 });
 
-it('should announce a selective price reindex after it runs, with the ids it reindexed', function () {
+it('should announce a selective price reindex after it runs, with the ids it reindexed', function (): void {
     $sequence = [];
 
     $indexer = priceIndexerRecordingBatches($sequence);

@@ -64,7 +64,7 @@ class CartTax
 
             $item->tax_percent = $item->tax_amount = $item->base_tax_amount = 0;
 
-            Tax::isTaxApplicableInCurrentAddress($taxCategories[$taxCategoryId], $address, function ($rate) use ($item, $taxCategoryId) {
+            Tax::isTaxApplicableInCurrentAddress($taxCategories[$taxCategoryId], $address, function ($rate) use ($item, $taxCategoryId): void {
                 $item->applied_tax_rate = $rate->identifier;
 
                 $item->tax_category_id = $taxCategoryId;
@@ -123,7 +123,7 @@ class CartTax
 
         $shippingRate->tax_percent = $shippingRate->tax_amount = $shippingRate->base_tax_amount = 0;
 
-        Tax::isTaxApplicableInCurrentAddress($taxCategory, $address, function ($rate) use ($shippingRate) {
+        Tax::isTaxApplicableInCurrentAddress($taxCategory, $address, function ($rate) use ($shippingRate): void {
             $shippingRate->applied_tax_rate = $rate->identifier;
 
             $shippingRate->tax_percent = $rate->tax_rate;

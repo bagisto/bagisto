@@ -9,15 +9,15 @@ Route::middleware([
     'web',
     'installer_locale',
 ])
-    ->group(function () {
-        Route::controller(InstallerController::class)->group(function () {
+    ->group(function (): void {
+        Route::controller(InstallerController::class)->group(function (): void {
             Route::get('install', 'index')->name('installer.index');
 
             Route::prefix('install/api')
                 ->withoutMiddleware([
                     PreventRequestForgery::class,
                 ])
-                ->group(function () {
+                ->group(function (): void {
                     Route::post('run-migration', 'runMigration')->name('installer.run_migration');
 
                     Route::post('run-seeder', 'runSeeder')->name('installer.run_seeder');

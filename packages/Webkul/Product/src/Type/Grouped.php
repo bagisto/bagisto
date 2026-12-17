@@ -237,7 +237,7 @@ class Grouped extends AbstractType
     {
         return [
             'links' => 'array',
-            'links' => function ($attribute, $value, $fail) {
+            'links' => function ($attribute, $value, $fail): void {
                 $associatedProductIds = collect($value)->pluck('associated_product_id')->toArray();
 
                 $products = $this->productRepository->findWhereIn('id', $associatedProductIds)

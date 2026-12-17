@@ -7,13 +7,13 @@ use Webkul\DataGrid\MassAction;
 // Action
 // ============================================================================
 
-it('should show an action that has no condition', function () {
+it('should show an action that has no condition', function (): void {
     $action = new Action(index: 'edit', icon: 'icon-edit', title: 'Edit', method: 'GET', url: fn ($row) => '/edit');
 
     expect($action->isVisible((object) []))->toBeTrue();
 });
 
-it('should decide visibility from the condition closure cast to a boolean', function (mixed $status, bool $visible) {
+it('should decide visibility from the condition closure cast to a boolean', function (mixed $status, bool $visible): void {
     $action = new Action(index: '', icon: '', title: 'Delete', method: 'DELETE', url: fn ($row) => '/delete', condition: fn ($row) => $row->status);
 
     expect($action->isVisible((object) ['status' => $status]))->toBe($visible);
@@ -24,13 +24,13 @@ it('should decide visibility from the condition closure cast to a boolean', func
     'string' => ['active', true],
 ]);
 
-it('should only evaluate a condition that is a closure', function () {
+it('should only evaluate a condition that is a closure', function (): void {
     $action = new Action(index: '', icon: '', title: 'Delete', method: 'DELETE', url: fn ($row) => '/delete', condition: false);
 
     expect($action->isVisible((object) []))->toBeTrue();
 });
 
-it('should convert an action to its array form without the condition', function () {
+it('should convert an action to its array form without the condition', function (): void {
     $url = fn ($row) => '/edit';
 
     $action = new Action(index: 'edit', icon: 'icon-edit', title: 'Edit', method: 'GET', url: $url, condition: fn ($row) => true);
@@ -48,7 +48,7 @@ it('should convert an action to its array form without the condition', function 
 // Mass Action
 // ============================================================================
 
-it('should convert a mass action to its array form with empty options by default', function () {
+it('should convert a mass action to its array form with empty options by default', function (): void {
     $massAction = new MassAction(icon: 'icon-delete', title: 'Delete', method: 'POST', url: '/mass-delete');
 
     expect($massAction->toArray())->toBe([

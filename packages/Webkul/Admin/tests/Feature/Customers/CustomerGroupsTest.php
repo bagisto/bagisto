@@ -14,7 +14,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the customer groups index page', function () {
+it('should return the customer groups index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.customers.groups.index'))
@@ -23,7 +23,7 @@ it('should return the customer groups index page', function () {
         ->assertSeeText(trans('admin::app.customers.groups.index.create.create-btn'));
 });
 
-it('should return customer groups listing via datagrid', function () {
+it('should return customer groups listing via datagrid', function (): void {
     $group = CustomerGroup::factory()->create();
 
     $this->loginAsAdmin();
@@ -36,7 +36,7 @@ it('should return customer groups listing via datagrid', function () {
         ->assertJsonPath('records.0.code', $group->code);
 });
 
-it('should deny guest access to the customer groups index page', function () {
+it('should deny guest access to the customer groups index page', function (): void {
     get(route('admin.customers.groups.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -45,7 +45,7 @@ it('should deny guest access to the customer groups index page', function () {
 // Store
 // ============================================================================
 
-it('should store a new customer group', function () {
+it('should store a new customer group', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.customers.groups.store'), [
@@ -62,7 +62,7 @@ it('should store a new customer group', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.customers.groups.store'))
@@ -71,7 +71,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrorFor('name');
 });
 
-it('should fail validation when code starts with a number', function () {
+it('should fail validation when code starts with a number', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.customers.groups.store'), [
@@ -82,7 +82,7 @@ it('should fail validation when code starts with a number', function () {
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should fail validation when code already exists on store', function () {
+it('should fail validation when code already exists on store', function (): void {
     $existing = CustomerGroup::factory()->create();
 
     $this->loginAsAdmin();
@@ -95,7 +95,7 @@ it('should fail validation when code already exists on store', function () {
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should dispatch events when storing a customer group', function () {
+it('should dispatch events when storing a customer group', function (): void {
     Event::fake();
 
     $this->loginAsAdmin();
@@ -114,7 +114,7 @@ it('should dispatch events when storing a customer group', function () {
 // Update
 // ============================================================================
 
-it('should update an existing customer group', function () {
+it('should update an existing customer group', function (): void {
     $group = CustomerGroup::factory()->create();
 
     $this->loginAsAdmin();
@@ -133,7 +133,7 @@ it('should update an existing customer group', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $group = CustomerGroup::factory()->create();
 
     $this->loginAsAdmin();
@@ -146,7 +146,7 @@ it('should fail validation when required fields are missing on update', function
         ->assertJsonValidationErrorFor('name');
 });
 
-it('should allow updating a group with its own code', function () {
+it('should allow updating a group with its own code', function (): void {
     $group = CustomerGroup::factory()->create();
 
     $this->loginAsAdmin();
@@ -159,7 +159,7 @@ it('should allow updating a group with its own code', function () {
         ->assertOk();
 });
 
-it('should fail validation when code conflicts with another group on update', function () {
+it('should fail validation when code conflicts with another group on update', function (): void {
     $groupA = CustomerGroup::factory()->create();
     $groupB = CustomerGroup::factory()->create();
 
@@ -174,7 +174,7 @@ it('should fail validation when code conflicts with another group on update', fu
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should dispatch events when updating a customer group', function () {
+it('should dispatch events when updating a customer group', function (): void {
     Event::fake();
 
     $group = CustomerGroup::factory()->create();
@@ -196,7 +196,7 @@ it('should dispatch events when updating a customer group', function () {
 // Destroy
 // ============================================================================
 
-it('should delete a user-defined customer group', function () {
+it('should delete a user-defined customer group', function (): void {
     $group = CustomerGroup::factory()->create(['is_user_defined' => true]);
 
     $this->loginAsAdmin();
@@ -208,7 +208,7 @@ it('should delete a user-defined customer group', function () {
     $this->assertDatabaseMissing('customer_groups', ['id' => $group->id]);
 });
 
-it('should not delete a default customer group', function () {
+it('should not delete a default customer group', function (): void {
     $group = CustomerGroup::factory()->create(['is_user_defined' => false]);
 
     $this->loginAsAdmin();
@@ -220,7 +220,7 @@ it('should not delete a default customer group', function () {
     $this->assertDatabaseHas('customer_groups', ['id' => $group->id]);
 });
 
-it('should not delete a customer group with associated customers', function () {
+it('should not delete a customer group with associated customers', function (): void {
     $group = CustomerGroup::factory()->create(['is_user_defined' => true]);
 
     Customer::factory()->create(['customer_group_id' => $group->id]);
@@ -234,7 +234,7 @@ it('should not delete a customer group with associated customers', function () {
     $this->assertDatabaseHas('customer_groups', ['id' => $group->id]);
 });
 
-it('should dispatch events when deleting a customer group', function () {
+it('should dispatch events when deleting a customer group', function (): void {
     Event::fake();
 
     $group = CustomerGroup::factory()->create(['is_user_defined' => true]);

@@ -29,7 +29,7 @@ function registeredValidationLocales(string $relativePath): array
 // Client-Side Validation Locales
 // ============================================================================
 
-it('should register every supported locale in each frontend validation build', function (string $package, string $path) {
+it('should register every supported locale in each frontend validation build', function (string $package, string $path): void {
     $missing = array_values(array_diff(SupportedLocales::codes(), registeredValidationLocales($path)));
 
     expect($missing)->toBe(
@@ -42,7 +42,7 @@ it('should register every supported locale in each frontend validation build', f
     FRONTEND_VALIDATION_PLUGINS
 ));
 
-it('should not register a locale that Bagisto does not ship', function (string $package, string $path) {
+it('should not register a locale that Bagisto does not ship', function (string $package, string $path): void {
     $unknown = array_values(array_diff(registeredValidationLocales($path), SupportedLocales::codes()));
 
     expect($unknown)->toBe(

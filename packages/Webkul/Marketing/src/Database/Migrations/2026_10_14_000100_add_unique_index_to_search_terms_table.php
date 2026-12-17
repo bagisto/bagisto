@@ -19,7 +19,7 @@ return new class extends Migration
     {
         $this->mergeDuplicates();
 
-        Schema::table('search_terms', function (Blueprint $table) {
+        Schema::table('search_terms', function (Blueprint $table): void {
             if (! Schema::hasIndex('search_terms', self::INDEX)) {
                 $table->unique(['term', 'channel_id', 'locale'], self::INDEX);
             }
@@ -31,7 +31,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('search_terms', function (Blueprint $table) {
+        Schema::table('search_terms', function (Blueprint $table): void {
             if (Schema::hasIndex('search_terms', self::INDEX)) {
                 $table->dropUnique(self::INDEX);
             }

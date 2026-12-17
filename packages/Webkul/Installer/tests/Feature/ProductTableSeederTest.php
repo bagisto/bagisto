@@ -60,7 +60,7 @@ function seededAttributeCounts(array $locales, string $defaultLocale): array
     return $seeder->countsByAttributeCode();
 }
 
-it('should seed the non translatable attributes when english is not an allowed locale', function () {
+it('should seed the non translatable attributes when english is not an allowed locale', function (): void {
     $counts = seededAttributeCounts(['ar'], 'ar');
 
     foreach (['status', 'visible_individually', 'price', 'sku'] as $code) {
@@ -68,7 +68,7 @@ it('should seed the non translatable attributes when english is not an allowed l
     }
 });
 
-it('should seed the same non translatable attributes whichever locales are chosen', function () {
+it('should seed the same non translatable attributes whichever locales are chosen', function (): void {
     $withEnglish = seededAttributeCounts(['en', 'ar'], 'ar');
 
     $withoutEnglish = seededAttributeCounts(['ar'], 'ar');
@@ -78,7 +78,7 @@ it('should seed the same non translatable attributes whichever locales are chose
     }
 });
 
-it('should seed the translatable attributes once per allowed locale', function () {
+it('should seed the translatable attributes once per allowed locale', function (): void {
     $single = seededAttributeCounts(['ar'], 'ar');
 
     $double = seededAttributeCounts(['en', 'ar'], 'ar');

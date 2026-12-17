@@ -19,7 +19,7 @@ function providerRequestException(array|string $body, int $status = 400): Reques
 // Provider Messages
 // ============================================================================
 
-it('should read the message a provider returned', function (array|string $body, string $expected) {
+it('should read the message a provider returned', function (array|string $body, string $expected): void {
     expect(ProviderError::message(providerRequestException($body)))->toBe($expected);
 })->with([
     'openai' => [['error' => ['message' => 'Your request was rejected by the safety system.', 'type' => 'image_generation_user_error']], 'Your request was rejected by the safety system.'],
@@ -30,7 +30,7 @@ it('should read the message a provider returned', function (array|string $body, 
     'whitespace around it' => [['error' => ['message' => "  Trimmed.\n"]], 'Trimmed.'],
 ]);
 
-it('should fall back to the exception message when the body carries none', function (array|string $body) {
+it('should fall back to the exception message when the body carries none', function (array|string $body): void {
     expect(ProviderError::message(providerRequestException($body)))
         ->toStartWith('HTTP request returned status code 400');
 })->with([
@@ -40,7 +40,7 @@ it('should fall back to the exception message when the body carries none', funct
     'an empty message' => [['error' => ['message' => '   ']]],
 ]);
 
-it('should use the exception message when the failure never reached the provider', function () {
+it('should use the exception message when the failure never reached the provider', function (): void {
     expect(ProviderError::message(new RuntimeException('AI provider [openai] is not supported by the Laravel AI SDK.')))
         ->toBe('AI provider [openai] is not supported by the Laravel AI SDK.');
 });

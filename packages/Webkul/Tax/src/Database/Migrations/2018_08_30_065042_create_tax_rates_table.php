@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('tax_rates', function (Blueprint $table) {
+        Schema::create('tax_rates', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('identifier')->unique();
             $table->boolean('is_zip')->default(0);

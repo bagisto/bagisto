@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('customer_social_accounts', function (Blueprint $table) {
+        Schema::create('customer_social_accounts', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('customer_id')->unsigned();
             $table->string('provider_name')->nullable();

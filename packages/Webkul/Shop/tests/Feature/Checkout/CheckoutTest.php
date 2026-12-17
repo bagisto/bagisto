@@ -47,7 +47,7 @@ function reservedQuantitiesFor(Order $order): Collection
 // Address Validation
 // ============================================================================
 
-it('should fail validation when the billing address is empty', function (bool $signedIn) {
+it('should fail validation when the billing address is empty', function (bool $signedIn): void {
     $product = $this->createSimpleProduct();
 
     if ($signedIn) {
@@ -69,7 +69,7 @@ it('should fail validation when the billing address is empty', function (bool $s
         ->assertJsonValidationErrorFor('billing.phone');
 })->with('shoppers');
 
-it('should still demand a shipping address when the cart holds a stockable item', function (bool $signedIn) {
+it('should still demand a shipping address when the cart holds a stockable item', function (bool $signedIn): void {
     $product = $this->createSimpleProduct();
 
     if ($signedIn) {
@@ -88,7 +88,7 @@ it('should still demand a shipping address when the cart holds a stockable item'
     $this->assertDatabaseMissing('addresses', ['cart_id' => $cartId]);
 })->with('shoppers');
 
-it('should refuse address fields longer than the address columns hold', function (bool $signedIn) {
+it('should refuse address fields longer than the address columns hold', function (bool $signedIn): void {
     $product = $this->createSimpleProduct();
 
     if ($signedIn) {
@@ -114,7 +114,7 @@ it('should refuse address fields longer than the address columns hold', function
 // Store Address
 // ============================================================================
 
-it('should copy the billing address to the shipping address when use_for_shipping is on', function (bool $signedIn) {
+it('should copy the billing address to the shipping address when use_for_shipping is on', function (bool $signedIn): void {
     $product = $this->createSimpleProduct();
 
     if ($signedIn) {
@@ -142,7 +142,7 @@ it('should copy the billing address to the shipping address when use_for_shippin
     }
 })->with('shoppers');
 
-it('should store separate billing and shipping addresses', function (bool $signedIn) {
+it('should store separate billing and shipping addresses', function (bool $signedIn): void {
     $product = $this->createSimpleProduct();
 
     if ($signedIn) {
@@ -175,7 +175,7 @@ it('should store separate billing and shipping addresses', function (bool $signe
     ]);
 })->with('shoppers');
 
-it('should take the guest details for the cart from the billing address', function () {
+it('should take the guest details for the cart from the billing address', function (): void {
     $product = $this->createSimpleProduct();
 
     $cartId = $this->addProductToCart($product->id)->json('data.id');
@@ -194,7 +194,7 @@ it('should take the guest details for the cart from the billing address', functi
     ]);
 });
 
-it('should store only a billing address for a non-stockable cart and offer the payment methods', function (bool $signedIn) {
+it('should store only a billing address for a non-stockable cart and offer the payment methods', function (bool $signedIn): void {
     $product = $this->createVirtualProduct();
 
     if ($signedIn) {
@@ -221,7 +221,7 @@ it('should store only a billing address for a non-stockable cart and offer the p
     ]);
 })->with('shoppers');
 
-it('should send a guest to sign in from the address step when the cart holds a product that needs an account', function () {
+it('should send a guest to sign in from the address step when the cart holds a product that needs an account', function (): void {
     $product = $this->createSimpleProduct(['guest_checkout' => ['boolean_value' => false]]);
 
     $this->addProductToCart($product->id);
@@ -235,7 +235,7 @@ it('should send a guest to sign in from the address step when the cart holds a p
         ->assertSessionHas('shop.url.intended', route('shop.checkout.onepage.index'));
 });
 
-it('should send a guest to sign in from the address step when the cart row has gone since checkout loaded', function () {
+it('should send a guest to sign in from the address step when the cart row has gone since checkout loaded', function (): void {
     $product = $this->createSimpleProduct();
 
     $cartId = $this->addProductToCart($product->id)->json('data.id');
@@ -256,7 +256,7 @@ it('should send a guest to sign in from the address step when the cart row has g
 // Shipping Method
 // ============================================================================
 
-it('should fail validation when the shipping method is not provided', function (bool $signedIn) {
+it('should fail validation when the shipping method is not provided', function (bool $signedIn): void {
     $product = $this->createSimpleProduct();
 
     if ($signedIn) {
@@ -270,7 +270,7 @@ it('should fail validation when the shipping method is not provided', function (
         ->assertJsonValidationErrorFor('shipping_method');
 })->with('shoppers');
 
-it('should store the shipping method and offer the payment methods', function (bool $signedIn) {
+it('should store the shipping method and offer the payment methods', function (bool $signedIn): void {
     $product = $this->createSimpleProduct();
 
     if ($signedIn) {
@@ -300,7 +300,7 @@ it('should store the shipping method and offer the payment methods', function (b
     ]);
 })->with('shoppers');
 
-it('should refuse a shipping method the store does not offer', function () {
+it('should refuse a shipping method the store does not offer', function (): void {
     $product = $this->createSimpleProduct();
 
     $cartId = $this->addProductToCart($product->id)->json('data.id');
@@ -325,7 +325,7 @@ it('should refuse a shipping method the store does not offer', function () {
 // Payment Method
 // ============================================================================
 
-it('should fail validation when the payment method is not provided', function () {
+it('should fail validation when the payment method is not provided', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id);
@@ -335,7 +335,7 @@ it('should fail validation when the payment method is not provided', function ()
         ->assertJsonValidationErrorFor('payment');
 });
 
-it('should store the payment method', function (bool $signedIn) {
+it('should store the payment method', function (bool $signedIn): void {
     $product = $this->createSimpleProduct();
 
     if ($signedIn) {
@@ -354,7 +354,7 @@ it('should store the payment method', function (bool $signedIn) {
     ]);
 })->with('shoppers');
 
-it('should refuse a payment method that is not available for the cart', function () {
+it('should refuse a payment method that is not available for the cart', function (): void {
     $product = $this->createSimpleProduct();
 
     $cartId = $this->addProductToCart($product->id)->json('data.id');
@@ -378,7 +378,7 @@ it('should refuse a payment method that is not available for the cart', function
 // Place Order
 // ============================================================================
 
-it('should place an order for a guest with the billing address as the customer details', function () {
+it('should place an order for a guest with the billing address as the customer details', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     $address = $this->storefrontAddress();
@@ -405,7 +405,7 @@ it('should place an order for a guest with the billing address as the customer d
     ]);
 });
 
-it('should place an order for a signed-in customer and attach it to the account', function () {
+it('should place an order for a signed-in customer and attach it to the account', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = $this->loginAsCustomer();
@@ -420,7 +420,7 @@ it('should place an order for a signed-in customer and attach it to the account'
     expect($customer->orders()->pluck('id')->all())->toBe([$order->id]);
 });
 
-it('should place an order for a product of every type', function (string $type) {
+it('should place an order for a product of every type', function (string $type): void {
     $product = $this->createProductOfType($type);
 
     $this->loginAsCustomer();
@@ -436,7 +436,7 @@ it('should place an order for a product of every type', function (string $type) 
         ->and($order->items()->count())->toBeGreaterThan(0);
 })->with('product types');
 
-it('should reserve stock against every product an order of any type will ship', function (string $type) {
+it('should reserve stock against every product an order of any type will ship', function (string $type): void {
     $product = $this->createProductOfType($type);
 
     $this->loginAsCustomer();
@@ -451,7 +451,7 @@ it('should reserve stock against every product an order of any type will ship', 
         ->and($reserved->filter(fn (int $qty) => $qty < 1)->all())->toBe([]);
 })->with('stockable product types');
 
-it('should reserve the ordered quantity against a configurable variant rather than its parent', function () {
+it('should reserve the ordered quantity against a configurable variant rather than its parent', function (): void {
     $product = $this->createConfigurableProduct();
 
     $variant = $this->setProductStock($product->variants->first(), 50);
@@ -469,7 +469,7 @@ it('should reserve the ordered quantity against a configurable variant rather th
     ]);
 });
 
-it('should answer a repeated submission with the order already placed, not a second order', function () {
+it('should answer a repeated submission with the order already placed, not a second order', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsCustomer();
@@ -485,7 +485,7 @@ it('should answer a repeated submission with the order already placed, not a sec
     expect(Order::query()->where('cart_id', $order->cart_id)->count())->toBe(1);
 });
 
-it('should refuse to place the order when the customer account is suspended', function () {
+it('should refuse to place the order when the customer account is suspended', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsCustomer(Customer::factory()->create(['is_suspended' => 1]));
@@ -499,7 +499,7 @@ it('should refuse to place the order when the customer account is suspended', fu
     $this->assertDatabaseMissing('orders', ['customer_email' => auth()->guard('customer')->user()->email]);
 });
 
-it('should refuse to place the order below the minimum order amount', function () {
+it('should refuse to place the order below the minimum order amount', function (): void {
     $this->setConfig([
         'sales.order_settings.minimum_order.enable' => '1',
         'sales.order_settings.minimum_order.minimum_order_amount' => '500',
@@ -517,7 +517,7 @@ it('should refuse to place the order below the minimum order amount', function (
     $this->assertDatabaseMissing('orders', ['customer_email' => $address['email']]);
 });
 
-it('should refuse to place the order before a payment method is chosen', function () {
+it('should refuse to place the order before a payment method is chosen', function (): void {
     $product = $this->createSimpleProduct();
 
     $address = $this->storefrontAddress();
@@ -537,7 +537,7 @@ it('should refuse to place the order before a payment method is chosen', functio
     $this->assertDatabaseMissing('orders', ['customer_email' => $address['email']]);
 });
 
-it('should refuse to place the order when the stock ran out after the product was added', function () {
+it('should refuse to place the order when the stock ran out after the product was added', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(), 5);
 
     $address = $this->storefrontAddress();
@@ -554,7 +554,7 @@ it('should refuse to place the order when the stock ran out after the product wa
     $this->assertDatabaseMissing('orders', ['customer_email' => $address['email']]);
 });
 
-it('should place a new order for a basket that still carries an order a gateway payment left behind', function () {
+it('should place a new order for a basket that still carries an order a gateway payment left behind', function (): void {
     $cartId = $this->prepareCartForCheckout($this->createSimpleProduct()->id);
 
     $abandoned = $this->createOrder(['cart_id' => $cartId]);
@@ -565,7 +565,7 @@ it('should place a new order for a basket that still carries an order a gateway 
         ->and($order->cart_id)->toBe($cartId);
 });
 
-it('should place the order under the following number when another order already holds the one reserved', function () {
+it('should place the order under the following number when another order already holds the one reserved', function (): void {
     $this->setConfig([
         'sales.order_settings.order_number.order_number_prefix' => 'ORD-',
         'sales.order_settings.order_number.order_number_length' => '8',
@@ -590,7 +590,7 @@ it('should place the order under the following number when another order already
 // Guest Checkout
 // ============================================================================
 
-it('should keep a guest on the checkout page when guest checkout is allowed', function () {
+it('should keep a guest on the checkout page when guest checkout is allowed', function (): void {
     allowGuestCheckout(true);
 
     $product = $this->createSimpleProduct();
@@ -601,7 +601,7 @@ it('should keep a guest on the checkout page when guest checkout is allowed', fu
         ->assertOk();
 });
 
-it('should fill every street line of an address edited at checkout', function () {
+it('should fill every street line of an address edited at checkout', function (): void {
     allowGuestCheckout(true);
 
     $this->setConfig('customer.address.information.street_lines', 3);
@@ -615,7 +615,7 @@ it('should fill every street line of an address edited at checkout', function ()
         ->assertSee(':value="address.address[2]"', false);
 });
 
-it('should send a guest to sign in when guest checkout is off and bring them back to checkout after signing in', function () {
+it('should send a guest to sign in when guest checkout is off and bring them back to checkout after signing in', function (): void {
     allowGuestCheckout(false);
 
     $product = $this->createSimpleProduct();
@@ -637,7 +637,7 @@ it('should send a guest to sign in when guest checkout is off and bring them bac
     $this->assertAuthenticatedAs($customer, 'customer');
 });
 
-it('should send a guest to sign in from the address step while guest checkout is off', function () {
+it('should send a guest to sign in from the address step while guest checkout is off', function (): void {
     allowGuestCheckout(false);
 
     $cartId = $this->addProductToCart($this->createSimpleProduct()->id)->json('data.id');
@@ -655,7 +655,7 @@ it('should send a guest to sign in from the address step while guest checkout is
     ]);
 });
 
-it('should send a guest to sign in from the address step when the cart holds a downloadable product', function () {
+it('should send a guest to sign in from the address step when the cart holds a downloadable product', function (): void {
     allowGuestCheckout(true);
 
     $this->addDownloadableProductToCart($this->createDownloadableProduct());
@@ -668,7 +668,7 @@ it('should send a guest to sign in from the address step when the cart holds a d
         ->assertJsonPath('data.redirect_url', route('shop.customer.session.index'));
 });
 
-it('should not place a guest order when guest checkout is turned off before the order is placed', function () {
+it('should not place a guest order when guest checkout is turned off before the order is placed', function (): void {
     allowGuestCheckout(true);
 
     $cartId = $this->addProductToCart($this->createSimpleProduct()->id)->json('data.id');
@@ -696,7 +696,7 @@ it('should not place a guest order when guest checkout is turned off before the 
     $this->assertDatabaseMissing('orders', ['cart_id' => $cartId]);
 });
 
-it('should still place an order for a signed in customer while guest checkout is off', function () {
+it('should still place an order for a signed in customer while guest checkout is off', function (): void {
     allowGuestCheckout(false);
 
     $this->loginAsCustomer();

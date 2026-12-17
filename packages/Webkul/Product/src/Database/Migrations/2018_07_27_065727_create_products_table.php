@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('products', function (Blueprint $table) {
+        Schema::create('products', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('sku')->unique();
             $table->string('type');
@@ -25,11 +25,11 @@ return new class extends Migration
             $table->foreign('attribute_family_id')->references('id')->on('attribute_families')->onDelete('restrict');
         });
 
-        Schema::table('products', function (Blueprint $table) {
+        Schema::table('products', function (Blueprint $table): void {
             $table->foreign('parent_id')->references('id')->on('products')->onDelete('cascade');
         });
 
-        Schema::create('product_categories', function (Blueprint $table) {
+        Schema::create('product_categories', function (Blueprint $table): void {
             $table->integer('product_id')->unsigned();
             $table->integer('category_id')->unsigned();
 
@@ -37,7 +37,7 @@ return new class extends Migration
             $table->foreign('category_id')->references('id')->on('categories')->onDelete('cascade');
         });
 
-        Schema::create('product_relations', function (Blueprint $table) {
+        Schema::create('product_relations', function (Blueprint $table): void {
             $table->integer('parent_id')->unsigned();
             $table->integer('child_id')->unsigned();
 
@@ -45,7 +45,7 @@ return new class extends Migration
             $table->foreign('child_id')->references('id')->on('products')->onDelete('cascade');
         });
 
-        Schema::create('product_super_attributes', function (Blueprint $table) {
+        Schema::create('product_super_attributes', function (Blueprint $table): void {
             $table->integer('product_id')->unsigned();
             $table->integer('attribute_id')->unsigned();
 
@@ -53,7 +53,7 @@ return new class extends Migration
             $table->foreign('attribute_id')->references('id')->on('attributes')->onDelete('restrict');
         });
 
-        Schema::create('product_up_sells', function (Blueprint $table) {
+        Schema::create('product_up_sells', function (Blueprint $table): void {
             $table->integer('parent_id')->unsigned();
             $table->integer('child_id')->unsigned();
 
@@ -61,7 +61,7 @@ return new class extends Migration
             $table->foreign('child_id')->references('id')->on('products')->onDelete('cascade');
         });
 
-        Schema::create('product_cross_sells', function (Blueprint $table) {
+        Schema::create('product_cross_sells', function (Blueprint $table): void {
             $table->integer('parent_id')->unsigned();
             $table->integer('child_id')->unsigned();
 

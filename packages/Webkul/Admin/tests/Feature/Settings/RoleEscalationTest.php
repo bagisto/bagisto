@@ -59,7 +59,7 @@ function aclTreeKeys(iterable $items): array
         ->all();
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->restrictedRole = Role::factory()->create([
         'permission_type' => 'custom',
         'permissions' => [
@@ -86,7 +86,7 @@ beforeEach(function () {
 // Users
 // ============================================================================
 
-it('should not let an admin give themselves a role with permissions they do not hold', function () {
+it('should not let an admin give themselves a role with permissions they do not hold', function (): void {
     $this->loginAsAdmin($this->restrictedAdmin);
 
     putJson(route('admin.settings.users.update'), [
@@ -102,7 +102,7 @@ it('should not let an admin give themselves a role with permissions they do not 
     expect($this->restrictedAdmin->fresh()->role_id)->toBe($this->restrictedRole->id);
 });
 
-it('should not let an admin create a user with a role with permissions they do not hold', function () {
+it('should not let an admin create a user with a role with permissions they do not hold', function (): void {
     $this->loginAsAdmin($this->restrictedAdmin);
 
     $payload = newAdminPayload($this->administratorRole);
@@ -114,7 +114,7 @@ it('should not let an admin create a user with a role with permissions they do n
     $this->assertDatabaseMissing('admins', ['email' => $payload['email']]);
 });
 
-it('should still let an admin create a user with a role within their own permissions', function () {
+it('should still let an admin create a user with a role within their own permissions', function (): void {
     $narrowerRole = Role::factory()->create([
         'permission_type' => 'custom',
         'permissions' => ['settings', 'settings.users'],
@@ -133,7 +133,7 @@ it('should still let an admin create a user with a role within their own permiss
     ]);
 });
 
-it('should only offer the roles an admin may grant', function () {
+it('should only offer the roles an admin may grant', function (): void {
     $this->loginAsAdmin($this->restrictedAdmin);
 
     $roleIds = collect(getJson(route('admin.settings.users.edit', $this->restrictedAdmin->id))
@@ -145,7 +145,7 @@ it('should only offer the roles an admin may grant', function () {
         ->not->toContain($this->administratorRole->id);
 });
 
-it('should not let an admin change or delete a user whose role has permissions they do not hold', function () {
+it('should not let an admin change or delete a user whose role has permissions they do not hold', function (): void {
     $administrator = Admin::factory()->create([
         'role_id' => $this->administratorRole->id,
     ]);
@@ -180,7 +180,7 @@ it('should not let an admin change or delete a user whose role has permissions t
 // Roles
 // ============================================================================
 
-it('should not let an admin create a role with permissions they do not hold', function (array $role) {
+it('should not let an admin create a role with permissions they do not hold', function (array $role): void {
     $name = 'Escalated '.Str::random(10);
 
     $this->loginAsAdmin($this->restrictedAdmin);
@@ -195,7 +195,7 @@ it('should not let an admin create a role with permissions they do not hold', fu
     'permissions outside their own' => [['permission_type' => 'custom', 'permissions' => ['catalog', 'catalog.products']]],
 ]);
 
-it('should not let an admin widen their own role or change a role above them', function () {
+it('should not let an admin widen their own role or change a role above them', function (): void {
     $this->loginAsAdmin($this->restrictedAdmin);
 
     put(route('admin.settings.roles.update', $this->restrictedRole->id), [
@@ -227,7 +227,7 @@ it('should not let an admin widen their own role or change a role above them', f
 // Listings
 // ============================================================================
 
-it('should only offer the user actions an admin may take in the users listing', function () {
+it('should only offer the user actions an admin may take in the users listing', function (): void {
     $administrator = Admin::factory()->create([
         'role_id' => $this->administratorRole->id,
     ]);
@@ -238,7 +238,7 @@ it('should only offer the user actions an admin may take in the users listing', 
         ->and(collect(listedActionsForAdmin($this->restrictedAdmin))->pluck('index')->all())->toBe(['edit', 'delete']);
 });
 
-it('should only offer the role actions an admin may take in the roles listing', function () {
+it('should only offer the role actions an admin may take in the roles listing', function (): void {
     $this->loginAsAdmin($this->restrictedAdmin);
 
     expect(listedActionsForRole($this->administratorRole))->toBeEmpty()
@@ -249,7 +249,7 @@ it('should only offer the role actions an admin may take in the roles listing', 
 // Permission Tree
 // ============================================================================
 
-it('should only offer the permissions an admin holds when a role is created', function () {
+it('should only offer the permissions an admin holds when a role is created', function (): void {
     $this->loginAsAdmin($this->restrictedAdmin);
 
     expect(aclTreeKeys(bouncer()->getGrantableAclItems()))

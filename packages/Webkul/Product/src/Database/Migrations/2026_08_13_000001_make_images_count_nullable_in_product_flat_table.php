@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('product_flat', function (Blueprint $table) {
+        Schema::table('product_flat', function (Blueprint $table): void {
             $table->integer('images_count')->nullable()->default(0)->change();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('product_flat', function (Blueprint $table) {
+        Schema::table('product_flat', function (Blueprint $table): void {
             $table->integer('images_count')->default(0)->change();
         });
     }

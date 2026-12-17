@@ -16,8 +16,8 @@ use Webkul\Shop\Http\Controllers\SubscriptionController;
 /**
  * EU Withdrawal — public guest flow (Directive (EU) 2023/2673, Art. 11a).
  */
-Route::prefix('withdraw')->middleware([NoCacheMiddleware::class])->group(function () {
-    Route::controller(EUWithdrawalController::class)->group(function () {
+Route::prefix('withdraw')->middleware([NoCacheMiddleware::class])->group(function (): void {
+    Route::controller(EUWithdrawalController::class)->group(function (): void {
         Route::get('/', 'lookupForm')
             ->middleware('throttle:eu-withdraw-lookup')
             ->name('shop.eu_withdrawal.guest.lookup');
@@ -100,7 +100,7 @@ Route::post('search/upload', [SearchController::class, 'upload'])
 /**
  * Subscription routes.
  */
-Route::controller(SubscriptionController::class)->group(function () {
+Route::controller(SubscriptionController::class)->group(function (): void {
     Route::post('subscription', 'store')->name('shop.subscription.store');
 
     Route::get('subscription/{token}', 'destroy')->name('shop.subscription.destroy');
@@ -116,7 +116,7 @@ Route::get('compare', [CompareController::class, 'index'])
 /**
  * Downloadable products.
  */
-Route::controller(ProductController::class)->group(function () {
+Route::controller(ProductController::class)->group(function (): void {
     Route::get('downloadable/download-sample/{type}/{id}', 'downloadSample')->name('shop.downloadable.download_sample');
 
     Route::get('product/{id}/{attribute_id}', 'download')->name('shop.product.file.download');

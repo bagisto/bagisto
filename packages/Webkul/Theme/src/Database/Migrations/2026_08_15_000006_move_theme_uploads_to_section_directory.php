@@ -52,7 +52,7 @@ return new class extends Migration
             ->join('theme_sections', 'theme_sections.id', '=', 'translations.section_id')
             ->select('translations.id', 'translations.options', 'theme_sections.id as section_id', 'theme_sections.theme_code')
             ->orderBy('translations.id')
-            ->each(function ($row) use ($pattern, $target) {
+            ->each(function ($row) use ($pattern, $target): void {
                 $options = (string) $row->options;
 
                 if (! preg_match($pattern, $options)) {

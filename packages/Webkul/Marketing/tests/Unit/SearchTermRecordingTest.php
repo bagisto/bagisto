@@ -30,7 +30,7 @@ function storedTerms(string $term)
 // Recording A Search
 // ============================================================================
 
-it('should store a term the first time it is searched for', function () {
+it('should store a term the first time it is searched for', function (): void {
     recordSearchOf('alpaca jumper', results: 4);
 
     $rows = storedTerms('alpaca jumper');
@@ -40,7 +40,7 @@ it('should store a term the first time it is searched for', function () {
         ->and((int) $rows->first()->results)->toBe(4);
 });
 
-it('should count a repeated search against the one row rather than storing it again', function () {
+it('should count a repeated search against the one row rather than storing it again', function (): void {
     recordSearchOf('alpaca jumper', results: 4);
     recordSearchOf('alpaca jumper', results: 4);
     recordSearchOf('alpaca jumper', results: 4);
@@ -51,14 +51,14 @@ it('should count a repeated search against the one row rather than storing it ag
         ->and((int) $rows->first()->uses)->toBe(3);
 });
 
-it('should refresh the result count to what the latest search found', function () {
+it('should refresh the result count to what the latest search found', function (): void {
     recordSearchOf('alpaca jumper', results: 4);
     recordSearchOf('alpaca jumper', results: 9);
 
     expect((int) storedTerms('alpaca jumper')->first()->results)->toBe(9);
 });
 
-it('should keep the same term in another locale as its own row', function () {
+it('should keep the same term in another locale as its own row', function (): void {
     recordSearchOf('alpaca jumper', locale: 'en');
     recordSearchOf('alpaca jumper', locale: 'de');
 
@@ -70,7 +70,7 @@ it('should keep the same term in another locale as its own row', function () {
 // Concurrency
 // ============================================================================
 
-it('should let the database refuse a second row for the same term, channel and locale', function () {
+it('should let the database refuse a second row for the same term, channel and locale', function (): void {
     recordSearchOf('alpaca jumper');
 
     $duplicate = fn () => DB::table('search_terms')->insert([
@@ -85,7 +85,7 @@ it('should let the database refuse a second row for the same term, channel and l
     expect($duplicate)->toThrow(UniqueConstraintViolationException::class);
 });
 
-it('should count the search against a row this request never created', function () {
+it('should count the search against a row this request never created', function (): void {
     DB::table('search_terms')->insert([
         'term' => 'alpaca jumper',
         'channel_id' => core()->getCurrentChannel()->id,
@@ -104,12 +104,12 @@ it('should count the search against a row this request never created', function 
         ->and((int) $rows->first()->results)->toBe(5);
 });
 
-it('should record a term the database has never seen in one statement', function () {
+it('should record a term the database has never seen in one statement', function (): void {
     $channelId = core()->getCurrentChannel()->id;
 
     $statements = [];
 
-    DB::listen(function ($query) use (&$statements) {
+    DB::listen(function ($query) use (&$statements): void {
         $statements[] = $query->sql;
     });
 

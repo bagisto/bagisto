@@ -31,7 +31,7 @@ function storeCopyrightContent(string $value, string $channel, string $locale): 
 // Channel Scope
 // ============================================================================
 
-it('should resolve the copyright notice per channel', function () {
+it('should resolve the copyright notice per channel', function (): void {
     storeCopyrightContent('First channel notice', 'first', 'en');
     storeCopyrightContent('Second channel notice', 'second', 'en');
 
@@ -43,7 +43,7 @@ it('should resolve the copyright notice per channel', function () {
 // Locale Scope
 // ============================================================================
 
-it('should resolve the copyright notice per locale within a channel', function () {
+it('should resolve the copyright notice per locale within a channel', function (): void {
     storeCopyrightContent('English notice', 'first', 'en');
     storeCopyrightContent('German notice', 'first', 'de');
 

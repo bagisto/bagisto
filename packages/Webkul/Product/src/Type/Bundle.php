@@ -589,7 +589,7 @@ class Bundle extends AbstractType
     {
         return [
             'bundle_options' => 'array',
-            'bundle_options' => function ($attribute, $value, $fail) {
+            'bundle_options' => function ($attribute, $value, $fail): void {
                 $associatedProductIds = collect($value)
                     ->pluck('products')
                     ->flatten(1)

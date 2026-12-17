@@ -101,7 +101,7 @@ class AdminServiceProvider extends ServiceProvider
     {
         $this->app->singleton(CommandPalette::class);
 
-        $this->callAfterResolving(CommandPalette::class, function (CommandPalette $palette) {
+        $this->callAfterResolving(CommandPalette::class, function (CommandPalette $palette): void {
             $palette->register(NavigationProvider::class);
             $palette->register(ConfigurationProvider::class);
             $palette->register(ActionProvider::class);
@@ -134,7 +134,7 @@ class AdminServiceProvider extends ServiceProvider
 
         Queue::after($beat);
 
-        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->call(fn () => $this->app->make(Heartbeat::class)->beat(SchedulerCheck::HEARTBEAT))
                 ->everyMinute()
                 ->name('admin:system-health:scheduler-heartbeat');

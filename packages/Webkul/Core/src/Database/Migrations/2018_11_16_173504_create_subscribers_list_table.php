@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('subscribers_list', function (Blueprint $table) {
+        Schema::create('subscribers_list', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
             $table->boolean('is_subscribed')->default(0);

@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('wishlist', function (Blueprint $table) {
+        Schema::create('wishlist', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('channel_id')->unsigned();
             $table->integer('product_id')->unsigned();

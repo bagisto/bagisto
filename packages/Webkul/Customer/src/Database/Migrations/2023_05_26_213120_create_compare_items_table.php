@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('compare_items', function (Blueprint $table) {
+        Schema::create('compare_items', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('product_id');
             $table->unsignedInteger('customer_id');

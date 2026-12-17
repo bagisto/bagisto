@@ -21,7 +21,7 @@ class Decimal extends Column
      */
     public function processFilter($queryBuilder, $requestedValues)
     {
-        return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues) {
+        return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues): void {
             if (is_string($requestedValues)) {
                 $this->applyDecimalFilter($scopeQueryBuilder, $requestedValues);
             } elseif (is_array($requestedValues)) {

@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('category_translations', function (Blueprint $table) {
+        Schema::create('category_translations', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('category_id')->unsigned();
             $table->text('name');

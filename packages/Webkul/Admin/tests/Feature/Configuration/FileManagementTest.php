@@ -29,7 +29,7 @@ function useRemoteDisk(): void
 // Configuration Pages On A Remote Disk
 // ============================================================================
 
-it('should open a configuration section whose settings have never been saved', function () {
+it('should open a configuration section whose settings have never been saved', function (): void {
     $this->loginAsAdmin();
 
     useRemoteDisk();
@@ -38,7 +38,7 @@ it('should open a configuration section whose settings have never been saved', f
         ->assertOk();
 });
 
-it('should open every file management section while a remote disk is chosen', function (string $section) {
+it('should open every file management section while a remote disk is chosen', function (string $section): void {
     $this->loginAsAdmin();
 
     useRemoteDisk();
@@ -47,7 +47,7 @@ it('should open every file management section while a remote disk is chosen', fu
         ->assertOk();
 })->with(['general', 'amazon_s3', 'cloudflare_r2']);
 
-it('should not ask a remote disk for the URL of a setting that holds nothing', function () {
+it('should not ask a remote disk for the URL of a setting that holds nothing', function (): void {
     useRemoteDisk();
 
     expect(fn () => Storage::disk('s3')->url(null))->toThrow(TypeError::class);
@@ -57,7 +57,7 @@ it('should not ask a remote disk for the URL of a setting that holds nothing', f
 // Offering The Sync Only Where It Applies
 // ============================================================================
 
-it('should offer the sync button when the chosen driver can be copied onto', function (string $disk) {
+it('should offer the sync button when the chosen driver can be copied onto', function (string $disk): void {
     $this->loginAsAdmin();
 
     config(['filesystems.default' => $disk]);
@@ -67,7 +67,7 @@ it('should offer the sync button when the chosen driver can be copied onto', fun
         ->assertSee('v-storage-sync', false);
 })->with(['s3', 'r2']);
 
-it('should tie the sync button to the driver on screen, so it goes as soon as one is picked that cannot be synced onto', function () {
+it('should tie the sync button to the driver on screen, so it goes as soon as one is picked that cannot be synced onto', function (): void {
     $this->loginAsAdmin();
 
     config(['filesystems.default' => 's3']);
@@ -78,7 +78,7 @@ it('should tie the sync button to the driver on screen, so it goes as soon as on
         ->assertSee('depend-value="s3,r2"', false);
 });
 
-it('should leave the sync button out while the files are served from the site itself', function () {
+it('should leave the sync button out while the files are served from the site itself', function (): void {
     $this->loginAsAdmin();
 
     config(['filesystems.default' => 'public']);
@@ -88,7 +88,7 @@ it('should leave the sync button out while the files are served from the site it
         ->assertDontSee('v-storage-sync', false);
 });
 
-it('should save the chosen driver whichever one it is, now that the sync button depends on it', function (string $driver) {
+it('should save the chosen driver whichever one it is, now that the sync button depends on it', function (string $driver): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.store', ['file_management', 'general']), [
@@ -113,7 +113,7 @@ it('should save the chosen driver whichever one it is, now that the sync button 
 // Saying The Chosen Driver Is Not In Use Yet
 // ============================================================================
 
-it('should say the chosen remote driver is not in use yet while its settings are incomplete', function (string $driver, string $title) {
+it('should say the chosen remote driver is not in use yet while its settings are incomplete', function (string $driver, string $title): void {
     $this->loginAsAdmin();
 
     $this->setConfig('file_management.general.settings.default_driver', $driver);
@@ -128,7 +128,7 @@ it('should say the chosen remote driver is not in use yet while its settings are
     'Cloudflare R2' => ['r2', 'Cloudflare R2'],
 ]);
 
-it('should not say the chosen remote driver is incomplete once it is the one in use', function () {
+it('should not say the chosen remote driver is incomplete once it is the one in use', function (): void {
     $this->loginAsAdmin();
 
     $this->setConfig('file_management.general.settings.default_driver', 's3');
@@ -145,7 +145,7 @@ it('should not say the chosen remote driver is incomplete once it is the one in 
 // Who May Reach The Sync
 // ============================================================================
 
-it('should let a role granted configuration access reach the sync endpoints', function () {
+it('should let a role granted configuration access reach the sync endpoints', function (): void {
     $this->loginAsAdminWithPermissions(['configuration']);
 
     config(['filesystems.default' => 'public']);
@@ -155,7 +155,7 @@ it('should let a role granted configuration access reach the sync endpoints', fu
     postJson(route('admin.configuration.file_management.sync'))->assertUnprocessable();
 });
 
-it('should refuse the sync endpoints to a role without configuration access', function () {
+it('should refuse the sync endpoints to a role without configuration access', function (): void {
     $this->loginAsAdminWithPermissions(['dashboard']);
 
     get(route('admin.configuration.file_management.sync_status'))->assertUnauthorized();
@@ -167,7 +167,7 @@ it('should refuse the sync endpoints to a role without configuration access', fu
 // The Storage Sync Endpoint
 // ============================================================================
 
-it('should report the count of files the configured disk is missing', function () {
+it('should report the count of files the configured disk is missing', function (): void {
     $this->loginAsAdmin();
 
     Storage::fake('public');
@@ -183,7 +183,7 @@ it('should report the count of files the configured disk is missing', function (
         ->assertJson(['pending' => 1, 'local' => false, 'unreachable' => false]);
 });
 
-it('should answer that there is nothing to copy when the local disk is the configured one', function () {
+it('should answer that there is nothing to copy when the local disk is the configured one', function (): void {
     $this->loginAsAdmin();
 
     config(['filesystems.default' => 'public']);
@@ -193,7 +193,7 @@ it('should answer that there is nothing to copy when the local disk is the confi
         ->assertJson(['pending' => 0, 'local' => true]);
 });
 
-it('should say the disk is unreachable rather than failing when it cannot be listed', function () {
+it('should say the disk is unreachable rather than failing when it cannot be listed', function (): void {
     $this->loginAsAdmin();
 
     Storage::disk('public')->put('products/1/front.webp', 'front');

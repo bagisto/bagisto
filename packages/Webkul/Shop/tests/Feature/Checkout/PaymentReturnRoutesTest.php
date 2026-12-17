@@ -15,7 +15,7 @@ dataset('payment return routes', [
 // Storefront Context
 // ============================================================================
 
-it('should resolve the storefront theme, locale and currency when a shopper returns from a payment gateway', function (string $method, string $routeName) {
+it('should resolve the storefront theme, locale and currency when a shopper returns from a payment gateway', function (string $method, string $routeName): void {
     $this->app->instance('themes', new Themes);
 
     $this->{$method}(route($routeName));

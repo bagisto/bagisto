@@ -24,7 +24,7 @@ Route::get('configuration/file-management/sync', [StorageSyncController::class, 
 Route::post('configuration/file-management/sync', [StorageSyncController::class, 'sync'])
     ->name('admin.configuration.file_management.sync');
 
-Route::controller(ConfigurationController::class)->prefix('configuration/{slug?}/{slug2?}')->group(function () {
+Route::controller(ConfigurationController::class)->prefix('configuration/{slug?}/{slug2?}')->group(function (): void {
     Route::get('', 'index')->name('admin.configuration.index');
 
     Route::post('', 'store')->name('admin.configuration.store');

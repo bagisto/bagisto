@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('product_omnibus_prices', function (Blueprint $table) {
+        Schema::create('product_omnibus_prices', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('product_id');
             $table->unsignedInteger('channel_id');

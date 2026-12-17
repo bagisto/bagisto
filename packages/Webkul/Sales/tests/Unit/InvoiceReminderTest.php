@@ -8,7 +8,7 @@ use Webkul\Shop\Mail\Customer\InvoiceOverdueReminder;
 // Overdue Reminders
 // ============================================================================
 
-it('should send the overdue reminder to the customer who placed the order', function () {
+it('should send the overdue reminder to the customer who placed the order', function (): void {
     Mail::fake();
 
     $order = $this->createOrder();
@@ -26,7 +26,7 @@ it('should send the overdue reminder to the customer who placed the order', func
     expect($invoice->refresh()->reminders)->toBe(1);
 });
 
-it('should not send the overdue reminder to the store sender address', function () {
+it('should not send the overdue reminder to the store sender address', function (): void {
     Mail::fake();
 
     $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_OVERDUE);

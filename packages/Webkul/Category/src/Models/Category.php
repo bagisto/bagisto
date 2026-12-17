@@ -97,7 +97,7 @@ class Category extends TranslatableModel implements CategoryContract
         return $this->belongsToMany(AttributeProxy::modelClass(), 'category_filterable_attributes')
             ->where('is_filterable', 1)
             ->with([
-                'options' => function ($query) {
+                'options' => function ($query): void {
                     $query->orderBy('sort_order');
                 },
                 'translations',

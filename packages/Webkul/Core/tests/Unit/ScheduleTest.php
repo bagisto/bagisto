@@ -26,17 +26,17 @@ function scheduledExchangeRateUpdate(array $settings): ?Event
 // Exchange Rate Update
 // ============================================================================
 
-it('should not schedule the exchange rate update while the schedule is disabled', function () {
+it('should not schedule the exchange rate update while the schedule is disabled', function (): void {
     expect(scheduledExchangeRateUpdate(['enabled' => '0', 'frequency' => 'daily', 'time' => '02:30']))->toBeNull();
 });
 
-it('should schedule the exchange rate update daily at midnight when no frequency or time is set', function () {
+it('should schedule the exchange rate update daily at midnight when no frequency or time is set', function (): void {
     expect(scheduledExchangeRateUpdate(['enabled' => '1', 'frequency' => '', 'time' => '']))
         ->not->toBeNull()
         ->expression->toBe('0 0 * * *');
 });
 
-it('should schedule the exchange rate update at the configured frequency and time', function (string $frequency, string $expression) {
+it('should schedule the exchange rate update at the configured frequency and time', function (string $frequency, string $expression): void {
     expect(scheduledExchangeRateUpdate(['enabled' => '1', 'frequency' => $frequency, 'time' => '02:30']))
         ->not->toBeNull()
         ->expression->toBe($expression);

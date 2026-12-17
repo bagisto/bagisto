@@ -46,7 +46,7 @@ function swatchOptionOn(Channel $channel): array
     return collect($attributes)->firstWhere('id', test()->attribute->id)['options'][0];
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake();
 
     config(['imagecache.templates' => [
@@ -79,11 +79,11 @@ beforeEach(function () {
 // Swatch Value Url
 // ============================================================================
 
-it('should give the swatch value url of the model as the url of the stored file', function () {
+it('should give the swatch value url of the model as the url of the stored file', function (): void {
     expect($this->option->fresh()->swatch_value_url)->toBe(Storage::url($this->path));
 });
 
-it('should keep a theme template out of the swatch value url of the model', function () {
+it('should keep a theme template out of the swatch value url of the model', function (): void {
     core()->setCurrentChannel(channelRunningSwatchTemplates('fashion', ['small' => SquareProductCard::class], ['small']));
 
     expect($this->option->fresh()->swatch_value_url)->toBe(Storage::url($this->path))
@@ -94,7 +94,7 @@ it('should keep a theme template out of the swatch value url of the model', func
 // Swatch Images
 // ============================================================================
 
-it('should give an image swatch the core sizes and the original when the theme lists nothing', function () {
+it('should give an image swatch the core sizes and the original when the theme lists nothing', function (): void {
     $option = swatchOptionOn(channelRunningSwatchTemplates('plain', null));
 
     expect($option['swatch_value'])->toBe(url('cache/small/'.$this->path))
@@ -107,7 +107,7 @@ it('should give an image swatch the core sizes and the original when the theme l
         ]);
 });
 
-it('should give an image swatch a url for a template the theme lists for swatch images', function () {
+it('should give an image swatch a url for a template the theme lists for swatch images', function (): void {
     $swatch = channelRunningSwatchTemplates('fashion', ['swatch_card' => SquareProductCard::class], ['swatch_card']);
 
     $plain = channelRunningSwatchTemplates('plain', ['swatch_card' => SquareProductCard::class]);
@@ -116,7 +116,7 @@ it('should give an image swatch a url for a template the theme lists for swatch 
         ->and(swatchOptionOn($plain)['swatch_image'])->not->toHaveKey('swatch_card_image_url');
 });
 
-it('should give an image swatch as its stored file when the attributes are asked for without image urls', function () {
+it('should give an image swatch as its stored file when the attributes are asked for without image urls', function (): void {
     core()->setCurrentChannel(channelRunningSwatchTemplates('fashion', ['swatch_card' => SquareProductCard::class], ['swatch_card']));
 
     $attributes = app(ConfigurableOption::class)->getAttributesData($this->product, [
@@ -129,7 +129,7 @@ it('should give an image swatch as its stored file when the attributes are asked
         ->and($option)->not->toHaveKey('swatch_image');
 });
 
-it('should give a color swatch no swatch image', function () {
+it('should give a color swatch no swatch image', function (): void {
     $this->attribute->update(['swatch_type' => 'color']);
 
     $this->option->update(['swatch_value' => '#33aa66']);
@@ -140,7 +140,7 @@ it('should give a color swatch no swatch image', function () {
         ->and($option['swatch_value'])->toBe('#33aa66');
 });
 
-it('should size an image swatch through the image cache on a disk that is not local', function () {
+it('should size an image swatch through the image cache on a disk that is not local', function (): void {
     Storage::shouldReceive('getAdapter')->andReturn(Mockery::mock(FilesystemAdapter::class));
 
     Storage::shouldReceive('url')->andReturnUsing(fn ($path) => 'https://cdn.example.com/'.$path);

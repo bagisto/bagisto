@@ -15,7 +15,7 @@ use function Pest\Laravel\putJson;
 // Store
 // ============================================================================
 
-it('should store a simple product and redirect to edit', function () {
+it('should store a simple product and redirect to edit', function (): void {
     $this->loginAsAdmin();
 
     $sku = fake()->uuid();
@@ -39,7 +39,7 @@ it('should store a simple product and redirect to edit', function () {
 // Edit
 // ============================================================================
 
-it('should return the edit page of a simple product', function () {
+it('should return the edit page of a simple product', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -56,7 +56,7 @@ it('should return the edit page of a simple product', function () {
 // Product Attribute Values — Via Real Store + Update Flow
 // ============================================================================
 
-it('should persist text attribute values after store and update', function () {
+it('should persist text attribute values after store and update', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     $textAttributes = [
@@ -73,7 +73,7 @@ it('should persist text attribute values after store and update', function () {
     }
 });
 
-it('should persist boolean attribute values after store and update', function () {
+it('should persist boolean attribute values after store and update', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     $booleanAttributes = ['new', 'featured', 'visible_individually', 'guest_checkout'];
@@ -87,7 +87,7 @@ it('should persist boolean attribute values after store and update', function ()
     }
 });
 
-it('should persist channel-scoped boolean attribute values after store and update', function () {
+it('should persist channel-scoped boolean attribute values after store and update', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     $channel = core()->getDefaultChannelCode();
@@ -104,7 +104,7 @@ it('should persist channel-scoped boolean attribute values after store and updat
     }
 });
 
-it('should persist price as float attribute value after store and update', function () {
+it('should persist price as float attribute value after store and update', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     $priceAttr = $product->attribute_values
@@ -114,7 +114,7 @@ it('should persist price as float attribute value after store and update', funct
         ->and((float) $priceAttr->float_value)->toBe(299.99);
 });
 
-it('should persist weight as text attribute value after store and update', function () {
+it('should persist weight as text attribute value after store and update', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     $weightAttr = $product->attribute_values
@@ -128,7 +128,7 @@ it('should persist weight as text attribute value after store and update', funct
 // Product Flat — Via Real Store + Update Flow
 // ============================================================================
 
-it('should populate product_flat with all indexed columns after store and update', function () {
+it('should populate product_flat with all indexed columns after store and update', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     $flat = ProductFlat::query()->where('product_id', $product->id)->first();
@@ -160,7 +160,7 @@ it('should populate product_flat with all indexed columns after store and update
 // Inventory — Via Real Store + Update Flow
 // ============================================================================
 
-it('should create inventory after store and update', function () {
+it('should create inventory after store and update', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     $this->assertDatabaseHas('product_inventories', [
@@ -175,7 +175,7 @@ it('should create inventory after store and update', function () {
 // Channel Assignment — Via Real Store + Update Flow
 // ============================================================================
 
-it('should assign the simple product to the current channel after update', function () {
+it('should assign the simple product to the current channel after update', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     $this->assertDatabaseHas('product_channels', [
@@ -188,7 +188,7 @@ it('should assign the simple product to the current channel after update', funct
 // Price and Inventory Indices — Via Real Store + Update Flow
 // ============================================================================
 
-it('should create price indices after store and update', function () {
+it('should create price indices after store and update', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     $priceIndices = ProductPriceIndex::query()->where('product_id', $product->id)->get();
@@ -197,7 +197,7 @@ it('should create price indices after store and update', function () {
         ->and((float) $priceIndices->first()->min_price)->toBe(299.99);
 });
 
-it('should create inventory index after store and update', function () {
+it('should create inventory index after store and update', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     $this->assertDatabaseHas('product_inventory_indices', [
@@ -213,7 +213,7 @@ it('should create inventory index after store and update', function () {
 // Update — Change Values and Verify
 // ============================================================================
 
-it('should update a simple product and reflect changes in all related tables', function () {
+it('should update a simple product and reflect changes in all related tables', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     putJson(route('admin.catalog.products.update', $product->id), [
@@ -256,7 +256,7 @@ it('should update a simple product and reflect changes in all related tables', f
 // Edit Page — Security
 // ============================================================================
 
-it('should escape the attribute admin_name on the product edit page to prevent stored xss', function () {
+it('should escape the attribute admin_name on the product edit page to prevent stored xss', function (): void {
     $payload = '"><img src=x onerror=alert(1)>';
 
     $attribute = Attribute::query()->where('code', 'name')->firstOrFail();
@@ -282,7 +282,7 @@ it('should escape the attribute admin_name on the product edit page to prevent s
 // Update Validation
 // ============================================================================
 
-it('should fail validation when required fields are missing on simple product update', function () {
+it('should fail validation when required fields are missing on simple product update', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -298,7 +298,7 @@ it('should fail validation when required fields are missing on simple product up
         ->assertJsonValidationErrorFor('description');
 });
 
-it('should fail validation when boolean fields have invalid values on simple product update', function () {
+it('should fail validation when boolean fields have invalid values on simple product update', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -322,7 +322,7 @@ it('should fail validation when boolean fields have invalid values on simple pro
 // Delete
 // ============================================================================
 
-it('should delete a simple product and clean up all related tables', function () {
+it('should delete a simple product and clean up all related tables', function (): void {
     $product = $this->storeAndUpdateSimpleProduct();
 
     $productId = $product->id;

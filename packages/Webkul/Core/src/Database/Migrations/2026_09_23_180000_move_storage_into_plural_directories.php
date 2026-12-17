@@ -197,7 +197,7 @@ return new class extends Migration
         DB::table($table)
             ->where($column, 'like', $pattern)
             ->orderBy('id')
-            ->chunkById(200, function ($rows) use ($table, $column, $disk, $target) {
+            ->chunkById(200, function ($rows) use ($table, $column, $disk, $target): void {
                 foreach ($rows as $row) {
                     $path = $target($row->{$column}, $row);
 

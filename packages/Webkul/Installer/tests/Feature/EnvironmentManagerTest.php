@@ -18,7 +18,7 @@ function resolveEnv(array $lines, string $key, $default = null)
 // Value Parsing
 // ============================================================================
 
-it('should preserve a value that contains an equals sign', function () {
+it('should preserve a value that contains an equals sign', function (): void {
     $lines = [
         'DB_PASSWORD="examplePassword="',
     ];
@@ -26,7 +26,7 @@ it('should preserve a value that contains an equals sign', function () {
     expect(resolveEnv($lines, 'DB_PASSWORD'))->toBe('examplePassword=');
 });
 
-it('should preserve a value that contains multiple equals signs', function () {
+it('should preserve a value that contains multiple equals signs', function (): void {
     $lines = [
         'TOKEN=abc=def=ghi',
     ];
@@ -34,7 +34,7 @@ it('should preserve a value that contains multiple equals signs', function () {
     expect(resolveEnv($lines, 'TOKEN'))->toBe('abc=def=ghi');
 });
 
-it('should preserve spaces inside a quoted value', function () {
+it('should preserve spaces inside a quoted value', function (): void {
     $lines = [
         'APP_NAME="My Store"',
     ];
@@ -42,7 +42,7 @@ it('should preserve spaces inside a quoted value', function () {
     expect(resolveEnv($lines, 'APP_NAME'))->toBe('My Store');
 });
 
-it('should trim whitespace around the key and the equals sign', function () {
+it('should trim whitespace around the key and the equals sign', function (): void {
     $lines = [
         'DB_HOST = 127.0.0.1',
     ];
@@ -50,7 +50,7 @@ it('should trim whitespace around the key and the equals sign', function () {
     expect(resolveEnv($lines, 'DB_HOST'))->toBe('127.0.0.1');
 });
 
-it('should return an empty string for a key with no value', function () {
+it('should return an empty string for a key with no value', function (): void {
     $lines = [
         'DB_PASSWORD=',
     ];
@@ -58,7 +58,7 @@ it('should return an empty string for a key with no value', function () {
     expect(resolveEnv($lines, 'DB_PASSWORD'))->toBe('');
 });
 
-it('should skip blank lines and comments', function () {
+it('should skip blank lines and comments', function (): void {
     $lines = [
         '# DB_PASSWORD=commented',
         '',
@@ -68,7 +68,7 @@ it('should skip blank lines and comments', function () {
     expect(resolveEnv($lines, 'DB_PASSWORD'))->toBe('realSecret');
 });
 
-it('should match the key exactly and not by substring', function () {
+it('should match the key exactly and not by substring', function (): void {
     $lines = [
         'APP_ENV=production',
         'APP_ENV_LABEL=staging',
@@ -77,7 +77,7 @@ it('should match the key exactly and not by substring', function () {
     expect(resolveEnv($lines, 'APP_ENV_LABEL'))->toBe('staging');
 });
 
-it('should return the default when the key is not present', function () {
+it('should return the default when the key is not present', function (): void {
     $lines = [
         'APP_ENV=production',
     ];

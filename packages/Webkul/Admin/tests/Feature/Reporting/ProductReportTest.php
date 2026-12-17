@@ -35,7 +35,7 @@ function configurableOrderOnChannel(Channel $channel, int $qty): Order
 // Index
 // ============================================================================
 
-it('should return the product reporting index page', function () {
+it('should return the product reporting index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.reporting.products.index'))
@@ -48,7 +48,7 @@ it('should return the product reporting index page', function () {
         ->assertSeeText(trans('admin::app.reporting.products.index.top-search-terms'));
 });
 
-it('should deny guest access to the product reporting page', function () {
+it('should deny guest access to the product reporting page', function (): void {
     get(route('admin.reporting.products.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -57,7 +57,7 @@ it('should deny guest access to the product reporting page', function () {
 // Stats
 // ============================================================================
 
-it('should return total sold quantities stats', function () {
+it('should return total sold quantities stats', function (): void {
     $channel = Channel::factory()->create();
 
     $product = $this->createSimpleProduct();
@@ -77,7 +77,7 @@ it('should return total sold quantities stats', function () {
     expect((int) collect($response->json('statistics.over_time.current'))->sum('total'))->toBe(3);
 });
 
-it('should count a sold configurable product once in the sold quantities', function () {
+it('should count a sold configurable product once in the sold quantities', function (): void {
     $channel = Channel::factory()->create();
 
     $order = configurableOrderOnChannel($channel, 2);
@@ -93,7 +93,7 @@ it('should count a sold configurable product once in the sold quantities', funct
     expect((int) collect($response->json('statistics.over_time.current'))->sum('total'))->toBe(2);
 });
 
-it('should return total products added to wishlist stats', function () {
+it('should return total products added to wishlist stats', function (): void {
     $channel = Channel::factory()->create();
 
     $product = $this->createSimpleProduct();
@@ -115,7 +115,7 @@ it('should return total products added to wishlist stats', function () {
         ->assertJsonPath('statistics.wishlist.progress', 100);
 });
 
-it('should return top selling products by revenue stats', function () {
+it('should return top selling products by revenue stats', function (): void {
     $channel = Channel::factory()->create();
 
     $expensive = $this->createSimpleProduct();
@@ -143,7 +143,7 @@ it('should return top selling products by revenue stats', function () {
         ->and($response->json('statistics.0.progress'))->toBePrice(60);
 });
 
-it('should return top selling products by quantity stats', function () {
+it('should return top selling products by quantity stats', function (): void {
     $channel = Channel::factory()->create();
 
     $popular = $this->createSimpleProduct();
@@ -169,7 +169,7 @@ it('should return top selling products by quantity stats', function () {
         ->and($response->json('statistics.1.total_qty_ordered'))->toEqual(1);
 });
 
-it('should return products with most reviews stats', function () {
+it('should return products with most reviews stats', function (): void {
     $channel = Channel::factory()->create();
 
     $product = $this->createSimpleProduct();
@@ -195,7 +195,7 @@ it('should return products with most reviews stats', function () {
         ->assertJsonPath('statistics.0.reviews', 2);
 });
 
-it('should return last search terms stats', function () {
+it('should return last search terms stats', function (): void {
     $channel = Channel::factory()->create();
 
     $older = SearchTerm::factory()->create(['channel_id' => $channel->id, 'updated_at' => now()->subDay()]);
@@ -212,7 +212,7 @@ it('should return last search terms stats', function () {
         ->assertJsonPath('statistics.1.id', $older->id);
 });
 
-it('should return top search terms stats', function () {
+it('should return top search terms stats', function (): void {
     $channel = Channel::factory()->create();
 
     $popular = SearchTerm::factory()->create(['channel_id' => $channel->id, 'uses' => 5]);
@@ -233,7 +233,7 @@ it('should return top search terms stats', function () {
 // View
 // ============================================================================
 
-it('should return the product report view page', function () {
+it('should return the product report view page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.reporting.products.view', ['type' => 'total-sold-quantities']))
@@ -244,7 +244,7 @@ it('should return the product report view page', function () {
 // Export
 // ============================================================================
 
-it('should export the product stats', function () {
+it('should export the product stats', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.reporting.products.export', ['type' => 'total-sold-quantities', 'period' => 'day', 'format' => 'csv']))

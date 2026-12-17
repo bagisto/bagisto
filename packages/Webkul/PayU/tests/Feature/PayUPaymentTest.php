@@ -9,7 +9,7 @@ use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderTransaction;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setConfig([
         'sales.payment_methods.payu.active' => '1',
         'sales.payment_methods.payu.sandbox' => '1',
@@ -22,7 +22,7 @@ beforeEach(function () {
 // Redirect
 // ============================================================================
 
-it('should redirect back when the PayU credentials are invalid', function () {
+it('should redirect back when the PayU credentials are invalid', function (): void {
     $this->setConfig([
         'sales.payment_methods.payu.merchant_key' => '',
         'sales.payment_methods.payu.merchant_salt' => '',
@@ -35,7 +35,7 @@ it('should redirect back when the PayU credentials are invalid', function () {
     $response->assertSessionHas('error');
 });
 
-it('should redirect back when the cart is not found', function () {
+it('should redirect back when the cart is not found', function (): void {
     Cart::shouldReceive('getCart')->andReturn(null);
 
     $response = $this->get(route('payu.redirect'));
@@ -45,7 +45,7 @@ it('should redirect back when the cart is not found', function () {
     $response->assertSessionHas('error');
 });
 
-it('should create the PayU payment data and return the redirect view', function () {
+it('should create the PayU payment data and return the redirect view', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
     $response = $this->get(route('payu.redirect'));
@@ -64,7 +64,7 @@ it('should create the PayU payment data and return the redirect view', function 
         ->and($paymentData['udf1'])->toBe($cart->id);
 });
 
-it('should refuse a cart in a currency PayU does not settle', function () {
+it('should refuse a cart in a currency PayU does not settle', function (): void {
     $this->createCartWithItems('payu', ['base_currency_code' => 'JPY']);
 
     $response = $this->get(route('payu.redirect'));
@@ -74,7 +74,7 @@ it('should refuse a cart in a currency PayU does not settle', function () {
     $response->assertSessionHas('error');
 });
 
-it('should send a guest who has to sign in back to checkout instead of building the PayU payment', function () {
+it('should send a guest who has to sign in back to checkout instead of building the PayU payment', function (): void {
     $this->setConfig('sales.checkout.shopping_cart.allow_guest_checkout', '0');
 
     $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
@@ -88,7 +88,7 @@ it('should send a guest who has to sign in back to checkout instead of building 
 // Payment Callbacks
 // ============================================================================
 
-it('should process the PayU payment and create the order with an invoice', function () {
+it('should process the PayU payment and create the order with an invoice', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
     $txnid = 'PAYU_TEST123';
@@ -136,7 +136,7 @@ it('should process the PayU payment and create the order with an invoice', funct
         ->and($orderTransaction->type)->toBe('payu');
 });
 
-it('should handle a payment failure gracefully', function () {
+it('should handle a payment failure gracefully', function (): void {
     $customer = Customer::factory()->create();
 
     $cart = CartModel::factory()->create([
@@ -166,7 +166,7 @@ it('should handle a payment failure gracefully', function () {
     expect($order)->toBeNull();
 });
 
-it('should redirect to the cart when the hash verification fails', function () {
+it('should redirect to the cart when the hash verification fails', function (): void {
     $cart = CartModel::factory()->create([
         'base_grand_total' => 100.00,
     ]);
@@ -191,7 +191,7 @@ it('should redirect to the cart when the hash verification fails', function () {
     $response->assertSessionHas('error');
 });
 
-it('should handle a payment cancellation', function () {
+it('should handle a payment cancellation', function (): void {
     $cart = CartModel::factory()->create([
         'base_grand_total' => 100.00,
     ]);
@@ -251,7 +251,7 @@ function payuSuccess(array $response): TestResponse
     return test()->post(route('payu.success'), $response);
 }
 
-it('should refuse a response PayU did not mark successful', function () {
+it('should refuse a response PayU did not mark successful', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
     payuSuccess(payuResponseFor($cart, ['status' => 'failure']))
@@ -260,7 +260,7 @@ it('should refuse a response PayU did not mark successful', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should refuse a response paying less than the cart total', function () {
+it('should refuse a response paying less than the cart total', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
     payuSuccess(payuResponseFor($cart, ['amount' => 1.00]))
@@ -269,7 +269,7 @@ it('should refuse a response paying less than the cart total', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should refuse a response whose transaction already paid for an order', function () {
+it('should refuse a response whose transaction already paid for an order', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
     payuSuccess(payuResponseFor($cart))->assertRedirect(route('shop.checkout.onepage.success'));
@@ -284,7 +284,7 @@ it('should refuse a response whose transaction already paid for an order', funct
     expect(Order::query()->where('cart_id', $replayCart->id)->exists())->toBeFalse();
 });
 
-it('should place one order however many times PayU reports the same payment', function () {
+it('should place one order however many times PayU reports the same payment', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
     payuSuccess(payuResponseFor($cart))->assertRedirect(route('shop.checkout.onepage.success'));
@@ -314,7 +314,7 @@ function payuWebhook(array $response, bool $hashVerifies = true): TestResponse
     return test()->post(route('payu.webhook'), $response);
 }
 
-it('should place the order from the notification when the customer never returns to the store', function () {
+it('should place the order from the notification when the customer never returns to the store', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
     payuWebhook(payuResponseFor($cart))
@@ -332,7 +332,7 @@ it('should place the order from the notification when the customer never returns
         ->toBe('PAYU_TEST_'.$cart->id);
 });
 
-it('should refuse a notification whose hash does not verify', function () {
+it('should refuse a notification whose hash does not verify', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
     payuWebhook(payuResponseFor($cart), false)
@@ -342,7 +342,7 @@ it('should refuse a notification whose hash does not verify', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should refuse a notification PayU did not mark successful', function () {
+it('should refuse a notification PayU did not mark successful', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
     payuWebhook(payuResponseFor($cart, ['status' => 'failure']))
@@ -352,7 +352,7 @@ it('should refuse a notification PayU did not mark successful', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should place no second order when the notification follows the customer back to the store', function () {
+it('should place no second order when the notification follows the customer back to the store', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
     $response = payuResponseFor($cart);

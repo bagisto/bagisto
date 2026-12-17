@@ -82,7 +82,7 @@ class SubscribersListRepository extends Repository
             return false;
         }
 
-        DB::transaction(function () use ($subscriber) {
+        DB::transaction(function () use ($subscriber): void {
             app(CustomerRepository::class)->getModel()->newQuery()
                 ->where('email', $subscriber->email)
                 ->update(['subscribed_to_news_letter' => false]);

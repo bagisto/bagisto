@@ -35,7 +35,7 @@ class CustomerDataGrid extends DataGrid
         $tablePrefix = DB::getTablePrefix();
 
         $queryBuilder = DB::table('customers')
-            ->leftJoin('addresses', function ($join) {
+            ->leftJoin('addresses', function ($join): void {
                 $join->on('customers.id', '=', 'addresses.customer_id')
                     ->where('addresses.address_type', '=', 'customer');
             })

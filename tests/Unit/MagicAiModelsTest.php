@@ -31,7 +31,7 @@ function magicAiProviderFor(?string $model): ?string
 // Model Registry
 // ============================================================================
 
-it('should offer each model id under a single provider', function () {
+it('should offer each model id under a single provider', function (): void {
     $values = array_map(
         fn (AiModelContract $model) => $model->value,
         array_merge(AiProvider::textModels(), AiProvider::imageModels()),
@@ -40,7 +40,7 @@ it('should offer each model id under a single provider', function () {
     expect($values)->toHaveCount(count(array_unique($values)));
 });
 
-it('should recommend a default text model the provider itself offers', function (string $provider) {
+it('should recommend a default text model the provider itself offers', function (string $provider): void {
     $model = AiProvider::defaultTextModel($provider);
 
     expect($model)->not->toBeNull()
@@ -48,7 +48,7 @@ it('should recommend a default text model the provider itself offers', function 
         ->and($model->isTextModel())->toBeTrue();
 })->with(fn () => magicAiProviderValues(AiProvider::textProviders()));
 
-it('should recommend a default image model the provider itself offers', function (string $provider) {
+it('should recommend a default image model the provider itself offers', function (string $provider): void {
     $model = AiProvider::defaultImageModel($provider);
 
     expect($model)->not->toBeNull()
@@ -60,10 +60,10 @@ it('should recommend a default image model the provider itself offers', function
 // Provider Resolution
 // ============================================================================
 
-it('should refuse a model no provider offers rather than falling back to another provider', function () {
+it('should refuse a model no provider offers rather than falling back to another provider', function (): void {
     magicAiProviderFor('gpt-image-9-does-not-exist');
 })->throws(RuntimeException::class, 'AI model [gpt-image-9-does-not-exist] is not one of the models Magic AI offers.');
 
-it('should leave the provider to the sdk when no model is given', function () {
+it('should leave the provider to the sdk when no model is given', function (): void {
     expect(magicAiProviderFor(null))->toBeNull();
 });

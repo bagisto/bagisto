@@ -46,7 +46,7 @@ function customizableOptionInput(string $label, string $type, array $prices, int
 // Option Types
 // ============================================================================
 
-it('should give an option switched to a single price type one new price in place of its values', function (string $priceKey) {
+it('should give an option switched to a single price type one new price in place of its values', function (string $priceKey): void {
     [$product, $option] = productWithSelectOption();
 
     app(ProductCustomizableOptionRepository::class)->saveCustomizableOptions([
@@ -69,7 +69,7 @@ it('should give an option switched to a single price type one new price in place
 // Saving Options
 // ============================================================================
 
-it('should keep the options sent, add the new ones and remove the rest', function () {
+it('should keep the options sent, add the new ones and remove the rest', function (): void {
     [$product, $kept] = productWithSelectOption();
 
     $removed = $product->customizable_options()->create([
@@ -102,7 +102,7 @@ it('should keep the options sent, add the new ones and remove the rest', functio
     $this->assertModelMissing($removed);
 });
 
-it('should never update an option or value that belongs to another product', function () {
+it('should never update an option or value that belongs to another product', function (): void {
     [$product] = productWithSelectOption();
 
     [, $otherOption] = productWithSelectOption();

@@ -50,7 +50,7 @@ function statementsWhileSaving(Category $category): array
 {
     $statements = [];
 
-    DB::listen(function ($query) use (&$statements) {
+    DB::listen(function ($query) use (&$statements): void {
         $statements[] = $query->sql;
     });
 
@@ -63,7 +63,7 @@ function statementsWhileSaving(Category $category): array
 // Descendant Timestamps
 // ============================================================================
 
-it('should move the last-modified date of every descendant when an ancestor is saved', function () {
+it('should move the last-modified date of every descendant when an ancestor is saved', function (): void {
     [$parentId, $childId, $grandChildId] = categoryChain(3);
 
     $past = datedBack([$childId, $grandChildId]);
@@ -74,7 +74,7 @@ it('should move the last-modified date of every descendant when an ancestor is s
         ->each->not->toBe($past);
 });
 
-it('should reach a descendant several levels down, not only the direct children', function () {
+it('should reach a descendant several levels down, not only the direct children', function (): void {
     $chain = categoryChain(4);
 
     $descendants = array_slice($chain, 1);
@@ -88,7 +88,7 @@ it('should reach a descendant several levels down, not only the direct children'
     }
 });
 
-it('should leave a sibling subtree alone', function () {
+it('should leave a sibling subtree alone', function (): void {
     $branch = categoryChain(2);
     $sibling = categoryChain(2);
 
@@ -100,7 +100,7 @@ it('should leave a sibling subtree alone', function () {
         ->and(updatedAtOf($sibling))->each->toBe($past);
 });
 
-it('should leave every other category alone when a leaf is saved', function () {
+it('should leave every other category alone when a leaf is saved', function (): void {
     $branch = categoryChain(2);
 
     $past = datedBack($branch);
@@ -114,7 +114,7 @@ it('should leave every other category alone when a leaf is saved', function () {
 // Cost Of The Cascade
 // ============================================================================
 
-it('should touch the whole subtree in one statement rather than one per descendant', function () {
+it('should touch the whole subtree in one statement rather than one per descendant', function (): void {
     $shallow = categoryChain(2);
     $deep = categoryChain(6);
 

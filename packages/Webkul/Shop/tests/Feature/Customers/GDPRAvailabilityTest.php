@@ -2,7 +2,7 @@
 
 use function Pest\Laravel\get;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->loginAsCustomer();
 });
 
@@ -10,7 +10,7 @@ beforeEach(function () {
 // Feature Disabled
 // ============================================================================
 
-it('should not expose a gdpr page while the feature is disabled', function (string $route) {
+it('should not expose a gdpr page while the feature is disabled', function (string $route): void {
     $this->setConfig('general.gdpr.settings.enabled', false);
 
     get(route($route))->assertNotFound();
@@ -23,7 +23,7 @@ it('should not expose a gdpr page while the feature is disabled', function (stri
 // Feature Enabled
 // ============================================================================
 
-it('should open a gdpr page while the feature is enabled', function (string $route) {
+it('should open a gdpr page while the feature is enabled', function (string $route): void {
     $this->setConfig('general.gdpr.settings.enabled', true);
 
     get(route($route))->assertOk();

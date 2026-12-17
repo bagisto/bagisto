@@ -7,13 +7,13 @@ use Illuminate\Support\Facades\Storage;
 // Media Cleanup
 // ============================================================================
 
-it('should keep a deleted product media when the deletion is rolled back', function () {
+it('should keep a deleted product media when the deletion is rolled back', function (): void {
     $product = $this->createSimpleProduct();
 
     Storage::put("products/{$product->id}/front.webp", 'front');
 
     try {
-        DB::transaction(function () use ($product) {
+        DB::transaction(function () use ($product): void {
             $product->delete();
 
             throw new RuntimeException('The save failed after the product was deleted.');
@@ -26,7 +26,7 @@ it('should keep a deleted product media when the deletion is rolled back', funct
     $this->assertDatabaseHas('products', ['id' => $product->id]);
 });
 
-it('should remove a deleted product media once the deletion is committed', function () {
+it('should remove a deleted product media once the deletion is committed', function (): void {
     $product = $this->createSimpleProduct();
 
     Storage::put("products/{$product->id}/front.webp", 'front');
@@ -36,7 +36,7 @@ it('should remove a deleted product media once the deletion is committed', funct
     Storage::assertMissing("products/{$product->id}");
 });
 
-it('should remove a deleted product media straight away outside a transaction', function () {
+it('should remove a deleted product media straight away outside a transaction', function (): void {
     $product = $this->createSimpleProduct();
 
     Storage::put("products/{$product->id}/front.webp", 'front');

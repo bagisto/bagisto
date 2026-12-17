@@ -32,7 +32,7 @@ function localeOfferedByTheChannel(): Locale
 // Category Tree Cache
 // ============================================================================
 
-it('should keep the header category tree in the browser under the key of the channel and the locale', function (string $path, int $uses) {
+it('should keep the header category tree in the browser under the key of the channel and the locale', function (string $path, int $uses): void {
     $content = get($path)
         ->assertOk()
         ->getContent();
@@ -43,7 +43,7 @@ it('should keep the header category tree in the browser under the key of the cha
     'any other storefront page' => ['/contact-us', 2],
 ]);
 
-it('should switch the header category tree with the locale on any page, not only on the home page', function (string $path, int $uses) {
+it('should switch the header category tree with the locale on any page, not only on the home page', function (string $path, int $uses): void {
     $defaultLocaleCode = core()->getCurrentChannel()->default_locale->code;
 
     $locale = localeOfferedByTheChannel();

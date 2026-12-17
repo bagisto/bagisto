@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('attribute_option_translations', function (Blueprint $table) {
+        Schema::create('attribute_option_translations', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('attribute_option_id')->unsigned();
             $table->string('locale');

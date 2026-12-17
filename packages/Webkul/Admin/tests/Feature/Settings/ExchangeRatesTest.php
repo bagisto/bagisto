@@ -14,7 +14,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the exchange rate index page', function () {
+it('should return the exchange rate index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.exchange_rates.index'))
@@ -24,12 +24,12 @@ it('should return the exchange rate index page', function () {
         ->assertSeeText(trans('admin::app.settings.exchange-rates.index.update-rates'));
 });
 
-it('should deny guest access to the exchange rate index page', function () {
+it('should deny guest access to the exchange rate index page', function (): void {
     get(route('admin.settings.exchange_rates.index'))
         ->assertRedirect(route('admin.session.create'));
 });
 
-it('should list a rate against the base currency without the zeros its column pads it with', function (float $rate, string $displayedRate) {
+it('should list a rate against the base currency without the zeros its column pads it with', function (float $rate, string $displayedRate): void {
     $currency = Currency::factory()->create();
 
     $exchangeRate = CurrencyExchangeRate::factory()->create([
@@ -53,7 +53,7 @@ it('should list a rate against the base currency without the zeros its column pa
     'small rate' => [0.000125, '0.000125'],
 ]);
 
-it('should filter the exchange rates by a decimal rate', function () {
+it('should filter the exchange rates by a decimal rate', function (): void {
     $exchangeRate = CurrencyExchangeRate::factory()->create([
         'target_currency' => Currency::factory()->create()->id,
         'rate' => 90.56,
@@ -80,7 +80,7 @@ it('should filter the exchange rates by a decimal rate', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created exchange rate', function () {
+it('should store a newly created exchange rate', function (): void {
     $currency = Currency::factory()->create([
         'code' => 'EUR',
         'name' => 'Euro',
@@ -101,7 +101,7 @@ it('should store a newly created exchange rate', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.exchange_rates.store'))
@@ -114,7 +114,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return exchange rate data for edit', function () {
+it('should return exchange rate data for edit', function (): void {
     $exchangeRate = CurrencyExchangeRate::factory()->create([
         'target_currency' => Currency::factory()->create()->id,
     ]);
@@ -131,7 +131,7 @@ it('should return exchange rate data for edit', function () {
 // Update
 // ============================================================================
 
-it('should update an existing exchange rate', function () {
+it('should update an existing exchange rate', function (): void {
     $exchangeRate = CurrencyExchangeRate::factory()->create([
         'target_currency' => Currency::factory()->create()->id,
     ]);
@@ -152,7 +152,7 @@ it('should update an existing exchange rate', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $exchangeRate = CurrencyExchangeRate::factory()->create([
         'target_currency' => Currency::factory()->create()->id,
     ]);
@@ -171,7 +171,7 @@ it('should fail validation when required fields are missing on update', function
 // Update Rates
 // ============================================================================
 
-it('should update rates from the configured exchange rate service', function () {
+it('should update rates from the configured exchange rate service', function (): void {
     $currency = Currency::factory()->create([
         'code' => 'EUR',
         'name' => 'Euro',
@@ -198,7 +198,7 @@ it('should update rates from the configured exchange rate service', function () 
     ]);
 });
 
-it('should request the rates from Fixer over HTTPS', function () {
+it('should request the rates from Fixer over HTTPS', function (): void {
     $currency = Currency::factory()->create([
         'code' => 'EUR',
         'name' => 'Euro',
@@ -230,7 +230,7 @@ it('should request the rates from Fixer over HTTPS', function () {
     ]);
 });
 
-it('should flash a generic message instead of the raw error when the exchange rate service fails', function () {
+it('should flash a generic message instead of the raw error when the exchange rate service fails', function (): void {
     Http::fake([
         '*' => Http::response([
             'result' => 'error',
@@ -252,7 +252,7 @@ it('should flash a generic message instead of the raw error when the exchange ra
 // Delete
 // ============================================================================
 
-it('should delete an exchange rate', function () {
+it('should delete an exchange rate', function (): void {
     $exchangeRate = CurrencyExchangeRate::factory()->create([
         'target_currency' => Currency::factory()->create()->id,
     ]);

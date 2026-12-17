@@ -7,7 +7,7 @@ use Webkul\Category\Models\CategoryTranslation;
 // Automatic Discounts
 // ============================================================================
 
-it('should apply a fixed cart rule discount to a configurable product', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a fixed cart rule discount to a configurable product', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createConfigurableProduct([500]);
 
     $this->createCartRuleForPricing(['action_type' => 'by_fixed', 'discount_amount' => 50], $ruleGroups);
@@ -19,7 +19,7 @@ it('should apply a fixed cart rule discount to a configurable product', function
     $this->assertCartDiscount($response, 50);
 })->with('customer groups');
 
-it('should apply a percentage cart rule discount to a configurable product', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a percentage cart rule discount to a configurable product', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $this->createCartRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 15], $ruleGroups);
@@ -31,7 +31,7 @@ it('should apply a percentage cart rule discount to a configurable product', fun
     $this->assertCartDiscount($response, 150);
 })->with('customer groups');
 
-it('should not apply a cart rule limited to another customer group to a configurable product', function () {
+it('should not apply a cart rule limited to another customer group to a configurable product', function (): void {
     $product = $this->createConfigurableProduct([500]);
 
     $this->createCartRuleForPricing(['action_type' => 'by_fixed', 'discount_amount' => 50], [3]);
@@ -47,7 +47,7 @@ it('should not apply a cart rule limited to another customer group to a configur
 // Coupons
 // ============================================================================
 
-it('should apply a fixed coupon discount to a configurable product', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a fixed coupon discount to a configurable product', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createConfigurableProduct([500]);
 
     $this->createCouponCartRule('CSAVE75', ['action_type' => 'by_fixed', 'discount_amount' => 75], $ruleGroups);
@@ -63,7 +63,7 @@ it('should apply a fixed coupon discount to a configurable product', function (a
     $this->assertCartDiscount($response, 75);
 })->with('customer groups');
 
-it('should apply a percentage coupon discount to a configurable product', function () {
+it('should apply a percentage coupon discount to a configurable product', function (): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $this->createCouponCartRule('CSAVE20', ['action_type' => 'by_percent', 'discount_amount' => 20]);
@@ -81,7 +81,7 @@ it('should apply a percentage coupon discount to a configurable product', functi
 // Category Conditions
 // ============================================================================
 
-it('should apply a cart rule to a configurable product in a category a contains condition includes', function () {
+it('should apply a cart rule to a configurable product in a category a contains condition includes', function (): void {
     $footwear = Category::factory()->has(CategoryTranslation::factory(), 'translations')->create();
 
     $product = $this->createConfigurableProduct([500]);
@@ -106,7 +106,7 @@ it('should apply a cart rule to a configurable product in a category a contains 
     $this->assertCartDiscount($response, 50);
 });
 
-it('should not apply a cart rule to a configurable product in a category a does not contain condition excludes', function () {
+it('should not apply a cart rule to a configurable product in a category a does not contain condition excludes', function (): void {
     $footwear = Category::factory()->has(CategoryTranslation::factory(), 'translations')->create();
 
     $product = $this->createConfigurableProduct([500]);

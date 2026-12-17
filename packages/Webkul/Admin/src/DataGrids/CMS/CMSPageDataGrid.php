@@ -25,12 +25,12 @@ class CMSPageDataGrid extends DataGrid
                 'cms_page_translations.locale'
             )
             ->addSelect(DB::raw(db_grammar()->groupConcat(DB::getTablePrefix().'channel_translations.name', ', ', false, DB::getTablePrefix().'channel_translations.name').' as channel'))
-            ->join('cms_page_translations', function ($join) use ($currentLocale) {
+            ->join('cms_page_translations', function ($join) use ($currentLocale): void {
                 $join->on('cms_pages.id', '=', 'cms_page_translations.cms_page_id')
                     ->where('cms_page_translations.locale', '=', $currentLocale);
             })
             ->leftJoin('cms_page_channels', 'cms_pages.id', '=', 'cms_page_channels.cms_page_id')
-            ->leftJoin('channel_translations', function ($join) use ($currentLocale) {
+            ->leftJoin('channel_translations', function ($join) use ($currentLocale): void {
                 $join->on('cms_page_channels.channel_id', '=', 'channel_translations.channel_id')
                     ->where('channel_translations.locale', '=', $currentLocale);
             })

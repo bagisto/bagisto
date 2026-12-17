@@ -43,7 +43,7 @@ function sectionFilterKey(string $type, string $key): array
 // Index
 // ============================================================================
 
-it('should return the section index page', function () {
+it('should return the section index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.appearance.sections.index', ['code' => core()->getDefaultChannel()->theme]))
@@ -56,7 +56,7 @@ it('should return the section index page', function () {
 // Store
 // ============================================================================
 
-it('should fail the validation with errors when certain field not provided when store the section', function () {
+it('should fail the validation with errors when certain field not provided when store the section', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.appearance.sections.store', ['code' => core()->getDefaultChannel()->theme]))
@@ -65,7 +65,7 @@ it('should fail the validation with errors when certain field not provided when 
         ->assertUnprocessable();
 });
 
-it('should fail the validation with errors when correct type not provided when store the section', function () {
+it('should fail the validation with errors when correct type not provided when store the section', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.appearance.sections.store', ['code' => core()->getDefaultChannel()->theme]), [
@@ -76,7 +76,7 @@ it('should fail the validation with errors when correct type not provided when s
         ->assertUnprocessable();
 });
 
-it('should store a newly created section', function () {
+it('should store a newly created section', function (): void {
     $this->loginAsAdmin();
 
     $response = postJson(route('admin.appearance.sections.store', ['code' => core()->getDefaultChannel()->theme]), [
@@ -112,7 +112,7 @@ it('should store a newly created section', function () {
 // Update
 // ============================================================================
 
-it('should fail the validation with errors when correct type not provided when update the section', function () {
+it('should fail the validation with errors when correct type not provided when update the section', function (): void {
     $section = Section::factory()->create();
 
     $this->loginAsAdmin();
@@ -126,7 +126,7 @@ it('should fail the validation with errors when correct type not provided when u
         ->assertUnprocessable();
 });
 
-it('should update the sections', function () {
+it('should update the sections', function (): void {
     $section = Section::factory()->create();
 
     $data = [];
@@ -231,7 +231,7 @@ it('should update the sections', function () {
 // Static Content Sanitizing
 // ============================================================================
 
-it('should sanitize malicious script tags from static content HTML when updating theme', function () {
+it('should sanitize malicious script tags from static content HTML when updating theme', function (): void {
     $section = Section::factory()->create([
         'type' => SectionTypeEnum::STATIC_CONTENT->value,
     ]);
@@ -271,7 +271,7 @@ it('should sanitize malicious script tags from static content HTML when updating
     expect($translation->options['html'])->toContain('More safe content');
 });
 
-it('should sanitize iframe tags from static content HTML when updating theme', function () {
+it('should sanitize iframe tags from static content HTML when updating theme', function (): void {
     $section = Section::factory()->create([
         'type' => SectionTypeEnum::STATIC_CONTENT->value,
     ]);
@@ -309,7 +309,7 @@ it('should sanitize iframe tags from static content HTML when updating theme', f
     expect($translation->options['html'])->toContain('More content');
 });
 
-it('should sanitize form tags from static content HTML when updating theme', function () {
+it('should sanitize form tags from static content HTML when updating theme', function (): void {
     $section = Section::factory()->create([
         'type' => SectionTypeEnum::STATIC_CONTENT->value,
     ]);
@@ -347,7 +347,7 @@ it('should sanitize form tags from static content HTML when updating theme', fun
     expect($translation->options['html'])->toContain('More content');
 });
 
-it('should preserve safe HTML content in static content when updating theme', function () {
+it('should preserve safe HTML content in static content when updating theme', function (): void {
     $section = Section::factory()->create([
         'type' => SectionTypeEnum::STATIC_CONTENT->value,
     ]);
@@ -390,7 +390,7 @@ it('should preserve safe HTML content in static content when updating theme', fu
     expect($translation->options['html'])->toContain('<li>');
 });
 
-it('should sanitize malicious event handlers from static content HTML when updating theme', function () {
+it('should sanitize malicious event handlers from static content HTML when updating theme', function (): void {
     $section = Section::factory()->create([
         'type' => SectionTypeEnum::STATIC_CONTENT->value,
     ]);
@@ -428,7 +428,7 @@ it('should sanitize malicious event handlers from static content HTML when updat
     expect($translation->options['html'])->toContain('Click me');
 });
 
-it('should not sanitize HTML for non-static content theme types', function () {
+it('should not sanitize HTML for non-static content theme types', function (): void {
     $section = Section::factory()->create([
         'type' => SectionTypeEnum::PRODUCT_CAROUSEL->value,
     ]);
@@ -476,7 +476,7 @@ it('should not sanitize HTML for non-static content theme types', function () {
 // Delete
 // ============================================================================
 
-it('should delete the section', function () {
+it('should delete the section', function (): void {
     $section = Section::factory()->create();
 
     $this->loginAsAdmin();
@@ -498,7 +498,7 @@ it('should delete the section', function () {
 // Status
 // ============================================================================
 
-it('should turn a section off and back on again', function () {
+it('should turn a section off and back on again', function (): void {
     $section = Section::factory()->create(['status' => 1]);
 
     $this->loginAsAdmin();
@@ -525,7 +525,7 @@ it('should turn a section off and back on again', function () {
 // Channel Scope
 // ============================================================================
 
-it('should take the channel and theme of the editor rather than the request when creating', function () {
+it('should take the channel and theme of the editor rather than the request when creating', function (): void {
     $channel = core()->getDefaultChannel();
 
     $this->loginAsAdmin();
@@ -544,7 +544,7 @@ it('should take the channel and theme of the editor rather than the request when
         ->and($section->theme_code)->toBe($channel->theme);
 });
 
-it('should scope the listing to the requested channel', function () {
+it('should scope the listing to the requested channel', function (): void {
     $channel = core()->getDefaultChannel();
 
     $other = Channel::factory()->create(['theme' => $channel->theme]);
@@ -566,7 +566,7 @@ it('should scope the listing to the requested channel', function () {
 // Retired Routes
 // ============================================================================
 
-it('should no longer expose the mass action endpoints', function () {
+it('should no longer expose the mass action endpoints', function (): void {
     expect(app('router')->getRoutes()->getByName('admin.appearance.sections.mass_update'))->toBeNull()
         ->and(app('router')->getRoutes()->getByName('admin.appearance.sections.mass_delete'))->toBeNull()
         ->and(app('router')->getRoutes()->getByName('admin.appearance.sections.edit'))->toBeNull();
@@ -576,7 +576,7 @@ it('should no longer expose the mass action endpoints', function () {
 // Duplicate
 // ============================================================================
 
-it('should place a duplicate directly below its original', function () {
+it('should place a duplicate directly below its original', function (): void {
     $channel = core()->getDefaultChannel();
 
     $made = collect(['First', 'Second', 'Third'])->map(fn ($name, $index) => Section::factory()->create([
@@ -611,10 +611,10 @@ it('should place a duplicate directly below its original', function () {
 // Field Schema
 // ============================================================================
 
-it('should label every schema field with something other than the page heading', function () {
+it('should label every schema field with something other than the page heading', function (): void {
     $suspect = [];
 
-    $walk = function (array $fields) use (&$walk, &$suspect) {
+    $walk = function (array $fields) use (&$walk, &$suspect): void {
         foreach ($fields as $field) {
             $labels = [$field['label'] ?? ''];
 
@@ -643,7 +643,7 @@ it('should label every schema field with something other than the page heading',
     expect($suspect)->toBe([]);
 });
 
-it('should offer each filter only once so a stored filter cannot be overwritten', function () {
+it('should offer each filter only once so a stored filter cannot be overwritten', function (): void {
     foreach (app(SectionSchema::class)->all() as $type => $fields) {
         foreach ($fields as $field) {
             if (($field['type'] ?? null) !== SectionSchema::FILTERS) {
@@ -658,7 +658,7 @@ it('should offer each filter only once so a stored filter cannot be overwritten'
     }
 });
 
-it('should offer the same limits to both carousels', function () {
+it('should offer the same limits to both carousels', function (): void {
     $product = sectionFilterKey(SectionTypeEnum::PRODUCT_CAROUSEL->value, 'limit');
 
     $category = sectionFilterKey(SectionTypeEnum::CATEGORY_CAROUSEL->value, 'limit');
@@ -667,7 +667,7 @@ it('should offer the same limits to both carousels', function () {
         ->and($category['options'])->not->toBeEmpty();
 });
 
-it('should decide a filter control by its options alone', function () {
+it('should decide a filter control by its options alone', function (): void {
     foreach (app(SectionSchema::class)->all() as $type => $fields) {
         foreach ($fields as $field) {
             foreach ($field['keys'] ?? [] as $key) {
@@ -677,7 +677,7 @@ it('should decide a filter control by its options alone', function () {
     }
 });
 
-it('should not ask for a sort order where the rows are dragged instead', function () {
+it('should not ask for a sort order where the rows are dragged instead', function (): void {
     foreach (app(SectionSchema::class)->all() as $type => $fields) {
         foreach ($fields as $field) {
             $keys = collect($field['fields'] ?? [])->pluck('key');
@@ -691,7 +691,7 @@ it('should not ask for a sort order where the rows are dragged instead', functio
 // Channel Scope
 // ============================================================================
 
-it('should hand the editor a store url carrying the channel being edited', function () {
+it('should hand the editor a store url carrying the channel being edited', function (): void {
     $other = Channel::factory()->create(['theme' => core()->getDefaultChannel()->theme]);
 
     $this->loginAsAdmin();
@@ -704,7 +704,7 @@ it('should hand the editor a store url carrying the channel being edited', funct
         ]), false);
 });
 
-it('should create a section against the channel the editor is scoped to', function () {
+it('should create a section against the channel the editor is scoped to', function (): void {
     $other = Channel::factory()->create(['theme' => core()->getDefaultChannel()->theme]);
 
     $this->loginAsAdmin();
@@ -726,7 +726,7 @@ it('should create a section against the channel the editor is scoped to', functi
 // Footer Rules
 // ============================================================================
 
-it('should still allow a footer links section on a channel that has none', function () {
+it('should still allow a footer links section on a channel that has none', function (): void {
     $channel = core()->getDefaultChannel();
 
     Section::factory()->create([
@@ -748,7 +748,7 @@ it('should still allow a footer links section on a channel that has none', funct
     ])->assertOk();
 });
 
-it('should place a new section above the pinned footer', function () {
+it('should place a new section above the pinned footer', function (): void {
     $channel = core()->getDefaultChannel();
 
     $footer = Section::factory()->create([
@@ -777,7 +777,7 @@ it('should place a new section above the pinned footer', function () {
 // Field Schema
 // ============================================================================
 
-it('should offer categories to search rather than an id to type', function () {
+it('should offer categories to search rather than an id to type', function (): void {
     $categoryId = sectionFilterKey(SectionTypeEnum::PRODUCT_CAROUSEL->value, 'category_id');
 
     expect($categoryId['options'])->not->toBeEmpty();
@@ -788,7 +788,7 @@ it('should offer categories to search rather than an id to type', function () {
         ->and($labels->duplicates())->toBeEmpty();
 });
 
-it('should label every category a filter can hold, so none falls back to a bare id', function () {
+it('should label every category a filter can hold, so none falls back to a bare id', function (): void {
     $options = sectionFilterKey(SectionTypeEnum::CATEGORY_CAROUSEL->value, 'parent_id')['options'];
 
     $offered = collect($options)->pluck('value')->sort()->values();
@@ -798,14 +798,14 @@ it('should label every category a filter can hold, so none falls back to a bare 
     expect($offered)->toEqual($all);
 });
 
-it('should let several categories be picked for the category carousel parent', function () {
+it('should let several categories be picked for the category carousel parent', function (): void {
     $parentId = sectionFilterKey(SectionTypeEnum::CATEGORY_CAROUSEL->value, 'parent_id');
 
     expect($parentId['multiple'])->toBeTrue()
         ->and($parentId['options'])->not->toBeEmpty();
 });
 
-it('should offer the same categories to both carousels', function () {
+it('should offer the same categories to both carousels', function (): void {
     $product = sectionFilterKey(SectionTypeEnum::PRODUCT_CAROUSEL->value, 'category_id');
 
     $category = sectionFilterKey(SectionTypeEnum::CATEGORY_CAROUSEL->value, 'parent_id');
@@ -817,7 +817,7 @@ it('should offer the same categories to both carousels', function () {
 // Footer Rules
 // ============================================================================
 
-it('should refuse a second footer however it is reached', function (string $path) {
+it('should refuse a second footer however it is reached', function (string $path): void {
     $channel = channelWithoutFooter();
 
     $theme = $channel->theme ?: 'default';
@@ -857,7 +857,7 @@ it('should refuse a second footer however it is reached', function (string $path
     expect(Section::query()->where('type', SectionTypeEnum::FOOTER_LINKS->value)->count())->toBe(1);
 })->with(['created', 'copied', 'switched']);
 
-it('should still allow the footer a channel is entitled to', function () {
+it('should still allow the footer a channel is entitled to', function (): void {
     $channel = channelWithoutFooter();
 
     $this->loginAsAdmin();
@@ -870,7 +870,7 @@ it('should still allow the footer a channel is entitled to', function () {
     expect(Section::query()->where('type', SectionTypeEnum::FOOTER_LINKS->value)->count())->toBe(1);
 });
 
-it('should let the footer it already has be edited', function () {
+it('should let the footer it already has be edited', function (): void {
     $channel = channelWithoutFooter();
 
     $theme = $channel->theme ?: 'default';
@@ -898,7 +898,7 @@ it('should let the footer it already has be edited', function () {
 // Services Rules
 // ============================================================================
 
-it('should refuse a second services section however it is reached', function (string $path) {
+it('should refuse a second services section however it is reached', function (string $path): void {
     $channel = core()->getDefaultChannel();
 
     $theme = $channel->theme ?: 'default';
@@ -940,7 +940,7 @@ it('should refuse a second services section however it is reached', function (st
     expect(Section::query()->where('type', SectionTypeEnum::SERVICES_CONTENT->value)->count())->toBe(1);
 })->with(['created', 'copied', 'switched']);
 
-it('should let a channel that already holds two services sections edit either of them', function () {
+it('should let a channel that already holds two services sections edit either of them', function (): void {
     $channel = core()->getDefaultChannel();
 
     $theme = $channel->theme ?: 'default';
@@ -954,7 +954,7 @@ it('should let a channel that already holds two services sections edit either of
 
     $this->loginAsAdmin();
 
-    $sections->each(function ($section) use ($channel, $theme) {
+    $sections->each(function ($section) use ($channel, $theme): void {
         postJson(route('admin.appearance.sections.update', $section->id), [
             'name' => $name = $section->name.' Renamed',
             'type' => SectionTypeEnum::SERVICES_CONTENT->value,
@@ -967,7 +967,7 @@ it('should let a channel that already holds two services sections edit either of
     });
 });
 
-it('should still refuse a section switched to the services type on a channel that has one', function () {
+it('should still refuse a section switched to the services type on a channel that has one', function (): void {
     $channel = core()->getDefaultChannel();
 
     $theme = $channel->theme ?: 'default';

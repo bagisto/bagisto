@@ -11,7 +11,7 @@ use Webkul\Customer\Models\Customer;
  */
 function deleteCartWhileCollectingTotals(): void
 {
-    Event::listen('checkout.cart.calculate.shipping.tax.after', function ($cart) {
+    Event::listen('checkout.cart.calculate.shipping.tax.after', function ($cart): void {
         CartModel::query()->where('id', $cart->id)->delete();
     });
 }
@@ -20,7 +20,7 @@ function deleteCartWhileCollectingTotals(): void
 // Reloading A Cart Whose Row Has Gone
 // ============================================================================
 
-it('should hold no cart and keep no session key once the row it pointed at has gone', function () {
+it('should hold no cart and keep no session key once the row it pointed at has gone', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -39,7 +39,7 @@ it('should hold no cart and keep no session key once the row it pointed at has g
 // Adopting A Guest Cart On Login
 // ============================================================================
 
-it('should hold the adopted cart after a login with no cart of its own', function () {
+it('should hold the adopted cart after a login with no cart of its own', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -63,7 +63,7 @@ it('should hold the adopted cart after a login with no cart of its own', functio
 // A Guest Session Never Picks Up Someone's Cart
 // ============================================================================
 
-it('should refuse to load a cart that belongs to a customer from a guest session key', function () {
+it('should refuse to load a cart that belongs to a customer from a guest session key', function (): void {
     $customer = Customer::factory()->create();
 
     $customerCart = CartModel::factory()->create([
@@ -83,7 +83,7 @@ it('should refuse to load a cart that belongs to a customer from a guest session
     expect(app(CartFacadeClass::class)->getCart())->toBeNull();
 });
 
-it('should hold no cart when the session key is not the shape the cart writes', function () {
+it('should hold no cart when the session key is not the shape the cart writes', function (): void {
     session()->put('cart', 12345);
 
     app()->forgetInstance(CartFacadeClass::class);
@@ -96,7 +96,7 @@ it('should hold no cart when the session key is not the shape the cart writes', 
 // A Session Key The Merge Must Refuse As Firmly As The Load Does
 // ============================================================================
 
-it('should refuse to merge a session cart that has been deactivated', function () {
+it('should refuse to merge a session cart that has been deactivated', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -116,7 +116,7 @@ it('should refuse to merge a session cart that has been deactivated', function (
     ]);
 });
 
-it('should refuse to merge a session cart that already belongs to a customer', function () {
+it('should refuse to merge a session cart that already belongs to a customer', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -144,7 +144,7 @@ it('should refuse to merge a session cart that already belongs to a customer', f
 // Isolated Buy Now Carts
 // ============================================================================
 
-it('should create an isolated buy now cart and mirror its product into the basket', function () {
+it('should create an isolated buy now cart and mirror its product into the basket', function (): void {
     $basketProduct = $this->createSimpleProduct();
 
     $buyNowProduct = $this->createSimpleProduct();
@@ -171,7 +171,7 @@ it('should create an isolated buy now cart and mirror its product into the baske
     $this->assertDatabaseHas('cart_items', ['cart_id' => $basketId, 'product_id' => $buyNowProduct->id]);
 });
 
-it('should subtract only the bought quantity from a basket line the buy now shares', function () {
+it('should subtract only the bought quantity from a basket line the buy now shares', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 2]);
@@ -187,7 +187,7 @@ it('should subtract only the bought quantity from a basket line the buy now shar
     $this->assertDatabaseHas('cart_items', ['cart_id' => $basketId, 'product_id' => $product->id, 'quantity' => 2]);
 });
 
-it('should keep every buy now cart independent of the others', function () {
+it('should keep every buy now cart independent of the others', function (): void {
     $basketProduct = $this->createSimpleProduct();
 
     $first = $this->createSimpleProduct();
@@ -212,7 +212,7 @@ it('should keep every buy now cart independent of the others', function () {
     $this->assertDatabaseMissing('cart_items', ['cart_id' => $firstBuyNow->id, 'product_id' => $second->id]);
 });
 
-it('should resolve a buy now cart the visitor owns and refuse one it does not', function () {
+it('should resolve a buy now cart the visitor owns and refuse one it does not', function (): void {
     $product = $this->createSimpleProduct();
 
     $buyNowCart = Cart::createBuyNowCart($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -228,7 +228,7 @@ it('should resolve a buy now cart the visitor owns and refuse one it does not', 
     expect(Cart::useBuyNowCart($stranger->id))->toBeFalse();
 });
 
-it('should refuse to use an ordinary basket as a buy now cart', function () {
+it('should refuse to use an ordinary basket as a buy now cart', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -236,7 +236,7 @@ it('should refuse to use an ordinary basket as a buy now cart', function () {
     expect(Cart::useBuyNowCart(Cart::getCart()->id))->toBeFalse();
 });
 
-it('should hand the basket back untouched when a buy now add fails', function () {
+it('should hand the basket back untouched when a buy now add fails', function (): void {
     $basketProduct = $this->createSimpleProduct();
 
     $outOfStock = $this->setProductStock($this->createSimpleProduct(), 0);
@@ -255,7 +255,7 @@ it('should hand the basket back untouched when a buy now add fails', function ()
     $this->assertDatabaseMissing('cart_items', ['product_id' => $outOfStock->id]);
 });
 
-it('should deactivate a buy now cart without dropping the basket pointer', function () {
+it('should deactivate a buy now cart without dropping the basket pointer', function (): void {
     $basketProduct = $this->createSimpleProduct();
 
     $buyNowProduct = $this->createSimpleProduct();
@@ -275,7 +275,7 @@ it('should deactivate a buy now cart without dropping the basket pointer', funct
     $this->assertDatabaseHas('cart', ['id' => $basketId, 'is_active' => 1]);
 });
 
-it('should never point the session basket key at a buy now cart it is set to', function () {
+it('should never point the session basket key at a buy now cart it is set to', function (): void {
     $basketProduct = $this->createSimpleProduct();
 
     $buyNowProduct = $this->createSimpleProduct();
@@ -292,7 +292,7 @@ it('should never point the session basket key at a buy now cart it is set to', f
         ->and(Cart::getCart()?->id)->toBe($buyNowCart->id);
 });
 
-it('should round trip a buy now token and refuse a tampered or missing one', function () {
+it('should round trip a buy now token and refuse a tampered or missing one', function (): void {
     $token = Cart::buyNowToken(42);
 
     expect($token)->not->toBe('42')
@@ -305,7 +305,7 @@ it('should round trip a buy now token and refuse a tampered or missing one', fun
 // The Row Going Away Part Way Through Collecting Totals
 // ============================================================================
 
-it('should stop collecting totals once the row has gone rather than total a cart it no longer holds', function () {
+it('should stop collecting totals once the row has gone rather than total a cart it no longer holds', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -316,7 +316,7 @@ it('should stop collecting totals once the row has gone rather than total a cart
         ->and(Cart::getCart())->toBeNull();
 });
 
-it('should report an empty cart when the row goes while the product it is adding is being totalled', function () {
+it('should report an empty cart when the row goes while the product it is adding is being totalled', function (): void {
     $product = $this->createSimpleProduct();
 
     deleteCartWhileCollectingTotals();
@@ -329,7 +329,7 @@ it('should report an empty cart when the row goes while the product it is adding
 // Activating A Cart By Id
 // ============================================================================
 
-it('should activate nothing when the id belongs to no cart', function () {
+it('should activate nothing when the id belongs to no cart', function (): void {
     $missingId = (int) CartModel::query()->max('id') + 1000;
 
     Cart::activateCart($missingId);
@@ -337,7 +337,7 @@ it('should activate nothing when the id belongs to no cart', function () {
     expect(Cart::getCart())->toBeNull();
 });
 
-it('should hold the cart it activates again after a deactivation', function () {
+it('should hold the cart it activates again after a deactivation', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -356,7 +356,7 @@ it('should hold the cart it activates again after a deactivation', function () {
 // Removing An Item That Has Already Gone
 // ============================================================================
 
-it('should remove an item once and answer false the second time it is asked', function () {
+it('should remove an item once and answer false the second time it is asked', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);

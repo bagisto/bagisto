@@ -4,7 +4,7 @@ use Webkul\Customer\Models\Customer;
 use Webkul\Sales\Models\Order;
 use Webkul\Stripe\Payment\Stripe;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.active' => '1',
         'sales.payment_methods.stripe.sandbox' => '1',
@@ -17,7 +17,7 @@ beforeEach(function () {
 // Redirect
 // ============================================================================
 
-it('should send the customer to Stripe to pay for their cart', function () {
+it('should send the customer to Stripe to pay for their cart', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $client = $this->fakeStripeApi([
@@ -36,7 +36,7 @@ it('should send the customer to Stripe to pay for their cart', function () {
     expect($client->requestsTo('POST', '/v1/checkout/sessions')[0]['params']['metadata']['cart_id'])->toBe($cart->id);
 });
 
-it('should bring the customer back to the cart when Stripe cannot start the payment', function () {
+it('should bring the customer back to the cart when Stripe cannot start the payment', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $this->fakeStripeApi([
@@ -58,7 +58,7 @@ it('should bring the customer back to the cart when Stripe cannot start the paym
 // Payment Callbacks
 // ============================================================================
 
-it('should tell the customer when their cart changed after the payment started', function () {
+it('should tell the customer when their cart changed after the payment started', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $stripe = $this->mock(Stripe::class)->makePartial();

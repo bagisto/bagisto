@@ -24,7 +24,7 @@ function uniqueCurrencyCode(): string
 // Index
 // ============================================================================
 
-it('should return the currencies index page', function () {
+it('should return the currencies index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.currencies.index'))
@@ -33,7 +33,7 @@ it('should return the currencies index page', function () {
         ->assertSeeText(trans('admin::app.settings.currencies.index.create-btn'));
 });
 
-it('should deny guest access to the currencies index page', function () {
+it('should deny guest access to the currencies index page', function (): void {
     get(route('admin.settings.currencies.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -42,7 +42,7 @@ it('should deny guest access to the currencies index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created currency', function () {
+it('should store a newly created currency', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.currencies.store'), $data = [
@@ -66,7 +66,7 @@ it('should store a newly created currency', function () {
     ]);
 });
 
-it('should fail validation when the code belongs to another currency on store', function () {
+it('should fail validation when the code belongs to another currency on store', function (): void {
     $currency = Currency::factory()->create();
 
     $this->loginAsAdmin();
@@ -79,7 +79,7 @@ it('should fail validation when the code belongs to another currency on store', 
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.currencies.store'))
@@ -92,7 +92,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return currency details for edit', function () {
+it('should return currency details for edit', function (): void {
     $currency = Currency::factory()->create();
 
     $this->loginAsAdmin();
@@ -106,7 +106,7 @@ it('should return currency details for edit', function () {
 // Update
 // ============================================================================
 
-it('should update an existing currency', function () {
+it('should update an existing currency', function (): void {
     $currency = Currency::factory()->create();
 
     $this->loginAsAdmin();
@@ -124,7 +124,7 @@ it('should update an existing currency', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $currency = Currency::factory()->create();
 
     $this->loginAsAdmin();
@@ -140,7 +140,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete a currency', function () {
+it('should delete a currency', function (): void {
     $currency = Currency::factory()->create();
 
     $this->loginAsAdmin();
@@ -156,7 +156,7 @@ it('should delete a currency', function () {
 // Events
 // ============================================================================
 
-it('should announce a currency creation exactly once from the controller', function () {
+it('should announce a currency creation exactly once from the controller', function (): void {
     Event::fake();
 
     $this->loginAsAdmin();
@@ -179,7 +179,7 @@ it('should announce a currency creation exactly once from the controller', funct
         && $payload->code === $data['code']);
 });
 
-it('should announce a currency update exactly once, carrying the id then the model', function () {
+it('should announce a currency update exactly once, carrying the id then the model', function (): void {
     $currency = Currency::factory()->create();
 
     Event::fake();
@@ -201,7 +201,7 @@ it('should announce a currency update exactly once, carrying the id then the mod
         && $payload->name === $name);
 });
 
-it('should announce a currency deletion exactly once from the repository', function () {
+it('should announce a currency deletion exactly once from the repository', function (): void {
     $currency = Currency::factory()->create();
 
     Event::fake();

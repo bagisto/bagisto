@@ -23,7 +23,7 @@ function elasticsearchSettingsReads(): int
         ->count();
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     app()->forgetScopedInstances();
 
     config([
@@ -38,7 +38,7 @@ beforeEach(function () {
 // Applying The Settings On First Use
 // ============================================================================
 
-it('should leave the recorded Elasticsearch settings unapplied until a service that reads them is resolved', function () {
+it('should leave the recorded Elasticsearch settings unapplied until a service that reads them is resolved', function (): void {
     expect(elasticsearchHosts())->toBe(['http://environment-host:9200']);
 
     app('product.search.engine.elastic');
@@ -46,7 +46,7 @@ it('should leave the recorded Elasticsearch settings unapplied until a service t
     expect(elasticsearchHosts())->toBe(['http://recorded-host:9200']);
 });
 
-it('should apply the recorded settings before the service that reads them is resolved', function (string $service) {
+it('should apply the recorded settings before the service that reads them is resolved', function (string $service): void {
     app($service);
 
     expect(elasticsearchHosts())->toBe(['http://recorded-host:9200']);
@@ -58,7 +58,7 @@ it('should apply the recorded settings before the service that reads them is res
     'indexer' => 'product.search.indexer.elastic',
 ]);
 
-it('should apply the recorded index prefix before an index is named', function () {
+it('should apply the recorded index prefix before an index is named', function (): void {
     $this->setConfig('search_engines.elastic.settings.index_prefix', 'recorded_');
 
     config(['elasticsearch.index_prefix' => '']);
@@ -66,7 +66,7 @@ it('should apply the recorded index prefix before an index is named', function (
     expect(ElasticSearchEngine::formatIndexName('default', 'en'))->toBe('recorded_products_default_en_index');
 });
 
-it('should read the recorded settings once however many Elasticsearch services are resolved', function () {
+it('should read the recorded settings once however many Elasticsearch services are resolved', function (): void {
     DB::enableQueryLog();
 
     app(ElasticSearch::class);
@@ -77,7 +77,7 @@ it('should read the recorded settings once however many Elasticsearch services a
     expect(elasticsearchSettingsReads())->toBe(1);
 });
 
-it('should keep settings a connection test applies when another Elasticsearch service is resolved', function () {
+it('should keep settings a connection test applies when another Elasticsearch service is resolved', function (): void {
     app('product.search.connection.elastic')->configure(['hosts' => 'http://unsaved-host:9200']);
 
     app('product.search.engine.elastic');
@@ -85,7 +85,7 @@ it('should keep settings a connection test applies when another Elasticsearch se
     expect(elasticsearchHosts())->toBe(['http://unsaved-host:9200']);
 });
 
-it('should read the recorded settings again in the next request or queue job', function () {
+it('should read the recorded settings again in the next request or queue job', function (): void {
     app('product.search.engine.elastic');
 
     $this->setConfig('search_engines.elastic.settings.hosts', 'http://changed-host:9200');
@@ -101,7 +101,7 @@ it('should read the recorded settings again in the next request or queue job', f
 // Configuring On Demand
 // ============================================================================
 
-it('should apply the recorded settings every time every engine is configured', function () {
+it('should apply the recorded settings every time every engine is configured', function (): void {
     $configurator = app(SearchEngineConfigurator::class);
 
     $configurator->configure();

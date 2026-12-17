@@ -20,7 +20,7 @@ function throttledCustomer(string $password): Customer
 // Login Throttle
 // ============================================================================
 
-it('should let a customer sign in as often as they like while the password is right', function () {
+it('should let a customer sign in as often as they like while the password is right', function (): void {
     $customer = throttledCustomer('right-password-1');
 
     foreach (range(1, 10) as $attempt) {
@@ -35,7 +35,7 @@ it('should let a customer sign in as often as they like while the password is ri
     }
 });
 
-it('should stop answering a run of wrong passwords', function () {
+it('should stop answering a run of wrong passwords', function (): void {
     $customer = throttledCustomer('right-password-1');
 
     $response = null;
@@ -53,7 +53,7 @@ it('should stop answering a run of wrong passwords', function () {
         ->and(auth()->guard('customer')->check())->toBeFalse();
 });
 
-it('should let the right password in again once the attempts are forgotten', function () {
+it('should let the right password in again once the attempts are forgotten', function (): void {
     $customer = throttledCustomer('right-password-1');
 
     foreach (range(1, 3) as $attempt) {

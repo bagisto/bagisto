@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('product_customizable_option_translations', function (Blueprint $table) {
+        Schema::create('product_customizable_option_translations', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('locale');
             $table->text('label')->nullable();

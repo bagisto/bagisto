@@ -358,7 +358,7 @@ class Virtual extends AbstractType
         return [
             'customizable_options' => [
                 'array',
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     if (! $this->isCustomizable()) {
                         $fail(trans('admin::app.catalog.products.edit.types.simple.customizable-options.validations.associated-product'));
                     }

@@ -8,7 +8,7 @@ use Webkul\Shop\Mail\Customer\GDPR\NewRequestNotification;
 
 use function Pest\Laravel\postJson;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setConfig('general.gdpr.settings.enabled', true);
 });
 
@@ -16,7 +16,7 @@ beforeEach(function () {
 // Creating A Request
 // ============================================================================
 
-it('should create the request and send the customer a receipt', function () {
+it('should create the request and send the customer a receipt', function (): void {
     Mail::fake();
 
     $customer = $this->loginAsCustomer();
@@ -33,7 +33,7 @@ it('should create the request and send the customer a receipt', function () {
     Mail::assertQueued(NewRequestNotification::class, fn (NewRequestNotification $mail) => $mail->gdprRequest->email === $customer->email);
 });
 
-it('should report a receipt that cannot be sent without warning the customer', function () {
+it('should report a receipt that cannot be sent without warning the customer', function (): void {
     Exceptions::fake();
 
     Mail::shouldReceive('queue')->andThrow(new TransportException('Connection refused.'));

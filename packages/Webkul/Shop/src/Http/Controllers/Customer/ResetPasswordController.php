@@ -59,7 +59,7 @@ class ResetPasswordController extends Controller
             ]);
 
             $response = $this->broker()->reset(
-                $this->credentials(request()), function ($customer, $password) {
+                $this->credentials(request()), function ($customer, $password): void {
                     $this->resetPassword($customer, $password);
                 }
             );

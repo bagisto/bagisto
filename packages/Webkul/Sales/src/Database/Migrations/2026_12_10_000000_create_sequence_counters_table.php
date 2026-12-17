@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('sequence_counters', function (Blueprint $table) {
+        Schema::create('sequence_counters', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('code')->unique();
             $table->unsignedBigInteger('last_number')->default(0);

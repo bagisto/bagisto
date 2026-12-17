@@ -28,7 +28,7 @@ function uniqueLocaleCode(): string
 // Index
 // ============================================================================
 
-it('should return the locale index page', function () {
+it('should return the locale index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.locales.index'))
@@ -37,7 +37,7 @@ it('should return the locale index page', function () {
         ->assertSeeText(trans('admin::app.settings.locales.index.create-btn'));
 });
 
-it('should deny guest access to the locale index page', function () {
+it('should deny guest access to the locale index page', function (): void {
     get(route('admin.settings.locales.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -46,7 +46,7 @@ it('should deny guest access to the locale index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created locale', function () {
+it('should store a newly created locale', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.locales.store'), $data = [
@@ -69,7 +69,7 @@ it('should store a newly created locale', function () {
     Storage::assertExists('locales/'.$data['code'].'.png');
 });
 
-it('should store a locale with an SVG logo', function () {
+it('should store a locale with an SVG logo', function (): void {
     $this->loginAsAdmin();
 
     $code = uniqueLocaleCode();
@@ -91,7 +91,7 @@ it('should store a locale with an SVG logo', function () {
     Storage::assertExists('locales/'.$code.'.svg');
 });
 
-it('should strip a script out of an SVG logo', function () {
+it('should strip a script out of an SVG logo', function (): void {
     $this->loginAsAdmin();
 
     $code = uniqueLocaleCode();
@@ -110,7 +110,7 @@ it('should strip a script out of an SVG logo', function () {
         ->not->toContain('script');
 });
 
-it('should refuse an SVG logo that cannot be read and store nothing', function () {
+it('should refuse an SVG logo that cannot be read and store nothing', function (): void {
     $this->loginAsAdmin();
 
     $code = uniqueLocaleCode();
@@ -131,7 +131,7 @@ it('should refuse an SVG logo that cannot be read and store nothing', function (
     expect(Storage::allFiles('locales'))->toBeEmpty();
 });
 
-it('should fail validation when the code belongs to another locale on store', function () {
+it('should fail validation when the code belongs to another locale on store', function (): void {
     $locale = Locale::factory()->create();
 
     $this->loginAsAdmin();
@@ -145,7 +145,7 @@ it('should fail validation when the code belongs to another locale on store', fu
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.locales.store'), [
@@ -158,7 +158,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrors(['logo_path.0' => 'The Locale Logo field']);
 });
 
-it('should reject a tampered file upload on store', function () {
+it('should reject a tampered file upload on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.locales.store'), [
@@ -177,7 +177,7 @@ it('should reject a tampered file upload on store', function () {
 // Edit
 // ============================================================================
 
-it('should return locale details for edit', function () {
+it('should return locale details for edit', function (): void {
     $locale = Locale::factory()->create();
 
     $this->loginAsAdmin();
@@ -191,7 +191,7 @@ it('should return locale details for edit', function () {
 // Update
 // ============================================================================
 
-it('should update an existing locale', function () {
+it('should update an existing locale', function (): void {
     $locale = Locale::factory()->create();
 
     $this->loginAsAdmin();
@@ -217,7 +217,7 @@ it('should update an existing locale', function () {
     Storage::assertExists('locales/'.$locale->code.'.png');
 });
 
-it('should replace the SVG logo of a locale that already holds one', function () {
+it('should replace the SVG logo of a locale that already holds one', function (): void {
     $locale = Locale::factory()->create();
 
     $locale->forceFill(['logo_path' => 'locales/'.$locale->code.'.svg'])->save();
@@ -242,7 +242,7 @@ it('should replace the SVG logo of a locale that already holds one', function ()
         ->and(Storage::allFiles('locales'))->toBe([$locale->logo_path]);
 });
 
-it('should keep the current logo when its SVG replacement cannot be read', function () {
+it('should keep the current logo when its SVG replacement cannot be read', function (): void {
     $locale = Locale::factory()->create();
 
     $locale->forceFill(['logo_path' => 'locales/'.$locale->code.'.svg'])->save();
@@ -268,7 +268,7 @@ it('should keep the current logo when its SVG replacement cannot be read', funct
         ->and($locale->fresh()->logo_path)->toBe('locales/'.$locale->code.'.svg');
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $locale = Locale::factory()->create();
 
     $this->loginAsAdmin();
@@ -281,7 +281,7 @@ it('should fail validation when required fields are missing on update', function
         ->assertJsonValidationErrorFor('direction');
 });
 
-it('should reject a tampered file upload on update', function () {
+it('should reject a tampered file upload on update', function (): void {
     $locale = Locale::factory()->create();
 
     $this->loginAsAdmin();
@@ -302,7 +302,7 @@ it('should reject a tampered file upload on update', function () {
 // Delete
 // ============================================================================
 
-it('should delete a locale', function () {
+it('should delete a locale', function (): void {
     $locale = Locale::factory()->create();
 
     $this->loginAsAdmin();
@@ -318,7 +318,7 @@ it('should delete a locale', function () {
 // Events
 // ============================================================================
 
-it('should announce a locale creation exactly once from the controller', function () {
+it('should announce a locale creation exactly once from the controller', function (): void {
     Event::fake();
 
     $this->loginAsAdmin();
@@ -337,7 +337,7 @@ it('should announce a locale creation exactly once from the controller', functio
         && $payload->code === $data['code']);
 });
 
-it('should announce a locale update exactly once, carrying the ID then the model', function () {
+it('should announce a locale update exactly once, carrying the ID then the model', function (): void {
     $locale = Locale::factory()->create();
 
     Event::fake();
@@ -361,7 +361,7 @@ it('should announce a locale update exactly once, carrying the ID then the model
         && $payload->name === $name);
 });
 
-it('should carry the stored logo on the locale creation event', function () {
+it('should carry the stored logo on the locale creation event', function (): void {
     Event::fake();
 
     $this->loginAsAdmin();
@@ -380,7 +380,7 @@ it('should carry the stored logo on the locale creation event', function () {
     Event::assertDispatched('core.locale.create.after', fn ($event, $payload) => $payload->logo_path === 'locales/'.$code.'.png');
 });
 
-it('should announce a locale deletion exactly once from the repository', function () {
+it('should announce a locale deletion exactly once from the repository', function (): void {
     Locale::factory()->create();
 
     $locale = Locale::factory()->create();
@@ -398,7 +398,7 @@ it('should announce a locale deletion exactly once from the repository', functio
     Event::assertDispatched('core.locale.delete.after', fn ($event, $payload) => $payload == $locale->id);
 });
 
-it('should remove the stored logo when a locale is deleted', function () {
+it('should remove the stored logo when a locale is deleted', function (): void {
     Locale::factory()->create();
 
     $this->loginAsAdmin();

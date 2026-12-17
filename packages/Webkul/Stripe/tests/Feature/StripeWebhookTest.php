@@ -92,7 +92,7 @@ function refundedStripeCharge(Order $order, float $refunded): array
     ];
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.active' => '1',
         'sales.payment_methods.stripe.sandbox' => '1',
@@ -110,7 +110,7 @@ beforeEach(function () {
 // Signatures
 // ============================================================================
 
-it('should refuse an event Stripe did not sign with the configured secret', function () {
+it('should refuse an event Stripe did not sign with the configured secret', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     postStripeWebhookEvent('checkout.session.completed', paidStripeCheckoutSession($cart), 'whsec_someone_else')
@@ -119,7 +119,7 @@ it('should refuse an event Stripe did not sign with the configured secret', func
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should refuse an event without a signature', function () {
+it('should refuse an event without a signature', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $this->call('POST', route('stripe.webhook'), [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
@@ -134,7 +134,7 @@ it('should refuse an event without a signature', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should refuse every event while no signing secret is set', function () {
+it('should refuse every event while no signing secret is set', function (): void {
     $this->setConfig('sales.payment_methods.stripe.webhook_test_secret', '');
 
     $cart = $this->createCartWithItems('stripe');
@@ -145,7 +145,7 @@ it('should refuse every event while no signing secret is set', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should acknowledge an event it has nothing to do for', function () {
+it('should acknowledge an event it has nothing to do for', function (): void {
     postStripeWebhookEvent('payment_intent.created', [
         'id' => 'pi_test_ignored',
         'object' => 'payment_intent',
@@ -158,7 +158,7 @@ it('should acknowledge an event it has nothing to do for', function () {
 // Checkout Sessions
 // ============================================================================
 
-it('should place the order for a paid checkout the customer never came back from', function () {
+it('should place the order for a paid checkout the customer never came back from', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     postStripeWebhookEvent('checkout.session.completed', paidStripeCheckoutSession($cart))
@@ -174,7 +174,7 @@ it('should place the order for a paid checkout the customer never came back from
         ->and($cart->fresh()->is_active)->toBeFalse();
 });
 
-it('should place one order however often Stripe and the customer report the payment', function () {
+it('should place one order however often Stripe and the customer report the payment', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     postStripeWebhookEvent('checkout.session.completed', paidStripeCheckoutSession($cart))->assertOk();
@@ -199,7 +199,7 @@ it('should place one order however often Stripe and the customer report the paym
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
 });
 
-it('should place the order for a delayed payment once Stripe reports it succeeded', function () {
+it('should place the order for a delayed payment once Stripe reports it succeeded', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     postStripeWebhookEvent('checkout.session.async_payment_succeeded', paidStripeCheckoutSession($cart))
@@ -209,7 +209,7 @@ it('should place the order for a delayed payment once Stripe reports it succeede
     expect(Order::query()->where('cart_id', $cart->id)->value('status'))->toBe(Order::STATUS_PROCESSING);
 });
 
-it('should not place an order for a cart that changed after the payment started', function () {
+it('should not place an order for a cart that changed after the payment started', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     postStripeWebhookEvent('checkout.session.completed', paidStripeCheckoutSession($cart, [
@@ -225,7 +225,7 @@ it('should not place an order for a cart that changed after the payment started'
         ->and($cart->fresh()->is_active)->toBeTrue();
 });
 
-it('should not place an order for a checkout whose payment has not gone through', function () {
+it('should not place an order for a checkout whose payment has not gone through', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     postStripeWebhookEvent('checkout.session.completed', paidStripeCheckoutSession($cart, ['payment_status' => 'unpaid']))
@@ -239,7 +239,7 @@ it('should not place an order for a checkout whose payment has not gone through'
 // Buy Now Checkouts
 // ============================================================================
 
-it('should place the order for a paid buy now checkout on its isolated inactive cart', function () {
+it('should place the order for a paid buy now checkout on its isolated inactive cart', function (): void {
     $cart = $this->createCartWithItems('stripe', ['is_active' => 0, 'is_buy_now' => 1]);
 
     postStripeWebhookEvent('checkout.session.completed', paidStripeCheckoutSession($cart))
@@ -249,7 +249,7 @@ it('should place the order for a paid buy now checkout on its isolated inactive 
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeTrue();
 });
 
-it('should still refuse a paid checkout on a cart deactivated for any reason other than buy now', function () {
+it('should still refuse a paid checkout on a cart deactivated for any reason other than buy now', function (): void {
     $cart = $this->createCartWithItems('stripe', ['is_active' => 0]);
 
     postStripeWebhookEvent('checkout.session.completed', paidStripeCheckoutSession($cart))
@@ -263,7 +263,7 @@ it('should still refuse a paid checkout on a cart deactivated for any reason oth
 // Refunds
 // ============================================================================
 
-it('should record a partial refund made in Stripe once, however often Stripe reports it', function () {
+it('should record a partial refund made in Stripe once, however often Stripe reports it', function (): void {
     $order = placeStripeOrderByWebhook();
 
     $half = round($order->base_grand_total / 2, 2);
@@ -282,7 +282,7 @@ it('should record a partial refund made in Stripe once, however often Stripe rep
         ->and(OrderComment::query()->where('order_id', $order->id)->count())->toBe(1);
 });
 
-it('should refund the items and close the order once Stripe refunds the whole payment', function () {
+it('should refund the items and close the order once Stripe refunds the whole payment', function (): void {
     $order = placeStripeOrderByWebhook();
 
     postStripeWebhookEvent('charge.refunded', refundedStripeCharge($order, (float) $order->base_grand_total))
@@ -299,7 +299,7 @@ it('should refund the items and close the order once Stripe refunds the whole pa
         ->and($refund->base_grand_total)->toBePrice((float) $order->base_grand_total);
 });
 
-it('should refund the remaining items once Stripe refunds the rest of a partly refunded payment', function () {
+it('should refund the remaining items once Stripe refunds the rest of a partly refunded payment', function (): void {
     $order = placeStripeOrderByWebhook();
 
     $half = round($order->base_grand_total / 2, 2);
@@ -321,7 +321,7 @@ it('should refund the remaining items once Stripe refunds the rest of a partly r
         ->and($lastRefund->base_grand_total)->toBePrice($order->base_grand_total - $half);
 });
 
-it('should not record again a refund the merchant already entered in Bagisto', function () {
+it('should not record again a refund the merchant already entered in Bagisto', function (): void {
     $order = placeStripeOrderByWebhook();
 
     $amount = round($order->base_grand_total / 2, 2);
@@ -342,7 +342,7 @@ it('should not record again a refund the merchant already entered in Bagisto', f
     expect(Refund::query()->where('order_id', $order->id)->count())->toBe(1);
 });
 
-it('should place the order first when a refund arrives before it', function () {
+it('should place the order first when a refund arrives before it', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $client = $this->fakeStripeApi([
@@ -376,7 +376,7 @@ it('should place the order first when a refund arrives before it', function () {
 // Disputes
 // ============================================================================
 
-it('should note on the order when a dispute opens and when it closes, once each', function () {
+it('should note on the order when a dispute opens and when it closes, once each', function (): void {
     $order = placeStripeOrderByWebhook();
 
     $dispute = [
@@ -405,7 +405,7 @@ it('should note on the order when a dispute opens and when it closes, once each'
         ->and($comments->last())->toContain('won');
 });
 
-it('should place the order first when a dispute arrives before it', function () {
+it('should place the order first when a dispute arrives before it', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $this->fakeStripeApi([
@@ -434,7 +434,7 @@ it('should place the order first when a dispute arrives before it', function () 
 // Unhandled Payments
 // ============================================================================
 
-it('should ask Stripe to send an event again when Stripe cannot be reached to handle it', function () {
+it('should ask Stripe to send an event again when Stripe cannot be reached to handle it', function (): void {
     Exceptions::fake();
 
     $this->fakeStripeApi([
@@ -456,7 +456,7 @@ it('should ask Stripe to send an event again when Stripe cannot be reached to ha
     Exceptions::assertReported(UnknownApiErrorException::class);
 });
 
-it('should leave alone an event about a payment the store did not take', function () {
+it('should leave alone an event about a payment the store did not take', function (): void {
     postStripeWebhookEvent('charge.refunded', [
         'id' => 'ch_test_elsewhere',
         'object' => 'charge',

@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('order_comments', function (Blueprint $table) {
+        Schema::create('order_comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('order_id')->unsigned()->nullable();
             $table->text('comment');

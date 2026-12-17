@@ -40,7 +40,7 @@ class SitemapDataGrid extends DataGrid
             ))
             ->leftJoin('sitemap_channels', 'sitemaps.id', '=', 'sitemap_channels.sitemap_id')
             ->leftJoin('channels', 'sitemap_channels.channel_id', '=', 'channels.id')
-            ->leftJoin('channel_translations', function ($join) use ($currentLocale) {
+            ->leftJoin('channel_translations', function ($join) use ($currentLocale): void {
                 $join->on('channels.id', '=', 'channel_translations.channel_id')
                     ->where('channel_translations.locale', '=', $currentLocale);
             })

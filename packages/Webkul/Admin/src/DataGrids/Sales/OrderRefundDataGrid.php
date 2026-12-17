@@ -18,7 +18,7 @@ class OrderRefundDataGrid extends DataGrid
     {
         $queryBuilder = DB::table('refunds')
             ->leftJoin('orders', 'refunds.order_id', '=', 'orders.id')
-            ->leftJoin('addresses as order_address_billing', function ($leftJoin) {
+            ->leftJoin('addresses as order_address_billing', function ($leftJoin): void {
                 $leftJoin->on('order_address_billing.order_id', '=', 'orders.id')
                     ->where('order_address_billing.address_type', OrderAddress::ADDRESS_TYPE_BILLING);
             })

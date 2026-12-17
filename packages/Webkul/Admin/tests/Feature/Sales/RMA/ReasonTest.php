@@ -11,7 +11,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the RMA reasons index page', function () {
+it('should return the RMA reasons index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.sales.rma.reasons.index'))
@@ -19,7 +19,7 @@ it('should return the RMA reasons index page', function () {
         ->assertSeeText(trans('admin::app.sales.rma.reasons.index.title'));
 });
 
-it('should deny guest access to the RMA reasons index page', function () {
+it('should deny guest access to the RMA reasons index page', function (): void {
     get(route('admin.sales.rma.reasons.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -28,7 +28,7 @@ it('should deny guest access to the RMA reasons index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created RMA reason', function () {
+it('should store a newly created RMA reason', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.rma.reasons.store'), [
@@ -46,7 +46,7 @@ it('should store a newly created RMA reason', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.rma.reasons.store'))
@@ -61,7 +61,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return RMA reason details for edit', function () {
+it('should return RMA reason details for edit', function (): void {
     $reason = RMAReason::create([
         'title' => fake()->words(3, true),
         'status' => true,
@@ -78,7 +78,7 @@ it('should return RMA reason details for edit', function () {
 // Update
 // ============================================================================
 
-it('should update an existing RMA reason', function () {
+it('should update an existing RMA reason', function (): void {
     $reason = RMAReason::create([
         'title' => fake()->words(3, true),
         'status' => true,
@@ -106,7 +106,7 @@ it('should update an existing RMA reason', function () {
 // Delete
 // ============================================================================
 
-it('should delete an RMA reason', function () {
+it('should delete an RMA reason', function (): void {
     $reason = RMAReason::create([
         'title' => fake()->words(3, true),
         'status' => true,
@@ -126,7 +126,7 @@ it('should delete an RMA reason', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete RMA reasons', function () {
+it('should mass delete RMA reasons', function (): void {
     $reasons = collect([
         RMAReason::create(['title' => fake()->words(3, true), 'status' => true, 'position' => 1]),
         RMAReason::create(['title' => fake()->words(3, true), 'status' => true, 'position' => 2]),

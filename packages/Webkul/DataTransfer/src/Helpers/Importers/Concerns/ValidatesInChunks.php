@@ -216,7 +216,7 @@ trait ValidatesInChunks
         Bus::batch($jobs)
             ->name('import-validate-'.$importId)
             ->allowFailures()
-            ->finally(function (Batch $batch) use ($importId) {
+            ->finally(function (Batch $batch) use ($importId): void {
                 $import = app(ImportRepository::class)->find($importId);
 
                 if (! $import) {

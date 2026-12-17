@@ -14,7 +14,7 @@ use function Pest\Laravel\putJson;
 // Store
 // ============================================================================
 
-it('should store a virtual product and redirect to edit', function () {
+it('should store a virtual product and redirect to edit', function (): void {
     $this->loginAsAdmin();
 
     $sku = fake()->uuid();
@@ -38,7 +38,7 @@ it('should store a virtual product and redirect to edit', function () {
 // Edit
 // ============================================================================
 
-it('should return the edit page of a virtual product', function () {
+it('should return the edit page of a virtual product', function (): void {
     $product = $this->createVirtualProduct();
 
     $this->loginAsAdmin();
@@ -54,7 +54,7 @@ it('should return the edit page of a virtual product', function () {
 // Product Attribute Values — Via Real Store + Update Flow
 // ============================================================================
 
-it('should persist text attribute values after store and update', function () {
+it('should persist text attribute values after store and update', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
 
     $textAttributes = [
@@ -71,7 +71,7 @@ it('should persist text attribute values after store and update', function () {
     }
 });
 
-it('should persist boolean attribute values after store and update', function () {
+it('should persist boolean attribute values after store and update', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
 
     $booleanAttributes = ['new', 'featured', 'visible_individually', 'guest_checkout'];
@@ -85,7 +85,7 @@ it('should persist boolean attribute values after store and update', function ()
     }
 });
 
-it('should persist channel-scoped boolean attribute values after store and update', function () {
+it('should persist channel-scoped boolean attribute values after store and update', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
     $channel = core()->getDefaultChannelCode();
 
@@ -97,7 +97,7 @@ it('should persist channel-scoped boolean attribute values after store and updat
     expect($attrValue->channel)->toBe($channel);
 });
 
-it('should persist price as float attribute value after store and update', function () {
+it('should persist price as float attribute value after store and update', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
 
     $priceAttr = $product->attribute_values
@@ -107,7 +107,7 @@ it('should persist price as float attribute value after store and update', funct
     expect((float) $priceAttr->float_value)->toBe(149.99);
 });
 
-it('should not create weight attribute value for a virtual product', function () {
+it('should not create weight attribute value for a virtual product', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
 
     $weightAttr = $product->attribute_values
@@ -120,7 +120,7 @@ it('should not create weight attribute value for a virtual product', function ()
 // Product Flat — Via Real Store + Update Flow
 // ============================================================================
 
-it('should populate product_flat with all indexed columns after store and update', function () {
+it('should populate product_flat with all indexed columns after store and update', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
 
     $flat = ProductFlat::query()->where('product_id', $product->id)->first();
@@ -158,7 +158,7 @@ it('should populate product_flat with all indexed columns after store and update
 // Inventory — Via Real Store + Update Flow
 // ============================================================================
 
-it('should create inventory for a virtual product', function () {
+it('should create inventory for a virtual product', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
 
     $this->assertDatabaseHas('product_inventories', [
@@ -175,7 +175,7 @@ it('should create inventory for a virtual product', function () {
 // Channel Assignment — Via Real Store + Update Flow
 // ============================================================================
 
-it('should assign the virtual product to the current channel after update', function () {
+it('should assign the virtual product to the current channel after update', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
 
     $this->assertDatabaseHas('product_channels', [
@@ -188,7 +188,7 @@ it('should assign the virtual product to the current channel after update', func
 // Price and Inventory Indices — Via Real Store + Update Flow
 // ============================================================================
 
-it('should create price indices after store and update', function () {
+it('should create price indices after store and update', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
 
     $priceIndices = ProductPriceIndex::query()->where('product_id', $product->id)->get();
@@ -199,7 +199,7 @@ it('should create price indices after store and update', function () {
     expect((float) $firstIndex->min_price)->toBe(149.99);
 });
 
-it('should create inventory index after store and update', function () {
+it('should create inventory index after store and update', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
 
     $this->assertDatabaseHas('product_inventory_indices', [
@@ -215,7 +215,7 @@ it('should create inventory index after store and update', function () {
 // Update — Change Values and Verify
 // ============================================================================
 
-it('should update a virtual product and reflect changes in all related tables', function () {
+it('should update a virtual product and reflect changes in all related tables', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
 
     putJson(route('admin.catalog.products.update', $product->id), [
@@ -256,7 +256,7 @@ it('should update a virtual product and reflect changes in all related tables', 
 // Update Validation
 // ============================================================================
 
-it('should fail validation when required fields are missing on virtual product update', function () {
+it('should fail validation when required fields are missing on virtual product update', function (): void {
     $product = $this->createVirtualProduct();
 
     $this->loginAsAdmin();
@@ -271,7 +271,7 @@ it('should fail validation when required fields are missing on virtual product u
         ->assertJsonValidationErrorFor('description');
 });
 
-it('should fail validation when boolean fields have invalid values on virtual product update', function () {
+it('should fail validation when boolean fields have invalid values on virtual product update', function (): void {
     $product = $this->createVirtualProduct();
 
     $this->loginAsAdmin();
@@ -295,7 +295,7 @@ it('should fail validation when boolean fields have invalid values on virtual pr
 // Delete
 // ============================================================================
 
-it('should delete a virtual product and clean up all related tables', function () {
+it('should delete a virtual product and clean up all related tables', function (): void {
     $product = $this->storeAndUpdateVirtualProduct();
     $productId = $product->id;
 

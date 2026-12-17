@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('booking_products', function (Blueprint $table) {
+        Schema::create('booking_products', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('product_id');
             $table->string('type');

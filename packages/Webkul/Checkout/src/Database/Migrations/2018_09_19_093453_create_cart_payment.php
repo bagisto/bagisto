@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('cart_payment', function (Blueprint $table) {
+        Schema::create('cart_payment', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('method');
             $table->string('method_title')->nullable();

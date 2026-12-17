@@ -29,7 +29,7 @@ return new class extends Migration
             Schema::hasTable('theme_section_translations')
             && Schema::hasColumn('theme_section_translations', 'theme_customization_id')
         ) {
-            Schema::table('theme_section_translations', function (Blueprint $table) {
+            Schema::table('theme_section_translations', function (Blueprint $table): void {
                 $table->renameColumn('theme_customization_id', 'section_id');
             });
         }
@@ -44,7 +44,7 @@ return new class extends Migration
             Schema::hasTable('theme_section_translations')
             && Schema::hasColumn('theme_section_translations', 'section_id')
         ) {
-            Schema::table('theme_section_translations', function (Blueprint $table) {
+            Schema::table('theme_section_translations', function (Blueprint $table): void {
                 $table->renameColumn('section_id', 'theme_customization_id');
             });
         }

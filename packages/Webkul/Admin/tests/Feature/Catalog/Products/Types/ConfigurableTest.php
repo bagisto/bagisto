@@ -61,7 +61,7 @@ function configurablePayloadWithVariantImages(Product $product, array $files): a
 // Store
 // ============================================================================
 
-it('should return configurable attributes when storing without super_attributes', function () {
+it('should return configurable attributes when storing without super_attributes', function (): void {
     $this->loginAsAdmin();
 
     $attributes = AttributeFamily::query()->findOrFail(1)->configurable_attributes;
@@ -85,7 +85,7 @@ it('should return configurable attributes when storing without super_attributes'
     }
 });
 
-it('should create a configurable product with variants when super_attributes are provided', function () {
+it('should create a configurable product with variants when super_attributes are provided', function (): void {
     $this->loginAsAdmin();
 
     $color = configurableAttribute('color');
@@ -130,7 +130,7 @@ it('should create a configurable product with variants when super_attributes are
 // Edit
 // ============================================================================
 
-it('should return the edit page of a configurable product', function () {
+it('should return the edit page of a configurable product', function (): void {
     $this->loginAsAdmin();
 
     $product = $this->createConfigurableProduct();
@@ -146,7 +146,7 @@ it('should return the edit page of a configurable product', function () {
 // Product Flat — Via Real Store + Update Flow
 // ============================================================================
 
-it('should populate parent product_flat after store and update', function () {
+it('should populate parent product_flat after store and update', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     $flat = ProductFlat::query()->where('product_id', $product->id)->first();
@@ -167,7 +167,7 @@ it('should populate parent product_flat after store and update', function () {
         ->and($flat->channel)->toBe(core()->getDefaultChannelCode());
 });
 
-it('should populate variant product_flat entries after store and update', function () {
+it('should populate variant product_flat entries after store and update', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     foreach ($product->variants as $variant) {
@@ -187,7 +187,7 @@ it('should populate variant product_flat entries after store and update', functi
 // Variant Attribute Values
 // ============================================================================
 
-it('should store super attribute values on each variant', function () {
+it('should store super attribute values on each variant', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     $colorId = configurableAttribute('color')->id;
@@ -212,7 +212,7 @@ it('should store super attribute values on each variant', function () {
 // Inventory — Variant Level
 // ============================================================================
 
-it('should create inventory for each variant after update', function () {
+it('should create inventory for each variant after update', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     foreach ($product->variants as $variant) {
@@ -231,7 +231,7 @@ it('should create inventory for each variant after update', function () {
 // Channel Assignment
 // ============================================================================
 
-it('should assign the configurable product and variants to the current channel', function () {
+it('should assign the configurable product and variants to the current channel', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     $channelId = core()->getDefaultChannel()->id;
@@ -253,7 +253,7 @@ it('should assign the configurable product and variants to the current channel',
 // Update — Change Variant Values and Verify
 // ============================================================================
 
-it('should update variant values and reflect changes in product_flat', function () {
+it('should update variant values and reflect changes in product_flat', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     $variant = $product->variants->first();
@@ -305,7 +305,7 @@ it('should update variant values and reflect changes in product_flat', function 
 // Update — Add Variants
 // ============================================================================
 
-it('should replace every variant with several new ones in one save', function () {
+it('should replace every variant with several new ones in one save', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     $previousVariantIds = $product->variants->pluck('id')->all();
@@ -358,7 +358,7 @@ it('should replace every variant with several new ones in one save', function ()
     }
 });
 
-it('should add back a variant whose option combination and sku the same save removes', function () {
+it('should add back a variant whose option combination and sku the same save removes', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     $color = configurableAttribute('color');
@@ -403,7 +403,7 @@ it('should add back a variant whose option combination and sku the same save rem
 // Variant Images
 // ============================================================================
 
-it('should reject a file on a variant that is not an image and store nothing', function () {
+it('should reject a file on a variant that is not an image and store nothing', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     Storage::fake();
@@ -419,7 +419,7 @@ it('should reject a file on a variant that is not an image and store nothing', f
     expect(Storage::allFiles())->toBeEmpty();
 });
 
-it('should store a valid image on a variant', function () {
+it('should store a valid image on a variant', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     Storage::fake();
@@ -433,7 +433,7 @@ it('should store a valid image on a variant', function () {
     Storage::assertExists($variant->images()->sole()->path);
 });
 
-it('should keep a stored image of a variant when the form sends only its ID', function () {
+it('should keep a stored image of a variant when the form sends only its ID', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     Storage::fake();
@@ -462,7 +462,7 @@ it('should keep a stored image of a variant when the form sends only its ID', fu
 // Update Validation
 // ============================================================================
 
-it('should fail validation when required fields are missing on configurable product update', function () {
+it('should fail validation when required fields are missing on configurable product update', function (): void {
     $this->loginAsAdmin();
 
     $product = $this->createConfigurableProduct();
@@ -476,7 +476,7 @@ it('should fail validation when required fields are missing on configurable prod
         ->assertJsonValidationErrorFor('description');
 });
 
-it('should fail validation when boolean fields have invalid values on configurable product update', function () {
+it('should fail validation when boolean fields have invalid values on configurable product update', function (): void {
     $this->loginAsAdmin();
 
     $product = $this->createConfigurableProduct();
@@ -500,7 +500,7 @@ it('should fail validation when boolean fields have invalid values on configurab
 // Delete
 // ============================================================================
 
-it('should delete a configurable product and all its variants', function () {
+it('should delete a configurable product and all its variants', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     $productId = $product->id;
@@ -534,7 +534,7 @@ it('should delete a configurable product and all its variants', function () {
 // Variations
 // ============================================================================
 
-it('should give the admin panel the variations of a configurable product without the storefront image urls', function () {
+it('should give the admin panel the variations of a configurable product without the storefront image urls', function (): void {
     $product = $this->storeAndUpdateConfigurableProduct();
 
     $this->loginAsAdmin();

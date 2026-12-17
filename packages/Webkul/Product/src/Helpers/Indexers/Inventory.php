@@ -89,7 +89,7 @@ class Inventory extends AbstractIndexer
                 'inventory_indices',
             ])
             ->whereIn('type', ['simple', 'virtual'])
-            ->chunkById($this->batchSize, function ($products) {
+            ->chunkById($this->batchSize, function ($products): void {
                 $this->reindexBatch($products->all());
             });
     }

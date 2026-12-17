@@ -36,7 +36,7 @@ function salesOverTime(array $dates, string $start, string $end, string $period)
 // Sales Over Time
 // ============================================================================
 
-it('should count every order of the range once in the graph', function (string $start, string $end, string $period, array $expected) {
+it('should count every order of the range once in the graph', function (string $start, string $end, string $period, array $expected): void {
     $dates = [
         '2025-01-31 10:00:00',
         '2025-02-10 10:00:00',
@@ -64,7 +64,7 @@ it('should count every order of the range once in the graph', function (string $
     'the year period with a later day in the first year' => ['2025-06-01', '2026-03-03', 'year', [0 => 10.0, 1 => 50.0]],
 ]);
 
-it('should label the first interval of the graph with the start of the range', function (string $end, int $intervals) {
+it('should label the first interval of the graph with the start of the range', function (string $end, int $intervals): void {
     $stats = app(Sale::class)->getTotalSalesOverTime(
         Carbon::parse('2026-01-15')->startOfDay(),
         Carbon::parse($end)->endOfDay(),
@@ -80,7 +80,7 @@ it('should label the first interval of the graph with the start of the range', f
     'months' => ['2026-08-10', 7],
 ]);
 
-it('should return an empty graph instead of failing for a range that ends before it starts', function (string $start) {
+it('should return an empty graph instead of failing for a range that ends before it starts', function (string $start): void {
     $stats = app(Sale::class)->getTotalSalesOverTime(
         Carbon::parse($start)->startOfDay(),
         Carbon::parse('2026-01-01')->endOfDay(),
@@ -95,7 +95,7 @@ it('should return an empty graph instead of failing for a range that ends before
     'months' => ['2026-12-31'],
 ]);
 
-it('should accept base Carbon dates, as the public reporting methods document', function (string $end) {
+it('should accept base Carbon dates, as the public reporting methods document', function (string $end): void {
     $stats = app(Sale::class)->getTotalSalesOverTime(
         BaseCarbon::parse('2026-01-15')->startOfDay(),
         BaseCarbon::parse($end)->endOfDay(),

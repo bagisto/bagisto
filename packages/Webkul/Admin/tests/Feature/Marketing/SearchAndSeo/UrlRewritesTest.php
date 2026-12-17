@@ -11,7 +11,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the URL rewrites index page', function () {
+it('should return the URL rewrites index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.search_seo.url_rewrites.index'))
@@ -20,7 +20,7 @@ it('should return the URL rewrites index page', function () {
         ->assertSeeText(trans('admin::app.marketing.search-seo.url-rewrites.index.create-btn'));
 });
 
-it('should deny guest access to the URL rewrites index page', function () {
+it('should deny guest access to the URL rewrites index page', function (): void {
     get(route('admin.marketing.search_seo.url_rewrites.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -29,7 +29,7 @@ it('should deny guest access to the URL rewrites index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created URL rewrite', function () {
+it('should store a newly created URL rewrite', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.search_seo.url_rewrites.store'), [
@@ -51,7 +51,7 @@ it('should store a newly created URL rewrite', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.search_seo.url_rewrites.store'))
@@ -67,7 +67,7 @@ it('should fail validation when required fields are missing on store', function 
 // Update
 // ============================================================================
 
-it('should update an existing URL rewrite', function () {
+it('should update an existing URL rewrite', function (): void {
     $rewrite = URLRewrite::factory()->create();
 
     $this->loginAsAdmin();
@@ -90,7 +90,7 @@ it('should update an existing URL rewrite', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $rewrite = URLRewrite::factory()->create();
 
     $this->loginAsAdmin();
@@ -108,7 +108,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete a URL rewrite', function () {
+it('should delete a URL rewrite', function (): void {
     $rewrite = URLRewrite::factory()->create();
 
     $this->loginAsAdmin();
@@ -124,7 +124,7 @@ it('should delete a URL rewrite', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete URL rewrites', function () {
+it('should mass delete URL rewrites', function (): void {
     $rewrites = URLRewrite::factory()->count(2)->create();
 
     $this->loginAsAdmin();

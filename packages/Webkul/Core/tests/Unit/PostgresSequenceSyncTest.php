@@ -106,7 +106,7 @@ function tablesWithExhaustedSequence(): array
 // Resolving A Sequence To Its Owner
 // ============================================================================
 
-it('should resolve a sequence to the table that owns it, not one whose name contains it', function () {
+it('should resolve a sequence to the table that owns it, not one whose name contains it', function (): void {
     DB::statement('CREATE TABLE decoy_zz_sequence_owner (id serial PRIMARY KEY)');
     DB::statement('CREATE TABLE zz_sequence_owner (id serial PRIMARY KEY)');
     DB::statement('INSERT INTO zz_sequence_owner (id) SELECT generate_series(1, 5)');
@@ -130,7 +130,7 @@ it('should resolve a sequence to the table that owns it, not one whose name cont
 // Syncing Every Sequence
 // ============================================================================
 
-it('should leave no sequence handing out an id that is already taken', function () {
+it('should leave no sequence handing out an id that is already taken', function (): void {
     sequenceSyncer()->syncEverything();
 
     expect(tablesWithExhaustedSequence())->toBeEmpty();
@@ -143,7 +143,7 @@ it('should leave no sequence handing out an id that is already taken', function 
 // Syncing Named Tables
 // ============================================================================
 
-it('should not move a sequence backwards when it is already ahead', function () {
+it('should not move a sequence backwards when it is already ahead', function (): void {
     $sequence = sequenceBehind('categories');
 
     $original = nextSequenceValue($sequence);

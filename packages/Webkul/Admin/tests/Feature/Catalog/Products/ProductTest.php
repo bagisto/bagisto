@@ -63,7 +63,7 @@ function useElasticSearchAdminGrid(): void
 // Index
 // ============================================================================
 
-it('should return the product index page', function () {
+it('should return the product index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.products.index'))
@@ -72,7 +72,7 @@ it('should return the product index page', function () {
         ->assertSeeText(trans('admin::app.catalog.products.index.create-btn'));
 });
 
-it('should return product listing via datagrid', function () {
+it('should return product listing via datagrid', function (): void {
     useDatabaseSearchEngine();
 
     $product = $this->createSimpleProduct();
@@ -90,7 +90,7 @@ it('should return product listing via datagrid', function () {
         ->assertJsonPath('records.0.sku', $product->sku);
 });
 
-it('should list a product carried by several channels only once', function () {
+it('should list a product carried by several channels only once', function (): void {
     useDatabaseSearchEngine();
 
     $product = $this->createSimpleProduct();
@@ -121,7 +121,7 @@ it('should list a product carried by several channels only once', function () {
         ->assertJsonPath('records.0.product_id', $product->id);
 });
 
-it('should list a product once on the channel it is filtered to', function () {
+it('should list a product once on the channel it is filtered to', function (): void {
     useDatabaseSearchEngine();
 
     $product = $this->createSimpleProduct();
@@ -150,7 +150,7 @@ it('should list a product once on the channel it is filtered to', function () {
         ->assertJsonPath('records.0.channel', $channel->code);
 });
 
-it('should page the product grid in Elasticsearch, listing each product once in the order it returned', function () {
+it('should page the product grid in Elasticsearch, listing each product once in the order it returned', function (): void {
     Queue::fake();
 
     $first = $this->createSimpleProduct();
@@ -190,7 +190,7 @@ it('should page the product grid in Elasticsearch, listing each product once in 
         ->and($body['aggs']['total']['cardinality']['field'])->toBe('id');
 });
 
-it('should search the indices named with the recorded prefix from the Elasticsearch product grid', function () {
+it('should search the indices named with the recorded prefix from the Elasticsearch product grid', function (): void {
     useElasticSearchAdminGrid();
 
     ElasticSearch::shouldReceive('search')->once()->andReturnUsing(function (array $params) use (&$indices) {
@@ -220,7 +220,7 @@ it('should search the indices named with the recorded prefix from the Elasticsea
         ->each->toStartWith('recorded_products_');
 });
 
-it('should deny guest access to the product index page', function () {
+it('should deny guest access to the product index page', function (): void {
     get(route('admin.catalog.products.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -229,7 +229,7 @@ it('should deny guest access to the product index page', function () {
 // Store — All Product Types
 // ============================================================================
 
-it('should store a [type] product and redirect to edit', function (string $type) {
+it('should store a [type] product and redirect to edit', function (string $type): void {
     $this->loginAsAdmin();
 
     $sku = fake()->uuid();
@@ -260,7 +260,7 @@ it('should store a [type] product and redirect to edit', function (string $type)
 // Store — Validation
 // ============================================================================
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.products.store'))
@@ -270,7 +270,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrorFor('sku');
 });
 
-it('should fail validation when sku already exists', function () {
+it('should fail validation when sku already exists', function (): void {
     $existing = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -288,7 +288,7 @@ it('should fail validation when sku already exists', function () {
 // Store — Events
 // ============================================================================
 
-it('should dispatch create events when storing a [type] product', function (string $type) {
+it('should dispatch create events when storing a [type] product', function (string $type): void {
     Event::fake();
 
     $this->loginAsAdmin();
@@ -315,7 +315,7 @@ it('should dispatch create events when storing a [type] product', function (stri
 // Edit
 // ============================================================================
 
-it('should return the edit page of a product', function () {
+it('should return the edit page of a product', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -325,7 +325,7 @@ it('should return the edit page of a product', function () {
         ->assertSeeText(trans('admin::app.catalog.products.edit.title'));
 });
 
-it('should render column 1 attribute groups before column 2 on the edit page', function () {
+it('should render column 1 attribute groups before column 2 on the edit page', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -338,7 +338,7 @@ it('should render column 1 attribute groups before column 2 on the edit page', f
         ]);
 });
 
-it('should return 404 for a non-existent product edit page', function () {
+it('should return 404 for a non-existent product edit page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.products.edit', Product::query()->max('id') + 1))
@@ -349,7 +349,7 @@ it('should return 404 for a non-existent product edit page', function () {
 // Update — Validation
 // ============================================================================
 
-it('should refuse a name or product number longer than the product listing holds rather than fail to save', function () {
+it('should refuse a name or product number longer than the product listing holds rather than fail to save', function (): void {
     $product = $this->createSimpleProduct();
 
     $name = $product->name;
@@ -375,7 +375,7 @@ it('should refuse a name or product number longer than the product listing holds
 // Copy
 // ============================================================================
 
-it('should copy an existing product', function () {
+it('should copy an existing product', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -390,7 +390,7 @@ it('should copy an existing product', function () {
         ->and($copiedProduct->sku)->toStartWith('temporary-sku-');
 });
 
-it('should copy the existing product with customizable options', function () {
+it('should copy the existing product with customizable options', function (): void {
     $product = $this->createSimpleProduct();
 
     $customizableOption = $product->customizable_options()->create([
@@ -429,7 +429,7 @@ it('should copy the existing product with customizable options', function () {
         ->and($copiedPrice->price)->toEqual(10.00);
 });
 
-it('should copy the download links and samples of a downloadable product', function () {
+it('should copy the download links and samples of a downloadable product', function (): void {
     $product = $this->createDownloadableProduct();
 
     $product->downloadable_samples()->create([
@@ -449,7 +449,7 @@ it('should copy the download links and samples of a downloadable product', funct
         ->and($copiedProduct->downloadable_links->pluck('title')->all())->toBe($product->downloadable_links->pluck('title')->all());
 });
 
-it('should copy the booking settings of a booking product', function () {
+it('should copy the booking settings of a booking product', function (): void {
     $product = $this->createSimpleProduct();
 
     Product::query()->where('id', $product->id)->update(['type' => 'booking']);
@@ -489,7 +489,7 @@ it('should copy the booking settings of a booking product', function () {
 // Destroy
 // ============================================================================
 
-it('should delete a product', function () {
+it('should delete a product', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -503,7 +503,7 @@ it('should delete a product', function () {
     $this->assertDatabaseMissing('product_flat', ['product_id' => $product->id]);
 });
 
-it('should return error when deleting a non-existent product', function () {
+it('should return error when deleting a non-existent product', function (): void {
     $this->loginAsAdmin();
 
     deleteJson(route('admin.catalog.products.delete', Product::query()->max('id') + 1))
@@ -511,7 +511,7 @@ it('should return error when deleting a non-existent product', function () {
         ->assertJsonPath('message', trans('admin::app.catalog.products.delete-failed'));
 });
 
-it('should dispatch events when deleting a product', function () {
+it('should dispatch events when deleting a product', function (): void {
     Event::fake();
 
     $product = $this->createSimpleProduct();
@@ -529,7 +529,7 @@ it('should dispatch events when deleting a product', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete products', function () {
+it('should mass delete products', function (): void {
     $products = collect([
         $this->createSimpleProduct(),
         $this->createSimpleProduct(),
@@ -556,7 +556,7 @@ it('should mass delete products', function () {
     $this->assertDatabaseHas('products', ['id' => $survivor->id]);
 });
 
-it('should skip the products already gone in a mass delete', function () {
+it('should skip the products already gone in a mass delete', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -570,7 +570,7 @@ it('should skip the products already gone in a mass delete', function () {
     $this->assertDatabaseMissing('products', ['id' => $product->id]);
 });
 
-it('should fail mass delete validation when indices are missing', function () {
+it('should fail mass delete validation when indices are missing', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.products.mass_delete'))
@@ -582,7 +582,7 @@ it('should fail mass delete validation when indices are missing', function () {
 // Mass Update
 // ============================================================================
 
-it('should mass update product status to active', function () {
+it('should mass update product status to active', function (): void {
     $products = collect([
         $this->createSimpleProduct(['status' => ['boolean_value' => false, 'channel' => core()->getDefaultChannelCode()]]),
         $this->createSimpleProduct(['status' => ['boolean_value' => false, 'channel' => core()->getDefaultChannelCode()]]),
@@ -607,7 +607,7 @@ it('should mass update product status to active', function () {
     }
 });
 
-it('should mass update product status to inactive', function () {
+it('should mass update product status to inactive', function (): void {
     $products = collect([
         $this->createSimpleProduct(),
         $this->createSimpleProduct(),
@@ -632,7 +632,7 @@ it('should mass update product status to inactive', function () {
     expect((bool) ProductFlat::query()->where('product_id', $untouched->id)->value('status'))->toBeTrue();
 });
 
-it('should fail mass update validation when indices or value are missing', function () {
+it('should fail mass update validation when indices or value are missing', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.products.mass_update'))
@@ -645,7 +645,7 @@ it('should fail mass update validation when indices or value are missing', funct
 // Search
 // ============================================================================
 
-it('should search products by name', function () {
+it('should search products by name', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -658,7 +658,7 @@ it('should search products by name', function () {
         ->assertJsonPath('data.0.sku', $product->sku);
 });
 
-it('should return empty results for empty search query', function () {
+it('should return empty results for empty search query', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.products.search'))

@@ -6,7 +6,7 @@ use function Pest\Laravel\getJson;
 // Fixed Amount Discount To The Whole Cart
 // ============================================================================
 
-it('should split a fixed cart discount between free and paid items', function (array $prices, float $expectedDiscount) {
+it('should split a fixed cart discount between free and paid items', function (array $prices, float $expectedDiscount): void {
     $this->createCartRuleForPricing([
         'action_type' => 'cart_fixed',
         'discount_amount' => 10,

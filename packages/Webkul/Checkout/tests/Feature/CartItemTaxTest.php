@@ -50,7 +50,7 @@ function productTaxedUnder(TaxCategory $taxCategory)
 // Tax On Items Written One After Another In The Same Request
 // ============================================================================
 
-it('should tax a product it has just written beside the one the cart already held', function () {
+it('should tax a product it has just written beside the one the cart already held', function (): void {
     $taxCategory = taxCategoryChargingAtShippingOrigin(10);
 
     $first = productTaxedUnder($taxCategory);
@@ -77,7 +77,7 @@ it('should tax a product it has just written beside the one the cart already hel
 // Tax Left Behind By A Category That Has Gone
 // ============================================================================
 
-it('should take the tax off an item once the category it was taxed under has been deleted', function () {
+it('should take the tax off an item once the category it was taxed under has been deleted', function (): void {
     $taxCategory = taxCategoryChargingAtShippingOrigin(10);
 
     $product = productTaxedUnder($taxCategory);
@@ -98,7 +98,7 @@ it('should take the tax off an item once the category it was taxed under has bee
         ->and(Cart::getCart()->tax_total)->toBePrice(0.0);
 });
 
-it('should fall back to the store tax category when the item category it was taxed under is gone', function () {
+it('should fall back to the store tax category when the item category it was taxed under is gone', function (): void {
     $gone = taxCategoryChargingAtShippingOrigin(10);
 
     $product = productTaxedUnder($gone);

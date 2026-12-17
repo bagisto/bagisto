@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('shipment_items', function (Blueprint $table) {
+        Schema::table('shipment_items', function (Blueprint $table): void {
             $table->decimal('price_incl_tax', 12, 4)->default(0)->after('base_total');
             $table->decimal('base_price_incl_tax', 12, 4)->default(0)->after('price_incl_tax');
         });
@@ -27,7 +27,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('shipment_items', function (Blueprint $table) {
+        Schema::table('shipment_items', function (Blueprint $table): void {
             $table->dropColumn('price_incl_tax');
             $table->dropColumn('base_price_incl_tax');
         });

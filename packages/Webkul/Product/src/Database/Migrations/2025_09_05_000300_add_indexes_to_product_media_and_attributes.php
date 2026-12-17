@@ -11,31 +11,31 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('product_images', function (Blueprint $table) {
+        Schema::table('product_images', function (Blueprint $table): void {
             if (! Schema::hasIndex('product_images', 'prod_img_product_id_idx')) {
                 $table->index('product_id', 'prod_img_product_id_idx');
             }
         });
 
-        Schema::table('product_videos', function (Blueprint $table) {
+        Schema::table('product_videos', function (Blueprint $table): void {
             if (! Schema::hasIndex('product_videos', 'prod_vid_product_id_idx')) {
                 $table->index('product_id', 'prod_vid_product_id_idx');
             }
         });
 
-        Schema::table('product_reviews', function (Blueprint $table) {
+        Schema::table('product_reviews', function (Blueprint $table): void {
             if (! Schema::hasIndex('product_reviews', 'prod_rev_product_id_idx')) {
                 $table->index('product_id', 'prod_rev_product_id_idx');
             }
         });
 
-        Schema::table('product_inventory_indices', function (Blueprint $table) {
+        Schema::table('product_inventory_indices', function (Blueprint $table): void {
             if (! Schema::hasIndex('product_inventory_indices', 'prod_inv_product_id_idx')) {
                 $table->index('product_id', 'prod_inv_product_id_idx');
             }
         });
 
-        Schema::table('product_attribute_values', function (Blueprint $table) {
+        Schema::table('product_attribute_values', function (Blueprint $table): void {
             if (! Schema::hasIndex('product_attribute_values', 'prod_attr_product_id_idx')) {
                 $table->index('product_id', 'prod_attr_product_id_idx');
             }
@@ -47,7 +47,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('product_inventory_indices', function (Blueprint $table) {
+        Schema::table('product_inventory_indices', function (Blueprint $table): void {
             if (Schema::hasIndex('product_inventory_indices', 'prod_inv_product_id_idx')) {
                 $table->dropIndex('prod_inv_product_id_idx');
             }

@@ -32,7 +32,7 @@ function cacheStorefrontPage(): Request
 // Page Cache
 // ============================================================================
 
-it('should flush every cached storefront page from the full page cache settings', function () {
+it('should flush every cached storefront page from the full page cache settings', function (): void {
     $request = cacheStorefrontPage();
 
     expect(ResponseCache::hasBeenCached($request))->toBeTrue();
@@ -46,7 +46,7 @@ it('should flush every cached storefront page from the full page cache settings'
     expect(ResponseCache::hasBeenCached($request))->toBeFalse();
 });
 
-it('should drop the page cache along with the application caches when clearing everything', function () {
+it('should drop the page cache along with the application caches when clearing everything', function (): void {
     $request = cacheStorefrontPage();
 
     expect(ResponseCache::hasBeenCached($request))->toBeTrue();
@@ -65,7 +65,7 @@ it('should drop the page cache along with the application caches when clearing e
 // Messages
 // ============================================================================
 
-it('should offer every action a sentence of its own', function () {
+it('should offer every action a sentence of its own', function (): void {
     $manager = app(CacheManagerService::class);
 
     $actions = array_keys(array_merge(
@@ -81,7 +81,7 @@ it('should offer every action a sentence of its own', function () {
     }
 });
 
-it('should answer a cache action with its own sentence rather than the command it ran', function (string $action) {
+it('should answer a cache action with its own sentence rather than the command it ran', function (string $action): void {
     $this->loginAsAdmin();
 
     $response = postJson(route('admin.configuration.cache_management.execute'), [
@@ -102,7 +102,7 @@ it('should answer a cache action with its own sentence rather than the command i
     'clear-page-cache',
 ]);
 
-it('should fall back to naming an action the way its button does when it has no sentence', function () {
+it('should fall back to naming an action the way its button does when it has no sentence', function (): void {
     app()->bind(CacheManagerService::class, fn () => new class extends CacheManagerService
     {
         protected array $clearActions = [
@@ -122,7 +122,7 @@ it('should fall back to naming an action the way its button does when it has no 
         ->not->toContain('view:clear');
 });
 
-it('should still report the command it ran, which the cache console prints', function () {
+it('should still report the command it ran, which the cache console prints', function (): void {
     $this->loginAsAdmin();
 
     $response = postJson(route('admin.configuration.cache_management.execute'), [
@@ -136,7 +136,7 @@ it('should still report the command it ran, which the cache console prints', fun
 // Guards
 // ============================================================================
 
-it('should refuse a cache action it does not know', function () {
+it('should refuse a cache action it does not know', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.cache_management.execute'), [
@@ -146,7 +146,7 @@ it('should refuse a cache action it does not know', function () {
         ->assertJsonPath('success', false);
 });
 
-it('should fail validation when no action is named', function () {
+it('should fail validation when no action is named', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.cache_management.execute'))
@@ -154,7 +154,7 @@ it('should fail validation when no action is named', function () {
         ->assertJsonValidationErrorFor('action');
 });
 
-it('should deny a guest the cache actions', function () {
+it('should deny a guest the cache actions', function (): void {
     postJson(route('admin.configuration.cache_management.execute'), [
         'action' => 'clear-page-cache',
     ])->assertRedirect(route('admin.session.create'));

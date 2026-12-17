@@ -16,7 +16,7 @@ use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\putJson;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->channelLocale = Locale::factory()->create();
 
     $this->channel = Channel::query()->where('code', config('app.channel'))->first() ?? Channel::query()->first();
@@ -38,7 +38,7 @@ beforeEach(function () {
 // Channel Without The Admin Locale
 // ============================================================================
 
-it('should open the product edit page in the channel locale when the channel lacks the admin locale', function () {
+it('should open the product edit page in the channel locale when the channel lacks the admin locale', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -50,7 +50,7 @@ it('should open the product edit page in the channel locale when the channel lac
     expect($content)->toMatch('/name="locale"\s+value="'.preg_quote($this->channelLocale->code, '/').'"/');
 });
 
-it('should save product content in the channel locale and list the product in the admin grid when the channel lacks the admin locale', function () {
+it('should save product content in the channel locale and list the product in the admin grid when the channel lacks the admin locale', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -93,7 +93,7 @@ it('should save product content in the channel locale and list the product in th
         ->and($record['name'])->toBe($name);
 });
 
-it('should write the admin locale flat row when indexing imported products on a channel that lacks it', function () {
+it('should write the admin locale flat row when indexing imported products on a channel that lacks it', function (): void {
     $product = $this->createSimpleProduct();
 
     ProductFlat::query()

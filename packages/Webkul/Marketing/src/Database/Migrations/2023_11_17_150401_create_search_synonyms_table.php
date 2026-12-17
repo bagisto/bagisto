@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('search_synonyms', function (Blueprint $table) {
+        Schema::create('search_synonyms', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->text('terms');

@@ -51,7 +51,7 @@ function categoryOn(Channel $channel, Category $category): array
     return (new CategoryResource($category->fresh()))->resolve(request());
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake();
 
     config(['imagecache.templates' => [
@@ -87,7 +87,7 @@ beforeEach(function () {
 // Theme Templates
 // ============================================================================
 
-it('should give a category image the core sizes and the original, exactly as before, when the theme lists nothing', function () {
+it('should give a category image the core sizes and the original, exactly as before, when the theme lists nothing', function (): void {
     $category = categoryOn(channelRunningCategoryTemplates('plain', null), $this->category);
 
     expect($category['logo'])->toBe([
@@ -101,7 +101,7 @@ it('should give a category image the core sizes and the original, exactly as bef
         ->and($category['banner']['alt'])->toBe('Summer Edit '.$this->category->id);
 });
 
-it('should give a category logo and banner a url for a template the theme lists for category images', function () {
+it('should give a category logo and banner a url for a template the theme lists for category images', function (): void {
     $channel = channelRunningCategoryTemplates('fashion', ['category_card' => CategoryCard::class], ['category_card']);
 
     $category = categoryOn($channel, $this->category);
@@ -112,7 +112,7 @@ it('should give a category logo and banner a url for a template the theme lists 
         ->and($category['banner']['category_card_image_url'])->toBe(url('cache/category_card/'.$this->bannerPath));
 });
 
-it('should keep templates listed for product images out of category images, and category ones out of product images', function () {
+it('should keep templates listed for product images out of category images, and category ones out of product images', function (): void {
     $channel = channelRunningCategoryTemplates(
         'fashion',
         ['category_card' => CategoryCard::class, 'product_card' => ProductCard::class],
@@ -127,13 +127,13 @@ it('should keep templates listed for product images out of category images, and 
         ->and(app(TemplateRegistry::class)->listed('fashion', TemplateRegistry::PRODUCT_IMAGES))->toBe(['product_card']);
 });
 
-it('should not add a template to category images that the theme registers but does not list', function () {
+it('should not add a template to category images that the theme registers but does not list', function (): void {
     $channel = channelRunningCategoryTemplates('fashion', ['category_card' => CategoryCard::class]);
 
     expect(categoryOn($channel, $this->category)['logo'])->not->toHaveKey('category_card_image_url');
 });
 
-it('should give each channel the category images of the theme it runs', function () {
+it('should give each channel the category images of the theme it runs', function (): void {
     $fashion = channelRunningCategoryTemplates('fashion', ['category_card' => CategoryCard::class], ['category_card']);
 
     $plain = channelRunningCategoryTemplates('plain', ['category_card' => CategoryCard::class]);
@@ -146,7 +146,7 @@ it('should give each channel the category images of the theme it runs', function
 // Invalid Templates
 // ============================================================================
 
-it('should skip and report a category image name that is not a registered template', function () {
+it('should skip and report a category image name that is not a registered template', function (): void {
     Exceptions::fake();
 
     $channel = channelRunningCategoryTemplates('broken', ['category_card' => CategoryCard::class], ['missing', 'category_card', 'category_card']);
@@ -162,7 +162,7 @@ it('should skip and report a category image name that is not a registered templa
 // Missing Files
 // ============================================================================
 
-it('should leave out the image of a category whose file is gone', function () {
+it('should leave out the image of a category whose file is gone', function (): void {
     Storage::delete($this->logoPath);
 
     $category = categoryOn(core()->getDefaultChannel(), $this->category);
@@ -175,7 +175,7 @@ it('should leave out the image of a category whose file is gone', function () {
 // Remote Disks
 // ============================================================================
 
-it('should size every category image through the image cache on a disk that is not local', function () {
+it('should size every category image through the image cache on a disk that is not local', function (): void {
     Storage::shouldReceive('exists')->andReturnTrue();
 
     Storage::shouldReceive('getAdapter')->andReturn(Mockery::mock(FilesystemAdapter::class));
@@ -200,7 +200,7 @@ it('should size every category image through the image cache on a disk that is n
 // Storefront API
 // ============================================================================
 
-it('should carry the theme category images into the storefront category api', function () {
+it('should carry the theme category images into the storefront category api', function (): void {
     config(['themes.shop.'.core()->getDefaultChannel()->theme.'.customize.image_cache' => [
         'templates' => ['category_card' => CategoryCard::class],
         'category_images' => ['category_card'],

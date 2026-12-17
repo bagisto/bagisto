@@ -20,7 +20,7 @@ function wishlistHolds(int $customerId, int $productId): bool
 // Adding To The Wishlist
 // ============================================================================
 
-it('should add a product to the signed in customer wishlist from the agent form', function () {
+it('should add a product to the signed in customer wishlist from the agent form', function (): void {
     $customer = $this->loginAsCustomer();
 
     $product = $this->createSimpleProduct();
@@ -31,7 +31,7 @@ it('should add a product to the signed in customer wishlist from the agent form'
     expect(wishlistHolds($customer->id, $product->id))->toBeTrue();
 });
 
-it('should not add a product to the wishlist from a link', function () {
+it('should not add a product to the wishlist from a link', function (): void {
     $customer = $this->loginAsCustomer();
 
     $product = $this->createSimpleProduct();
@@ -41,7 +41,7 @@ it('should not add a product to the wishlist from a link', function () {
     expect(wishlistHolds($customer->id, $product->id))->toBeFalse();
 });
 
-it('should declare the agent wishlist form as a post carrying the form token', function () {
+it('should declare the agent wishlist form as a post carrying the form token', function (): void {
     preg_match(
         '/(<form[^>]*toolname="add_to_wishlist"[^>]*>)(.*?)<\/form>/s',
         get(route('shop.home.index'))->assertOk()->getContent(),

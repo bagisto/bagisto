@@ -9,7 +9,7 @@ use function Pest\Laravel\withSession;
 // Generated Message
 // ============================================================================
 
-it('should escape the markup a generated checkout message carries', function () {
+it('should escape the markup a generated checkout message carries', function (): void {
     $order = $this->createOrder();
 
     $this->setConfig([
@@ -28,7 +28,7 @@ it('should escape the markup a generated checkout message carries', function () 
         ->not->toContain('<script>alert(1)</script>');
 });
 
-it('should leave the checkout message out while the feature is switched off', function () {
+it('should leave the checkout message out while the feature is switched off', function (): void {
     $order = $this->createOrder();
 
     $this->setConfig([

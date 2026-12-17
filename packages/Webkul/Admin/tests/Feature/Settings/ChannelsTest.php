@@ -13,7 +13,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the channel index page', function () {
+it('should return the channel index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.channels.index'))
@@ -22,7 +22,7 @@ it('should return the channel index page', function () {
         ->assertSeeText(trans('admin::app.settings.channels.index.create-btn'));
 });
 
-it('should deny guest access to the channel index page', function () {
+it('should deny guest access to the channel index page', function (): void {
     get(route('admin.settings.channels.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -31,7 +31,7 @@ it('should deny guest access to the channel index page', function () {
 // Create
 // ============================================================================
 
-it('should return the channel create page', function () {
+it('should return the channel create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.channels.create'))
@@ -43,7 +43,7 @@ it('should return the channel create page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created channel', function () {
+it('should store a newly created channel', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.channels.store'), $data = [
@@ -76,7 +76,7 @@ it('should store a newly created channel', function () {
     ]);
 });
 
-it('should name the logo and favicon by their labels when they are not images on store', function () {
+it('should name the logo and favicon by their labels when they are not images on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.channels.store'), [
@@ -90,7 +90,7 @@ it('should name the logo and favicon by their labels when they are not images on
         ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.channels.store'))
@@ -112,7 +112,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return the channel edit page', function () {
+it('should return the channel edit page', function (): void {
     $channel = Channel::factory()->create();
 
     $this->loginAsAdmin();
@@ -126,7 +126,7 @@ it('should return the channel edit page', function () {
 // Update
 // ============================================================================
 
-it('should update an existing channel', function () {
+it('should update an existing channel', function (): void {
     $channel = Channel::factory()->create();
 
     $this->loginAsAdmin();
@@ -160,7 +160,7 @@ it('should update an existing channel', function () {
     ]);
 });
 
-it('should name the logo and favicon by their labels when they are not images on update', function () {
+it('should name the logo and favicon by their labels when they are not images on update', function (): void {
     $channel = Channel::factory()->create();
 
     $this->loginAsAdmin();
@@ -176,7 +176,7 @@ it('should name the logo and favicon by their labels when they are not images on
         ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $channel = Channel::factory()->create();
 
     $this->loginAsAdmin();
@@ -196,7 +196,7 @@ it('should fail validation when required fields are missing on update', function
         ->assertJsonValidationErrorFor('base_currency_id');
 });
 
-it('should refuse a channel name longer than its column holds on update', function () {
+it('should refuse a channel name longer than its column holds on update', function (): void {
     $channel = Channel::factory()->create();
     $locale = app()->getLocale();
 
@@ -223,7 +223,7 @@ it('should refuse a channel name longer than its column holds on update', functi
         ->assertOnlyJsonValidationErrors(["{$locale}.name"]);
 });
 
-it('should save SEO for a non-default locale via the locale switcher', function () {
+it('should save SEO for a non-default locale via the locale switcher', function (): void {
     $channel = Channel::factory()->create();
 
     $targetLocale = Locale::factory()->create();
@@ -265,7 +265,7 @@ it('should save SEO for a non-default locale via the locale switcher', function 
 // Delete
 // ============================================================================
 
-it('should delete a channel', function () {
+it('should delete a channel', function (): void {
     $channel = Channel::factory()->create();
 
     $this->loginAsAdmin();
@@ -277,7 +277,7 @@ it('should delete a channel', function () {
     $this->assertDatabaseMissing('channels', ['id' => $channel->id]);
 });
 
-it('should not delete the default channel', function () {
+it('should not delete the default channel', function (): void {
     $channel = core()->getDefaultChannel();
 
     $this->loginAsAdmin();
@@ -289,7 +289,7 @@ it('should not delete the default channel', function () {
     $this->assertDatabaseHas('channels', ['id' => $channel->id]);
 });
 
-it('should return 404 when deleting a channel that does not exist', function () {
+it('should return 404 when deleting a channel that does not exist', function (): void {
     $this->loginAsAdmin();
 
     deleteJson(route('admin.settings.channels.delete', 999999))

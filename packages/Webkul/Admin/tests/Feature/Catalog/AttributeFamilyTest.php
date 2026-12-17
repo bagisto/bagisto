@@ -63,7 +63,7 @@ function buildDefaultFamilyPayload(string $code, string $name): array
 // Index
 // ============================================================================
 
-it('should return the attribute family index page', function () {
+it('should return the attribute family index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.families.index'))
@@ -72,7 +72,7 @@ it('should return the attribute family index page', function () {
         ->assertSeeText(trans('admin::app.catalog.families.index.add'));
 });
 
-it('should return attribute family listing via datagrid', function () {
+it('should return attribute family listing via datagrid', function (): void {
     $family = AttributeFamily::factory()->create();
 
     $this->loginAsAdmin();
@@ -85,7 +85,7 @@ it('should return attribute family listing via datagrid', function () {
         ->assertJsonPath('records.0.code', $family->code);
 });
 
-it('should deny guest access to the attribute family index page', function () {
+it('should deny guest access to the attribute family index page', function (): void {
     get(route('admin.catalog.families.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -94,7 +94,7 @@ it('should deny guest access to the attribute family index page', function () {
 // Create
 // ============================================================================
 
-it('should return the attribute family create page', function () {
+it('should return the attribute family create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.families.create'))
@@ -107,7 +107,7 @@ it('should return the attribute family create page', function () {
 // Store
 // ============================================================================
 
-it('should store a new attribute family with all default groups and attributes', function () {
+it('should store a new attribute family with all default groups and attributes', function (): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('family_??????????');
@@ -130,7 +130,7 @@ it('should store a new attribute family with all default groups and attributes',
     expect($general->custom_attributes->pluck('code')->toArray())->toContain('sku', 'name');
 });
 
-it('should store a family with groups in both columns', function () {
+it('should store a family with groups in both columns', function (): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('family_??????????');
@@ -145,7 +145,7 @@ it('should store a family with groups in both columns', function () {
     expect($columns)->toBe([1, 2]);
 });
 
-it('should store a family with all default groups plus an extra custom group', function () {
+it('should store a family with all default groups plus an extra custom group', function (): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('family_??????????');
@@ -180,7 +180,7 @@ it('should store a family with all default groups plus an extra custom group', f
     expect($customGroup->custom_attributes->first()->id)->toBe($customAttribute->id);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.families.store'))
@@ -189,7 +189,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrorFor('name');
 });
 
-it('should fail validation when code starts with a number', function () {
+it('should fail validation when code starts with a number', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.families.store'), [
@@ -203,7 +203,7 @@ it('should fail validation when code starts with a number', function () {
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should fail validation when code already exists on store', function () {
+it('should fail validation when code already exists on store', function (): void {
     $existing = AttributeFamily::factory()->create();
 
     $this->loginAsAdmin();
@@ -219,7 +219,7 @@ it('should fail validation when code already exists on store', function () {
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should fail validation when attribute group column is invalid', function () {
+it('should fail validation when attribute group column is invalid', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.families.store'), [
@@ -233,7 +233,7 @@ it('should fail validation when attribute group column is invalid', function () 
         ->assertJsonValidationErrorFor('attribute_groups.1.column');
 });
 
-it('should fail validation when attribute group name is missing', function () {
+it('should fail validation when attribute group name is missing', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.families.store'), [
@@ -247,7 +247,7 @@ it('should fail validation when attribute group name is missing', function () {
         ->assertJsonValidationErrorFor('attribute_groups.1.admin_name');
 });
 
-it('should dispatch events when storing a family', function () {
+it('should dispatch events when storing a family', function (): void {
     Event::fake();
 
     $this->loginAsAdmin();
@@ -268,7 +268,7 @@ it('should dispatch events when storing a family', function () {
 // Edit
 // ============================================================================
 
-it('should return the attribute family edit page with all groups', function () {
+it('should return the attribute family edit page with all groups', function (): void {
     $this->loginAsAdmin();
 
     $defaultFamily = AttributeFamily::query()->where('code', 'default')->first();
@@ -284,7 +284,7 @@ it('should return the attribute family edit page with all groups', function () {
         ->assertSeeText('Settings');
 });
 
-it('should return 404 for a non-existent family edit page', function () {
+it('should return 404 for a non-existent family edit page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.families.edit', 99999))
@@ -295,7 +295,7 @@ it('should return 404 for a non-existent family edit page', function () {
 // Update
 // ============================================================================
 
-it('should update a family name while preserving all groups and attributes', function () {
+it('should update a family name while preserving all groups and attributes', function (): void {
     $this->loginAsAdmin();
 
     $defaultFamily = AttributeFamily::query()->where('code', 'default')->first();
@@ -318,7 +318,7 @@ it('should update a family name while preserving all groups and attributes', fun
     expect($defaultFamily->fresh()->attribute_groups()->count())->toBe($originalGroupCount);
 });
 
-it('should add a new group to an existing family during update', function () {
+it('should add a new group to an existing family during update', function (): void {
     $this->loginAsAdmin();
 
     $defaultFamily = AttributeFamily::query()->where('code', 'default')->first();
@@ -349,7 +349,7 @@ it('should add a new group to an existing family during update', function () {
     ]);
 });
 
-it('should remove a user-defined group when omitted from update payload', function () {
+it('should remove a user-defined group when omitted from update payload', function (): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('family_??????????');
@@ -390,7 +390,7 @@ it('should remove a user-defined group when omitted from update payload', functi
     $this->assertDatabaseHas('attribute_groups', ['id' => $keepGroup->id]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $family = AttributeFamily::factory()->create();
 
     $this->loginAsAdmin();
@@ -401,7 +401,7 @@ it('should fail validation when required fields are missing on update', function
         ->assertJsonValidationErrorFor('name');
 });
 
-it('should allow updating a family with its own code', function () {
+it('should allow updating a family with its own code', function (): void {
     $this->loginAsAdmin();
 
     $defaultFamily = AttributeFamily::query()->where('code', 'default')->first();
@@ -415,7 +415,7 @@ it('should allow updating a family with its own code', function () {
         ->assertRedirectToRoute('admin.catalog.families.index');
 });
 
-it('should keep the code of an attribute family unchanged on update', function () {
+it('should keep the code of an attribute family unchanged on update', function (): void {
     $family = AttributeFamily::factory()->create();
 
     $defaultFamily = AttributeFamily::query()->where('code', AttributeFamily::DEFAULT_CODE)->firstOrFail();
@@ -437,7 +437,7 @@ it('should keep the code of an attribute family unchanged on update', function (
     }
 });
 
-it('should fail validation when code conflicts with another family on update', function () {
+it('should fail validation when code conflicts with another family on update', function (): void {
     $familyA = AttributeFamily::factory()->create();
     $familyB = AttributeFamily::factory()->create();
 
@@ -457,7 +457,7 @@ it('should fail validation when code conflicts with another family on update', f
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should dispatch events when updating a family', function () {
+it('should dispatch events when updating a family', function (): void {
     Event::fake();
 
     $this->loginAsAdmin();
@@ -480,7 +480,7 @@ it('should dispatch events when updating a family', function () {
 // Group Names By Locale
 // ============================================================================
 
-it('should store a group with its name in each locale', function () {
+it('should store a group with its name in each locale', function (): void {
     $this->loginAsAdmin();
 
     $locale = Locale::factory()->create();
@@ -509,7 +509,7 @@ it('should store a group with its name in each locale', function () {
         ->and($group->translate($locale->code)->name)->toBe('Informations personnalisées');
 });
 
-it('should change one locale of a group name on update and keep the others', function () {
+it('should change one locale of a group name on update and keep the others', function (): void {
     $this->loginAsAdmin();
 
     $locale = Locale::factory()->create();
@@ -546,7 +546,7 @@ it('should change one locale of a group name on update and keep the others', fun
         ->and($group->translate($locale->code)->name)->toBe('Informations personnalisées');
 });
 
-it('should name a group in the current locale, falling back to the default locale', function () {
+it('should name a group in the current locale, falling back to the default locale', function (): void {
     $translated = Locale::factory()->create();
 
     $untranslated = Locale::factory()->create();
@@ -569,7 +569,7 @@ it('should name a group in the current locale, falling back to the default local
     expect($group->fresh()->name)->toBe('Custom Information');
 });
 
-it('should refuse a group name in a locale that is longer than the column holds', function () {
+it('should refuse a group name in a locale that is longer than the column holds', function (): void {
     $this->loginAsAdmin();
 
     $payload = buildDefaultFamilyPayload(fake()->unique()->lexify('family_??????????'), 'Long Name');
@@ -583,7 +583,7 @@ it('should refuse a group name in a locale that is longer than the column holds'
         ->assertJsonValidationErrorFor("attribute_groups.{$groupId}.en.name");
 });
 
-it('should hand the edit screen each group with its names by locale', function () {
+it('should hand the edit screen each group with its names by locale', function (): void {
     $this->loginAsAdmin();
 
     $family = AttributeFamily::factory()->create();
@@ -602,7 +602,7 @@ it('should hand the edit screen each group with its names by locale', function (
         ->assertSee('"names":{"en":"Custom Information"}', false);
 });
 
-it('should head a product section with the group name of the current locale', function () {
+it('should head a product section with the group name of the current locale', function (): void {
     $this->loginAsAdmin();
 
     $product = $this->createSimpleProduct();
@@ -620,7 +620,7 @@ it('should head a product section with the group name of the current locale', fu
 // Destroy
 // ============================================================================
 
-it('should delete an attribute family', function () {
+it('should delete an attribute family', function (): void {
     $family = AttributeFamily::factory()->create();
 
     $this->loginAsAdmin();
@@ -634,7 +634,7 @@ it('should delete an attribute family', function () {
     ]);
 });
 
-it('should not delete a family that has associated products', function () {
+it('should not delete a family that has associated products', function (): void {
     $family = AttributeFamily::factory()->create();
 
     Product::factory()->create([
@@ -652,14 +652,14 @@ it('should not delete a family that has associated products', function () {
     ]);
 });
 
-it('should return 404 when deleting a non-existent family', function () {
+it('should return 404 when deleting a non-existent family', function (): void {
     $this->loginAsAdmin();
 
     deleteJson(route('admin.catalog.families.delete', 99999))
         ->assertNotFound();
 });
 
-it('should dispatch events when deleting a family', function () {
+it('should dispatch events when deleting a family', function (): void {
     Event::fake();
 
     $family = AttributeFamily::factory()->create();
@@ -673,7 +673,7 @@ it('should dispatch events when deleting a family', function () {
     Event::assertDispatched('catalog.attribute_family.delete.after');
 });
 
-it('should refuse to delete the default attribute family', function () {
+it('should refuse to delete the default attribute family', function (): void {
     $attributeFamily = AttributeFamily::query()
         ->where('code', AttributeFamily::DEFAULT_CODE)
         ->firstOrFail();
@@ -687,7 +687,7 @@ it('should refuse to delete the default attribute family', function () {
     $this->assertDatabaseHas('attribute_families', ['id' => $attributeFamily->id]);
 });
 
-it('should still open the create family screen when the default family is missing', function () {
+it('should still open the create family screen when the default family is missing', function (): void {
     AttributeFamily::factory()->create();
 
     AttributeFamily::query()
@@ -705,7 +705,7 @@ it('should still open the create family screen when the default family is missin
 // Compatibility With v2.5.1
 // ============================================================================
 
-it('should store a group posted with a name and no admin name, as the form posted it before groups were translated', function () {
+it('should store a group posted with a name and no admin name, as the form posted it before groups were translated', function (): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('family_??????????');
@@ -731,7 +731,7 @@ it('should store a group posted with a name and no admin name, as the form poste
     ]);
 });
 
-it('should keep the name column holding the admin name when a group is renamed', function () {
+it('should keep the name column holding the admin name when a group is renamed', function (): void {
     $family = AttributeFamily::factory()->create();
 
     $group = $family->attribute_groups()->create(['code' => 'renamed', 'admin_name' => 'Before', 'column' => 1, 'position' => 1]);
@@ -741,7 +741,7 @@ it('should keep the name column holding the admin name when a group is renamed',
     $this->assertDatabaseHas('attribute_groups', ['id' => $group->id, 'name' => 'After', 'admin_name' => 'After']);
 });
 
-it('should read a group written with only a name, and name it in a locale it has no translation in', function () {
+it('should read a group written with only a name, and name it in a locale it has no translation in', function (): void {
     $family = AttributeFamily::factory()->create();
 
     $id = DB::table('attribute_groups')->insertGetId([

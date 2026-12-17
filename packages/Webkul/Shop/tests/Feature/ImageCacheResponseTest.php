@@ -99,11 +99,11 @@ function defaultDiskOn(string $adapterClass): void
     Storage::set(config('filesystems.default'), new FilesystemAdapter(new Filesystem($adapter), $adapter));
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     File::ensureDirectoryExists(storage_path('app/public/imagecache-responses'));
 });
 
-afterEach(function () {
+afterEach(function (): void {
     File::deleteDirectory(storage_path('app/public/imagecache-responses'));
 });
 
@@ -111,7 +111,7 @@ afterEach(function () {
 // Serving Images
 // ============================================================================
 
-it('should serve a stored image as its own image type, which the browser may neither sniff nor run', function (string $template) {
+it('should serve a stored image as its own image type, which the browser may neither sniff nor run', function (string $template): void {
     File::put(storage_path('app/public/imagecache-responses/source.png'), UploadedFile::fake()->image('source.png', 20, 10)->getContent());
 
     get('cache/'.$template.'/imagecache-responses/source.png')
@@ -121,7 +121,7 @@ it('should serve a stored image as its own image type, which the browser may nei
         ->assertHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
 })->with(['original', 'download', 'small']);
 
-it('should serve a stored Windows icon as an original icon', function () {
+it('should serve a stored Windows icon as an original icon', function (): void {
     File::put(storage_path('app/public/imagecache-responses/icon.ico'), windowsIcon());
 
     $response = get('cache/original/imagecache-responses/icon.ico')
@@ -134,7 +134,7 @@ it('should serve a stored Windows icon as an original icon', function () {
 // Refusing Other Files
 // ============================================================================
 
-it('should not serve a stored file whose contents are not an image, whatever its extension', function (string $template, string $name, string $contents) {
+it('should not serve a stored file whose contents are not an image, whatever its extension', function (string $template, string $name, string $contents): void {
     File::put(storage_path('app/public/imagecache-responses/'.$name), $contents);
 
     get('cache/'.$template.'/imagecache-responses/'.$name)
@@ -149,7 +149,7 @@ it('should not serve a stored file whose contents are not an image, whatever its
 // Channel Theme
 // ============================================================================
 
-it('should render the error page of a missing image with the channel theme', function () {
+it('should render the error page of a missing image with the channel theme', function (): void {
     $channel = channelRunningTheme('store-theme');
 
     themes()->loadThemes();
@@ -160,7 +160,7 @@ it('should render the error page of a missing image with the channel theme', fun
     expect(themes()->current()?->code)->toBe('store-theme');
 });
 
-it('should render the error page of a missing image whose path holds the admin segment with the channel theme', function () {
+it('should render the error page of a missing image whose path holds the admin segment with the channel theme', function (): void {
     config(['app.debug' => false]);
 
     $channel = channelRunningTheme('store-theme');
@@ -175,7 +175,7 @@ it('should render the error page of a missing image whose path holds the admin s
         ->and($response->getContent())->not->toContain('themes/admin/');
 });
 
-it('should leave the channel theme alone for an image it finds', function () {
+it('should leave the channel theme alone for an image it finds', function (): void {
     $channel = channelRunningTheme('store-theme');
 
     themes()->loadThemes();
@@ -192,7 +192,7 @@ it('should leave the channel theme alone for an image it finds', function () {
 // Reporting Faults
 // ============================================================================
 
-it('should report a stored image it cannot process, naming the image, the template and the theme', function () {
+it('should report a stored image it cannot process, naming the image, the template and the theme', function (): void {
     Exceptions::fake();
 
     $channel = channelRunningTheme('store-theme');
@@ -212,7 +212,7 @@ it('should report a stored image it cannot process, naming the image, the templa
     ]);
 });
 
-it('should report a broken image cut for the theme its url names under that theme', function () {
+it('should report a broken image cut for the theme its url names under that theme', function (): void {
     Exceptions::fake();
 
     $channel = channelRunningTheme('store-theme');
@@ -230,13 +230,13 @@ it('should report a broken image cut for the theme its url names under that them
     ]);
 });
 
-it('should name the kind of failure in the report when the failure carries no message', function () {
+it('should name the kind of failure in the report when the failure carries no message', function (): void {
     $exception = new UnprocessableImage('small', 'imagecache-responses/broken.png', 'default', 'image/png', new Error);
 
     expect($exception->getMessage())->toBe('Image [imagecache-responses/broken.png] could not be processed through template [small]: Error.');
 });
 
-it('should throttle failures of different kinds apart, though they share the template, theme and type', function () {
+it('should throttle failures of different kinds apart, though they share the template, theme and type', function (): void {
     $decoding = new UnprocessableImage('small', 'imagecache-responses/broken.png', 'default', 'image/png', new ImageException('Unable to decode.'));
 
     $filtering = new UnprocessableImage('small', 'imagecache-responses/broken.png', 'default', 'image/png', new Error('The filter could not run.'));
@@ -244,7 +244,7 @@ it('should throttle failures of different kinds apart, though they share the tem
     expect($decoding->throttleKey())->not->toBe($filtering->throttleKey());
 });
 
-it('should report a broken image once, however often it is requested', function () {
+it('should report a broken image once, however often it is requested', function (): void {
     Exceptions::fake();
 
     File::put(storage_path('app/public/imagecache-responses/broken.png'), truncatedPng());
@@ -257,7 +257,7 @@ it('should report a broken image once, however often it is requested', function 
     expect(reportedUnprocessableImages())->toHaveCount(1);
 });
 
-it('should report a broken image once, however its path is spelled', function () {
+it('should report a broken image once, however its path is spelled', function (): void {
     Exceptions::fake();
 
     File::put(storage_path('app/public/imagecache-responses/broken.png'), truncatedPng());
@@ -270,7 +270,7 @@ it('should report a broken image once, however its path is spelled', function ()
     expect(reportedUnprocessableImages())->toHaveCount(1);
 });
 
-it('should report a broken image again through another template, as another type or on another theme', function () {
+it('should report a broken image again through another template, as another type or on another theme', function (): void {
     Exceptions::fake();
 
     $first = channelRunningTheme('first-theme');
@@ -300,7 +300,7 @@ it('should report a broken image again through another template, as another type
     ]);
 });
 
-it('should answer a request anyone may make for something that is not a broken image as not found, reporting nothing', function (string $path) {
+it('should answer a request anyone may make for something that is not a broken image as not found, reporting nothing', function (string $path): void {
     Exceptions::fake();
 
     File::put(storage_path('app/public/imagecache-responses/notes.png'), 'Plain text, named as a picture.');
@@ -319,7 +319,7 @@ it('should answer a request anyone may make for something that is not a broken i
     'encoded parent directory' => ['original/%2e%2e'],
 ]);
 
-it('should answer a directory published beside the application as not found, reporting nothing', function () {
+it('should answer a directory published beside the application as not found, reporting nothing', function (): void {
     Exceptions::fake();
 
     config(['imagecache.paths' => [storage_path('app/public/imagecache-responses/published')]]);
@@ -336,7 +336,7 @@ it('should answer a directory published beside the application as not found, rep
 // Unreadable Disks
 // ============================================================================
 
-it('should report an image the disk holds but cannot read, answering it as not found', function () {
+it('should report an image the disk holds but cannot read, answering it as not found', function (): void {
     Exceptions::fake();
 
     defaultDiskOn(UnreadableFilesAdapter::class);
@@ -355,7 +355,7 @@ it('should report an image the disk holds but cannot read, answering it as not f
     ]);
 });
 
-it('should report a disk it cannot reach, answering the image as not found', function () {
+it('should report a disk it cannot reach, answering the image as not found', function (): void {
     Exceptions::fake();
 
     defaultDiskOn(UnreachableBucketAdapter::class);
@@ -372,7 +372,7 @@ it('should report a disk it cannot reach, answering the image as not found', fun
     ]);
 });
 
-it('should report a disk it cannot reach once, however many images are requested', function () {
+it('should report a disk it cannot reach once, however many images are requested', function (): void {
     Exceptions::fake();
 
     defaultDiskOn(UnreachableBucketAdapter::class);
@@ -385,7 +385,7 @@ it('should report a disk it cannot reach once, however many images are requested
     expect(collect(Exceptions::reported())->whereInstanceOf(UnreadableImage::class))->toHaveCount(1);
 });
 
-it('should answer an image missing from a disk that throws its failures as not found, reporting nothing', function () {
+it('should answer an image missing from a disk that throws its failures as not found, reporting nothing', function (): void {
     Exceptions::fake();
 
     Storage::fake(config: ['throw' => true]);
@@ -400,13 +400,13 @@ it('should answer an image missing from a disk that throws its failures as not f
 // Bagisto Logo
 // ============================================================================
 
-it('should not fetch the Bagisto logo again until ten minutes after a fetch fails', function () {
+it('should not fetch the Bagisto logo again until ten minutes after a fetch fails', function (): void {
     $fetches = 0;
 
-    $this->partialMock(ImageCacheController::class, function (MockInterface $mock) use (&$fetches) {
+    $this->partialMock(ImageCacheController::class, function (MockInterface $mock) use (&$fetches): void {
         $mock->shouldAllowMockingProtectedMethods()
             ->shouldReceive('fetchFromUrl')
-            ->andReturnUsing(function () use (&$fetches) {
+            ->andReturnUsing(function () use (&$fetches): void {
                 $fetches++;
 
                 throw new Exception('The update server could not be reached.');

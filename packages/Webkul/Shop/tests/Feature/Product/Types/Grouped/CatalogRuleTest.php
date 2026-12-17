@@ -9,7 +9,7 @@ use Webkul\Product\Models\ProductPriceIndex;
 // Discounts
 // ============================================================================
 
-it('should apply a percentage catalog rule to the associated products of a grouped product', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a percentage catalog rule to the associated products of a grouped product', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createGroupedProduct([1000, 500]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20], $ruleGroups);
@@ -22,7 +22,7 @@ it('should apply a percentage catalog rule to the associated products of a group
         ->assertCartItemPrice($response, 400, 1);
 })->with('customer groups');
 
-it('should apply a fixed catalog rule to the associated products of a grouped product', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a fixed catalog rule to the associated products of a grouped product', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createGroupedProduct([1000, 500]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_fixed', 'discount_amount' => 150], $ruleGroups);
@@ -35,7 +35,7 @@ it('should apply a fixed catalog rule to the associated products of a grouped pr
         ->assertCartItemPrice($response, 350, 1);
 })->with('customer groups');
 
-it('should not apply a catalog rule limited to another customer group to a grouped product', function () {
+it('should not apply a catalog rule limited to another customer group to a grouped product', function (): void {
     $product = $this->createGroupedProduct([1000, 500]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20], [3]);
@@ -51,7 +51,7 @@ it('should not apply a catalog rule limited to another customer group to a group
 // Listed Price
 // ============================================================================
 
-it('should reprice the grouped product as soon as a catalog rule discounts its associated products', function () {
+it('should reprice the grouped product as soon as a catalog rule discounts its associated products', function (): void {
     $product = $this->createGroupedProduct([1000, 500]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20]);
@@ -59,7 +59,7 @@ it('should reprice the grouped product as soon as a catalog rule discounts its a
     expect($this->listedPrice($product))->toBePrice(400);
 });
 
-it('should restore the grouped product price as soon as the catalog rule is deleted', function () {
+it('should restore the grouped product price as soon as the catalog rule is deleted', function (): void {
     $product = $this->createGroupedProduct([1000, 500]);
 
     $catalogRule = $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20]);
@@ -73,7 +73,7 @@ it('should restore the grouped product price as soon as the catalog rule is dele
     expect($this->listedPrice($product))->toBePrice(500);
 });
 
-it('should reprice the grouped product when the nightly price reindex reprices its associated products', function () {
+it('should reprice the grouped product when the nightly price reindex reprices its associated products', function (): void {
     $product = $this->createGroupedProduct([1000, 500]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20]);

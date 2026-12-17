@@ -50,7 +50,7 @@ class RentalSlot extends Booking
 
         return $this->bookingRepository->bookedQuantity(fn ($query) => $query
             ->where('bookings.product_id', $data['product_id'])
-            ->where(function ($query) use ($from, $to) {
+            ->where(function ($query) use ($from, $to): void {
                 $query->whereBetween('bookings.from', [$from, $to])
                     ->orWhereBetween('bookings.to', [$from, $to]);
             }));

@@ -36,7 +36,7 @@ function searchJobProductIds($job): array
 // Deleting A Variant
 // ============================================================================
 
-it('should reindex the configurable parent instead of deleting it from the search index when a variant is deleted', function () {
+it('should reindex the configurable parent instead of deleting it from the search index when a variant is deleted', function (): void {
     $configurable = $this->createConfigurableProduct();
 
     $variant = $configurable->variants->first();
@@ -58,7 +58,7 @@ it('should reindex the configurable parent instead of deleting it from the searc
     );
 });
 
-it('should not include a surviving parent in the search index delete job when a variant is deleted', function () {
+it('should not include a surviving parent in the search index delete job when a variant is deleted', function (): void {
     $configurable = $this->createConfigurableProduct();
 
     $variant = $configurable->variants->first();
@@ -79,7 +79,7 @@ it('should not include a surviving parent in the search index delete job when a 
 // Deleting The Configurable
 // ============================================================================
 
-it('should delete the parent and every variant from the search index when the configurable itself is deleted', function () {
+it('should delete the parent and every variant from the search index when the configurable itself is deleted', function (): void {
     $configurable = $this->createConfigurableProduct();
 
     $variantIds = $configurable->variants->pluck('id')->toArray();

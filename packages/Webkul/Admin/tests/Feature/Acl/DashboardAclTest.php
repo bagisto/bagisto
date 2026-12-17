@@ -6,7 +6,7 @@ use function Pest\Laravel\get;
 // Access Granted
 // ============================================================================
 
-it('should allow access to dashboard with dashboard permission', function () {
+it('should allow access to dashboard with dashboard permission', function (): void {
     $this->loginAsAdminWithPermissions(['dashboard']);
 
     get(route('admin.dashboard.index'))
@@ -17,7 +17,7 @@ it('should allow access to dashboard with dashboard permission', function () {
 // Access Denied
 // ============================================================================
 
-it('should deny access to dashboard without dashboard permission', function () {
+it('should deny access to dashboard without dashboard permission', function (): void {
     $this->loginAsAdminWithPermissions(['catalog']);
 
     get(route('admin.dashboard.index'))

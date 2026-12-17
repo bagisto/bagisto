@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('imports', function (Blueprint $table) {
+        Schema::create('imports', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('state')->default('pending');
             $table->boolean('process_in_queue')->default(1);

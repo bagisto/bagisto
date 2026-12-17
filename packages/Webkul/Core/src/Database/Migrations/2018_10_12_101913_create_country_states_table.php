@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('country_states', function (Blueprint $table) {
+        Schema::create('country_states', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('country_id')->nullable()->unsigned();
             $table->string('country_code')->nullable();

@@ -31,7 +31,7 @@ function googleIdentifies(string $id, string $email): void
 // Providers
 // ============================================================================
 
-it('should refuse a social login through a provider the store has not enabled', function (string $provider) {
+it('should refuse a social login through a provider the store has not enabled', function (string $provider): void {
     setGoogleLogin(false);
 
     get(route('customer.social_login.index', $provider))->assertNotFound();
@@ -48,7 +48,7 @@ it('should refuse a social login through a provider the store has not enabled', 
 // Callback
 // ============================================================================
 
-it('should not sign a social identity into an existing customer who holds its email', function () {
+it('should not sign a social identity into an existing customer who holds its email', function (): void {
     setGoogleLogin(true);
 
     $customer = Customer::factory()->create([
@@ -66,7 +66,7 @@ it('should not sign a social identity into an existing customer who holds its em
     $this->assertDatabaseMissing('customer_social_accounts', ['customer_id' => $customer->id]);
 });
 
-it('should create a customer of the current channel for a new social identity', function () {
+it('should create a customer of the current channel for a new social identity', function (): void {
     setGoogleLogin(true);
 
     googleIdentifies('google-new', $email = fake()->unique()->safeEmail());
@@ -87,7 +87,7 @@ it('should create a customer of the current channel for a new social identity', 
     ]);
 });
 
-it('should not sign in an inactive customer through a linked social identity', function () {
+it('should not sign in an inactive customer through a linked social identity', function (): void {
     setGoogleLogin(true);
 
     $customer = Customer::factory()->create([

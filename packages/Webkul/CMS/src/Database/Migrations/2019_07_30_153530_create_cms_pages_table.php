@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('cms_pages', function (Blueprint $table) {
+        Schema::create('cms_pages', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('layout')->nullable();
             $table->timestamps();

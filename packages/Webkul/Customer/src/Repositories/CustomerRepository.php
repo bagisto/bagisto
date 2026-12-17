@@ -97,7 +97,7 @@ class CustomerRepository extends Repository
 
         $orders = OrderProxy::query()->where('customer_id', $customer->id)->get();
 
-        $orders->each(function ($order) use ($customer) {
+        $orders->each(function ($order) use ($customer): void {
             $order->addresses()->update([
                 'customer_id' => $customer->id,
             ]);

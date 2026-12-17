@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('catalog_rule_products', function (Blueprint $table) {
+        Schema::create('catalog_rule_products', function (Blueprint $table): void {
             $table->increments('id');
             $table->datetime('starts_from')->nullable();
             $table->datetime('ends_till')->nullable();

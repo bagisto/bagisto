@@ -78,7 +78,7 @@ uses(ThemeTestCase::class)->in('../packages/Webkul/Theme/tests');
 |
 */
 
-uses()->beforeEach(function () {
+uses()->beforeEach(function (): void {
     foreach ([Storage::getDefaultDriver(), 'private'] as $disk) {
         Storage::fake($disk, config("filesystems.disks.{$disk}", []));
     }

@@ -26,7 +26,7 @@ function campaignDueTodayFor(string $groupCode, string $content = '<p>Our spring
 // Guest Campaigns
 // ============================================================================
 
-it('should send a guest campaign only to the guests still subscribed', function () {
+it('should send a guest campaign only to the guests still subscribed', function (): void {
     $campaign = campaignDueTodayFor('guest');
 
     $subscribed = SubscribersList::factory()->create();
@@ -42,7 +42,7 @@ it('should send a guest campaign only to the guests still subscribed', function 
 // Unsubscribe Link
 // ============================================================================
 
-it('should give a customer subscribed through their account a link that unsubscribes them', function () {
+it('should give a customer subscribed through their account a link that unsubscribes them', function (): void {
     Mail::fake();
 
     campaignDueTodayFor('general');
@@ -62,7 +62,7 @@ it('should give a customer subscribed through their account a link that unsubscr
         && $mail->unsubscribeUrl === route('shop.subscription.destroy', $subscriber->token));
 });
 
-it('should put the unsubscribe link inside the body of the campaign email and in its headers', function () {
+it('should put the unsubscribe link inside the body of the campaign email and in its headers', function (): void {
     $mail = new NewsletterMail(
         'reader@example.com',
         campaignDueTodayFor('guest', '<html><body><p>Our spring sale starts today.</p></body></html>'),

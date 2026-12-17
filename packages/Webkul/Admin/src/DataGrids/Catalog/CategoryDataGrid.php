@@ -39,12 +39,12 @@ class CategoryDataGrid extends DataGrid
                 'categories.status',
                 'category_translations.locale',
             )
-            ->leftJoin('category_translations', function ($join) {
+            ->leftJoin('category_translations', function ($join): void {
                 $join->on('categories.id', '=', 'category_translations.category_id')
                     ->where('category_translations.locale', '=', app()->getLocale());
             })
             ->leftJoin('categories as parent_categories', 'parent_categories.id', '=', 'categories.parent_id')
-            ->leftJoin('category_translations as parent_translations', function ($join) {
+            ->leftJoin('category_translations as parent_translations', function ($join): void {
                 $join->on('parent_categories.id', '=', 'parent_translations.category_id')
                     ->where('parent_translations.locale', '=', app()->getLocale());
             })

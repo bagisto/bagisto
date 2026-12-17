@@ -6,7 +6,7 @@ use Webkul\Admin\Http\Controllers\NotificationController;
 /**
  * Notification routes.
  */
-Route::controller(NotificationController::class)->prefix('notifications')->group(function () {
+Route::controller(NotificationController::class)->prefix('notifications')->group(function (): void {
     Route::get('', 'index')->name('admin.notification.index');
 
     Route::get('list', 'list')->name('admin.notification.list');
@@ -25,7 +25,7 @@ Route::controller(NotificationController::class)->prefix('notifications')->group
  *
  * @deprecated Use the routes above.
  */
-Route::controller(NotificationController::class)->group(function () {
+Route::controller(NotificationController::class)->group(function (): void {
     Route::get('get-notifications', 'getNotifications')->name('admin.notification.get_notification');
 
     Route::get('viewed-notifications/{orderId}', 'viewedNotifications')->name('admin.notification.viewed_notification');

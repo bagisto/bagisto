@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('booking_product_event_ticket_translations', function (Blueprint $table) {
+        Schema::create('booking_product_event_ticket_translations', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('booking_product_event_ticket_id');
             $table->unique(['booking_product_event_ticket_id', 'locale'], 'bpet_locale_unique');

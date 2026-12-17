@@ -141,7 +141,7 @@ trait DownloadsImages
         $batch = Bus::batch($jobs)
             ->name('import-images-'.$importId)
             ->allowFailures()
-            ->finally(function () use ($importId) {
+            ->finally(function () use ($importId): void {
                 $import = app(ImportRepository::class)->find($importId);
 
                 if (! $import) {

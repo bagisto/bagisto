@@ -11,7 +11,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the search terms index page', function () {
+it('should return the search terms index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.search_seo.search_terms.index'))
@@ -20,7 +20,7 @@ it('should return the search terms index page', function () {
         ->assertSeeText(trans('admin::app.marketing.search-seo.search-terms.index.create-btn'));
 });
 
-it('should deny guest access to the search terms index page', function () {
+it('should deny guest access to the search terms index page', function (): void {
     get(route('admin.marketing.search_seo.search_terms.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -29,7 +29,7 @@ it('should deny guest access to the search terms index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created search term', function () {
+it('should store a newly created search term', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.search_seo.search_terms.store'), [
@@ -49,7 +49,7 @@ it('should store a newly created search term', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.search_seo.search_terms.store'))
@@ -63,7 +63,7 @@ it('should fail validation when required fields are missing on store', function 
 // Update
 // ============================================================================
 
-it('should update an existing search term', function () {
+it('should update an existing search term', function (): void {
     $searchTerm = SearchTerm::factory()->create();
 
     $this->loginAsAdmin();
@@ -83,7 +83,7 @@ it('should update an existing search term', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $searchTerm = SearchTerm::factory()->create();
 
     $this->loginAsAdmin();
@@ -99,7 +99,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete a search term', function () {
+it('should delete a search term', function (): void {
     $searchTerm = SearchTerm::factory()->create();
 
     $this->loginAsAdmin();
@@ -115,7 +115,7 @@ it('should delete a search term', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete search terms', function () {
+it('should mass delete search terms', function (): void {
     $searchTerms = SearchTerm::factory()->count(2)->create();
 
     $this->loginAsAdmin();

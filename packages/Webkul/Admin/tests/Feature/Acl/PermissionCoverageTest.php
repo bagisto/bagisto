@@ -57,7 +57,7 @@ function assertNotDeniedByAcl(TestResponse $response): void
 // Access Denied
 // ============================================================================
 
-it('should deny an admin holding every permission except the one governing the route', function (string $routeName, string $permission) {
+it('should deny an admin holding every permission except the one governing the route', function (string $routeName, string $permission): void {
     $this->loginAsAdminWithPermissions(
         collect(config('acl'))->pluck('key')->reject(fn ($key) => $key === $permission)->values()->all()
     );
@@ -69,7 +69,7 @@ it('should deny an admin holding every permission except the one governing the r
 // Access Granted
 // ============================================================================
 
-it('should not deny an admin holding the permission governing the route and its ancestors', function (string $routeName, string $permission) {
+it('should not deny an admin holding the permission governing the route and its ancestors', function (string $routeName, string $permission): void {
     Http::fake();
 
     $this->loginAsAdminWithPermissions(permissionWithAncestors($permission));

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('product_image_translations', function (Blueprint $table) {
+        Schema::create('product_image_translations', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('product_image_id')->unsigned();
             $table->string('locale');

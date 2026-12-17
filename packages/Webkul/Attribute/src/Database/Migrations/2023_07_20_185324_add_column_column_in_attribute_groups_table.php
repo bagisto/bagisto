@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('attribute_groups', function (Blueprint $table) {
+        Schema::table('attribute_groups', function (Blueprint $table): void {
             $table->integer('column')->default(1)->after('name');
         });
 
@@ -51,7 +51,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('attribute_groups', function (Blueprint $table) {
+        Schema::table('attribute_groups', function (Blueprint $table): void {
             $table->dropColumn('column');
         });
     }
