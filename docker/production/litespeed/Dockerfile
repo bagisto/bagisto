@@ -18,7 +18,7 @@
 #   docker build -f litespeed/Dockerfile -t bagisto:2.5.0-litespeed .
 # ===========================================================================
 
-FROM ubuntu:24.04
+FROM ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
 
 ARG BAGISTO_VERSION=v2.5.0
 ARG DB_ENGINE=mysql
@@ -53,7 +53,7 @@ RUN apt-get update && apt-get install -y \
 # The lsphp packages are LiteSpeed's native LSAPI PHP, from the apt
 # repository that repo.litespeed.sh adds.
 # ---------------------------------------------------------------------------
-RUN wget -qO - https://repo.litespeed.sh | bash \
+RUN curl --proto '=https' --tlsv1.2 -fsSL https://repo.litespeed.sh | bash \
     && apt-get update && apt-get install -y \
         openlitespeed \
         lsphp${LSPHP_VERSION} \

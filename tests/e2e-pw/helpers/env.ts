@@ -37,7 +37,7 @@ function optionalBoolean(name: string, defaultValue: boolean): boolean {
 }
 
 function stripTrailingSlashes(url: string): string {
-    return url.replace(/\/+$/, "");
+    return url.replace(/(?<!\/)\/+$/, "");
 }
 
 export function readEnv(): E2eEnv {

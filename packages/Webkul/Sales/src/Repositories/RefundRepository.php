@@ -44,7 +44,12 @@ class RefundRepository extends Repository
         try {
             Event::dispatch('sales.refund.save.before', $data);
 
-            $order = $this->orderRepository->find($data['order_id']);
+            $order = $this->orderRepository->findForUpdate($data['order_id']);
+
+            $data['refund']['shipping'] = max(0, min(
+                (float) ($data['refund']['shipping'] ?? 0),
+                $order->baseRefundableShippingAmount(),
+            ));
 
             $totalQty = array_sum($data['refund']['items'] ?? []) ?? 0;
 
@@ -68,7 +73,7 @@ class RefundRepository extends Repository
                     continue;
                 }
 
-                $orderItem = $this->orderItemRepository->find($itemId);
+                $orderItem = $this->orderItemRepository->findForUpdate($itemId);
 
                 if ($qty > $orderItem->qty_to_refund) {
                     $qty = $orderItem->qty_to_refund;
@@ -199,9 +204,9 @@ class RefundRepository extends Repository
             $refund->base_sub_total_incl_tax = (float) $refund->base_sub_total_incl_tax + $item->base_total_incl_tax;
         }
 
-        if ((float) $refund->order->shipping_invoiced) {
-            $refund->shipping_tax_amount = ($refund->order->shipping_tax_amount / $refund->order->shipping_invoiced) * $refund->shipping_amount;
-            $refund->base_shipping_tax_amount = ($refund->order->base_shipping_tax_amount / $refund->order->base_shipping_invoiced) * $refund->base_shipping_amount;
+        if ($refund->order->basePaidShippingAmount() > 0) {
+            $refund->shipping_tax_amount = ($refund->order->shipping_tax_amount / $refund->order->paidShippingAmount()) * $refund->shipping_amount;
+            $refund->base_shipping_tax_amount = ($refund->order->base_shipping_tax_amount / $refund->order->basePaidShippingAmount()) * $refund->base_shipping_amount;
         }
 
         $refund->shipping_amount_incl_tax = $refund->shipping_amount + $refund->shipping_tax_amount;
@@ -255,8 +260,8 @@ class RefundRepository extends Repository
             $totals['tax']['price'] += ($orderItem->base_tax_amount / $orderItem->qty_ordered) * $qty;
         }
 
-        if ((float) $order->base_shipping_invoiced) {
-            $totals['tax']['price'] += ($order->base_shipping_tax_amount / $order->base_shipping_invoiced) * $data['shipping'];
+        if ($order->basePaidShippingAmount() > 0) {
+            $totals['tax']['price'] += ($order->base_shipping_tax_amount / $order->basePaidShippingAmount()) * $data['shipping'];
         }
 
         $totals['shipping']['price'] += $data['shipping'];

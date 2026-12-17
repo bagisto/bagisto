@@ -47,6 +47,9 @@ on:
         required: false
         type: string
 
+permissions:
+  contents: read
+
 env:
   IMAGE_NAME: webkul/bagisto
   BUILD_CONTEXT: docker/production
@@ -56,7 +59,7 @@ jobs:
   # Resolve the version + tagging decisions once, then fan out to the variants.
   # --------------------------------------------------------------------------
   resolve:
-    name: Resolve Version & Tags
+    name: Docker · Resolve Version & Tags
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -75,10 +78,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          INPUT_BAGISTO_VERSION: ${{ inputs.bagisto_version }}
         run: |
           # Prefer manual input; otherwise derive from the tag that triggered the run.
-          if [ -n "${{ inputs.bagisto_version }}" ]; then
-            BAGISTO_VERSION="${{ inputs.bagisto_version }}"
+          if [ -n "$INPUT_BAGISTO_VERSION" ]; then
+            BAGISTO_VERSION="$INPUT_BAGISTO_VERSION"
           else
             BAGISTO_VERSION="${GITHUB_REF#refs/tags/}"
           fi
@@ -137,7 +141,7 @@ jobs:
   # `publish` job.
   # --------------------------------------------------------------------------
   build:
-    name: Build ${{ matrix.variant }}-${{ matrix.database }} (amd64 + arm64)
+    name: Docker · Build ${{ matrix.variant }}-${{ matrix.database }} (amd64 + arm64)
     needs: resolve
     runs-on: ubuntu-24.04
     permissions:
@@ -207,7 +211,7 @@ jobs:
   # the top of the repository page.
   # --------------------------------------------------------------------------
   publish:
-    name: Tag & Publish (Ordered)
+    name: Docker · Tag & Publish (Ordered)
     needs: [resolve, build]
     runs-on: ubuntu-24.04
     permissions:

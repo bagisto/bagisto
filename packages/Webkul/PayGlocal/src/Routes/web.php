@@ -7,7 +7,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Webkul\PayGlocal\Http\Controllers\PayGlocalController;
 
 Route::controller(PayGlocalController::class)
-    ->middleware(['web', 'cart.buy_now'])
+    ->middleware(['web', 'shop'])
     ->prefix('payglocal')
     ->group(function () {
         Route::get('redirect', 'redirect')->name('payglocal.redirect');

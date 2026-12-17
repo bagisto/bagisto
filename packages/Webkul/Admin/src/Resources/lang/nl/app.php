@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Wachtwoord Vergeten?',
             'password' => 'Wachtwoord',
             'powered-by-description' => 'Aangedreven door :bagisto, een open-source project van :webkul.',
+            'show-password' => 'Wachtwoord Weergeven',
             'submit-btn' => 'Aanmelden',
             'title' => 'Aanmelden',
         ],
@@ -6269,6 +6270,7 @@ return [
                 'actions' => 'Acties',
                 'no-records-available' => 'Geen Gegevens Beschikbaar.',
                 'no-records-hint' => 'Pas uw filters aan of kom later terug zodra er gegevens zijn toegevoegd.',
+                'select-all' => 'Alles selecteren',
             ],
         ],
 

@@ -24,12 +24,12 @@ export default {
             target.value = e.target.value
                 .toString()
                 .toLowerCase()
-                .normalize("NFKD") // Normalize Unicode
-                .replace(/[\u0300-\u036f]/g, "") // Remove combining diacritical marks
-                .replace(/[^\p{L}\p{N}\s-]+/gu, "") // Remove all non-letter, non-number characters except spaces and dashes
-                .replace(/\s+/g, "-") // Replace spaces with dashes
-                .replace(/-+/g, "-") // Avoid multiple consecutive dashes
-                .replace(/^-+|-+$/g, ""); // Trim leading and trailing dashes
+                .normalize("NFKD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^\p{L}\p{N}\s-]+/gu, "")
+                .replace(/\s+/g, "-")
+                .replace(/-+/g, "-")
+                .replace(/^-|-$/g, "");
 
             if (binding.value) {
                 binding.value(
@@ -39,7 +39,7 @@ export default {
                     false
                 );
             }
-        }, 300); // Debounce delay in ms
+        }, 300);
 
         el.addEventListener("input", handler);
     },

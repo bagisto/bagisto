@@ -1163,9 +1163,9 @@
                                     v-pre
                                 >
                                     <div class="flex justify-between">
-                                        <label class="text-base font-medium">
+                                        <span class="text-base font-medium">
                                             @lang('shop::app.customers.account.orders.view.invoices.individual-invoice', ['invoice_id' => $invoice->increment_id ?? $invoice->id])
-                                        </label>
+                                        </span>
 
                                         <a href="{{ route('shop.customers.account.orders.print_invoice', $invoice->id) }}">
                                             <div class="flex items-center gap-1 font-semibold">
@@ -1422,9 +1422,9 @@
                                     v-pre
                                 >
                                     <div>
-                                        <label class="text-base font-medium">
+                                        <span class="text-base font-medium">
                                             @lang('shop::app.customers.account.orders.view.shipments.tracking-number')
-                                        </label>
+                                        </span>
 
                                         <span>
                                             {{  $shipment->track_number }}
@@ -2206,7 +2206,7 @@
 
                             @if (! empty($additionalDetails))
                                 <div class="instructions">
-                                    <label>{{ $additionalDetails['title'] }}</label>
+                                    <span>{{ $additionalDetails['title'] }}</span>
                                 </div>
                             @endif
 
@@ -2300,7 +2300,7 @@
 
                     @if (! empty($additionalDetails))
                         <div class="instructions">
-                            <label>{{ $additionalDetails['title'] }}</label>
+                            <span>{{ $additionalDetails['title'] }}</span>
                         </div>
                     @endif
 
