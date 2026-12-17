@@ -319,7 +319,7 @@ class StripeController extends Controller
                 ->filter(fn ($item) => $item->qty_to_refund > 0)
                 ->mapWithKeys(fn ($item) => [$item->id => $item->qty_to_refund])
                 ->all(),
-            'shipping' => max(0, (float) $order->base_shipping_invoiced - (float) $order->base_shipping_refunded),
+            'shipping' => $order->baseRefundableShippingAmount(),
             'adjustment_refund' => 0,
             'adjustment_fee' => 0,
         ];

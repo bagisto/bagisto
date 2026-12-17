@@ -64,7 +64,7 @@ jobs:
           - locale: ar
             locale-label: Arabic
 
-    name: Bagisto Installer · ${{ matrix.locale-label }} · ${{ matrix.db-label }}
+    name: Playwright · Installer · ${{ matrix.locale-label }} · ${{ matrix.db-label }}
 
     services:
       database:
@@ -106,7 +106,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Install Node.js Dependencies
-        run: npm install
+        run: npm install --ignore-scripts
         working-directory: packages/Webkul/Installer
 
       - name: Install Playwright Browsers
@@ -197,7 +197,7 @@ jobs:
             db-health: pg_isready
             php-db-ext: pdo_pgsql
 
-    name: Bagisto ${{ matrix.project }} · ${{ matrix.db-label }} · Shard ${{ matrix.shard-index }}/${{ matrix.shard-total }}
+    name: Playwright · ${{ matrix.project }} · ${{ matrix.db-label }} · Shard ${{ matrix.shard-index }}/${{ matrix.shard-total }}
 
     services:
       database:
@@ -239,7 +239,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Install Node.js Dependencies
-        run: npm install
+        run: npm install --ignore-scripts
         working-directory: packages/Webkul/${{ matrix.project }}
 
       - name: Install Playwright Browsers

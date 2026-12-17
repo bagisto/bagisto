@@ -38,7 +38,8 @@ class WebMcpController extends Controller
     }
 
     /**
-     * Resolve a product by name/url-key and add it to the customer's wishlist.
+     * Resolve a product by name/url-key and add it to the customer's wishlist, from a posted form only, so a
+     * link opened on another site cannot change the wishlist.
      */
     public function addToWishlist(): RedirectResponse
     {

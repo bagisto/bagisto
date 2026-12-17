@@ -15,9 +15,9 @@ class Order
     public function __construct(protected FlatIndexer $flatIndexer) {}
 
     /**
-     * After order is created.
+     * After an order is placed or canceled.
      *
-     * @param  \Webkul\Sale\Contracts\Order  $order
+     * @param  \Webkul\Sales\Contracts\Order  $order
      * @return void
      */
     public function afterCancelOrCreate($order)
@@ -29,7 +29,7 @@ class Order
             ->values()
             ->toArray();
 
-        $this->flatIndexer->refreshDerivedColumns($productIds);
+        $this->flatIndexer->refreshDerivedColumnsAfterCommit($productIds);
 
         UpdateCreateInventoryIndexJob::dispatch($productIds);
     }

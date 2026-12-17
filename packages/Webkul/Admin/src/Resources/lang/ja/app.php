@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'パスワードを忘れましたか？',
             'password' => 'パスワード',
             'powered-by-description' => ':webkul によるオープンソースプロジェクト :bagisto によって提供されています。',
+            'show-password' => 'パスワードを表示',
             'submit-btn' => 'サインイン',
             'title' => 'サインイン',
         ],
@@ -6254,6 +6255,7 @@ return [
                 'actions' => 'アクション',
                 'no-records-available' => '利用可能なレコードはありません。',
                 'no-records-hint' => 'フィルターを調整するか、データが追加された後にもう一度ご確認ください。',
+                'select-all' => 'すべて選択',
             ],
         ],
 

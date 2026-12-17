@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'මුර මුදල් අමතකවෙනිද?',
             'password' => 'මුර පදය',
             'powered-by-description' => ':webkul විසින් නිර්මාණය කරන ලද විවෘත මූලාශ්‍ර ව්‍යාපෘතියක් වන :bagisto විසින් බලගැන්වී ඇත.',
+            'show-password' => 'මුරපදය පෙන්වන්න',
             'submit-btn' => 'පිවිසීම',
             'title' => 'පිවිසීම',
         ],
@@ -6254,6 +6255,7 @@ return [
                 'actions' => 'ක්‍රියාකාර',
                 'no-records-available' => 'ලකුණු ප්‍රතිඵලය නැත.',
                 'no-records-hint' => 'ඔබේ පෙරහන් සකසා බලන්න, නැතහොත් දත්ත එකතු වූ පසු නැවත පරීක්ෂා කරන්න.',
+                'select-all' => 'සියලු තෝරන්න',
             ],
         ],
 

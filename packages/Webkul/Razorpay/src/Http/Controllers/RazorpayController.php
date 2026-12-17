@@ -236,13 +236,12 @@ class RazorpayController extends Controller
     }
 
     /**
-     * Handle payment error.
+     * Send the shopper back to the cart with the store's own error, never text from the request, which anyone
+     * could put in a link to show their words as the store's message.
      */
     protected function handlePaymentError(Request $request): RedirectResponse
     {
-        $errorDescription = $request->input('error.description', trans('razorpay::app.response.something-went-wrong'));
-
-        session()->flash('error', $errorDescription);
+        session()->flash('error', trans('razorpay::app.response.something-went-wrong'));
 
         return redirect()->route('shop.checkout.cart.index');
     }

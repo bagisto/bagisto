@@ -1,5 +1,5 @@
 <div class="sticky top-8 h-max w-110.5 max-w-full max-lg:w-auto max-lg:max-w-110.5 max-sm:relative max-sm:top-4 ltr:pl-8 max-lg:ltr:pl-0 rtl:pr-8 max-lg:rtl:pr-0">
-    <h2 class="shimmer h-8 w-2/4"></h2>
+    <div class="shimmer h-8 w-2/4"></div>
     <div class="mt-10 grid border-b border-zinc-200 max-sm:mt-5">
 
         <!-- single card -->

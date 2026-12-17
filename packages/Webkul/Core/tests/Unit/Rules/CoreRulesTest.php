@@ -152,6 +152,17 @@ it('should accept a street address in any supported script', function (string $v
     'devanagari' => 'नई दिल्ली 110001',
     'arabic' => 'شارع الملك فهد',
     'han' => '北京市朝阳区',
+    'greek' => 'Λεωφόρος Βασιλίσσης Σοφίας 12',
+    'hangul' => '세종대로 110',
+    'thai' => 'ถนนสุขุมวิท 21',
+    'tamil' => 'அண்ணா சாலை 12',
+    'georgian' => 'რუსთაველის გამზირი 8',
+    'japanese with full-width digits and dash' => '丸の内１－１－１',
+    'abbreviation with a full stop' => 'Apt. 5, 221B Baker St.',
+    'slash in the house number' => '12/3 Main Road',
+    'hash in the unit number' => '#12-34 Orchard Road',
+    'ampersand' => 'Corner of King & Queen',
+    'typographic apostrophe' => 'Rue de l’Église 4',
 ]);
 
 it('should reject a street address that is too long or holds unsupported characters', function (string $value) {
@@ -160,6 +171,10 @@ it('should reject a street address that is too long or holds unsupported charact
     'sixty-one characters' => str_repeat('a', 61),
     'an at sign' => 'Baker Street @ Marylebone',
     'angle brackets' => '<script>alert(1)</script>',
+    'a double quote' => 'Baker "Street"',
+    'a semicolon' => 'Baker Street; Marylebone',
+    'an equals sign' => 'street=Baker',
+    'sixty-one greek characters' => str_repeat('Α', 61),
 ]);
 
 // ============================================================================

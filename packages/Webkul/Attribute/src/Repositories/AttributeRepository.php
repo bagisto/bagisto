@@ -12,11 +12,18 @@ use Webkul\Core\Eloquent\Repository;
 class AttributeRepository extends Repository
 {
     /**
-     * Attributes.
+     * Family attribute lists, by family id.
      *
      * @var array
      */
     protected $attributes = [];
+
+    /**
+     * Family attributes keyed by code, by family id.
+     *
+     * @var array
+     */
+    protected $attributesByCode = [];
 
     /**
      * Create a new repository instance.
@@ -116,11 +123,8 @@ class AttributeRepository extends Repository
     }
 
     /**
-     * Apply attribute type rules to the given data.
-     *
-     * Configurable attributes cannot vary per channel or locale. Attribute
-     * types that don't support filtering are forced to non-filterable.
-     * Option-based types don't use per-locale values.
+     * Apply the attribute type rules: configurable attributes never vary per channel or locale, only
+     * filterable types stay filterable, and option types drop per-locale values.
      *
      * @param  array  $data
      * @return array
@@ -210,7 +214,7 @@ class AttributeRepository extends Repository
      * Get family attributes.
      *
      * @param  AttributeFamily  $attributeFamily
-     * @return Attribute
+     * @return Collection
      */
     public function getFamilyAttributes($attributeFamily)
     {
@@ -219,6 +223,16 @@ class AttributeRepository extends Repository
         }
 
         return $this->attributes[$attributeFamily->id] = $attributeFamily->custom_attributes;
+    }
+
+    /**
+     * Get the family attribute with the given code, or null when the family has none.
+     */
+    public function getFamilyAttributeByCode(AttributeFamily $attributeFamily, string $code): ?Attribute
+    {
+        $this->attributesByCode[$attributeFamily->id] ??= $this->getFamilyAttributes($attributeFamily)->keyBy('code');
+
+        return $this->attributesByCode[$attributeFamily->id]->get($code);
     }
 
     /**

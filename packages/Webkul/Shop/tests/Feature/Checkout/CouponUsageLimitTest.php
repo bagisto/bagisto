@@ -384,3 +384,66 @@ it('should increment existing per-customer coupon usage instead of creating dupl
         ->count()
     )->toBe(1);
 });
+
+it('should count the usage of a coupon that only makes the shipping free', function () {
+    $this->createCouponCartRule('FREESHIPPING', [
+        'action_type' => 'by_percent',
+        'discount_amount' => 0,
+        'free_shipping' => 1,
+        'conditions' => null,
+    ]);
+
+    $coupon = CartRuleCoupon::query()->where('code', 'FREESHIPPING')->sole();
+
+    $coupon->update(['usage_limit' => 1]);
+
+    $cartId = $this->prepareCartForCheckout($this->createSimpleProduct(), [], 'flatrate_flatrate');
+
+    $this->applyCoupon('FREESHIPPING')->assertOk();
+
+    $this->postJson(route('shop.checkout.onepage.orders.store'))->assertOk();
+
+    $this->assertDatabaseHas('orders', [
+        'cart_id' => $cartId,
+        'coupon_code' => 'FREESHIPPING',
+        'shipping_amount' => 0,
+        'discount_amount' => 0,
+    ]);
+
+    expect((int) $coupon->fresh()->times_used)->toBe(1);
+});
+
+it('should hold a customer to the per-customer limit of a coupon that only makes the shipping free', function () {
+    [$cartRule, $coupon] = createCartRuleWithCoupon([
+        'discount_amount' => 0,
+        'free_shipping' => 1,
+        'usage_per_customer' => 1,
+    ], [
+        'code' => 'FREESHIPONCE',
+        'usage_limit' => 100,
+        'usage_per_customer' => 1,
+    ]);
+
+    $customer = Customer::factory()->create();
+
+    $order = fakeOrder($cartRule->id, $coupon->code, $customer->id);
+
+    $order->discount_amount = 0;
+
+    app(OrderListener::class)->manageCartRule($order);
+
+    $this->assertDatabaseHas('cart_rule_customers', [
+        'customer_id' => $customer->id,
+        'cart_rule_id' => $cartRule->id,
+        'times_used' => 1,
+    ]);
+
+    $this->assertDatabaseHas('cart_rule_coupon_usage', [
+        'customer_id' => $customer->id,
+        'cart_rule_coupon_id' => $coupon->id,
+        'times_used' => 1,
+    ]);
+
+    expect(fn () => app(OrderListener::class)->manageCartRule($order))
+        ->toThrow(CouponUsageLimitExceededException::class, couponUsageLimitMessage());
+});

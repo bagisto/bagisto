@@ -46,14 +46,15 @@ class CartRuleCouponRepository extends Repository
     }
 
     /**
-     * Creates coupons for cart rule.
+     * A random code of the given length in the given format, drawn from a cryptographically secure source
+     * because a generated coupon is redeemed by whoever holds its code.
      */
     public function getRandomString(string $format, int $length): string
     {
         $couponCode = '';
 
         for ($i = 0; $i < $length; $i++) {
-            $couponCode .= $this->charset[$format][rand(0, strlen($this->charset[$format]) - 1)];
+            $couponCode .= $this->charset[$format][random_int(0, strlen($this->charset[$format]) - 1)];
         }
 
         return $couponCode;

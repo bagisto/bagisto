@@ -2,24 +2,29 @@
 
 namespace Webkul\Product\Helpers;
 
+use Illuminate\Support\Collection;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Product\Contracts\Product;
 
 class View
 {
     /**
-     * Returns the visible custom attributes
+     * Return the product's attributes shown on the product page, each with its label and display value.
      *
      * @param  Product  $product
-     * @return void|array
+     * @return array
      */
     public function getAdditionalData($product)
     {
         $data = [];
 
-        $attributes = $product->attribute_family->custom_attributes()->where('attributes.is_visible_on_front', 1)->get();
+        $attributes = $product->attribute_family
+            ->custom_attributes()
+            ->where('attributes.is_visible_on_front', 1)
+            ->with('translations')
+            ->get();
 
-        $attributeOptionRepository = app(AttributeOptionRepository::class);
+        $options = $this->getOptions($product, $attributes);
 
         foreach ($attributes as $attribute) {
             $value = $product->{$attribute->code};
@@ -28,7 +33,7 @@ class View
                 $value = $value ? 'Yes' : 'No';
             } elseif ($value) {
                 if ($attribute->type == 'select') {
-                    $attributeOption = $attributeOptionRepository->find($value);
+                    $attributeOption = $options->get($value);
 
                     if ($attributeOption) {
                         $value = $attributeOption->label ?? null;
@@ -43,7 +48,7 @@ class View
                 ) {
                     $labels = [];
 
-                    $attributeOptions = $attributeOptionRepository->findWhereIn('id', explode(',', $value));
+                    $attributeOptions = $options->only(explode(',', $value));
 
                     foreach ($attributeOptions as $attributeOption) {
                         if ($label = $attributeOption->label) {
@@ -66,5 +71,28 @@ class View
         }
 
         return $data;
+    }
+
+    /**
+     * Load the options every select, multiselect and checkbox value points at, with their translations,
+     * in one query, keyed by id.
+     */
+    protected function getOptions(Product $product, Collection $attributes): Collection
+    {
+        $ids = $attributes
+            ->whereIn('type', ['select', 'multiselect', 'checkbox'])
+            ->flatMap(fn ($attribute) => explode(',', (string) $product->{$attribute->code}))
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return collect();
+        }
+
+        return app(AttributeOptionRepository::class)
+            ->with('translations')
+            ->findWhereIn('id', $ids->all())
+            ->keyBy('id');
     }
 }

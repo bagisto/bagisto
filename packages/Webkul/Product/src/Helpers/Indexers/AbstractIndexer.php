@@ -7,41 +7,44 @@ use Webkul\Product\Contracts\Product;
 abstract class AbstractIndexer
 {
     /**
-     * Default batch size
+     * Default batch size.
      */
     protected const BATCH_SIZE = 100;
 
     /**
-     * Special price from attribute id
+     * Special price from attribute id.
      */
     protected const SPECIAL_PRICE_FROM_ATTRIBUTE_ID = 14;
 
     /**
-     * Special price to attribute id
+     * Special price to attribute id.
      */
     protected const SPECIAL_PRICE_TO_ATTRIBUTE_ID = 15;
 
+    /**
+     * Reindex one batch of products.
+     */
     abstract public function reindexBatch(array $products);
 
     /**
-     * Reindex all products
+     * Reindex all products.
      *
      * @return void
      */
     public function reindexFull() {}
 
     /**
-     * Reindex necessary products
+     * Reindex necessary products.
      *
      * @return void
      */
     public function reindexSelective()
     {
-        return $this->reindexFull();
+        $this->reindexFull();
     }
 
     /**
-     * Reindex products by preparing batches
+     * Reindex products by preparing batches.
      *
      * @param  array  $products
      * @return void
@@ -70,7 +73,7 @@ abstract class AbstractIndexer
     }
 
     /**
-     * Reindex single product
+     * Reindex single product.
      *
      * @param  Product  $product
      * @return void

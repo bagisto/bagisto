@@ -37,7 +37,7 @@ for i in $(seq 1 60); do
         break
     fi
 
-    if [ "$i" -eq 60 ]; then
+    if [[ "$i" -eq 60 ]]; then
         log "ERROR: ${DB_ENGINE_NAME} did not start within 60 seconds."
         exit 1
     fi

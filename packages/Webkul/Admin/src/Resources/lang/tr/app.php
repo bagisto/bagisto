@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Şifremi Unuttum ?',
             'password' => 'Şifre',
             'powered-by-description' => ':webkul tarafından geliştirilen açık kaynaklı bir proje olan :bagisto tarafından desteklenmektedir.',
+            'show-password' => 'Şifreyi Göster',
             'submit-btn' => 'Giriş Yap',
             'title' => 'Giriş Yap',
         ],
@@ -6254,6 +6255,7 @@ return [
                 'actions' => 'Eylemler',
                 'no-records-available' => 'Kullanılabilir Kayıt Yok.',
                 'no-records-hint' => 'Filtrelerinizi ayarlayın veya veriler eklendiğinde daha sonra tekrar kontrol edin.',
+                'select-all' => 'Tümünü Seç',
             ],
         ],
 

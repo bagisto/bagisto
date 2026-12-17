@@ -10,6 +10,7 @@ use Webkul\Core\Repositories\SubscribersListRepository;
 use Webkul\Customer\Contracts\Customer as CustomerContract;
 use Webkul\Customer\Contracts\CustomerGroup;
 use Webkul\Customer\Models\Customer;
+use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderProxy;
 
 class CustomerRepository extends Repository
@@ -35,16 +36,16 @@ class CustomerRepository extends Repository
     }
 
     /**
-     * Check if customer has order pending or processing.
+     * Check whether the customer has a pending or processing order.
      *
-     * @param  Customer
+     * @param  Customer  $customer
      * @return bool
      */
     public function haveActiveOrders($customer)
     {
-        return $customer->orders->pluck('status')->contains(
-            fn ($status) => in_array($status, ['pending', 'processing'], true)
-        );
+        return $customer->orders()
+            ->whereIn('status', [Order::STATUS_PENDING, Order::STATUS_PROCESSING])
+            ->exists();
     }
 
     /**

@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'نسيت كلمة المرور؟',
             'password' => 'كلمة المرور',
             'powered-by-description' => 'مدعوم من :bagisto، مشروع مفتوح المصدر من :webkul.',
+            'show-password' => 'عرض كلمة المرور',
             'submit-btn' => 'تسجيل الدخول',
             'title' => 'تسجيل الدخول',
         ],
@@ -6254,6 +6255,7 @@ return [
                 'actions' => 'الإجراءات',
                 'no-records-available' => 'لا توجد سجلات متاحة.',
                 'no-records-hint' => 'حاول تعديل عوامل التصفية، أو تحقق لاحقًا بمجرد إضافة البيانات.',
+                'select-all' => 'تحديد الكل',
             ],
         ],
 

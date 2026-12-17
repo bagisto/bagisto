@@ -394,7 +394,7 @@ class Booking
                             'from' => $currentTime->format('h:i A'),
                             'to' => $to->format('h:i A'),
                             'timestamp' => $currentTime->getTimestamp().'-'.$to->getTimestamp(),
-                            'qty' => $timeDuration['qty'] ?? 1,
+                            'qty' => 1,
                         ];
                     }
 

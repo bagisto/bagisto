@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'فراموشی رمز عبور؟',
             'password' => 'رمز عبور',
             'powered-by-description' => 'قدرت گرفته از :bagisto، یک پروژه متن‌باز توسط :webkul.',
+            'show-password' => 'نمایش رمز عبور',
             'submit-btn' => 'ورود',
             'title' => 'ورود',
         ],
@@ -6254,6 +6255,7 @@ return [
                 'actions' => 'عملیات‌ها',
                 'no-records-available' => 'رکوردهای موجودی نیست.',
                 'no-records-hint' => 'فیلترها را تنظیم کنید یا بعد از افزودن داده‌ها دوباره بررسی کنید.',
+                'select-all' => 'انتخاب همه',
             ],
         ],
 

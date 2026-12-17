@@ -2,7 +2,7 @@
 <div class="mt-8">
     <!-- Section Title -->
     <div class="mb-4">
-        <h2 class="shimmer h-7 w-37.5"></h2>
+        <div class="shimmer h-7 w-37.5"></div>
     </div>
 
     <!-- Address Cards -->

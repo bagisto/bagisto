@@ -122,7 +122,7 @@
             {{ $attributes->only(['name', ':name', 'value', ':value', 'v-model', 'rules', ':rules', 'label', ':label']) }}
             name="{{ $name }}"
         >
-            <x-admin::flat-picker.date {{ $attributes }}>
+            <x-admin::flat-picker.date {{ $attributes->except(['id', ':id']) }}>
                 <input
                     name="{{ $name }}"
                     v-bind="field"
@@ -300,7 +300,11 @@
             <label
                 class="peer h-5 w-9 cursor-pointer rounded-full bg-gray-200 after:absolute after:top-0.5 after:h-4 after:w-4 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-blue-600 peer-checked:after:border-white peer-focus:outline-hidden peer-focus:ring-blue-300 dark:bg-gray-800 dark:after:border-white dark:after:bg-white dark:peer-checked:bg-blue-600 ltr:after:left-0.5 ltr:peer-checked:after:translate-x-full rtl:after:right-0.5 rtl:peer-checked:after:-translate-x-full"
                 for="{{ $name }}"
-            ></label>
+            >
+                <span class="sr-only">
+                    {{ $attributes->get('label') }}
+                </span>
+            </label>
         </label>
 
         @break

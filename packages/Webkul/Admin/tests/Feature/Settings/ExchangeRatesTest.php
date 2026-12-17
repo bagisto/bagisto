@@ -198,6 +198,38 @@ it('should update rates from the configured exchange rate service', function () 
     ]);
 });
 
+it('should request the rates from Fixer over HTTPS', function () {
+    $currency = Currency::factory()->create([
+        'code' => 'EUR',
+        'name' => 'Euro',
+    ]);
+
+    $this->setConfig('general.exchange_rates.settings.default_service', 'fixer');
+
+    config(['services.exchange_api.fixer.key' => 'test-key']);
+
+    Http::fake(fn ($request) => Http::response([
+        'success' => true,
+        'rates' => [
+            $request['symbols'] => 0.85,
+        ],
+    ]));
+
+    $this->loginAsAdmin();
+
+    get(route('admin.settings.exchange_rates.update_rates'))
+        ->assertSessionHas('success', trans('admin::app.settings.exchange-rates.index.update-success'));
+
+    Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://data.fixer.io/api/'));
+
+    Http::assertNotSent(fn ($request) => str_starts_with($request->url(), 'http://'));
+
+    $this->assertDatabaseHas('currency_exchange_rates', [
+        'target_currency' => $currency->id,
+        'rate' => 0.85,
+    ]);
+});
+
 it('should flash a generic message instead of the raw error when the exchange rate service fails', function () {
     Http::fake([
         '*' => Http::response([

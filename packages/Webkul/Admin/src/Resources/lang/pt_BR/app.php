@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Esqueceu a Senha?',
             'password' => 'Senha',
             'powered-by-description' => 'Desenvolvido por :bagisto, um projeto de código aberto da :webkul.',
+            'show-password' => 'Mostrar Senha',
             'submit-btn' => 'Entrar',
             'title' => 'Entrar',
         ],
@@ -6254,6 +6255,7 @@ return [
                 'actions' => 'Ações',
                 'no-records-available' => 'Nenhuma gravação disponível.',
                 'no-records-hint' => 'Tente ajustar os filtros ou volte mais tarde quando os dados forem adicionados.',
+                'select-all' => 'Selecionar tudo',
             ],
         ],
 
