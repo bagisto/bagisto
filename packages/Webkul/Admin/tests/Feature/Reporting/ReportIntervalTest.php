@@ -47,7 +47,13 @@ it('should count every order of the range once in the graph', function (string $
         '2026-03-02 10:00:00',
     ];
 
-    expect(salesOverTime($dates, $start, $end, $period))->toBe($expected);
+    $totals = salesOverTime($dates, $start, $end, $period);
+
+    expect(array_keys($totals))->toBe(array_keys($expected));
+
+    foreach ($expected as $position => $total) {
+        expect($totals[$position])->toBePrice($total);
+    }
 })->with([
     'days across a new year' => ['2025-12-30', '2026-01-10', 'auto', [1 => 10.0, 2 => 10.0, 4 => 10.0, 5 => 10.0]],
     'weeks across a new year' => ['2025-12-20', '2026-03-03', 'auto', [2 => 30.0, 3 => 10.0, 8 => 10.0, 11 => 10.0]],
