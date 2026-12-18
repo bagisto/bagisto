@@ -3,6 +3,8 @@ import { clean, joinList, minutes, number, plural, publish, readJsonFiles, sente
 
 const MARKER = "<!-- bagisto-pest-results -->";
 
+const GIT = "/usr/bin/git";
+
 const MAX_FAILURES = 25;
 
 const MAX_ADDED_TESTS = 30;
@@ -300,7 +302,7 @@ function testTitles(source) {
 
 function gitShow(revision, path) {
     try {
-        return execFileSync("git", ["show", `${revision}:${path}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+        return execFileSync(GIT, ["show", `${revision}:${path}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
     } catch {
         return "";
     }
@@ -314,7 +316,7 @@ function addedTests() {
     let files;
 
     try {
-        files = execFileSync("git", ["diff", "--name-only", "--diff-filter=AM", env.BASE_SHA, "HEAD", "--", "*Test.php"], {
+        files = execFileSync(GIT, ["diff", "--name-only", "--diff-filter=AM", env.BASE_SHA, "HEAD", "--", "*Test.php"], {
             encoding: "utf8",
         })
             .split("\n")

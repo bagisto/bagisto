@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
+const GIT = "/usr/bin/git";
+
 const env = process.env;
 
 const ENTITIES = { quot: '"', apos: "'", "#039": "'", lt: "<", gt: ">", amp: "&", "#10": "\n", "#13": "\r" };
@@ -11,7 +13,19 @@ function decode(text) {
 }
 
 function attributes(source) {
-    return Object.fromEntries([...source.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, decode(value)]));
+    const parts = source.split('"');
+    const result = {};
+
+    for (let index = 0; index + 1 < parts.length; index += 2) {
+        const name = parts[index].trim();
+        const key = name.endsWith("=") ? name.slice(0, -1) : name;
+
+        if (key) {
+            result[key] = decode(parts[index + 1]);
+        }
+    }
+
+    return result;
 }
 
 function failureDetails(name, file, body) {
@@ -109,7 +123,7 @@ function changedLines(baseSha) {
     let diff;
 
     try {
-        diff = execFileSync("git", ["diff", "--unified=0", "--no-color", "--no-renames", baseSha, "HEAD"], {
+        diff = execFileSync(GIT, ["diff", "--unified=0", "--no-color", "--no-renames", baseSha, "HEAD"], {
             encoding: "utf8",
             maxBuffer: 256 * 1024 * 1024,
         });
