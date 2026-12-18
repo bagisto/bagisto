@@ -39,12 +39,6 @@ export class OrderViewPage extends DatagridPage {
         return this.page.getByRole("button", { name: "Submit Comment" });
     }
 
-    private actionTrigger(label: string) {
-        return this.page.locator("div.transparent-button").filter({
-            hasText: new RegExp(`^\\s*${label}\\s*$`),
-        });
-    }
-
     private get invoiceAction() {
         return this.actionTrigger("Invoice");
     }
@@ -85,6 +79,14 @@ export class OrderViewPage extends DatagridPage {
         return this.page.getByRole("button", { name: "Refund", exact: true });
     }
 
+    private get refundShippingInput() {
+        return this.page.locator('input[name="refund[shipping]"]');
+    }
+
+    private get adjustmentRefundInput() {
+        return this.page.locator('input[name="refund[adjustment_refund]"]');
+    }
+
     private get cancelLink() {
         return this.page.getByRole("link", { name: "Cancel", exact: true });
     }
@@ -101,6 +103,30 @@ export class OrderViewPage extends DatagridPage {
 
     private get reorderLink() {
         return this.page.getByRole("link", { name: "Reorder" });
+    }
+
+    private actionTrigger(label: string) {
+        return this.page.locator("div.transparent-button").filter({
+            hasText: new RegExp(`^\\s*${label}\\s*$`),
+        });
+    }
+
+    private refundOverInvoiceError(maxAmount: string) {
+        return this.page.getByText(
+            `Refund Amount ${maxAmount} can not proceed.`,
+        );
+    }
+
+    private summaryAmount(label: string) {
+        return this.page
+            .locator("div.flex.w-full.justify-between")
+            .filter({
+                has: this.page.locator("p", {
+                    hasText: new RegExp(`^\\s*${label}\\s*$`),
+                }),
+            })
+            .locator("p")
+            .last();
     }
 
     private orderViewLink(incrementId: string) {
@@ -186,6 +212,29 @@ export class OrderViewPage extends DatagridPage {
         ).toBeVisible();
     }
 
+    async attemptRefundWithAdjustment(
+        shipping: number,
+        adjustmentRefund: number,
+    ): Promise<void> {
+        await this.refundAction.click();
+        await expect(this.refundButton).toBeVisible();
+
+        await this.refundShippingInput.fill(String(shipping));
+        await this.adjustmentRefundInput.fill(String(adjustmentRefund));
+        await this.refundButton.click();
+    }
+
+    async refundWithAdjustment(
+        shipping: number,
+        adjustmentRefund: number,
+    ): Promise<void> {
+        await this.attemptRefundWithAdjustment(shipping, adjustmentRefund);
+
+        await expect(
+            this.flashMessage("Refund created successfully"),
+        ).toBeVisible();
+    }
+
     async cancelOrder(): Promise<void> {
         await this.cancelLink.click();
         await this.agreeButton.click();
@@ -203,6 +252,14 @@ export class OrderViewPage extends DatagridPage {
 
     async expectStatus(status: OrderStatus): Promise<void> {
         await expect(this.statusBadge).toHaveText(status);
+    }
+
+    async expectRefundRefusedOverInvoice(maxAmount: string): Promise<void> {
+        await expect(this.refundOverInvoiceError(maxAmount)).toBeVisible();
+    }
+
+    async expectTotalRefunded(amount: string): Promise<void> {
+        await expect(this.summaryAmount("Total Refund")).toHaveText(amount);
     }
 
     async expectStockNotManagedNotice(): Promise<void> {

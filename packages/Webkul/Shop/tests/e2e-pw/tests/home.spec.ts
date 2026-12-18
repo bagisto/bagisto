@@ -3,6 +3,7 @@ import { generateEmail, uniqueStamp } from "../utils/faker";
 import { deleteNewsletterSubscribersIfPresent } from "../utils/admin";
 import { loginAsCustomer } from "../utils/customer";
 import { HomePage } from "../pages/shop/HomePage";
+import { NewsletterSubscribersAdminPage } from "../pages/admin/marketing/NewsletterSubscribersAdminPage";
 
 const SUBSCRIBED = "You have successfully subscribed to our newsletter.";
 
@@ -65,6 +66,25 @@ test.describe("newsletter subscription", () => {
 
         await homePage.subscribeToNewsletter(email);
         await homePage.expectSubscriptionMessage(ALREADY_SUBSCRIBED);
+    });
+
+    test("should let a guest subscribe again once the admin unsubscribes them", async ({
+        shopPage,
+        adminPage,
+    }) => {
+        const homePage = new HomePage(shopPage);
+        const subscribersPage = new NewsletterSubscribersAdminPage(adminPage);
+
+        await homePage.subscribeToNewsletter(email);
+        await homePage.expectSubscriptionMessage(SUBSCRIBED);
+
+        await subscribersPage.expectSubscribed(email, true);
+
+        await subscribersPage.unsubscribe(email);
+        await subscribersPage.expectSubscribed(email, false);
+
+        await homePage.subscribeToNewsletter(email);
+        await homePage.expectSubscriptionMessage(SUBSCRIBED);
     });
 
     test("should warn that an unsubscribe link no longer names a subscription", async ({

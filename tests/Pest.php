@@ -28,7 +28,7 @@ use Webkul\Stripe\Tests\StripeTestCase;
 use Webkul\Tax\Tests\TaxTestCase;
 use Webkul\Theme\Tests\ThemeTestCase;
 
-ini_set('memory_limit', '1024M');
+ini_set('memory_limit', getenv('PEST_MEMORY_LIMIT') ?: '1024M');
 
 /*
 |--------------------------------------------------------------------------

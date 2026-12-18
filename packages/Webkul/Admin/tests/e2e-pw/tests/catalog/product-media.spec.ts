@@ -10,6 +10,7 @@ import { ProductCreatePage } from "../../pages/admin/catalog/products/ProductCre
 import { ProductEditPage } from "../../pages/admin/catalog/products/ProductEditPage";
 import { ProductListPage } from "../../pages/admin/catalog/products/ProductListPage";
 import type { BaseProduct } from "../../pages/admin/types/product.types";
+import { ProductGalleryShopPage } from "../../pages/shop/ProductGalleryShopPage";
 import { generateDescription, uniqueStamp } from "../../utils/faker";
 
 const VIDEO_TYPE_MESSAGE = "Only video files (.mp4, .mov, .webm) are allowed.";
@@ -111,6 +112,32 @@ test.describe("product images and videos", () => {
             await field().expectEmpty();
         });
     }
+
+    test("should show the image of the thumbnail chosen on the storefront by click or keyboard", async ({
+        adminPage,
+    }) => {
+        const urlKey = await productEditPage.readUrlKey();
+
+        await productEditPage
+            .imagesField()
+            .attach([
+                validImage("first-view.png"),
+                validImage("second-view.png"),
+            ]);
+        await productEditPage.saveAndVerifyUpdated();
+
+        const gallery = new ProductGalleryShopPage(adminPage);
+
+        await gallery.open(urlKey);
+        await gallery.expectThumbnails(2);
+        await gallery.expectMainImageShowsThumbnail(0);
+
+        await gallery.chooseThumbnail(1);
+        await gallery.expectMainImageShowsThumbnail(1);
+
+        await gallery.chooseThumbnailWithKeyboard(0);
+        await gallery.expectMainImageShowsThumbnail(0);
+    });
 
     test("should refuse a product video over the limit the panel states, naming that limit", async () => {
         const limit = await productEditPage.readVideoLimit();

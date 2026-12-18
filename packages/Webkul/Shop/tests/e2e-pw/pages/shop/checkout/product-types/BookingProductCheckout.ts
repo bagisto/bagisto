@@ -1,9 +1,19 @@
-import { Locator, Page, expect } from "@playwright/test";
+import { Locator, Page, Request, expect } from "@playwright/test";
 import { CheckoutHelper } from "../CheckoutHelper";
 
 export class BookingProductCheckout extends CheckoutHelper {
     constructor(page: Page) {
         super(page);
+    }
+
+    private cartDetailLabel(label: string) {
+        return this.miniCartDrawer.locator("p", {
+            hasText: new RegExp(`^\\s*${label}:\\s*$`),
+        });
+    }
+
+    private cartDetailValue(label: string) {
+        return this.cartDetailLabel(label).locator("xpath=following-sibling::p[1]");
     }
 
     private async selectEarliestBookableDateAfterToday() {
@@ -21,6 +31,39 @@ export class BookingProductCheckout extends CheckoutHelper {
         }
 
         throw new Error("No bookable date after today found in the next two years");
+    }
+
+    private async selectDateOnceItsSlotsLoad() {
+        const requested: Request[] = [];
+        const settled = new Set<Request>();
+
+        const track = (request: Request) => {
+            if (request.url().includes("/booking-slots/")) {
+                requested.push(request);
+            }
+        };
+
+        const settle = (request: Request) => settled.add(request);
+
+        this.page.on("request", track);
+        this.page.on("requestfinished", settle);
+        this.page.on("requestfailed", settle);
+
+        try {
+            await this.selectEarliestBookableDateAfterToday();
+
+            await expect
+                .poll(
+                    () =>
+                        requested.length > 0 &&
+                        requested.every((request) => settled.has(request)),
+                )
+                .toBe(true);
+        } finally {
+            this.page.off("request", track);
+            this.page.off("requestfinished", settle);
+            this.page.off("requestfailed", settle);
+        }
     }
 
     private async rentalDateSelect(count: number, dateInput: Locator) {
@@ -47,16 +90,6 @@ export class BookingProductCheckout extends CheckoutHelper {
         await this.pageBody.click({ position: { x: 0, y: 0 } });
 
         await expect(this.flatpickrOpenCalendar).toHaveCount(0);
-    }
-
-    private cartDetailLabel(label: string) {
-        return this.miniCartDrawer.locator("p", {
-            hasText: new RegExp(`^\\s*${label}:\\s*$`),
-        });
-    }
-
-    private cartDetailValue(label: string) {
-        return this.cartDetailLabel(label).locator("xpath=following-sibling::p[1]");
     }
 
     private async expandCartSummaries() {
@@ -182,7 +215,7 @@ export class BookingProductCheckout extends CheckoutHelper {
             await this.expectCancellationNotAllowedOnProduct();
         }
 
-        await this.selectEarliestBookableDateAfterToday();
+        await this.selectDateOnceItsSlotsLoad();
         await this.selectFirstSlot();
         await this.selectSlotRange();
         await this.addOpenProductToCart();

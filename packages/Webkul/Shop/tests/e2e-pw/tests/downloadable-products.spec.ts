@@ -5,6 +5,7 @@ import { ProductCreatePage } from "../pages/admin/catalog/products/ProductCreate
 import { ProductListPage } from "../pages/admin/catalog/products/ProductListPage";
 import { AdminOrderPage } from "../pages/admin/sales/AdminOrderPage";
 import { DownloadableProductsPage } from "../pages/shop/DownloadableProductsPage";
+import { ProductPage } from "../pages/shop/ProductPage";
 import { DownloadableProductCheckout } from "../pages/shop/checkout/product-types/DownloadableProductCheckout";
 import { loginAsCustomer, addAddress } from "../utils/customer";
 import { uniqueStamp } from "../utils/faker";
@@ -51,6 +52,30 @@ test.describe("downloadable products account management", () => {
 
     test.afterEach(async () => {
         await productListPage.deleteProductsIfPresent([productName]);
+    });
+
+    test("should let a guest download a sample file before buying", async ({
+        adminPage,
+        shopPage,
+    }) => {
+        await new ProductCreatePage(adminPage).createProduct({
+            type: "downloadable",
+            sku: `SKU-${uniqueStamp()}`,
+            name: productName,
+            shortDescription: "Short desc",
+            description: "Full desc",
+            price: PRICE,
+            inventory: 100,
+            downloadableSampleFile: linkFilePath,
+        });
+
+        const productPage = new ProductPage(shopPage);
+
+        await productPage.open(productName);
+        await productPage.expectSampleDownloads(
+            `${productName} sample`,
+            "images.jpeg",
+        );
     });
 
     test("should withhold the download until the order is invoiced", async ({
