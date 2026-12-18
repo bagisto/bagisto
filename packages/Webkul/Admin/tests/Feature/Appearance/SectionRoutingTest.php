@@ -9,7 +9,7 @@ use function Pest\Laravel\getJson;
 // Customize Screen
 // ============================================================================
 
-it('should render the customize screen at its new location', function () {
+it('should render the customize screen at its new location', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.appearance.sections.index', ['code' => core()->getDefaultChannel()->theme]))
@@ -17,7 +17,7 @@ it('should render the customize screen at its new location', function () {
         ->assertSee(trans('admin::app.components.layouts.sidebar.sections'));
 });
 
-it('should say which theme the listing is scoped to', function () {
+it('should say which theme the listing is scoped to', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.appearance.sections.index', ['code' => 'default']))
@@ -29,7 +29,7 @@ it('should say which theme the listing is scoped to', function () {
 // Retired Routes
 // ============================================================================
 
-it('should no longer answer on the settings theme urls', function () {
+it('should no longer answer on the settings theme urls', function (): void {
     $routes = app('router')->getRoutes();
 
     foreach (['index', 'store', 'edit', 'update', 'delete'] as $action) {
@@ -41,7 +41,7 @@ it('should no longer answer on the settings theme urls', function () {
     get('/'.config('app.admin_url').'/themes')->assertNotFound();
 });
 
-it('should no longer offer a section picker on the channel form', function () {
+it('should no longer offer a section picker on the channel form', function (): void {
     $channel = core()->getDefaultChannel();
 
     $this->loginAsAdmin();
@@ -56,7 +56,7 @@ it('should no longer offer a section picker on the channel form', function () {
 // Theme Scoping
 // ============================================================================
 
-it('should scope the section listing to a theme when one is requested', function () {
+it('should scope the section listing to a theme when one is requested', function (): void {
     $channel = core()->getDefaultChannel();
 
     Section::factory()->create([
@@ -79,7 +79,7 @@ it('should scope the section listing to a theme when one is requested', function
         ->assertDontSee('Belongs To Another');
 });
 
-it('should list the sections of the channel current theme', function () {
+it('should list the sections of the channel current theme', function (): void {
     $channel = core()->getDefaultChannel();
 
     Section::factory()->create([
@@ -95,7 +95,7 @@ it('should list the sections of the channel current theme', function () {
         ->assertSee('Belongs To Current Theme');
 });
 
-it('should not found a theme this installation does not have', function () {
+it('should not found a theme this installation does not have', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.appearance.sections.index', ['code' => 'not-a-theme']))
@@ -106,12 +106,12 @@ it('should not found a theme this installation does not have', function () {
 // Navigation
 // ============================================================================
 
-it('should nest the section listing under its theme', function () {
+it('should nest the section listing under its theme', function (): void {
     expect(route('admin.appearance.sections.index', ['code' => 'default'], false))
         ->toBe('/admin/appearance/themes/default/sections');
 });
 
-it('should not offer sections in the sidebar', function () {
+it('should not offer sections in the sidebar', function (): void {
     $keys = collect(config('menu.admin'))->pluck('key');
 
     expect($keys)->toContain('appearance.themes');

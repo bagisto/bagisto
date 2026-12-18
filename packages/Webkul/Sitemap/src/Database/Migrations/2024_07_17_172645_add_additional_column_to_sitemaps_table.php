@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('sitemaps', function (Blueprint $table) {
+        Schema::table('sitemaps', function (Blueprint $table): void {
             $table->jsonb('additional')->after('path')->nullable();
         });
     }
@@ -25,7 +25,7 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('sitemaps', function (Blueprint $table) {
+        Schema::table('sitemaps', function (Blueprint $table): void {
             $table->dropColumn('additional');
         });
     }

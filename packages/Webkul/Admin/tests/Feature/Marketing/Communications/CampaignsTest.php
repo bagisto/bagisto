@@ -13,7 +13,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the campaign index page', function () {
+it('should return the campaign index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.communications.campaigns.index'))
@@ -22,7 +22,7 @@ it('should return the campaign index page', function () {
         ->assertSeeText(trans('admin::app.marketing.communications.campaigns.index.create-btn'));
 });
 
-it('should deny guest access to the campaign index page', function () {
+it('should deny guest access to the campaign index page', function (): void {
     get(route('admin.marketing.communications.campaigns.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -31,7 +31,7 @@ it('should deny guest access to the campaign index page', function () {
 // Create
 // ============================================================================
 
-it('should return the campaign create page', function () {
+it('should return the campaign create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.communications.campaigns.create'))
@@ -43,7 +43,7 @@ it('should return the campaign create page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created campaign', function () {
+it('should store a newly created campaign', function (): void {
     $template = Template::factory()->create();
     $event = Event::factory()->create();
 
@@ -67,7 +67,7 @@ it('should store a newly created campaign', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.communications.campaigns.store'))
@@ -80,7 +80,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrorFor('customer_group_id');
 });
 
-it('should fail validation when status is invalid on store', function () {
+it('should fail validation when status is invalid on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.communications.campaigns.store'), [
@@ -94,7 +94,7 @@ it('should fail validation when status is invalid on store', function () {
 // Edit
 // ============================================================================
 
-it('should return the campaign edit page', function () {
+it('should return the campaign edit page', function (): void {
     $campaign = Campaign::factory()->create();
 
     $this->loginAsAdmin();
@@ -108,7 +108,7 @@ it('should return the campaign edit page', function () {
 // Update
 // ============================================================================
 
-it('should update an existing campaign', function () {
+it('should update an existing campaign', function (): void {
     $campaign = Campaign::factory()->create();
     $event = Event::factory()->create();
 
@@ -132,7 +132,7 @@ it('should update an existing campaign', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $campaign = Campaign::factory()->create();
 
     $this->loginAsAdmin();
@@ -151,7 +151,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete a campaign', function () {
+it('should delete a campaign', function (): void {
     $campaign = Campaign::factory()->create();
 
     $this->loginAsAdmin();

@@ -17,7 +17,7 @@ function applicableCartRuleIds(): array
 // Validity Window
 // ============================================================================
 
-it('should leave out a cart rule that ended earlier in the current hour', function () {
+it('should leave out a cart rule that ended earlier in the current hour', function (): void {
     $this->travelTo('2026-01-15 10:45:00');
 
     $cartRule = $this->createCartRuleForPricing([
@@ -28,7 +28,7 @@ it('should leave out a cart rule that ended earlier in the current hour', functi
     expect(applicableCartRuleIds())->not->toContain($cartRule->id);
 });
 
-it('should leave out a cart rule that starts later in the current hour', function () {
+it('should leave out a cart rule that starts later in the current hour', function (): void {
     $this->travelTo('2026-11-15 10:05:00');
 
     $cartRule = $this->createCartRuleForPricing([
@@ -39,7 +39,7 @@ it('should leave out a cart rule that starts later in the current hour', functio
     expect(applicableCartRuleIds())->not->toContain($cartRule->id);
 });
 
-it('should apply a cart rule within its start and end times', function () {
+it('should apply a cart rule within its start and end times', function (): void {
     $this->travelTo('2026-01-15 10:45:00');
 
     $cartRule = $this->createCartRuleForPricing([

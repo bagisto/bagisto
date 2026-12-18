@@ -36,7 +36,7 @@ class ProductServiceProvider extends ServiceProvider
 
         ProductProxy::observe(ProductObserver::class);
 
-        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('indexer:index --type=price')->dailyAt('00:01');
 
             $schedule->command('search-images:prune')->dailyAt('00:05');

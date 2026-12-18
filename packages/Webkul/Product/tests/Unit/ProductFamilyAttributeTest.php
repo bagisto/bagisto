@@ -32,7 +32,7 @@ function countFamilyAttributeLists(): AttributeRepository
 // Product Family Attributes
 // ============================================================================
 
-it('should find a family attribute by its code', function () {
+it('should find a family attribute by its code', function (): void {
     $product = $this->createSimpleProduct();
 
     $attribute = $product->getFamilyAttribute('price');
@@ -42,7 +42,7 @@ it('should find a family attribute by its code', function () {
         ->and($product->getFamilyAttribute('no_such_attribute'))->toBeNull();
 });
 
-it('should not find an attribute that is not in the product family', function () {
+it('should not find an attribute that is not in the product family', function (): void {
     $product = $this->createSimpleProduct();
 
     $attribute = Attribute::factory()->create(['type' => 'text']);
@@ -51,7 +51,7 @@ it('should not find an attribute that is not in the product family', function ()
         ->and(Product::query()->find($product->id)->{$attribute->code})->toBeNull();
 });
 
-it('should read the values of the family attributes by code', function () {
+it('should read the values of the family attributes by code', function (): void {
     $product = $this->createSimpleProduct([
         'name' => ['text_value' => 'Blue Shirt', 'locale' => app()->getLocale()],
         'price' => ['float_value' => 25],
@@ -65,7 +65,7 @@ it('should read the values of the family attributes by code', function () {
         ->and($product->special_price)->toBeNull();
 });
 
-it('should search a family attribute list once however many attributes and products are read', function () {
+it('should search a family attribute list once however many attributes and products are read', function (): void {
     $repository = countFamilyAttributeLists();
 
     $products = collect(range(1, 5))->map(fn () => $this->createSimpleProduct());

@@ -59,7 +59,7 @@ class ImageCacheServiceProvider extends ServiceProvider
      */
     protected function throttleReports(): void
     {
-        $this->callAfterResolving(Handler::class, function (Handler $handler) {
+        $this->callAfterResolving(Handler::class, function (Handler $handler): void {
             $handler->throttleUsing(fn (InvalidTemplate $exception) => Limit::perHour(1)->by($exception->getMessage()));
 
             $handler->throttleUsing(fn (UnprocessableImage $exception) => Limit::perHour(1)->by($exception->throttleKey()));

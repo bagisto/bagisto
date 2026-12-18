@@ -156,7 +156,7 @@ class OrderItemRepository extends Repository
             return;
         }
 
-        DB::transaction(function () use ($orderItem) {
+        DB::transaction(function () use ($orderItem): void {
             if (
                 $orderItem->product->manage_stock
                 && $orderItem->getTypeInstance()->isStockable()

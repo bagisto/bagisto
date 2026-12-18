@@ -532,7 +532,7 @@ class Booking extends AbstractType
             $rates = array_filter([
                 (float) $slot->hourly_price,
                 (float) $slot->daily_price,
-            ], fn ($rate) => $rate > 0);
+            ], fn ($rate): bool => $rate > 0);
 
             if (! $rates) {
                 return null;
@@ -563,7 +563,7 @@ class Booking extends AbstractType
         return [
             'booking.type' => [
                 'required',
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     $bookingProduct = $this->getBookingProduct($this->product->id);
 
                     if ($bookingProduct && $value != $bookingProduct->type) {
@@ -573,7 +573,7 @@ class Booking extends AbstractType
             ],
 
             'booking.duration' => [
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     $booking = request('booking') ?? [];
 
                     if (! in_array($booking['type'] ?? null, ['default', 'appointment', 'table'], true)) {
@@ -585,7 +585,7 @@ class Booking extends AbstractType
             ],
 
             'booking.renting_type' => [
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     $booking = request('booking') ?? [];
 
                     if (($booking['type'] ?? null) !== 'rental') {

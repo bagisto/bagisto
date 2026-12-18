@@ -250,7 +250,7 @@ class RequestController extends Controller
         ]);
 
         $rma = $orderItem
-            ? $this->orderItemRepository->withItemLock($orderItem->id, fn () => $this->createRequest($data))
+            ? $this->orderItemRepository->withItemLock($orderItem->id, fn (): ?RMAContract => $this->createRequest($data))
             : null;
 
         if (! $rma) {
@@ -294,7 +294,7 @@ class RequestController extends Controller
     public function getOrderItems(int $orderId): Collection
     {
         return $this->rmaHelper->getOrderItems($orderId)
-            ->each(function ($orderItem) {
+            ->each(function ($orderItem): void {
                 $orderItem->formatted_price = core()->formatBasePrice($orderItem->base_price);
             });
     }

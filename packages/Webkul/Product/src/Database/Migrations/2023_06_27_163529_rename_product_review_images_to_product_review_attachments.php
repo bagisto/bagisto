@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('product_review_images', function (Blueprint $table) {
+        Schema::table('product_review_images', function (Blueprint $table): void {
             $table->string('type')->default('image')->change();
 
             $table->string('mime_type')->after('type')->nullable();
@@ -29,7 +29,7 @@ return new class extends Migration
     {
         Schema::rename('product_review_attachments', 'product_review_images');
 
-        Schema::table('product_review_images', function (Blueprint $table) {
+        Schema::table('product_review_images', function (Blueprint $table): void {
             $table->string('type')->nullable()->change();
 
             $table->dropColumn('mime_type');

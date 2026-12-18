@@ -18,7 +18,7 @@ use Webkul\DataGrid\Exceptions\InvalidColumnTypeException;
 // Type Resolution
 // ============================================================================
 
-it('should resolve each column type to its column class', function (string $type, string $class) {
+it('should resolve each column type to its column class', function (string $type, string $class): void {
     $column = Column::resolveType(['index' => 'field', 'label' => 'Field', 'type' => $type]);
 
     expect(ColumnTypeEnum::getClassName($type))->toBe($class)
@@ -34,12 +34,12 @@ it('should resolve each column type to its column class', function (string $type
     'aggregate' => ['aggregate', Aggregate::class],
 ]);
 
-it('should reject an unknown column type', function () {
+it('should reject an unknown column type', function (): void {
     Column::resolveType(['index' => 'field', 'label' => 'Field', 'type' => 'uuid']);
 })->throws(InvalidColumnTypeException::class, 'Invalid column type: uuid');
 
-it('should require the index, label and type keys', function (array $column, string $missingKey) {
-    expect(fn () => Column::resolveType($column))
+it('should require the index, label and type keys', function (array $column, string $missingKey): void {
+    expect(fn (): Column => Column::resolveType($column))
         ->toThrow(InvalidColumnException::class, "The `{$missingKey}` key is required.");
 })->with([
     'index' => [['label' => 'Field', 'type' => 'string'], 'index'],
@@ -51,7 +51,7 @@ it('should require the index, label and type keys', function (array $column, str
 // Flags
 // ============================================================================
 
-it('should apply the column defaults and expose them through toArray', function () {
+it('should apply the column defaults and expose them through toArray', function (): void {
     $column = Column::resolveType(['index' => 'name', 'label' => 'Name', 'type' => 'string']);
 
     expect($column->toArray())->toBe([
@@ -71,8 +71,8 @@ it('should apply the column defaults and expose them through toArray', function 
         ->and($column->getClosure())->toBeNull();
 });
 
-it('should honour the flags a column is declared with', function () {
-    $closure = fn ($row) => strtoupper($row->name);
+it('should honour the flags a column is declared with', function (): void {
+    $closure = fn ($row): string => strtoupper($row->name);
 
     $column = Column::resolveType([
         'index' => 'name',
@@ -105,20 +105,20 @@ it('should honour the flags a column is declared with', function () {
         ->and($column->getClosure())->toBe($closure);
 });
 
-it('should resolve filterable options given as a closure', function () {
+it('should resolve filterable options given as a closure', function (): void {
     $column = Column::resolveType([
         'index' => 'group',
         'label' => 'Group',
         'type' => 'string',
         'filterable' => true,
         'filterable_type' => 'dropdown',
-        'filterable_options' => fn () => [['label' => 'General', 'value' => 1]],
+        'filterable_options' => fn (): array => [['label' => 'General', 'value' => 1]],
     ]);
 
     expect($column->getFilterableOptions())->toBe([['label' => 'General', 'value' => 1]]);
 });
 
-it('should map the index onto another query column without renaming the index', function () {
+it('should map the index onto another query column without renaming the index', function (): void {
     $column = Column::resolveType(['index' => 'name', 'label' => 'Name', 'type' => 'string']);
 
     $column->setColumnName('customers.name');
@@ -131,7 +131,7 @@ it('should map the index onto another query column without renaming the index', 
 // Type Specific Rules
 // ============================================================================
 
-it('should default a boolean column to a dropdown with true and false options', function () {
+it('should default a boolean column to a dropdown with true and false options', function (): void {
     $column = Column::resolveType(['index' => 'status', 'label' => 'Status', 'type' => 'boolean', 'filterable' => true]);
 
     expect($column->getFilterableType())->toBe(FilterTypeEnum::DROPDOWN->value)
@@ -141,7 +141,7 @@ it('should default a boolean column to a dropdown with true and false options', 
         ]);
 });
 
-it('should keep the options a boolean column is declared with', function () {
+it('should keep the options a boolean column is declared with', function (): void {
     $column = Column::resolveType([
         'index' => 'status',
         'label' => 'Status',
@@ -153,22 +153,22 @@ it('should keep the options a boolean column is declared with', function () {
     expect($column->getFilterableOptions())->toBe([['label' => 'Enabled', 'value' => 1]]);
 });
 
-it('should reject a boolean column whose filter is not a dropdown', function () {
+it('should reject a boolean column whose filter is not a dropdown', function (): void {
     Column::resolveType(['index' => 'status', 'label' => 'Status', 'type' => 'boolean', 'filterable_type' => 'date_range']);
 })->throws(InvalidColumnException::class, 'Boolean filters will only work with `dropdown` type.');
 
-it('should only accept the matching range filter on date and datetime columns', function (string $type, string $accepted, string $rejected) {
+it('should only accept the matching range filter on date and datetime columns', function (string $type, string $accepted, string $rejected): void {
     $column = Column::resolveType(['index' => 'created_at', 'label' => 'Created', 'type' => $type, 'filterable_type' => $accepted]);
 
     expect($column->getFilterableType())->toBe($accepted)
-        ->and(fn () => Column::resolveType(['index' => 'created_at', 'label' => 'Created', 'type' => $type, 'filterable_type' => $rejected]))
+        ->and(fn (): Column => Column::resolveType(['index' => 'created_at', 'label' => 'Created', 'type' => $type, 'filterable_type' => $rejected]))
         ->toThrow(InvalidColumnException::class);
 })->with([
     'date' => ['date', 'date_range', 'datetime_range'],
     'datetime' => ['datetime', 'datetime_range', 'dropdown'],
 ]);
 
-it('should default date and datetime columns to the named date range options', function (string $type) {
+it('should default date and datetime columns to the named date range options', function (string $type): void {
     $column = Column::resolveType(['index' => 'created_at', 'label' => 'Created', 'type' => $type, 'filterable' => true]);
 
     expect(array_column($column->getFilterableOptions(), 'name'))
@@ -176,7 +176,7 @@ it('should default date and datetime columns to the named date range options', f
         ->and($column->getFilterableOptions()[0])->toHaveKeys(['name', 'label', 'from', 'to']);
 })->with(['date', 'datetime']);
 
-it('should never allow multiple values on integer and decimal columns', function (string $type) {
+it('should never allow multiple values on integer and decimal columns', function (string $type): void {
     $column = Column::resolveType(['index' => 'qty', 'label' => 'Qty', 'type' => $type, 'allow_multiple_values' => true]);
 
     expect($column->getAllowMultipleValues())->toBeFalse();

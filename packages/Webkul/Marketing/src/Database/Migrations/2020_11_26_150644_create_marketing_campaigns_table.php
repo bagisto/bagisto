@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('marketing_campaigns', function (Blueprint $table) {
+        Schema::create('marketing_campaigns', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->string('subject');

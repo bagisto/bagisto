@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('attribute_families', function (Blueprint $table) {
+        Schema::create('attribute_families', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('code');
             $table->string('name');

@@ -15,7 +15,7 @@ function phoneNumberPasses(string $value): bool
 // Accepted Numbers
 // ============================================================================
 
-it('should accept a phone number written with separators', function (string $value) {
+it('should accept a phone number written with separators', function (string $value): void {
     expect(phoneNumberPasses($value))->toBeTrue();
 })->with([
     '0412 345 678',
@@ -26,7 +26,7 @@ it('should accept a phone number written with separators', function (string $val
     '+49 (0) 30 901820',
 ]);
 
-it('should accept a phone number written as bare digits', function (string $value) {
+it('should accept a phone number written as bare digits', function (string $value): void {
     expect(phoneNumberPasses($value))->toBeTrue();
 })->with([
     '9876543210',
@@ -37,7 +37,7 @@ it('should accept a phone number written as bare digits', function (string $valu
 // Rejected Values
 // ============================================================================
 
-it('should reject a value that is not a phone number', function (string $value) {
+it('should reject a value that is not a phone number', function (string $value): void {
     expect(phoneNumberPasses($value))->toBeFalse();
 })->with([
     'abc',

@@ -215,7 +215,7 @@ class OnepageController extends APIController
             ]);
         }
 
-        return Cache::lock('checkout.order.'.$cart->id, 30)->block(10, fn () => $this->placeOrderForCart($cart));
+        return Cache::lock('checkout.order.'.$cart->id, 30)->block(10, fn (): JsonResource => $this->placeOrderForCart($cart));
     }
 
     /**

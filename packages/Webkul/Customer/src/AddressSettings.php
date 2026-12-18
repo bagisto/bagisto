@@ -45,7 +45,7 @@ class AddressSettings
     {
         return array_values(array_filter(
             array_map('trim', explode(',', (string) core()->getConfigData('customer.address.countries.allowed', $channelCode))),
-            fn (string $code) => $code !== ''
+            fn (string $code): bool => $code !== ''
         ));
     }
 

@@ -1338,7 +1338,7 @@ class Cart
      */
     protected function persistCartProducts(array $cartProducts, array $data): void
     {
-        DB::transaction(function () use ($cartProducts, $data) {
+        DB::transaction(function () use ($cartProducts, $data): void {
             $parentCartItem = null;
 
             foreach ($cartProducts as $cartProduct) {

@@ -14,7 +14,7 @@ return new class extends Migration
     {
         $this->rewrite(
             '#storage/(?:theme|section)/(\d+)/#',
-            fn ($row) => 'storage/themes/'.$row->theme_code.'/sections/'.$row->section_id.'/'
+            fn ($row): string => 'storage/themes/'.$row->theme_code.'/sections/'.$row->section_id.'/'
         );
 
         $this->forget('theme');
@@ -29,7 +29,7 @@ return new class extends Migration
     {
         $this->rewrite(
             '#storage/themes/[^/]+/sections/(\d+)/#',
-            fn ($row) => 'storage/theme/'.$row->section_id.'/'
+            fn ($row): string => 'storage/theme/'.$row->section_id.'/'
         );
 
         $this->forget('themes');
@@ -52,7 +52,7 @@ return new class extends Migration
             ->join('theme_sections', 'theme_sections.id', '=', 'translations.section_id')
             ->select('translations.id', 'translations.options', 'theme_sections.id as section_id', 'theme_sections.theme_code')
             ->orderBy('translations.id')
-            ->each(function ($row) use ($pattern, $target) {
+            ->each(function ($row) use ($pattern, $target): void {
                 $options = (string) $row->options;
 
                 if (! preg_match($pattern, $options)) {

@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('sitemaps', function (Blueprint $table) {
+        Schema::create('sitemaps', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('file_name');
             $table->string('path');

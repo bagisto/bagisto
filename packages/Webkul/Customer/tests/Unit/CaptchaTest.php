@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Http;
 use Webkul\Core\Facades\Core;
 use Webkul\Customer\Captcha;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.project_id')
         ->andReturn('test-project')
@@ -35,7 +35,7 @@ beforeEach(function () {
 // Configuration
 // ============================================================================
 
-it('should return true when captcha is active', function () {
+it('should return true when captcha is active', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(true);
@@ -46,7 +46,7 @@ it('should return true when captcha is active', function () {
     expect($isActive)->toBeTrue();
 });
 
-it('should return false when captcha is inactive', function () {
+it('should return false when captcha is inactive', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(false);
@@ -57,7 +57,7 @@ it('should return false when captcha is inactive', function () {
     expect($isActive)->toBeFalse();
 });
 
-it('should return the project id from configuration', function () {
+it('should return the project id from configuration', function (): void {
     $expectedProjectId = 'test-project-123';
 
     Core::shouldReceive('getConfigData')
@@ -70,7 +70,7 @@ it('should return the project id from configuration', function () {
     expect($projectId)->toBe($expectedProjectId);
 });
 
-it('should return the api key from configuration', function () {
+it('should return the api key from configuration', function (): void {
     $expectedApiKey = 'test-api-key-123';
 
     Core::shouldReceive('getConfigData')
@@ -83,7 +83,7 @@ it('should return the api key from configuration', function () {
     expect($apiKey)->toBe($expectedApiKey);
 });
 
-it('should return the site key from configuration', function () {
+it('should return the site key from configuration', function (): void {
     $expectedSiteKey = 'test-site-key-123';
 
     Core::shouldReceive('getConfigData')
@@ -96,7 +96,7 @@ it('should return the site key from configuration', function () {
     expect($siteKey)->toBe($expectedSiteKey);
 });
 
-it('should return the score threshold from configuration', function () {
+it('should return the score threshold from configuration', function (): void {
     $expectedThreshold = 0.7;
 
     Core::shouldReceive('getConfigData')
@@ -109,7 +109,7 @@ it('should return the score threshold from configuration', function () {
     expect($threshold)->toBe($expectedThreshold);
 });
 
-it('should return the default score threshold when none is configured', function () {
+it('should return the default score threshold when none is configured', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.score_threshold')
         ->andReturn(null);
@@ -120,7 +120,7 @@ it('should return the default score threshold when none is configured', function
     expect($threshold)->toBe(0.0);
 });
 
-it('should return the client endpoint', function () {
+it('should return the client endpoint', function (): void {
     $expected = 'https://www.google.com/recaptcha/enterprise.js';
 
     $captcha = new Captcha;
@@ -129,7 +129,7 @@ it('should return the client endpoint', function () {
     expect($endpoint)->toBe($expected);
 });
 
-it('should return the site verify endpoint for the project id', function () {
+it('should return the site verify endpoint for the project id', function (): void {
     $projectId = 'test-project-123';
 
     Core::shouldReceive('getConfigData')
@@ -146,7 +146,7 @@ it('should return the site verify endpoint for the project id', function () {
 // Rendering
 // ============================================================================
 
-it('should render an empty string when captcha is inactive', function () {
+it('should render an empty string when captcha is inactive', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(false);
@@ -157,7 +157,7 @@ it('should render an empty string when captcha is inactive', function () {
     expect($rendered)->toBe('');
 });
 
-it('should render the captcha view when captcha is active', function () {
+it('should render the captcha view when captcha is active', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(true);
@@ -169,7 +169,7 @@ it('should render the captcha view when captcha is active', function () {
         ->not->toBe('');
 });
 
-it('should render an empty string for the script when captcha is inactive', function () {
+it('should render an empty string for the script when captcha is inactive', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(false);
@@ -180,7 +180,7 @@ it('should render an empty string for the script when captcha is inactive', func
     expect($rendered)->toBe('');
 });
 
-it('should render the script when captcha is active', function () {
+it('should render the script when captcha is active', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(true);
@@ -196,21 +196,21 @@ it('should render the script when captcha is active', function () {
 // Response Validation
 // ============================================================================
 
-it('should return false when validating an empty response', function () {
+it('should return false when validating an empty response', function (): void {
     $captcha = new Captcha;
     $result = $captcha->validateResponse('');
 
     expect($result)->toBeFalse();
 });
 
-it('should return false when validating a null response', function () {
+it('should return false when validating a null response', function (): void {
     $captcha = new Captcha;
     $result = $captcha->validateResponse(null);
 
     expect($result)->toBeFalse();
 });
 
-it('should return false when the api key is not configured', function () {
+it('should return false when the api key is not configured', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.api_key')
         ->andReturn(null);
@@ -221,7 +221,7 @@ it('should return false when the api key is not configured', function () {
     expect($result)->toBeFalse();
 });
 
-it('should return false when the project id is not configured', function () {
+it('should return false when the project id is not configured', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.project_id')
         ->andReturn(null);
@@ -232,7 +232,7 @@ it('should return false when the project id is not configured', function () {
     expect($result)->toBeFalse();
 });
 
-it('should return false when the site key is not configured', function () {
+it('should return false when the site key is not configured', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.site_key')
         ->andReturn(null);
@@ -243,7 +243,7 @@ it('should return false when the site key is not configured', function () {
     expect($result)->toBeFalse();
 });
 
-it('should return true when validation succeeds with a score above the threshold', function () {
+it('should return true when validation succeeds with a score above the threshold', function (): void {
     Http::fake([
         '*' => Http::response([
             'tokenProperties' => ['valid' => true],
@@ -257,7 +257,7 @@ it('should return true when validation succeeds with a score above the threshold
     expect($result)->toBeTrue();
 });
 
-it('should return false when validation fails with a score below the threshold', function () {
+it('should return false when validation fails with a score below the threshold', function (): void {
     Http::fake([
         '*' => Http::response([
             'tokenProperties' => ['valid' => true],
@@ -271,7 +271,7 @@ it('should return false when validation fails with a score below the threshold',
     expect($result)->toBeFalse();
 });
 
-it('should validate a score exactly at the threshold', function () {
+it('should validate a score exactly at the threshold', function (): void {
     Http::fake([
         '*' => Http::response([
             'tokenProperties' => ['valid' => true],
@@ -285,7 +285,7 @@ it('should validate a score exactly at the threshold', function () {
     expect($result)->toBeTrue();
 });
 
-it('should return false when the token is invalid', function () {
+it('should return false when the token is invalid', function (): void {
     Http::fake([
         '*' => Http::response([
             'tokenProperties' => ['valid' => false],
@@ -299,7 +299,7 @@ it('should return false when the token is invalid', function () {
     expect($result)->toBeFalse();
 });
 
-it('should return false when the api request fails', function () {
+it('should return false when the api request fails', function (): void {
     Http::fake([
         '*' => Http::response([], 500),
     ]);
@@ -310,7 +310,7 @@ it('should return false when the api request fails', function () {
     expect($result)->toBeFalse();
 });
 
-it('should return false when the response structure is invalid', function () {
+it('should return false when the response structure is invalid', function (): void {
     Http::fake([
         '*' => Http::response([
             'invalid' => 'response',
@@ -323,8 +323,8 @@ it('should return false when the response structure is invalid', function () {
     expect($result)->toBeFalse();
 });
 
-it('should return false when an exception occurs during validation', function () {
-    Http::fake(function () {
+it('should return false when an exception occurs during validation', function (): void {
+    Http::fake(function (): void {
         throw new Exception('API Error');
     });
 
@@ -334,7 +334,7 @@ it('should return false when an exception occurs during validation', function ()
     expect($result)->toBeFalse();
 });
 
-it('should send the correct payload to the google api', function () {
+it('should send the correct payload to the google api', function (): void {
     Http::fake([
         '*' => Http::response([
             'tokenProperties' => ['valid' => true],
@@ -363,7 +363,7 @@ it('should send the correct payload to the google api', function () {
 // Form Validation
 // ============================================================================
 
-it('should add the captcha validation rule when active', function () {
+it('should add the captcha validation rule when active', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(true);
@@ -380,7 +380,7 @@ it('should add the captcha validation rule when active', function () {
         ->and($rules['email'])->toBe('required|email');
 });
 
-it('should not add the captcha validation rule when inactive', function () {
+it('should not add the captcha validation rule when inactive', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(false);
@@ -396,7 +396,7 @@ it('should not add the captcha validation rule when inactive', function () {
         ->and($rules['email'])->toBe('required|email');
 });
 
-it('should add the captcha validation messages when active', function () {
+it('should add the captcha validation messages when active', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(true);
@@ -413,7 +413,7 @@ it('should add the captcha validation messages when active', function () {
         ->and($messages['email.required'])->toBe('Email is required');
 });
 
-it('should not add the captcha validation messages when inactive', function () {
+it('should not add the captcha validation messages when inactive', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(false);
@@ -430,7 +430,7 @@ it('should not add the captcha validation messages when inactive', function () {
         ->and($messages['email.required'])->toBe('Email is required');
 });
 
-it('should return no validation rules when captcha is inactive', function () {
+it('should return no validation rules when captcha is inactive', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(false);
@@ -441,7 +441,7 @@ it('should return no validation rules when captcha is inactive', function () {
     expect($rules)->toBe([]);
 });
 
-it('should return no validation messages when captcha is inactive', function () {
+it('should return no validation messages when captcha is inactive', function (): void {
     Core::shouldReceive('getConfigData')
         ->with('customer.captcha.credentials.status')
         ->andReturn(false);

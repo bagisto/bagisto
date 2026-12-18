@@ -74,7 +74,7 @@ class Notification extends Model implements NotificationContract
      */
     protected static function booted(): void
     {
-        static::creating(function (self $notification) {
+        static::creating(function (self $notification): void {
             if ($notification->type === self::ORDER_PLACED) {
                 $notification->order_id ??= $notification->data['order_id'] ?? null;
             }

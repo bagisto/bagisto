@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('cart_item_inventories', function (Blueprint $table) {
+        Schema::create('cart_item_inventories', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('qty')->unsigned()->default(0);
             $table->integer('inventory_source_id')->unsigned()->nullable();

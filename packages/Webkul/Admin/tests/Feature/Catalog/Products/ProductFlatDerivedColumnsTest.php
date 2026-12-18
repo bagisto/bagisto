@@ -106,7 +106,7 @@ function addCategory(Product $product, string $name): Category
 // Quantity
 // ============================================================================
 
-it('should total the quantity across every inventory source', function () {
+it('should total the quantity across every inventory source', function (): void {
     $product = $this->createSimpleProduct();
 
     $existing = (int) $product->inventories->sum('qty');
@@ -120,7 +120,7 @@ it('should total the quantity across every inventory source', function () {
     expect((int) flatColumn($product, 'quantity'))->toBe($existing + 42);
 });
 
-it('should leave the quantity empty for a product that keeps no stock of its own', function () {
+it('should leave the quantity empty for a product that keeps no stock of its own', function (): void {
     $product = $this->createSimpleProduct();
 
     ProductInventory::query()->where('product_id', $product->id)->delete();
@@ -130,7 +130,7 @@ it('should leave the quantity empty for a product that keeps no stock of its own
     expect(flatColumn($product, 'quantity'))->toBeNull();
 });
 
-it('should follow a change in stock', function () {
+it('should follow a change in stock', function (): void {
     $product = $this->createSimpleProduct();
 
     ProductInventory::query()->where('product_id', $product->id)->delete();
@@ -152,7 +152,7 @@ it('should follow a change in stock', function () {
 // Images
 // ============================================================================
 
-it('should count the images of a product', function () {
+it('should count the images of a product', function (): void {
     $product = $this->createSimpleProduct();
 
     addImage($product, 'one.webp', 1);
@@ -164,7 +164,7 @@ it('should count the images of a product', function () {
     expect((int) flatColumn($product, 'images_count'))->toBe(2);
 });
 
-it('should count no images for a product without any', function () {
+it('should count no images for a product without any', function (): void {
     $product = $this->createSimpleProduct();
 
     refreshDerived($product);
@@ -172,7 +172,7 @@ it('should count no images for a product without any', function () {
     expect((int) flatColumn($product, 'images_count'))->toBe(0);
 });
 
-it('should hold the first image by position as the base image', function () {
+it('should hold the first image by position as the base image', function (): void {
     $product = $this->createSimpleProduct();
 
     addImage($product, 'second.webp', 2);
@@ -184,7 +184,7 @@ it('should hold the first image by position as the base image', function () {
     expect(flatColumn($product, 'base_image'))->toBe('products/'.$product->id.'/first.webp');
 });
 
-it('should leave the base image empty for a product without images', function () {
+it('should leave the base image empty for a product without images', function (): void {
     $product = $this->createSimpleProduct();
 
     refreshDerived($product);
@@ -192,7 +192,7 @@ it('should leave the base image empty for a product without images', function ()
     expect(flatColumn($product, 'base_image'))->toBeNull();
 });
 
-it('should follow the image order rather than the order the images were uploaded', function () {
+it('should follow the image order rather than the order the images were uploaded', function (): void {
     $product = $this->createSimpleProduct();
 
     addImage($product, 'first-uploaded.webp', 1);
@@ -208,7 +208,7 @@ it('should follow the image order rather than the order the images were uploaded
     expect(flatColumn($product, 'base_image'))->toBe('products/'.$product->id.'/second-uploaded.webp');
 });
 
-it('should agree with the base image the product itself reports', function () {
+it('should agree with the base image the product itself reports', function (): void {
     $product = $this->createSimpleProduct();
 
     addImage($product, 'first-uploaded.webp', 1);
@@ -220,7 +220,7 @@ it('should agree with the base image the product itself reports', function () {
     expect(flatColumn($product, 'base_image'))->toBe($product->fresh()->images->first()->path);
 });
 
-it('should show the reordered image in the products listing', function () {
+it('should show the reordered image in the products listing', function (): void {
     $product = $this->createSimpleProduct();
 
     addImage($product, 'first-uploaded.webp', 1);
@@ -243,7 +243,7 @@ it('should show the reordered image in the products listing', function () {
 // Attribute Family
 // ============================================================================
 
-it('should hold the name of the attribute family', function () {
+it('should hold the name of the attribute family', function (): void {
     $product = $this->createSimpleProduct();
 
     refreshDerived($product);
@@ -252,7 +252,7 @@ it('should hold the name of the attribute family', function () {
         ->toBe($product->attribute_family->name);
 });
 
-it('should follow a renamed attribute family', function () {
+it('should follow a renamed attribute family', function (): void {
     $product = $this->createSimpleProduct();
 
     AttributeFamily::query()
@@ -268,7 +268,7 @@ it('should follow a renamed attribute family', function () {
 // Categories
 // ============================================================================
 
-it('should list every category a product is filed under', function () {
+it('should list every category a product is filed under', function (): void {
     $product = $this->createSimpleProduct();
 
     addCategory($product, 'Alpha Category');
@@ -280,7 +280,7 @@ it('should list every category a product is filed under', function () {
     expect(flatColumn($product, 'category_name'))->toBe('Alpha Category, Beta Category');
 });
 
-it('should leave the categories empty for an uncategorised product', function () {
+it('should leave the categories empty for an uncategorised product', function (): void {
     $product = $this->createSimpleProduct();
 
     refreshDerived($product);
@@ -288,7 +288,7 @@ it('should leave the categories empty for an uncategorised product', function ()
     expect(flatColumn($product, 'category_name'))->toBeNull();
 });
 
-it('should follow a renamed category', function () {
+it('should follow a renamed category', function (): void {
     $product = $this->createSimpleProduct();
 
     $category = addCategory($product, 'Before Rename');
@@ -311,7 +311,7 @@ it('should follow a renamed category', function () {
 // Manage Stock
 // ============================================================================
 
-it('should take the manage stock flag from the attribute default when a product never set it', function () {
+it('should take the manage stock flag from the attribute default when a product never set it', function (): void {
     $product = $this->createSimpleProduct();
 
     $attribute = Attribute::query()->where('code', 'manage_stock')->first();
@@ -326,7 +326,7 @@ it('should take the manage stock flag from the attribute default when a product 
     expect((int) flatColumn($product, 'manage_stock'))->toBe((int) $attribute->default_value);
 });
 
-it('should hold the manage stock flag a product turned off', function () {
+it('should hold the manage stock flag a product turned off', function (): void {
     $product = $this->createSimpleProduct();
 
     $attribute = Attribute::query()->where('code', 'manage_stock')->first();

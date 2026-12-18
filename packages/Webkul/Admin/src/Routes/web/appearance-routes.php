@@ -4,11 +4,11 @@ use Illuminate\Support\Facades\Route;
 use Webkul\Admin\Http\Controllers\Appearance\SectionController;
 use Webkul\Admin\Http\Controllers\Appearance\ThemeController;
 
-Route::prefix('appearance')->group(function () {
+Route::prefix('appearance')->group(function (): void {
     /**
      * Theme gallery routes.
      */
-    Route::controller(ThemeController::class)->prefix('themes')->group(function () {
+    Route::controller(ThemeController::class)->prefix('themes')->group(function (): void {
         Route::get('', 'index')->name('admin.appearance.themes.index');
 
         Route::get('{code}/impact', 'impact')->name('admin.appearance.themes.impact');
@@ -20,7 +20,7 @@ Route::prefix('appearance')->group(function () {
      * Section routes. A section belongs to a theme, so the listing and the create
      * endpoint hang off the theme; everything else is addressed by section id.
      */
-    Route::controller(SectionController::class)->group(function () {
+    Route::controller(SectionController::class)->group(function (): void {
         Route::get('themes/{code}/sections', 'index')->name('admin.appearance.sections.index');
 
         Route::post('themes/{code}/sections', 'store')->name('admin.appearance.sections.store');
@@ -29,7 +29,7 @@ Route::prefix('appearance')->group(function () {
 
         Route::post('themes/{code}/sections/discard', 'discard')->name('admin.appearance.sections.discard');
 
-        Route::prefix('sections')->group(function () {
+        Route::prefix('sections')->group(function (): void {
             Route::post('edit/{id}', 'update')->name('admin.appearance.sections.update');
 
             Route::delete('edit/{id}', 'destroy')->name('admin.appearance.sections.delete');

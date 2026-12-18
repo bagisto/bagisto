@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('catalog_rule_customer_groups', function (Blueprint $table) {
+        Schema::create('catalog_rule_customer_groups', function (Blueprint $table): void {
             $table->integer('catalog_rule_id')->unsigned();
             $table->integer('customer_group_id')->unsigned();
 

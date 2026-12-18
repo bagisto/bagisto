@@ -24,7 +24,7 @@ class ProductVideo
     {
         return collect(self::FORMATS)
             ->keys()
-            ->map(fn (string $extension) => '.'.$extension);
+            ->map(fn (string $extension): string => '.'.$extension);
     }
 
     /**

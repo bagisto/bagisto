@@ -64,7 +64,7 @@ function addressParams(array $overrides = []): array
 // Saving Addresses Writes Both Sides And The Cart's Own Details
 // ============================================================================
 
-it('should copy the billing address to shipping when asked to use it for shipping', function () {
+it('should copy the billing address to shipping when asked to use it for shipping', function (): void {
     cartAwaitingAddresses();
 
     Cart::saveAddresses(['billing' => addressParams(['use_for_shipping' => true])]);
@@ -78,7 +78,7 @@ it('should copy the billing address to shipping when asked to use it for shippin
         ->and($cart->shipping_address->address)->toBe($cart->billing_address->address);
 });
 
-it('should keep a posted shipping address separate from the billing one', function () {
+it('should keep a posted shipping address separate from the billing one', function (): void {
     cartAwaitingAddresses();
 
     Cart::saveAddresses([
@@ -100,7 +100,7 @@ it('should keep a posted shipping address separate from the billing one', functi
         ->and($cart->shipping_address->first_name)->toBe('Devi');
 });
 
-it('should take the cart customer details off the billing address it just saved', function () {
+it('should take the cart customer details off the billing address it just saved', function (): void {
     cartAwaitingAddresses();
 
     Cart::saveAddresses(['billing' => addressParams(['use_for_shipping' => true])]);
@@ -112,7 +112,7 @@ it('should take the cart customer details off the billing address it just saved'
         ->and($cart->customer_last_name)->toBe('Rao');
 });
 
-it('should join the posted address lines into one stored string', function () {
+it('should join the posted address lines into one stored string', function (): void {
     cartAwaitingAddresses();
 
     Cart::saveAddresses(['billing' => addressParams()]);
@@ -124,7 +124,7 @@ it('should join the posted address lines into one stored string', function () {
 // The Saved Customer Address A Cart Address Was Taken From
 // ============================================================================
 
-it('should link a cart address to the saved customer address it came from', function () {
+it('should link a cart address to the saved customer address it came from', function (): void {
     $customer = Customer::factory()->create();
 
     $savedAddress = CustomerAddress::factory()->create([
@@ -151,7 +151,7 @@ it('should link a cart address to the saved customer address it came from', func
     expect(Cart::getCart()->billing_address->parent_address_id)->toBe($savedAddress->id);
 });
 
-it('should not link a cart address to a saved address belonging to someone else', function () {
+it('should not link a cart address to a saved address belonging to someone else', function (): void {
     $customer = Customer::factory()->create();
 
     $someoneElse = CustomerAddress::factory()->create([
@@ -182,7 +182,7 @@ it('should not link a cart address to a saved address belonging to someone else'
 // What A Shipping Address Is Not Written For
 // ============================================================================
 
-it('should write no shipping address for a cart holding nothing stockable', function () {
+it('should write no shipping address for a cart holding nothing stockable', function (): void {
     cartAwaitingAddresses('virtual');
 
     Cart::saveAddresses(['billing' => addressParams(['use_for_shipping' => true])]);
@@ -190,14 +190,14 @@ it('should write no shipping address for a cart holding nothing stockable', func
     expect(Cart::getCart()->shipping_address)->toBeNull();
 });
 
-it('should refuse to write a shipping address before a billing address exists', function () {
+it('should refuse to write a shipping address before a billing address exists', function (): void {
     cartAwaitingAddresses();
 
     expect(fn () => Cart::updateOrCreateShippingAddress(addressParams()))
         ->toThrow(BillingAddressNotFoundException::class);
 });
 
-it('should never create a shipping address that is the customer default', function () {
+it('should never create a shipping address that is the customer default', function (): void {
     cartAwaitingAddresses();
 
     Cart::saveAddresses([
@@ -212,7 +212,7 @@ it('should never create a shipping address that is the customer default', functi
 // Only The Whitelisted Fields Reach The Database
 // ============================================================================
 
-it('should ignore a posted field that is not one an address is built from', function () {
+it('should ignore a posted field that is not one an address is built from', function (): void {
     cartAwaitingAddresses();
 
     Cart::saveAddresses(['billing' => addressParams(['cart_id' => 99999, 'address_type' => 'nonsense'])]);
@@ -223,7 +223,7 @@ it('should ignore a posted field that is not one an address is built from', func
         ->and($cart->billing_address->address_type)->toBe(CartAddress::ADDRESS_TYPE_BILLING);
 });
 
-it('should keep a vat id on billing and leave it off shipping, which is not built from one', function () {
+it('should keep a vat id on billing and leave it off shipping, which is not built from one', function (): void {
     cartAwaitingAddresses();
 
     Cart::saveAddresses([

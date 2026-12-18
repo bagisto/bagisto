@@ -2,7 +2,7 @@
 
 use Webkul\Razorpay\Payment\RazorpayPayment;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->razorpay = app(RazorpayPayment::class);
 });
 
@@ -10,13 +10,13 @@ beforeEach(function () {
 // Configuration
 // ============================================================================
 
-it('should return the correct payment method code', function () {
+it('should return the correct payment method code', function (): void {
     $code = $this->razorpay->getCode();
 
     expect($code)->toBe('razorpay');
 });
 
-it('should return the payment method title from configuration', function () {
+it('should return the payment method title from configuration', function (): void {
     $this->setConfig('sales.payment_methods.razorpay.title', 'Razorpay Payment Gateway');
 
     $title = $this->razorpay->getTitle();
@@ -24,7 +24,7 @@ it('should return the payment method title from configuration', function () {
     expect($title)->toBe('Razorpay Payment Gateway');
 });
 
-it('should return the payment method description from configuration', function () {
+it('should return the payment method description from configuration', function (): void {
     $this->setConfig('sales.payment_methods.razorpay.description', 'Pay securely using Razorpay');
 
     $description = $this->razorpay->getDescription();
@@ -32,7 +32,7 @@ it('should return the payment method description from configuration', function (
     expect($description)->toBe('Pay securely using Razorpay');
 });
 
-it('should return the payment method image from configuration', function () {
+it('should return the payment method image from configuration', function (): void {
     $this->setConfig('sales.payment_methods.razorpay.image', 'razorpay/custom-logo.png');
 
     $image = $this->razorpay->getImage();
@@ -40,14 +40,14 @@ it('should return the payment method image from configuration', function () {
     expect($image)->toContain('razorpay/custom-logo.png');
 });
 
-it('should return the default payment method image when not configured', function () {
+it('should return the default payment method image when not configured', function (): void {
     $image = $this->razorpay->getImage();
 
     expect($image)->toContain('razorpay')
         ->and($image)->toContain('.png');
 });
 
-it('should return the merchant name from configuration', function () {
+it('should return the merchant name from configuration', function (): void {
     $this->setConfig('sales.payment_methods.razorpay.merchant_name', 'Test Merchant');
 
     $merchantName = $this->razorpay->getMerchantName();
@@ -55,7 +55,7 @@ it('should return the merchant name from configuration', function () {
     expect($merchantName)->toBe('Test Merchant');
 });
 
-it('should return the merchant description from configuration', function () {
+it('should return the merchant description from configuration', function (): void {
     $this->setConfig('sales.payment_methods.razorpay.merchant_desc', 'Test Description');
 
     $merchantDescription = $this->razorpay->getMerchantDescription();
@@ -67,7 +67,7 @@ it('should return the merchant description from configuration', function () {
 // Credentials
 // ============================================================================
 
-it('should return the test client ID when sandbox mode is enabled', function () {
+it('should return the test client ID when sandbox mode is enabled', function (): void {
     $this->setConfig([
         'sales.payment_methods.razorpay.sandbox' => '1',
         'sales.payment_methods.razorpay.test_client_id' => 'test_key_123',
@@ -79,7 +79,7 @@ it('should return the test client ID when sandbox mode is enabled', function () 
     expect($clientId)->toBe('test_key_123');
 });
 
-it('should return the live client ID when sandbox mode is disabled', function () {
+it('should return the live client ID when sandbox mode is disabled', function (): void {
     $this->setConfig([
         'sales.payment_methods.razorpay.sandbox' => '0',
         'sales.payment_methods.razorpay.test_client_id' => 'test_key_123',
@@ -91,7 +91,7 @@ it('should return the live client ID when sandbox mode is disabled', function ()
     expect($clientId)->toBe('live_key_456');
 });
 
-it('should return the test client secret when sandbox mode is enabled', function () {
+it('should return the test client secret when sandbox mode is enabled', function (): void {
     $this->setConfig([
         'sales.payment_methods.razorpay.sandbox' => '1',
         'sales.payment_methods.razorpay.test_client_secret' => 'test_secret_123',
@@ -103,7 +103,7 @@ it('should return the test client secret when sandbox mode is enabled', function
     expect($clientSecret)->toBe('test_secret_123');
 });
 
-it('should return the live client secret when sandbox mode is disabled', function () {
+it('should return the live client secret when sandbox mode is disabled', function (): void {
     $this->setConfig([
         'sales.payment_methods.razorpay.sandbox' => '0',
         'sales.payment_methods.razorpay.test_client_secret' => 'test_secret_123',
@@ -115,7 +115,7 @@ it('should return the live client secret when sandbox mode is disabled', functio
     expect($clientSecret)->toBe('live_secret_456');
 });
 
-it('should report the credentials valid in sandbox mode', function () {
+it('should report the credentials valid in sandbox mode', function (): void {
     $this->setConfig([
         'sales.payment_methods.razorpay.sandbox' => '1',
         'sales.payment_methods.razorpay.test_client_id' => 'test_key_123',
@@ -127,7 +127,7 @@ it('should report the credentials valid in sandbox mode', function () {
     expect($hasValidCredentials)->toBeTrue();
 });
 
-it('should report the credentials valid in production mode', function () {
+it('should report the credentials valid in production mode', function (): void {
     $this->setConfig([
         'sales.payment_methods.razorpay.sandbox' => '0',
         'sales.payment_methods.razorpay.client_id' => 'live_key_456',
@@ -139,7 +139,7 @@ it('should report the credentials valid in production mode', function () {
     expect($hasValidCredentials)->toBeTrue();
 });
 
-it('should report the credentials invalid when the sandbox credentials are missing', function () {
+it('should report the credentials invalid when the sandbox credentials are missing', function (): void {
     $this->setConfig([
         'sales.payment_methods.razorpay.sandbox' => '1',
         'sales.payment_methods.razorpay.test_client_id' => '',
@@ -151,7 +151,7 @@ it('should report the credentials invalid when the sandbox credentials are missi
     expect($hasValidCredentials)->toBeFalse();
 });
 
-it('should report the credentials invalid when the production credentials are missing', function () {
+it('should report the credentials invalid when the production credentials are missing', function (): void {
     $this->setConfig([
         'sales.payment_methods.razorpay.sandbox' => '0',
         'sales.payment_methods.razorpay.client_id' => 'live_key_456',
@@ -163,7 +163,7 @@ it('should report the credentials invalid when the production credentials are mi
     expect($hasValidCredentials)->toBeFalse();
 });
 
-it('should not be available when the credentials are invalid', function () {
+it('should not be available when the credentials are invalid', function (): void {
     $this->setConfig([
         'sales.payment_methods.razorpay.active' => '1',
         'sales.payment_methods.razorpay.sandbox' => '1',
@@ -179,7 +179,7 @@ it('should not be available when the credentials are invalid', function () {
 // Currencies
 // ============================================================================
 
-it('should support INR and not USD', function () {
+it('should support INR and not USD', function (): void {
     $isINRSupported = $this->razorpay->isCurrencySupported('INR');
 
     $isUSDSupported = $this->razorpay->isCurrencySupported('USD');
@@ -188,7 +188,7 @@ it('should support INR and not USD', function () {
         ->and($isUSDSupported)->toBeFalse();
 });
 
-it('should return the list of supported currencies', function () {
+it('should return the list of supported currencies', function (): void {
     $currencies = $this->razorpay->getSupportedCurrencies();
 
     expect($currencies)->toBeArray()

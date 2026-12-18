@@ -10,7 +10,7 @@ use Webkul\Customer\Models\Wishlist;
  */
 function failOnCartItemRemoval(): void
 {
-    CartItem::deleting(function () {
+    CartItem::deleting(function (): void {
         throw new RuntimeException('cart item refused to go');
     });
 }
@@ -19,7 +19,7 @@ function failOnCartItemRemoval(): void
 // Moving A Cart Item To The Wishlist
 // ============================================================================
 
-it('should leave the product in neither place twice when the cart item cannot be removed', function () {
+it('should leave the product in neither place twice when the cart item cannot be removed', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = $this->loginAsCustomer();
@@ -35,7 +35,7 @@ it('should leave the product in neither place twice when the cart item cannot be
         ->and(CartItem::query()->where('id', $cartItemId)->count())->toBe(1);
 });
 
-it('should add to the quantity of a wishlist row the product is already on', function () {
+it('should add to the quantity of a wishlist row the product is already on', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = $this->loginAsCustomer();
@@ -56,7 +56,7 @@ it('should add to the quantity of a wishlist row the product is already on', fun
         ->and((int) $rows->first()->additional['quantity'])->toBe(5);
 });
 
-it('should write the wishlist row and drop the cart item together', function () {
+it('should write the wishlist row and drop the cart item together', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = $this->loginAsCustomer();

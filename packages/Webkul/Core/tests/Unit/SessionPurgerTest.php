@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Webkul\Core\Helpers\RevokedSessions;
 use Webkul\Core\Helpers\SessionPurger;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Cache::flush();
 
     config(['session.driver' => 'database']);
@@ -46,7 +46,7 @@ function storedSessionFor(string $label, string $guard, int $userId, ?int $colum
 // Revoking What It Drops
 // ============================================================================
 
-it('should revoke every session it drops for the user', function () {
+it('should revoke every session it drops for the user', function (): void {
     $first = storedSessionFor('phone', 'customer', 42, 42);
     $second = storedSessionFor('laptop', 'customer', 42, 42);
 
@@ -59,7 +59,7 @@ it('should revoke every session it drops for the user', function () {
         ->and($revoked->has($second))->toBeTrue();
 });
 
-it('should not revoke the session the reset is made from', function () {
+it('should not revoke the session the reset is made from', function (): void {
     $current = storedSessionFor('current', 'customer', 42, 42);
     $other = storedSessionFor('other', 'customer', 42, 42);
 
@@ -73,7 +73,7 @@ it('should not revoke the session the reset is made from', function () {
         ->and($revoked->has($other))->toBeTrue();
 });
 
-it('should drop an admin session, whose row carries no user id of its own', function () {
+it('should drop an admin session, whose row carries no user id of its own', function (): void {
     $elsewhere = storedSessionFor('elsewhere', 'admin', 42, null);
 
     app(SessionPurger::class)->forget('admin', 42);
@@ -86,7 +86,7 @@ it('should drop an admin session, whose row carries no user id of its own', func
 // Leaving Everything Else Alone
 // ============================================================================
 
-it('should leave the sessions of another user untouched', function () {
+it('should leave the sessions of another user untouched', function (): void {
     $theirs = storedSessionFor('theirs', 'customer', 99, 99);
 
     app(SessionPurger::class)->forget('customer', 42);
@@ -95,7 +95,7 @@ it('should leave the sessions of another user untouched', function () {
         ->and(app(RevokedSessions::class)->has($theirs))->toBeFalse();
 });
 
-it('should leave a session signed in under a different guard untouched', function () {
+it('should leave a session signed in under a different guard untouched', function (): void {
     $admin = storedSessionFor('admin', 'admin', 42, null);
 
     app(SessionPurger::class)->forget('customer', 42);
@@ -104,7 +104,7 @@ it('should leave a session signed in under a different guard untouched', functio
         ->and(app(RevokedSessions::class)->has($admin))->toBeFalse();
 });
 
-it('should do nothing when sessions are not stored in the database', function () {
+it('should do nothing when sessions are not stored in the database', function (): void {
     $stored = storedSessionFor('filed', 'customer', 42, 42);
 
     config(['session.driver' => 'file']);

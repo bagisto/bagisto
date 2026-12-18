@@ -44,7 +44,7 @@ class CartAddress extends Address implements CartAddressContract
      */
     protected static function boot(): void
     {
-        static::addGlobalScope('address_type', static function (Builder $builder) {
+        static::addGlobalScope('address_type', static function (Builder $builder): void {
             $builder->whereIn('address_type', [
                 self::ADDRESS_TYPE_BILLING,
                 self::ADDRESS_TYPE_SHIPPING,

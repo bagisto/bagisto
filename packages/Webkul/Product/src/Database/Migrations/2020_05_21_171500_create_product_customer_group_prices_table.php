@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('product_customer_group_prices', function (Blueprint $table) {
+        Schema::create('product_customer_group_prices', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->integer('qty')->default(0);
             $table->string('value_type');

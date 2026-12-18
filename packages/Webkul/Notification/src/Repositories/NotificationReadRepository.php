@@ -26,7 +26,7 @@ class NotificationReadRepository extends Repository
         $readAt = now();
 
         $this->model->newQuery()->upsert(
-            array_map(fn (int $notificationId) => [
+            array_map(fn (int $notificationId): array => [
                 'notification_id' => $notificationId,
                 'reader_type' => $reader->getMorphClass(),
                 'reader_id' => $reader->getKey(),

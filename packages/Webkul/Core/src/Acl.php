@@ -62,7 +62,7 @@ class Acl
         }
 
         $roles = collect($this->getAclConfig())->flatMap(fn ($role) => collect(Arr::wrap($role['route']))
-            ->mapWithKeys(fn ($routeName) => [$routeName => $role['key']]));
+            ->mapWithKeys(fn ($routeName): array => [$routeName => $role['key']]));
 
         return $roles;
     }
@@ -100,7 +100,7 @@ class Acl
     {
         return collect($aclItem)
             ->sortBy('sort')
-            ->filter(fn ($value) => is_array($value) && isset($value['key']))
+            ->filter(fn ($value): bool => is_array($value) && isset($value['key']))
             ->map(function ($subAclItem) {
                 $subSubAclItems = $this->processSubAclItems($subAclItem);
 

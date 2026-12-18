@@ -43,7 +43,7 @@ function draftOptionsOf(Section $section): array
 // Drafts
 // ============================================================================
 
-it('should clear a footer link that would run script when a draft is saved', function () {
+it('should clear a footer link that would run script when a draft is saved', function (): void {
     $section = sectionOfTypeWithOptions(SectionTypeEnum::FOOTER_LINKS->value, []);
 
     $this->loginAsAdmin();
@@ -69,7 +69,7 @@ it('should clear a footer link that would run script when a draft is saved', fun
         ->toBe(['', '', '', 'https://example.com/about', '/page/contact-us', 'mailto:support@example.com']);
 });
 
-it('should clear a slide link that would run script when a draft is saved', function () {
+it('should clear a slide link that would run script when a draft is saved', function (): void {
     $section = sectionOfTypeWithOptions(SectionTypeEnum::IMAGE_CAROUSEL->value, ['images' => []]);
 
     $this->loginAsAdmin();
@@ -91,7 +91,7 @@ it('should clear a slide link that would run script when a draft is saved', func
 // Storefront
 // ============================================================================
 
-it('should never render a stored footer link that would run script on the storefront', function () {
+it('should never render a stored footer link that would run script on the storefront', function (): void {
     sectionOfTypeWithOptions(SectionTypeEnum::FOOTER_LINKS->value, [
         'column_1' => [
             ['title' => 'Stored Before The Fix', 'url' => 'javascript:alert(document.domain)'],

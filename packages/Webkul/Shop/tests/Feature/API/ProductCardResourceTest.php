@@ -20,13 +20,13 @@ function listedProductCard(Product $product): ?array
 // Product Card
 // ============================================================================
 
-it('should omit the heavy description and gallery fields from the products listing', function () {
+it('should omit the heavy description and gallery fields from the products listing', function (): void {
     expect(listedProductCard($this->createSimpleProduct()))
         ->not->toHaveKey('description')
         ->not->toHaveKey('images');
 });
 
-it('should read the wishlist from the customer guard, whichever guard the request uses by default', function () {
+it('should read the wishlist from the customer guard, whichever guard the request uses by default', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = $this->loginAsCustomer();
@@ -43,7 +43,7 @@ it('should read the wishlist from the customer guard, whichever guard the reques
         ->and((new ProductResource($product))->resolve()['is_wishlist'])->toBeTrue();
 });
 
-it('should keep the fields the product card needs in the listing', function () {
+it('should keep the fields the product card needs in the listing', function (): void {
     expect(listedProductCard($this->createSimpleProduct()))
         ->toHaveKeys([
             'id',

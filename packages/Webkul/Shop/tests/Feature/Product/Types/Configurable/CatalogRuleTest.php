@@ -41,7 +41,7 @@ function categoryConditionCatalogRule(string $operator, Category $category): Cat
 // Discounts
 // ============================================================================
 
-it('should apply a percentage catalog rule to a configurable variant', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a percentage catalog rule to a configurable variant', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20], $ruleGroups);
@@ -53,7 +53,7 @@ it('should apply a percentage catalog rule to a configurable variant', function 
     $this->assertCartItemPrice($response, 800);
 })->with('customer groups');
 
-it('should apply a fixed catalog rule to a configurable variant', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a fixed catalog rule to a configurable variant', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_fixed', 'discount_amount' => 150], $ruleGroups);
@@ -65,7 +65,7 @@ it('should apply a fixed catalog rule to a configurable variant', function (arra
     $this->assertCartItemPrice($response, 850);
 })->with('customer groups');
 
-it('should not apply a catalog rule limited to another customer group to a configurable variant', function () {
+it('should not apply a catalog rule limited to another customer group to a configurable variant', function (): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20], [3]);
@@ -81,7 +81,7 @@ it('should not apply a catalog rule limited to another customer group to a confi
 // Listed Price
 // ============================================================================
 
-it('should reprice the configurable product as soon as a catalog rule discounts its variants', function () {
+it('should reprice the configurable product as soon as a catalog rule discounts its variants', function (): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20]);
@@ -89,7 +89,7 @@ it('should reprice the configurable product as soon as a catalog rule discounts 
     expect($this->listedPrice($product))->toBePrice(800);
 });
 
-it('should restore the configurable product price as soon as the catalog rule is deleted', function () {
+it('should restore the configurable product price as soon as the catalog rule is deleted', function (): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $catalogRule = $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20]);
@@ -103,7 +103,7 @@ it('should restore the configurable product price as soon as the catalog rule is
     expect($this->listedPrice($product))->toBePrice(1000);
 });
 
-it('should reprice the configurable product when the nightly price reindex reprices its variants', function () {
+it('should reprice the configurable product when the nightly price reindex reprices its variants', function (): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20]);
@@ -119,7 +119,7 @@ it('should reprice the configurable product when the nightly price reindex repri
 // Category And Inherited Conditions
 // ============================================================================
 
-it('should leave out the variants of a configurable product in a category a does not contain condition excludes', function () {
+it('should leave out the variants of a configurable product in a category a does not contain condition excludes', function (): void {
     $footwear = catalogRuleCategory();
 
     $product = $this->createConfigurableProduct([1000]);
@@ -132,7 +132,7 @@ it('should leave out the variants of a configurable product in a category a does
         ->and($this->listedPrice($product->variants->first()))->toBePrice(1000);
 });
 
-it('should discount the variants of a configurable product in a category a contains condition includes', function () {
+it('should discount the variants of a configurable product in a category a contains condition includes', function (): void {
     $footwear = catalogRuleCategory();
 
     $product = $this->createConfigurableProduct([1000]);
@@ -145,7 +145,7 @@ it('should discount the variants of a configurable product in a category a conta
         ->and($this->listedPrice($product->variants->first()))->toBePrice(800);
 });
 
-it('should leave out a variant placed in an excluded category even when its configurable product is not in it', function () {
+it('should leave out a variant placed in an excluded category even when its configurable product is not in it', function (): void {
     $footwear = catalogRuleCategory();
 
     $product = $this->createConfigurableProduct([1000]);
@@ -159,7 +159,7 @@ it('should leave out a variant placed in an excluded category even when its conf
     expect($this->listedPrice($variant))->toBePrice(1000);
 });
 
-it('should leave out a variant listed in another category when its configurable product is in an excluded category', function () {
+it('should leave out a variant listed in another category when its configurable product is in an excluded category', function (): void {
     $footwear = catalogRuleCategory();
 
     $sale = catalogRuleCategory();
@@ -177,7 +177,7 @@ it('should leave out a variant listed in another category when its configurable 
     expect($this->listedPrice($variant))->toBePrice(1000);
 });
 
-it('should discount a variant placed in an included category even when its configurable product is not in it', function () {
+it('should discount a variant placed in an included category even when its configurable product is not in it', function (): void {
     $sale = catalogRuleCategory();
 
     $product = $this->createConfigurableProduct([1000]);
@@ -191,7 +191,7 @@ it('should discount a variant placed in an included category even when its confi
     expect($this->listedPrice($variant))->toBePrice(800);
 });
 
-it('should match a variant by a value only its configurable product carries', function () {
+it('should match a variant by a value only its configurable product carries', function (): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $variant = $product->variants->first();
@@ -225,7 +225,7 @@ it('should match a variant by a value only its configurable product carries', fu
     expect($this->listedPrice($variant))->toBePrice(800);
 });
 
-it('should reprice the variants when their configurable product moves into an excluded category', function () {
+it('should reprice the variants when their configurable product moves into an excluded category', function (): void {
     $footwear = catalogRuleCategory();
 
     $product = $this->createConfigurableProduct([1000]);
@@ -239,7 +239,7 @@ it('should reprice the variants when their configurable product moves into an ex
     expect($this->listedPrice($product))->toBePrice(1000);
 });
 
-it('should reprice a variant and its configurable product when the variant moves into an excluded category', function () {
+it('should reprice a variant and its configurable product when the variant moves into an excluded category', function (): void {
     $footwear = catalogRuleCategory();
 
     $product = $this->createConfigurableProduct([1000]);

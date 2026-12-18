@@ -156,7 +156,7 @@ class UserDataGrid extends DataGrid
                 'url' => function ($row) {
                     return route('admin.settings.users.edit', $row->user_id);
                 },
-                'condition' => fn ($row) => in_array($row->role_id, $grantableRoleIds),
+                'condition' => fn ($row): bool => in_array($row->role_id, $grantableRoleIds),
             ]);
         }
 
@@ -169,7 +169,7 @@ class UserDataGrid extends DataGrid
                 'url' => function ($row) {
                     return route('admin.settings.users.delete', $row->user_id);
                 },
-                'condition' => fn ($row) => in_array($row->role_id, $grantableRoleIds),
+                'condition' => fn ($row): bool => in_array($row->role_id, $grantableRoleIds),
             ]);
         }
     }

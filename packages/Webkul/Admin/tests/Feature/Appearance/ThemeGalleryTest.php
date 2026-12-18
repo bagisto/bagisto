@@ -14,7 +14,7 @@ use function Pest\Laravel\postJson;
 // Gallery
 // ============================================================================
 
-it('should render the theme gallery', function () {
+it('should render the theme gallery', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.appearance.themes.index'))
@@ -27,7 +27,7 @@ it('should render the theme gallery', function () {
 // Catalog Status
 // ============================================================================
 
-it('should mark the theme a channel runs as active', function () {
+it('should mark the theme a channel runs as active', function (): void {
     $channel = core()->getDefaultChannel();
 
     $channel->theme = 'default';
@@ -41,7 +41,7 @@ it('should mark the theme a channel runs as active', function () {
     expect(collect($theme['active_on'])->pluck('id'))->toContain($channel->id);
 });
 
-it('should list catalog themes that are not installed as available', function () {
+it('should list catalog themes that are not installed as available', function (): void {
     $theme = app(ThemeCatalog::class)->find('fashion');
 
     expect($theme)->not->toBeNull();
@@ -53,7 +53,7 @@ it('should list catalog themes that are not installed as available', function ()
     expect($theme['url'])->not->toBeNull();
 });
 
-it('should sort active themes ahead of purchasable ones', function () {
+it('should sort active themes ahead of purchasable ones', function (): void {
     $statuses = app(ThemeCatalog::class)->all()->pluck('status')->unique()->values()->toArray();
 
     expect($statuses[0])->toBeIn([ThemeCatalog::STATUS_ACTIVE, ThemeCatalog::STATUS_INSTALLED]);
@@ -65,7 +65,7 @@ it('should sort active themes ahead of purchasable ones', function () {
 // Impact Report
 // ============================================================================
 
-it('should report how many customizations a theme switch would leave behind', function () {
+it('should report how many customizations a theme switch would leave behind', function (): void {
     $channel = Channel::factory()->create(['theme' => 'default']);
 
     Section::factory()->count(3)->create([
@@ -86,7 +86,7 @@ it('should report how many customizations a theme switch would leave behind', fu
 // Activation
 // ============================================================================
 
-it('should activate an installed theme on a channel', function () {
+it('should activate an installed theme on a channel', function (): void {
     $channel = Channel::factory()->create(['theme' => 'something-else']);
 
     $this->loginAsAdmin();
@@ -98,7 +98,7 @@ it('should activate an installed theme on a channel', function () {
     expect($channel->fresh()->theme)->toBe('default');
 });
 
-it('should announce a channel update so the channel and page caches are dropped', function () {
+it('should announce a channel update so the channel and page caches are dropped', function (): void {
     $channel = Channel::factory()->create(['theme' => 'something-else']);
 
     Event::fake();
@@ -114,7 +114,7 @@ it('should announce a channel update so the channel and page caches are dropped'
     Event::assertDispatched('core.channel.update.after');
 });
 
-it('should read back the newly activated theme rather than a cached one', function () {
+it('should read back the newly activated theme rather than a cached one', function (): void {
     $channel = Channel::factory()->create(['theme' => 'something-else']);
 
     app(ChannelRepository::class)->find($channel->id);
@@ -128,7 +128,7 @@ it('should read back the newly activated theme rather than a cached one', functi
     expect(app(ChannelRepository::class)->find($channel->id)->theme)->toBe('default');
 });
 
-it('should refuse to activate a theme that is not installed', function () {
+it('should refuse to activate a theme that is not installed', function (): void {
     $channel = Channel::factory()->create(['theme' => 'default']);
 
     $this->loginAsAdmin();
@@ -140,7 +140,7 @@ it('should refuse to activate a theme that is not installed', function () {
     expect($channel->fresh()->theme)->toBe('default');
 });
 
-it('should reject an activation without a valid channel', function () {
+it('should reject an activation without a valid channel', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.appearance.themes.activate', 'default'), [
@@ -148,7 +148,7 @@ it('should reject an activation without a valid channel', function () {
     ])->assertUnprocessable();
 });
 
-it('should activate a theme on several channels at once', function () {
+it('should activate a theme on several channels at once', function (): void {
     $first = Channel::factory()->create(['theme' => 'something-else']);
 
     $second = Channel::factory()->create(['theme' => 'something-else']);
@@ -164,7 +164,7 @@ it('should activate a theme on several channels at once', function () {
     expect($second->fresh()->theme)->toBe('default');
 });
 
-it('should reject an activation with no channel selected', function () {
+it('should reject an activation with no channel selected', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.appearance.themes.activate', 'default'), [
@@ -176,7 +176,7 @@ it('should reject an activation with no channel selected', function () {
 // Impact Report
 // ============================================================================
 
-it('should leave a channel already on the theme out of the impact report', function () {
+it('should leave a channel already on the theme out of the impact report', function (): void {
     $channel = Channel::factory()->create(['theme' => 'default']);
 
     Section::factory()->count(2)->create([
@@ -195,7 +195,7 @@ it('should leave a channel already on the theme out of the impact report', funct
 // Catalog Details
 // ============================================================================
 
-it('should not offer a buy button for a theme with no store page', function () {
+it('should not offer a buy button for a theme with no store page', function (): void {
     $theme = app(ThemeCatalog::class)->find('elvix');
 
     expect($theme['url'])->toBeNull();
@@ -203,13 +203,13 @@ it('should not offer a buy button for a theme with no store page', function () {
     expect($theme['demo_url'])->not->toBeNull();
 });
 
-it('should not carry a price, which the store page is the source of', function () {
+it('should not carry a price, which the store page is the source of', function (): void {
     foreach (app(ThemeCatalog::class)->all() as $theme) {
         expect($theme)->not->toHaveKeys(['price', 'currency', 'is_paid']);
     }
 });
 
-it('should carry the catalog details onto every marketplace theme', function () {
+it('should carry the catalog details onto every marketplace theme', function (): void {
     $marketplace = app(ThemeCatalog::class)
         ->all()
         ->reject(fn ($theme) => $theme['is_installed']);
@@ -227,7 +227,7 @@ it('should carry the catalog details onto every marketplace theme', function () 
     }
 });
 
-it('should serve the bundled screenshot of an installed theme from the admin build', function () {
+it('should serve the bundled screenshot of an installed theme from the admin build', function (): void {
     $theme = app(ThemeCatalog::class)->find('default');
 
     expect($theme['screenshot'])->toContain('themes/admin/default/build/');
@@ -239,7 +239,7 @@ it('should serve the bundled screenshot of an installed theme from the admin bui
 // Theme Codes
 // ============================================================================
 
-it('should offer each marketplace theme under the code its package registers', function () {
+it('should offer each marketplace theme under the code its package registers', function (): void {
     $codes = app(ThemeCatalog::class)->all()->pluck('code');
 
     expect($codes)->toContain('fashion', 'breeze', 'commercia', 'adornments', 'perfume', 'electronic', 'waggin');
@@ -249,7 +249,7 @@ it('should offer each marketplace theme under the code its package registers', f
     }
 });
 
-it('should give every catalog theme a single, well formed code', function () {
+it('should give every catalog theme a single, well formed code', function (): void {
     $codes = collect(require base_path('packages/Webkul/Theme/src/Resources/catalog.php'))->pluck('code');
 
     expect($codes->filter()->count())->toBe($codes->count())
@@ -260,7 +260,7 @@ it('should give every catalog theme a single, well formed code', function () {
     }
 });
 
-it('should list every theme this installation registers under the code it is registered with', function () {
+it('should list every theme this installation registers under the code it is registered with', function (): void {
     $catalog = app(ThemeCatalog::class);
 
     expect($catalog->isInstalled(config('themes.shop-default')))->toBeTrue();
@@ -278,7 +278,7 @@ it('should list every theme this installation registers under the code it is reg
 // Impact Report
 // ============================================================================
 
-it('should name the channel current theme in the impact report by its catalog name', function () {
+it('should name the channel current theme in the impact report by its catalog name', function (): void {
     $channel = Channel::factory()->create(['theme' => 'default']);
 
     Section::factory()->create([

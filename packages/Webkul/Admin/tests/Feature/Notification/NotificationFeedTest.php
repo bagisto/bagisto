@@ -67,7 +67,7 @@ function adminHasRead(Notification $notification, Admin $admin): bool
 // The Feed
 // ============================================================================
 
-it('should list a notification with its title, message, link and unread state', function () {
+it('should list a notification with its title, message, link and unread state', function (): void {
     $this->loginAsAdmin();
 
     $unread = feedUnreadCount();
@@ -93,7 +93,7 @@ it('should list a notification with its title, message, link and unread state', 
         ->and($response->json('unread'))->toBe($unread + 1);
 });
 
-it('should list only the types the admin role may see', function () {
+it('should list only the types the admin role may see', function (): void {
     $order = notifyOfPlacedOrder();
 
     $customer = notifyOfRegisteredCustomer();
@@ -107,7 +107,7 @@ it('should list only the types the admin role may see', function () {
         ->and(collect($response->json('groups'))->pluck('key')->all())->toBe(['customers']);
 });
 
-it('should list nothing to an admin whose role sees no notification type', function () {
+it('should list nothing to an admin whose role sees no notification type', function (): void {
     notifyOfPlacedOrder();
 
     $this->loginAsAdminWithPermissions(['dashboard']);
@@ -119,7 +119,7 @@ it('should list nothing to an admin whose role sees no notification type', funct
         ->and($response->json('unread'))->toBe(0);
 });
 
-it('should narrow the feed to a group', function () {
+it('should narrow the feed to a group', function (): void {
     $order = notifyOfPlacedOrder();
 
     $customer = notifyOfRegisteredCustomer();
@@ -132,7 +132,7 @@ it('should narrow the feed to a group', function () {
         ->and(listedNotification($feed, $order))->toBeNull();
 });
 
-it('should refuse a group the admin role may not see', function () {
+it('should refuse a group the admin role may not see', function (): void {
     $this->loginAsAdminWithPermissions(['dashboard', 'customers', 'customers.customers']);
 
     getJson(route('admin.notification.list', ['group' => 'orders']))
@@ -140,7 +140,7 @@ it('should refuse a group the admin role may not see', function () {
         ->assertJsonValidationErrorFor('group');
 });
 
-it('should narrow the feed to the notifications the admin has not read', function () {
+it('should narrow the feed to the notifications the admin has not read', function (): void {
     $read = notifyOfPlacedOrder();
 
     $unread = notifyOfPlacedOrder();
@@ -155,7 +155,7 @@ it('should narrow the feed to the notifications the admin has not read', functio
         ->and(listedNotification($feed, $read))->toBeNull();
 });
 
-it('should count the unread notifications of each group', function () {
+it('should count the unread notifications of each group', function (): void {
     $this->loginAsAdmin();
 
     $orders = feedUnreadCount('orders');
@@ -175,7 +175,7 @@ it('should count the unread notifications of each group', function () {
         ->and($groups['orders']['name'])->toBe(trans('admin::app.notifications.groups.orders'));
 });
 
-it('should leave out a notification whose type is no longer registered', function () {
+it('should leave out a notification whose type is no longer registered', function (): void {
     $this->loginAsAdmin();
 
     $unread = feedUnreadCount();
@@ -194,7 +194,7 @@ it('should leave out a notification whose type is no longer registered', functio
 // Read State
 // ============================================================================
 
-it('should keep each admin read state their own', function () {
+it('should keep each admin read state their own', function (): void {
     $notification = notifyOfPlacedOrder();
 
     $colleague = Admin::factory()->create();
@@ -214,7 +214,7 @@ it('should keep each admin read state their own', function () {
     expect(listedNotification($feed, $notification)['read'])->toBeFalse();
 });
 
-it('should mark a read notification unread again', function () {
+it('should mark a read notification unread again', function (): void {
     $notification = notifyOfPlacedOrder();
 
     $admin = $this->loginAsAdmin();
@@ -230,7 +230,7 @@ it('should mark a read notification unread again', function () {
     expect(adminHasRead($notification, $admin))->toBeFalse();
 });
 
-it('should take a second read of a notification in its stride', function () {
+it('should take a second read of a notification in its stride', function (): void {
     $notification = notifyOfPlacedOrder();
 
     $this->loginAsAdmin();
@@ -242,7 +242,7 @@ it('should take a second read of a notification in its stride', function () {
         ->assertJsonPath('unread', $unread);
 });
 
-it('should mark every notification read for the admin', function () {
+it('should mark every notification read for the admin', function (): void {
     $order = notifyOfPlacedOrder();
 
     $customer = notifyOfRegisteredCustomer();
@@ -258,7 +258,7 @@ it('should mark every notification read for the admin', function () {
         ->and(adminHasRead($customer, $admin))->toBeTrue();
 });
 
-it('should mark only the chosen group read', function () {
+it('should mark only the chosen group read', function (): void {
     $order = notifyOfPlacedOrder();
 
     notifyOfRegisteredCustomer();
@@ -274,7 +274,7 @@ it('should mark only the chosen group read', function () {
         ->and(adminHasRead($order, $admin))->toBeFalse();
 });
 
-it('should refuse to mark a notification of a type the admin role may not see', function () {
+it('should refuse to mark a notification of a type the admin role may not see', function (): void {
     $notification = notifyOfPlacedOrder();
 
     $admin = $this->loginAsAdminWithPermissions(['dashboard', 'customers', 'customers.customers']);
@@ -288,7 +288,7 @@ it('should refuse to mark a notification of a type the admin role may not see', 
 // Opening A Notification
 // ============================================================================
 
-it('should open what the notification is about and mark it read', function () {
+it('should open what the notification is about and mark it read', function (): void {
     $notification = notifyOfPlacedOrder();
 
     $admin = $this->loginAsAdmin();
@@ -299,7 +299,7 @@ it('should open what the notification is about and mark it read', function () {
     expect(adminHasRead($notification, $admin))->toBeTrue();
 });
 
-it('should refuse to open a notification of a type the admin role may not see', function () {
+it('should refuse to open a notification of a type the admin role may not see', function (): void {
     $notification = notifyOfPlacedOrder();
 
     $this->loginAsAdminWithPermissions(['dashboard']);
@@ -311,7 +311,7 @@ it('should refuse to open a notification of a type the admin role may not see', 
 // The Screen And The Bell
 // ============================================================================
 
-it('should show the notification screen to every admin', function () {
+it('should show the notification screen to every admin', function (): void {
     $this->loginAsAdminWithPermissions(['dashboard']);
 
     get(route('admin.notification.index'))
@@ -319,7 +319,7 @@ it('should show the notification screen to every admin', function () {
         ->assertSeeText(trans('admin::app.notifications.description'));
 });
 
-it('should show the notification bell to every admin', function () {
+it('should show the notification bell to every admin', function (): void {
     $this->loginAsAdminWithPermissions(['dashboard']);
 
     get(route('admin.dashboard.index'))
@@ -331,18 +331,18 @@ it('should show the notification bell to every admin', function () {
 // Compatibility With v2.5.1
 // ============================================================================
 
-it('should keep the order on a placed order notification', function () {
+it('should keep the order on a placed order notification', function (): void {
     $notification = notifyOfPlacedOrder();
 
     expect($notification->order_id)->toBe($notification->data['order_id'])
         ->and($notification->order->id)->toBe($notification->order_id);
 });
 
-it('should leave the order column empty on a notification about anything else', function () {
+it('should leave the order column empty on a notification about anything else', function (): void {
     expect(notifyOfRegisteredCustomer()->order_id)->toBeNull();
 });
 
-it('should list placed orders through the route the bell called before notifications were typed', function () {
+it('should list placed orders through the route the bell called before notifications were typed', function (): void {
     $this->loginAsAdmin();
 
     $notification = notifyOfPlacedOrder();
@@ -359,7 +359,7 @@ it('should list placed orders through the route the bell called before notificat
         ->and($response->json('status_count'))->not->toBeEmpty();
 });
 
-it('should open an order through the route the bell linked to before notifications were typed', function () {
+it('should open an order through the route the bell linked to before notifications were typed', function (): void {
     $admin = $this->loginAsAdmin();
 
     $notification = notifyOfPlacedOrder();
@@ -370,7 +370,7 @@ it('should open an order through the route the bell linked to before notificatio
     expect(adminHasRead($notification, $admin))->toBeTrue();
 });
 
-it('should mark placed orders read through the path the bell posted to before notifications were typed', function () {
+it('should mark placed orders read through the path the bell posted to before notifications were typed', function (): void {
     $admin = $this->loginAsAdmin();
 
     $notification = notifyOfPlacedOrder();
@@ -382,7 +382,7 @@ it('should mark placed orders read through the path the bell posted to before no
     expect(adminHasRead($notification, $admin))->toBeTrue();
 });
 
-it('should hide placed orders on the earlier routes from an admin who cannot read orders', function () {
+it('should hide placed orders on the earlier routes from an admin who cannot read orders', function (): void {
     $this->loginAsAdminWithPermissions(['dashboard']);
 
     getJson(route('admin.notification.get_notification'))
@@ -391,7 +391,7 @@ it('should hide placed orders on the earlier routes from an admin who cannot rea
         ->assertJsonPath('total_unread', 0);
 });
 
-it('should build the repository and the controller the way a subclass written for v2.5.1 does', function () {
+it('should build the repository and the controller the way a subclass written for v2.5.1 does', function (): void {
     $repository = new NotificationRepository(app());
 
     $controller = new class($repository) extends NotificationController
@@ -411,7 +411,7 @@ it('should build the repository and the controller the way a subclass written fo
         ->and($controller->getNotifications())->toHaveKeys(['search_results', 'status_count', 'total_unread']);
 });
 
-it('should keep the translations the screen used before notifications were typed', function () {
+it('should keep the translations the screen used before notifications were typed', function (): void {
     expect(trans('admin::app.notifications.order-status-messages.pending'))->toBe('Order Pending')
         ->and(trans('admin::app.notifications.read-all'))->toBe('Mark as Read');
 });

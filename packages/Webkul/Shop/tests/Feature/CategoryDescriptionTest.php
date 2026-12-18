@@ -39,14 +39,14 @@ function categoryPage(Category $category): string
 // Description Position
 // ============================================================================
 
-it('should show the description above the products by default', function () {
+it('should show the description above the products by default', function (): void {
     $content = categoryPage(categoryWithDescription());
 
     expect($content)->toContain(categoryDescriptionMarkup())
         ->and(strpos($content, categoryDescriptionMarkup()))->toBeLessThan(strpos($content, '<v-category>'));
 });
 
-it('should show the description above the products when the position is top', function () {
+it('should show the description above the products when the position is top', function (): void {
     $this->setConfig('catalog.products.category_view_page.description_position', 'top');
 
     $content = categoryPage(categoryWithDescription());
@@ -55,7 +55,7 @@ it('should show the description above the products when the position is top', fu
         ->and(strpos($content, categoryDescriptionMarkup()))->toBeLessThan(strpos($content, '<v-category>'));
 });
 
-it('should show the description below the products when the position is bottom', function () {
+it('should show the description below the products when the position is bottom', function (): void {
     $this->setConfig('catalog.products.category_view_page.description_position', 'bottom');
 
     $content = categoryPage(categoryWithDescription());
@@ -64,7 +64,7 @@ it('should show the description below the products when the position is bottom',
         ->and(strpos($content, categoryDescriptionMarkup()))->toBeGreaterThan(strpos($content, '<v-category>'));
 });
 
-it('should show the description of a description only category when the position is bottom', function () {
+it('should show the description of a description only category when the position is bottom', function (): void {
     $this->setConfig('catalog.products.category_view_page.description_position', 'bottom');
 
     $content = categoryPage(categoryWithDescription('description_only'));
@@ -73,7 +73,7 @@ it('should show the description of a description only category when the position
         ->not->toContain('<v-category>');
 });
 
-it('should not show the description of a products only category', function (string $position) {
+it('should not show the description of a products only category', function (string $position): void {
     $this->setConfig('catalog.products.category_view_page.description_position', $position);
 
     $content = categoryPage(categoryWithDescription('products_only'));
@@ -85,7 +85,7 @@ it('should not show the description of a products only category', function (stri
 // Collapsible Description
 // ============================================================================
 
-it('should show the whole description without the collapsible panel by default', function () {
+it('should show the whole description without the collapsible panel by default', function (): void {
     $content = categoryPage(categoryWithDescription());
 
     expect($content)->toContain(categoryDescriptionMarkup())
@@ -93,7 +93,7 @@ it('should show the whole description without the collapsible panel by default',
         ->not->toContain('v-category-description-template');
 });
 
-it('should wrap the description in the collapsible panel when it is enabled', function (string $position) {
+it('should wrap the description in the collapsible panel when it is enabled', function (string $position): void {
     $this->setConfig([
         'catalog.products.category_view_page.description_position' => $position,
         'catalog.products.category_view_page.collapsible_description' => '1',
@@ -107,7 +107,7 @@ it('should wrap the description in the collapsible panel when it is enabled', fu
         ->and(strpos($content, categoryDescriptionMarkup()))->toBeLessThan(strpos($content, '</v-category-description>'));
 })->with(['top', 'bottom']);
 
-it('should not render the collapsible panel for a category without a description', function () {
+it('should not render the collapsible panel for a category without a description', function (): void {
     $this->setConfig('catalog.products.category_view_page.collapsible_description', '1');
 
     $category = Category::factory()

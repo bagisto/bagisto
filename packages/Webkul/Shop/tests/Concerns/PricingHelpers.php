@@ -103,7 +103,7 @@ trait PricingHelpers
     {
         $channelId = core()->getCurrentChannel()->id;
 
-        return CartRule::factory()->afterCreating(function (CartRule $rule) use ($customerGroups, $channelId) {
+        return CartRule::factory()->afterCreating(function (CartRule $rule) use ($customerGroups, $channelId): void {
             $rule->cart_rule_customer_groups()->sync($customerGroups);
             $rule->cart_rule_channels()->sync([$channelId]);
         })->create(array_merge([

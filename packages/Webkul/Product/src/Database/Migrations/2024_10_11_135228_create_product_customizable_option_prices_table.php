@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('product_customizable_option_prices', function (Blueprint $table) {
+        Schema::create('product_customizable_option_prices', function (Blueprint $table): void {
             $table->increments('id');
             $table->text('label')->nullable();
             $table->decimal('price', 12, 4)->default(0);

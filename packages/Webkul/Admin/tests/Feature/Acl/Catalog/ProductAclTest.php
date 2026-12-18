@@ -8,14 +8,14 @@ use function Pest\Laravel\postJson;
 // Access Granted
 // ============================================================================
 
-it('should allow access to product index with catalog.products permission', function () {
+it('should allow access to product index with catalog.products permission', function (): void {
     $this->loginAsAdminWithPermissions(['catalog', 'catalog.products']);
 
     get(route('admin.catalog.products.index'))
         ->assertOk();
 });
 
-it('should allow creating a product with catalog.products.create permission', function () {
+it('should allow creating a product with catalog.products.create permission', function (): void {
     $this->loginAsAdminWithPermissions(['catalog', 'catalog.products', 'catalog.products.create']);
 
     postJson(route('admin.catalog.products.store'), [
@@ -25,7 +25,7 @@ it('should allow creating a product with catalog.products.create permission', fu
     ])->assertOk();
 });
 
-it('should allow editing a product with catalog.products.edit permission', function () {
+it('should allow editing a product with catalog.products.edit permission', function (): void {
     $this->loginAsAdminWithPermissions(['catalog', 'catalog.products', 'catalog.products.edit']);
 
     $product = $this->createSimpleProduct();
@@ -34,7 +34,7 @@ it('should allow editing a product with catalog.products.edit permission', funct
         ->assertOk();
 });
 
-it('should allow deleting a product with catalog.products.delete permission', function () {
+it('should allow deleting a product with catalog.products.delete permission', function (): void {
     $this->loginAsAdminWithPermissions(['catalog', 'catalog.products', 'catalog.products.delete']);
 
     $product = $this->createSimpleProduct();
@@ -43,7 +43,7 @@ it('should allow deleting a product with catalog.products.delete permission', fu
         ->assertOk();
 });
 
-it('should allow copying a product with catalog.products.copy permission', function () {
+it('should allow copying a product with catalog.products.copy permission', function (): void {
     $this->loginAsAdminWithPermissions(['catalog', 'catalog.products', 'catalog.products.copy']);
 
     $product = $this->createSimpleProduct();
@@ -56,14 +56,14 @@ it('should allow copying a product with catalog.products.copy permission', funct
 // Access Denied
 // ============================================================================
 
-it('should deny access to product index without catalog.products permission', function () {
+it('should deny access to product index without catalog.products permission', function (): void {
     $this->loginAsAdminWithPermissions(['dashboard']);
 
     get(route('admin.catalog.products.index'))
         ->assertUnauthorized();
 });
 
-it('should deny product creation without catalog.products.create permission', function () {
+it('should deny product creation without catalog.products.create permission', function (): void {
     $this->loginAsAdminWithPermissions(['catalog', 'catalog.products']);
 
     postJson(route('admin.catalog.products.store'), [
@@ -73,7 +73,7 @@ it('should deny product creation without catalog.products.create permission', fu
     ])->assertUnauthorized();
 });
 
-it('should deny product editing without catalog.products.edit permission', function () {
+it('should deny product editing without catalog.products.edit permission', function (): void {
     $this->loginAsAdminWithPermissions(['catalog', 'catalog.products']);
 
     $product = $this->createSimpleProduct();
@@ -82,7 +82,7 @@ it('should deny product editing without catalog.products.edit permission', funct
         ->assertUnauthorized();
 });
 
-it('should deny product deletion without catalog.products.delete permission', function () {
+it('should deny product deletion without catalog.products.delete permission', function (): void {
     $this->loginAsAdminWithPermissions(['catalog', 'catalog.products']);
 
     $product = $this->createSimpleProduct();
@@ -91,7 +91,7 @@ it('should deny product deletion without catalog.products.delete permission', fu
         ->assertUnauthorized();
 });
 
-it('should deny product copying without catalog.products.copy permission', function () {
+it('should deny product copying without catalog.products.copy permission', function (): void {
     $this->loginAsAdminWithPermissions(['catalog', 'catalog.products']);
 
     $product = $this->createSimpleProduct();

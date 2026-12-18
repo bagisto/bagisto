@@ -961,12 +961,12 @@ class Core
 
             $prerenderIgnoreUrls = array_filter(
                 explode('|', $this->getConfigData($configPath.'prerender_ignore_urls')),
-                fn ($url) => trim($url) !== ''
+                fn ($url): bool => trim($url) !== ''
             );
 
             $prerenderIgnoreParams = array_filter(
                 explode('|', $this->getConfigData($configPath.'prerender_ignore_url_params')),
-                fn ($param) => trim($param) !== ''
+                fn ($param): bool => trim($param) !== ''
             );
 
             $conditions = [['href_matches' => '/*']];
@@ -992,12 +992,12 @@ class Core
 
             $prefetchIgnoreUrls = array_filter(
                 explode('|', $this->getConfigData($configPath.'prefetch_ignore_urls')),
-                fn ($url) => trim($url) !== ''
+                fn ($url): bool => trim($url) !== ''
             );
 
             $prefetchIgnoreParams = array_filter(
                 explode('|', $this->getConfigData($configPath.'prefetch_ignore_url_params')),
-                fn ($param) => trim($param) !== ''
+                fn ($param): bool => trim($param) !== ''
             );
 
             $conditions = [['href_matches' => '/*']];

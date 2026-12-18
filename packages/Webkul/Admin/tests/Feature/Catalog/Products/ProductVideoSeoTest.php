@@ -13,7 +13,7 @@ use function Pest\Laravel\putJson;
 // Edit Page
 // ============================================================================
 
-it('should render the SEO drawer on the product videos panel', function () {
+it('should render the SEO drawer on the product videos panel', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -24,7 +24,7 @@ it('should render the SEO drawer on the product videos panel', function () {
         ->assertSee(trans('admin::app.components.media.videos.seo.title'));
 });
 
-it('should show the configured limit on the product videos panel', function () {
+it('should show the configured limit on the product videos panel', function (): void {
     $this->setConfig('catalog.products.attribute.file_attribute_upload_size', 1024);
 
     $product = $this->createSimpleProduct();
@@ -40,7 +40,7 @@ it('should show the configured limit on the product videos panel', function () {
 // Upload Limit
 // ============================================================================
 
-it('should work out the video limit from the configuration and what PHP accepts', function (string $configured, int $php, int $expected) {
+it('should work out the video limit from the configuration and what PHP accepts', function (string $configured, int $php, int $expected): void {
     Core::shouldReceive('getConfigData')->andReturn($configured);
 
     Core::shouldReceive('getMaxUploadSize')->andReturn($php);
@@ -58,7 +58,7 @@ it('should work out the video limit from the configuration and what PHP accepts'
 // Renaming
 // ============================================================================
 
-it('should rename an existing product video while keeping its extension', function () {
+it('should rename an existing product video while keeping its extension', function (): void {
     Storage::fake();
 
     $product = $this->createSimpleProduct();
@@ -94,7 +94,7 @@ it('should rename an existing product video while keeping its extension', functi
 // Uploads
 // ============================================================================
 
-it('should say a picked file of the wrong type is not a video', function () {
+it('should say a picked file of the wrong type is not a video', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -106,7 +106,7 @@ it('should say a picked file of the wrong type is not a video', function () {
         ->assertJsonValidationErrors(['videos.files.video_0' => trans('admin::app.components.media.videos.not-allowed-error', ['types' => product_video()->getAllowedExtensions()->implode(', ')])]);
 });
 
-it('should say a video over the configured limit is too large, naming the limit', function () {
+it('should say a video over the configured limit is too large, naming the limit', function (): void {
     $this->setConfig('catalog.products.attribute.file_attribute_upload_size', 1024);
 
     $product = $this->createSimpleProduct();
@@ -120,7 +120,7 @@ it('should say a video over the configured limit is too large, naming the limit'
         ->assertJsonValidationErrors(['videos.files.video_0' => 'The Video may not be greater than 1024 kilobytes']);
 });
 
-it('should name a newly uploaded video after the requested file name', function () {
+it('should name a newly uploaded video after the requested file name', function (): void {
     Storage::fake();
 
     $product = $this->createSimpleProduct();
@@ -139,7 +139,7 @@ it('should name a newly uploaded video after the requested file name', function 
     Storage::assertExists($video->path);
 });
 
-it('should not attempt to store alt text against a video', function () {
+it('should not attempt to store alt text against a video', function (): void {
     Storage::fake();
 
     $product = $this->createSimpleProduct();

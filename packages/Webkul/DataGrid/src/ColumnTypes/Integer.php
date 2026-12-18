@@ -21,7 +21,7 @@ class Integer extends Column
      */
     public function processFilter($queryBuilder, $requestedValues)
     {
-        return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues) {
+        return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues): void {
             if (is_string($requestedValues)) {
                 $this->applyIntegerFilter($scopeQueryBuilder, $requestedValues);
             } elseif (is_array($requestedValues)) {

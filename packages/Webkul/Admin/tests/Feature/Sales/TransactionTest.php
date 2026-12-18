@@ -27,7 +27,7 @@ function orderAwaitingPayment(float $amount = 100): Order
 // Index
 // ============================================================================
 
-it('should return the transactions index page', function () {
+it('should return the transactions index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.sales.transactions.index'))
@@ -35,7 +35,7 @@ it('should return the transactions index page', function () {
         ->assertSeeText(trans('admin::app.sales.transactions.index.title'));
 });
 
-it('should deny guest access to the transactions index page', function () {
+it('should deny guest access to the transactions index page', function (): void {
     get(route('admin.sales.transactions.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -44,7 +44,7 @@ it('should deny guest access to the transactions index page', function () {
 // Store
 // ============================================================================
 
-it('should record a full payment, mark the invoice paid and move the order to processing', function () {
+it('should record a full payment, mark the invoice paid and move the order to processing', function (): void {
     $order = orderAwaitingPayment(100);
 
     $invoice = $order->invoices->first();
@@ -77,7 +77,7 @@ it('should record a full payment, mark the invoice paid and move the order to pr
     ]);
 });
 
-it('should complete the order when the invoice it pays was already shipped', function () {
+it('should complete the order when the invoice it pays was already shipped', function (): void {
     $order = orderAwaitingPayment(100);
 
     $this->shipOrder($order);
@@ -97,7 +97,7 @@ it('should complete the order when the invoice it pays was already shipped', fun
     ]);
 });
 
-it('should keep a partly shipped order processing when its invoice is paid in full', function () {
+it('should keep a partly shipped order processing when its invoice is paid in full', function (): void {
     $order = $this->createOrder([
         'status' => Order::STATUS_PENDING_PAYMENT,
         'payment_method' => 'moneytransfer',
@@ -127,7 +127,7 @@ it('should keep a partly shipped order processing when its invoice is paid in fu
     ]);
 });
 
-it('should leave the invoice unpaid after a partial payment', function () {
+it('should leave the invoice unpaid after a partial payment', function (): void {
     $order = orderAwaitingPayment(100);
 
     $invoice = $order->invoices->first();
@@ -157,7 +157,7 @@ it('should leave the invoice unpaid after a partial payment', function () {
     ]);
 });
 
-it('should refuse a transaction for an invoice that does not exist', function () {
+it('should refuse a transaction for an invoice that does not exist', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.transactions.store'), [
@@ -169,7 +169,7 @@ it('should refuse a transaction for an invoice that does not exist', function ()
         ->assertJsonPath('message', trans('admin::app.sales.transactions.index.create.invoice-missing'));
 });
 
-it('should refuse a transaction for an invoice that is already paid', function () {
+it('should refuse a transaction for an invoice that is already paid', function (): void {
     $order = $this->createOrder();
 
     $invoice = $this->invoiceOrder($order);
@@ -187,7 +187,7 @@ it('should refuse a transaction for an invoice that is already paid', function (
     $this->assertDatabaseMissing('order_transactions', ['invoice_id' => $invoice->id]);
 });
 
-it('should refuse a transaction that exceeds the invoice total', function () {
+it('should refuse a transaction that exceeds the invoice total', function (): void {
     $order = orderAwaitingPayment(100);
 
     $this->loginAsAdmin();
@@ -203,7 +203,7 @@ it('should refuse a transaction that exceeds the invoice total', function () {
     $this->assertDatabaseMissing('order_transactions', ['order_id' => $order->id]);
 });
 
-it('should refuse a transaction of a zero or negative amount', function (float $amount) {
+it('should refuse a transaction of a zero or negative amount', function (float $amount): void {
     $order = orderAwaitingPayment(100);
 
     $this->loginAsAdmin();
@@ -222,7 +222,7 @@ it('should refuse a transaction of a zero or negative amount', function (float $
     'negative' => [-10],
 ]);
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.transactions.store'))
@@ -236,7 +236,7 @@ it('should fail validation when required fields are missing on store', function 
 // View
 // ============================================================================
 
-it('should return the transaction details', function () {
+it('should return the transaction details', function (): void {
     $order = orderAwaitingPayment(100);
 
     $transaction = OrderTransaction::factory()->create([

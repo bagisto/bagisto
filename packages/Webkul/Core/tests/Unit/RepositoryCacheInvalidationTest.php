@@ -16,7 +16,7 @@ use Webkul\Core\Repositories\LocaleRepository;
 // Channel Cache
 // ============================================================================
 
-it('should invalidate the channel cache once create has written its image', function () {
+it('should invalidate the channel cache once create has written its image', function (): void {
     Storage::fake();
 
     $repository = app(ChannelRepository::class);
@@ -27,7 +27,7 @@ it('should invalidate the channel cache once create has written its image', func
         'logo' => [UploadedFile::fake()->image('channel-logo.png')],
     ]));
 
-    Event::listen(RepositoryEntityCreated::class, function () use ($repository) {
+    Event::listen(RepositoryEntityCreated::class, function () use ($repository): void {
         $repository->all();
     });
 
@@ -46,7 +46,7 @@ it('should invalidate the channel cache once create has written its image', func
     expect($repository->all()->firstWhere('id', $channel->id)->logo)->not->toBeNull();
 });
 
-it('should invalidate the channel cache once update has removed its image', function () {
+it('should invalidate the channel cache once update has removed its image', function (): void {
     $repository = app(ChannelRepository::class);
 
     $channel = $repository->find(1);
@@ -55,7 +55,7 @@ it('should invalidate the channel cache once update has removed its image', func
 
     $channel->save();
 
-    Event::listen(RepositoryEntityUpdated::class, function () use ($repository) {
+    Event::listen(RepositoryEntityUpdated::class, function () use ($repository): void {
         $repository->all();
     });
 
@@ -78,7 +78,7 @@ it('should invalidate the channel cache once update has removed its image', func
 // Currency Cache
 // ============================================================================
 
-it('should invalidate the currency cache when a currency is deleted', function () {
+it('should invalidate the currency cache when a currency is deleted', function (): void {
     $repository = app(CurrencyRepository::class);
 
     $currency = Currency::factory()->create();
@@ -94,12 +94,12 @@ it('should invalidate the currency cache when a currency is deleted', function (
 // Locale Cache
 // ============================================================================
 
-it('should invalidate the locale cache once create has written its image', function () {
+it('should invalidate the locale cache once create has written its image', function (): void {
     Storage::fake();
 
     $repository = app(LocaleRepository::class);
 
-    Event::listen(RepositoryEntityCreated::class, function () use ($repository) {
+    Event::listen(RepositoryEntityCreated::class, function () use ($repository): void {
         $repository->all();
     });
 
@@ -113,12 +113,12 @@ it('should invalidate the locale cache once create has written its image', funct
     expect($repository->all()->firstWhere('id', $locale->id)->logo_path)->not->toBeNull();
 });
 
-it('should invalidate the locale cache once update has removed its image', function () {
+it('should invalidate the locale cache once update has removed its image', function (): void {
     $repository = app(LocaleRepository::class);
 
     $locale = Locale::factory()->create(['logo_path' => 'locales/before.png']);
 
-    Event::listen(RepositoryEntityUpdated::class, function () use ($repository) {
+    Event::listen(RepositoryEntityUpdated::class, function () use ($repository): void {
         $repository->all();
     });
 
@@ -131,7 +131,7 @@ it('should invalidate the locale cache once update has removed its image', funct
     expect($repository->all()->firstWhere('id', $locale->id)->logo_path)->toBeNull();
 });
 
-it('should invalidate the locale cache when a locale is deleted', function () {
+it('should invalidate the locale cache when a locale is deleted', function (): void {
     $repository = app(LocaleRepository::class);
 
     $locale = Locale::factory()->create();

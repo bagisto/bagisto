@@ -74,7 +74,7 @@ class EUWithdrawalController extends Controller
             ->getModel()
             ->newQuery()
             ->where('uuid', $uuid)
-            ->whereHas('order', function ($q) {
+            ->whereHas('order', function ($q): void {
                 $q->where('customer_id', auth()->guard('customer')->id());
             })
             ->firstOrFail();

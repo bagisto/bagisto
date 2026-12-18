@@ -40,7 +40,7 @@ function cmsPagesSharingUrlKey(string $urlKey): Channel
 // Shared URL Keys
 // ============================================================================
 
-it('should show the default channel its own CMS page at a URL key another channel shares', function () {
+it('should show the default channel its own CMS page at a URL key another channel shares', function (): void {
     cmsPagesSharingUrlKey('shared-url-key-page');
 
     Core::clearResolvedInstance(BaseCore::class);
@@ -51,7 +51,7 @@ it('should show the default channel its own CMS page at a URL key another channe
         ->assertDontSee('Other channel page', false);
 });
 
-it('should show another channel its own CMS page at a URL key the default channel shares', function () {
+it('should show another channel its own CMS page at a URL key the default channel shares', function (): void {
     $otherChannel = cmsPagesSharingUrlKey('shared-url-key-page');
 
     Core::clearResolvedInstance(BaseCore::class);

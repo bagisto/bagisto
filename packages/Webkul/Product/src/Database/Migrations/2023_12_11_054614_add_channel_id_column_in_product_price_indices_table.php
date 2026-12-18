@@ -14,7 +14,7 @@ return new class extends Migration
     {
         $tablePrefix = DB::getTablePrefix();
 
-        Schema::table('product_price_indices', function (Blueprint $table) use ($tablePrefix) {
+        Schema::table('product_price_indices', function (Blueprint $table) use ($tablePrefix): void {
             $table->dropForeign($tablePrefix.'product_price_indices_product_id_foreign');
             $table->dropForeign($tablePrefix.'product_price_indices_customer_group_id_foreign');
             $table->dropUnique($tablePrefix.'product_price_indices_product_id_customer_group_id_unique');
@@ -36,7 +36,7 @@ return new class extends Migration
     {
         $tablePrefix = DB::getTablePrefix();
 
-        Schema::table('product_price_indices', function (Blueprint $table) use ($tablePrefix) {
+        Schema::table('product_price_indices', function (Blueprint $table) use ($tablePrefix): void {
             $table->dropForeign(['product_id']);
             $table->dropForeign(['customer_group_id']);
             $table->dropForeign(['channel_id']);

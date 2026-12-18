@@ -27,7 +27,7 @@ function createRmaForCustomer(Customer $customer, DefaultRMAStatusEnum $status, 
 // Closing
 // ============================================================================
 
-it('should close a pending rma request', function () {
+it('should close a pending rma request', function (): void {
     $customer = Customer::factory()->create();
 
     $rma = createRmaForCustomer($customer, DefaultRMAStatusEnum::PENDING);
@@ -41,7 +41,7 @@ it('should close a pending rma request', function () {
     expect($rma->refresh()->rma_status_id)->toBe(DefaultRMAStatusEnum::SOLVED->value);
 });
 
-it('should not close an rma request that is already solved', function () {
+it('should not close an rma request that is already solved', function (): void {
     $customer = Customer::factory()->create();
 
     $rma = createRmaForCustomer($customer, DefaultRMAStatusEnum::SOLVED);
@@ -55,7 +55,7 @@ it('should not close an rma request that is already solved', function () {
     expect($rma->refresh()->rma_status_id)->toBe(DefaultRMAStatusEnum::SOLVED->value);
 });
 
-it('should not close an rma request whose package has been received', function () {
+it('should not close an rma request whose package has been received', function (): void {
     $customer = Customer::factory()->create();
 
     $rma = createRmaForCustomer($customer, DefaultRMAStatusEnum::RECEIVED_PACKAGE);
@@ -69,7 +69,7 @@ it('should not close an rma request whose package has been received', function (
     expect($rma->refresh()->rma_status_id)->toBe(DefaultRMAStatusEnum::RECEIVED_PACKAGE->value);
 });
 
-it('should not close an rma request that has been declined', function () {
+it('should not close an rma request that has been declined', function (): void {
     $customer = Customer::factory()->create();
 
     $rma = createRmaForCustomer($customer, DefaultRMAStatusEnum::DECLINED);
@@ -83,7 +83,7 @@ it('should not close an rma request that has been declined', function () {
     expect($rma->refresh()->rma_status_id)->toBe(DefaultRMAStatusEnum::DECLINED->value);
 });
 
-it('should not close an rma request belonging to a canceled order', function () {
+it('should not close an rma request belonging to a canceled order', function (): void {
     $customer = Customer::factory()->create();
 
     $rma = createRmaForCustomer($customer, DefaultRMAStatusEnum::PENDING, Order::STATUS_CANCELED);
@@ -97,7 +97,7 @@ it('should not close an rma request belonging to a canceled order', function () 
     expect($rma->refresh()->rma_status_id)->toBe(DefaultRMAStatusEnum::PENDING->value);
 });
 
-it('should not close an rma request belonging to another customer', function () {
+it('should not close an rma request belonging to another customer', function (): void {
     $rma = createRmaForCustomer(Customer::factory()->create(), DefaultRMAStatusEnum::PENDING);
 
     $this->loginAsCustomer();
@@ -113,7 +113,7 @@ it('should not close an rma request belonging to another customer', function () 
 // Cancelling
 // ============================================================================
 
-it('should cancel a pending rma request', function () {
+it('should cancel a pending rma request', function (): void {
     $customer = Customer::factory()->create();
 
     $rma = createRmaForCustomer($customer, DefaultRMAStatusEnum::PENDING);
@@ -127,7 +127,7 @@ it('should cancel a pending rma request', function () {
     expect($rma->refresh()->rma_status_id)->toBe(DefaultRMAStatusEnum::CANCELED->value);
 });
 
-it('should not cancel an rma request that is already solved', function () {
+it('should not cancel an rma request that is already solved', function (): void {
     $customer = Customer::factory()->create();
 
     $rma = createRmaForCustomer($customer, DefaultRMAStatusEnum::SOLVED);
@@ -145,7 +145,7 @@ it('should not cancel an rma request that is already solved', function () {
 // Listing Actions
 // ============================================================================
 
-it('should offer the cancel action for a pending rma request', function () {
+it('should offer the cancel action for a pending rma request', function (): void {
     $customer = Customer::factory()->create();
 
     $rma = createRmaForCustomer($customer, DefaultRMAStatusEnum::PENDING);
@@ -167,7 +167,7 @@ it('should offer the cancel action for a pending rma request', function () {
         ->toContain(route('shop.customers.account.rma.cancel', $rma->id));
 });
 
-it('should not offer the cancel action for a solved rma request', function () {
+it('should not offer the cancel action for a solved rma request', function (): void {
     $customer = Customer::factory()->create();
 
     $rma = createRmaForCustomer($customer, DefaultRMAStatusEnum::SOLVED);

@@ -13,14 +13,14 @@ use function Pest\Laravel\putJson;
 function createCatalogRule(array $attributes = []): CatalogRule
 {
     return CatalogRule::factory()
-        ->afterCreating(function (CatalogRule $rule) {
+        ->afterCreating(function (CatalogRule $rule): void {
             $rule->channels()->sync([1]);
             $rule->customer_groups()->sync([1, 2, 3]);
         })
         ->create($attributes);
 }
 
-afterEach(function () {
+afterEach(function (): void {
     CatalogRule::query()->delete();
 });
 
@@ -28,7 +28,7 @@ afterEach(function () {
 // Index
 // ============================================================================
 
-it('should return the catalog rule index page', function () {
+it('should return the catalog rule index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.promotions.catalog_rules.index'))
@@ -37,7 +37,7 @@ it('should return the catalog rule index page', function () {
         ->assertSeeText(trans('admin::app.marketing.promotions.catalog-rules.index.create-btn'));
 });
 
-it('should deny guest access to the catalog rule index page', function () {
+it('should deny guest access to the catalog rule index page', function (): void {
     get(route('admin.marketing.promotions.catalog_rules.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -46,7 +46,7 @@ it('should deny guest access to the catalog rule index page', function () {
 // Create
 // ============================================================================
 
-it('should return the catalog rule create page', function () {
+it('should return the catalog rule create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.promotions.catalog_rules.create'))
@@ -59,7 +59,7 @@ it('should return the catalog rule create page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created catalog rule', function () {
+it('should store a newly created catalog rule', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.promotions.catalog_rules.store'), [
@@ -83,7 +83,7 @@ it('should store a newly created catalog rule', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.promotions.catalog_rules.store'))
@@ -99,7 +99,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return the catalog rule edit page', function () {
+it('should return the catalog rule edit page', function (): void {
     $catalogRule = createCatalogRule();
 
     $this->loginAsAdmin();
@@ -114,7 +114,7 @@ it('should return the catalog rule edit page', function () {
 // Update
 // ============================================================================
 
-it('should update an existing catalog rule', function () {
+it('should update an existing catalog rule', function (): void {
     $catalogRule = createCatalogRule();
 
     $this->loginAsAdmin();
@@ -139,7 +139,7 @@ it('should update an existing catalog rule', function () {
     ]);
 });
 
-it('should persist boolean fields when storing a catalog rule', function () {
+it('should persist boolean fields when storing a catalog rule', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.promotions.catalog_rules.store'), [
@@ -161,7 +161,7 @@ it('should persist boolean fields when storing a catalog rule', function () {
         ->and($catalogRule->end_other_rules)->toBeTrue();
 });
 
-it('should persist disabled boolean fields when updating a catalog rule', function () {
+it('should persist disabled boolean fields when updating a catalog rule', function (): void {
     $catalogRule = createCatalogRule();
 
     $this->loginAsAdmin();
@@ -185,7 +185,7 @@ it('should persist disabled boolean fields when updating a catalog rule', functi
         ->and($catalogRule->end_other_rules)->toBeFalse();
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $catalogRule = createCatalogRule();
 
     $this->loginAsAdmin();
@@ -203,7 +203,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete a catalog rule', function () {
+it('should delete a catalog rule', function (): void {
     $catalogRule = createCatalogRule();
 
     $this->loginAsAdmin();

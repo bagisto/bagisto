@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('eu_withdrawals', function (Blueprint $table) {
+        Schema::create('eu_withdrawals', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->uuid('uuid')->unique();
             $table->unsignedInteger('order_id');

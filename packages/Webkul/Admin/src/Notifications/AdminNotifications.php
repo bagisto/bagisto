@@ -25,7 +25,7 @@ class AdminNotifications
     {
         return array_values(array_filter(
             $this->typeRegistry->forAudience(self::AUDIENCE),
-            fn (string $type) => $this->permits($type)
+            fn (string $type): bool => $this->permits($type)
         ));
     }
 
@@ -36,7 +36,7 @@ class AdminNotifications
      */
     public function typesIn(string $group): array
     {
-        return array_values(array_filter($this->types(), fn (string $type) => $this->typeRegistry->groupOf($type) === $group));
+        return array_values(array_filter($this->types(), fn (string $type): bool => $this->typeRegistry->groupOf($type) === $group));
     }
 
     /**

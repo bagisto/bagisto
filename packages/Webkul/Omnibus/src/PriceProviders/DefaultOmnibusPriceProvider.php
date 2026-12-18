@@ -208,7 +208,7 @@ class DefaultOmnibusPriceProvider implements OmnibusPriceProvider
         $rows = $this->omnibusPriceRepository->getModel()
             ->newQuery()
             ->from($table.' as snapshots')
-            ->joinSub($latestTimestamps, 'latest', function ($join) {
+            ->joinSub($latestTimestamps, 'latest', function ($join): void {
                 $join->on('snapshots.product_id', '=', 'latest.product_id')
                     ->on('snapshots.channel_id', '=', 'latest.channel_id')
                     ->on('snapshots.currency_code', '=', 'latest.currency_code')

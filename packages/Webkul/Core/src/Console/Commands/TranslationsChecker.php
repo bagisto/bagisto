@@ -140,13 +140,13 @@ class TranslationsChecker extends Command
             ->filter(fn ($path) => File::isDirectory($path))
             ->flatMap(fn ($basePath) => File::directories($basePath))
             ->when($targetPackage, fn ($collection) => $collection->filter(
-                fn ($path) => Str::lower(basename($path)) === Str::lower($targetPackage)
+                fn ($path): bool => Str::lower(basename($path)) === Str::lower($targetPackage)
             ))
-            ->each(function ($packageDir) use ($targetLocale) {
+            ->each(function ($packageDir) use ($targetLocale): void {
                 $packageName = basename($packageDir);
 
                 $langPath = collect(self::PACKAGE_LANG_PATHS)
-                    ->map(fn ($path) => $packageDir.$path)
+                    ->map(fn ($path): string => $packageDir.$path)
                     ->first(fn ($path) => File::isDirectory($path));
 
                 if ($langPath) {
@@ -175,7 +175,7 @@ class TranslationsChecker extends Command
         $enFilesRel = $enFiles->map(fn ($f) => Str::after($f, $enPath.'/'));
 
         $existingLocales = collect(File::directories($langRoot))
-            ->map(fn ($d) => basename($d))
+            ->map(fn ($d): string => basename($d))
             ->sort()
             ->values();
 
@@ -184,12 +184,12 @@ class TranslationsChecker extends Command
         $missingLocales = $supportedLocales
             ->reject(fn ($locale) => $existingLocales->contains($locale))
             ->when($targetLocale, fn ($collection) => $collection->filter(
-                fn ($l) => Str::lower($l) === Str::lower($targetLocale)
+                fn ($l): bool => Str::lower($l) === Str::lower($targetLocale)
             ))
             ->sort()
             ->values();
 
-        $missingLocales->each(function ($locale) use ($name) {
+        $missingLocales->each(function ($locale) use ($name): void {
             $this->results->push([
                 'package' => $name,
                 'locale' => $locale,
@@ -208,9 +208,9 @@ class TranslationsChecker extends Command
         });
 
         $locales = $existingLocales
-            ->reject(fn ($d) => $d === self::BASE_LOCALE)
+            ->reject(fn ($d): bool => $d === self::BASE_LOCALE)
             ->when($targetLocale, fn ($collection) => $collection->filter(
-                fn ($l) => Str::lower($l) === Str::lower($targetLocale)
+                fn ($l): bool => Str::lower($l) === Str::lower($targetLocale)
             ))
             ->sort()
             ->values();
@@ -219,7 +219,7 @@ class TranslationsChecker extends Command
             return;
         }
 
-        $locales->each(function ($locale) use ($name, $langRoot, $enPath, $enFilesRel) {
+        $locales->each(function ($locale) use ($name, $langRoot, $enPath, $enFilesRel): void {
             $result = $this->checkLocale($name, $langRoot, $enPath, $enFilesRel, $locale);
             $this->results->push($result);
 
@@ -244,7 +244,7 @@ class TranslationsChecker extends Command
         $issues = [];
 
         $missingFiles = $enFilesRel->filter(
-            fn ($relFile) => ! File::exists("{$localePath}/{$relFile}")
+            fn ($relFile): bool => ! File::exists("{$localePath}/{$relFile}")
         )->values();
 
         if ($missingFiles->isNotEmpty()) {
@@ -279,7 +279,7 @@ class TranslationsChecker extends Command
         $extraKeys = [];
         $structureIssues = [];
 
-        $enFilesRel->each(function ($relFile) use ($enPath, $localePath, &$missingKeys, &$extraKeys, &$structureIssues, &$issues) {
+        $enFilesRel->each(function ($relFile) use ($enPath, $localePath, &$missingKeys, &$extraKeys, &$structureIssues, &$issues): void {
             $enFile = "{$enPath}/{$relFile}";
 
             $localeFile = "{$localePath}/{$relFile}";
@@ -303,7 +303,7 @@ class TranslationsChecker extends Command
 
                 if ($fileMissing->isNotEmpty()) {
                     $missingWithLines = $fileMissing->mapWithKeys(
-                        fn ($key) => [$key => $enKeysWithLines[$key] ?? null]
+                        fn ($key): array => [$key => $enKeysWithLines[$key] ?? null]
                     )->all();
 
                     $missingKeys[$relFile] = $missingWithLines;
@@ -313,7 +313,7 @@ class TranslationsChecker extends Command
                     $locKeysWithLines = $this->flattenArrayWithLines($localeFile);
 
                     $extraWithLines = $fileExtra->mapWithKeys(
-                        fn ($key) => [$key => $locKeysWithLines[$key] ?? null]
+                        fn ($key): array => [$key => $locKeysWithLines[$key] ?? null]
                     )->all();
 
                     $extraKeys[$relFile] = $extraWithLines;
@@ -386,13 +386,13 @@ class TranslationsChecker extends Command
         }
 
         if (! empty($issues['missing_keys'])) {
-            $count = collect($issues['missing_keys'])->map(fn ($keys) => count($keys))->sum();
+            $count = collect($issues['missing_keys'])->map(fn ($keys): int => count($keys))->sum();
 
             $summary->push("{$count} missing key(s)");
         }
 
         if (! empty($issues['extra_keys'])) {
-            $count = collect($issues['extra_keys'])->map(fn ($keys) => count($keys))->sum();
+            $count = collect($issues['extra_keys'])->map(fn ($keys): int => count($keys))->sum();
 
             $summary->push("{$count} extra key(s)");
         }
@@ -427,7 +427,7 @@ class TranslationsChecker extends Command
 
         $failCount = 0;
 
-        $grouped->each(function ($localeResults, $package) use (&$passCount, &$failCount) {
+        $grouped->each(function ($localeResults, $package) use (&$passCount, &$failCount): void {
             $this->info("📦 {$package}");
 
             $tableRows = $localeResults->map(function ($result) use (&$passCount, &$failCount) {
@@ -499,9 +499,9 @@ class TranslationsChecker extends Command
 
         $this->newLine();
 
-        $grouped = $this->errors->groupBy(fn ($error) => "{$error['package']}:{$error['locale']}");
+        $grouped = $this->errors->groupBy(fn ($error): string => "{$error['package']}:{$error['locale']}");
 
-        $grouped->each(function ($errors, $key) {
+        $grouped->each(function ($errors, $key): void {
             [$package, $locale] = explode(':', $key);
 
             $this->line("<fg=cyan>[{$package}]</> <fg=yellow>{$locale}</>");
@@ -569,7 +569,7 @@ class TranslationsChecker extends Command
     {
         $this->line('  <fg=red>Missing keys:</>');
 
-        collect($data)->each(function ($keys, $file) {
+        collect($data)->each(function ($keys, $file): void {
             $this->line("    <fg=white;options=bold>{$file}:</>");
 
             $this->displayKeysWithLines($keys, 'Missing key');
@@ -585,7 +585,7 @@ class TranslationsChecker extends Command
     {
         $this->line('  <fg=magenta>Extra keys (not in EN):</>');
 
-        collect($data)->each(function ($keys, $file) {
+        collect($data)->each(function ($keys, $file): void {
             $this->line("    <fg=white;options=bold>{$file}:</>");
 
             $this->displayKeysWithLines($keys, 'Extra key');
@@ -633,15 +633,15 @@ class TranslationsChecker extends Command
     {
         $this->line('  <fg=yellow>Structure differs from EN:</>');
 
-        collect($data)->each(function ($mismatches, $file) {
+        collect($data)->each(function ($mismatches, $file): void {
             $this->line("    <fg=white;options=bold>{$file}:</>");
 
-            collect($mismatches)->each(function ($mismatch) {
+            collect($mismatches)->each(function ($mismatch): void {
                 if (isset($mismatch['line'])) {
                     $this->line("      <fg=cyan>Line {$mismatch['line']}:</> {$mismatch['message']}");
 
                     collect(['en_structure', 'locale_structure', 'en_content', 'locale_content'])
-                        ->each(function ($field) use ($mismatch) {
+                        ->each(function ($field) use ($mismatch): void {
                             if (isset($mismatch[$field])) {
                                 $label = Str::startsWith($field, 'en_') ? 'EN' : 'Locale';
 
@@ -866,7 +866,7 @@ class TranslationsChecker extends Command
 
         $keyStack = [];
 
-        $lines->each(function ($line, $lineNum) use (&$result, &$keyStack) {
+        $lines->each(function ($line, $lineNum) use (&$result, &$keyStack): void {
             $displayLine = $lineNum + 1;
 
             if (preg_match('/^(\s*)[\'"]([^\'"]+)[\'"]\s*=>/', $line, $matches)) {
@@ -927,7 +927,7 @@ class TranslationsChecker extends Command
         }
 
         return collect(File::allFiles($dir))
-            ->filter(fn ($file) => $file->getExtension() === 'php')
+            ->filter(fn ($file): bool => $file->getExtension() === 'php')
             ->map(fn ($file) => $file->getPathname())
             ->sort()
             ->values();

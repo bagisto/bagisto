@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('product_downloadable_links', function (Blueprint $table) {
+        Schema::create('product_downloadable_links', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('product_id')->unsigned();
             $table->string('url')->nullable();

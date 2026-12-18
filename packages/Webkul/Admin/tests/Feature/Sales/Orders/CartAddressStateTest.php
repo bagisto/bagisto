@@ -10,7 +10,7 @@ use function Pest\Laravel\postJson;
 // Billing Address Validation
 // ============================================================================
 
-it('should fail the validation when the billing state does not belong to the selected country when storing the cart address', function (string $state) {
+it('should fail the validation when the billing state does not belong to the selected country when storing the cart address', function (string $state): void {
     $product = $this->createSimpleProduct();
 
     $customer = Customer::factory()->create();

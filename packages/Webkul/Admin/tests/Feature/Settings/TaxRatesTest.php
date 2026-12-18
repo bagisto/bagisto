@@ -11,7 +11,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the tax rate index page', function () {
+it('should return the tax rate index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.taxes.rates.index'))
@@ -20,7 +20,7 @@ it('should return the tax rate index page', function () {
         ->assertSeeText(trans('admin::app.settings.taxes.rates.index.button-title'));
 });
 
-it('should deny guest access to the tax rate index page', function () {
+it('should deny guest access to the tax rate index page', function (): void {
     get(route('admin.settings.taxes.rates.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -29,7 +29,7 @@ it('should deny guest access to the tax rate index page', function () {
 // Create
 // ============================================================================
 
-it('should return the tax rate create page', function () {
+it('should return the tax rate create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.taxes.rates.create'))
@@ -41,7 +41,7 @@ it('should return the tax rate create page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created tax rate', function () {
+it('should store a newly created tax rate', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.taxes.rates.store'), $data = [
@@ -59,7 +59,7 @@ it('should store a newly created tax rate', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.taxes.rates.store'))
@@ -73,7 +73,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return the tax rate edit page', function () {
+it('should return the tax rate edit page', function (): void {
     $taxRate = TaxRate::factory()->create();
 
     $this->loginAsAdmin();
@@ -87,7 +87,7 @@ it('should return the tax rate edit page', function () {
 // Update
 // ============================================================================
 
-it('should update an existing tax rate', function () {
+it('should update an existing tax rate', function (): void {
     $taxRate = TaxRate::factory()->create();
 
     $this->loginAsAdmin();
@@ -106,7 +106,7 @@ it('should update an existing tax rate', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $taxRate = TaxRate::factory()->create();
 
     $this->loginAsAdmin();
@@ -122,7 +122,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete a tax rate', function () {
+it('should delete a tax rate', function (): void {
     $taxRate = TaxRate::factory()->create();
 
     $this->loginAsAdmin();

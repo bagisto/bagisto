@@ -67,7 +67,7 @@ function discardDrafts(?Section $section = null): TestResponse
 // Drafts
 // ============================================================================
 
-it('should hold an edit as a draft without touching what the storefront renders', function () {
+it('should hold an edit as a draft without touching what the storefront renders', function (): void {
     $section = makeSection();
 
     $published = $section->translate(app()->getLocale())->options;
@@ -87,7 +87,7 @@ it('should hold an edit as a draft without touching what the storefront renders'
     expect($translation->options)->toBe($published);
 });
 
-it('should promote a draft to the published options', function () {
+it('should promote a draft to the published options', function (): void {
     $section = makeSection();
 
     $this->loginAsAdmin();
@@ -107,7 +107,7 @@ it('should promote a draft to the published options', function () {
     expect($translation->draft_options)->toBeNull();
 });
 
-it('should throw a draft away on discard, leaving the published options alone', function () {
+it('should throw a draft away on discard, leaving the published options alone', function (): void {
     $section = makeSection();
 
     $published = $section->translate(app()->getLocale())->options;
@@ -129,7 +129,7 @@ it('should throw a draft away on discard, leaving the published options alone', 
     expect($translation->options)->toBe($published);
 });
 
-it('should publish every locale of a section, not only the one being edited', function () {
+it('should publish every locale of a section, not only the one being edited', function (): void {
     $section = makeSection();
 
     $section->translateOrNew('en')->draft_options = ['html' => 'en draft'];
@@ -149,7 +149,7 @@ it('should publish every locale of a section, not only the one being edited', fu
     expect($section->translate('fr')->draft_options)->toBeNull();
 });
 
-it('should point the publish and discard actions at the channel the editor is scoped to', function () {
+it('should point the publish and discard actions at the channel the editor is scoped to', function (): void {
     $other = Channel::factory()->create(['theme' => core()->getDefaultChannel()->theme]);
 
     $this->loginAsAdmin();
@@ -169,7 +169,7 @@ it('should point the publish and discard actions at the channel the editor is sc
     }
 });
 
-it('should publish the drafts of the channel the editor is scoped to, leaving another channel pending', function () {
+it('should publish the drafts of the channel the editor is scoped to, leaving another channel pending', function (): void {
     $current = core()->getDefaultChannel();
 
     $other = Channel::factory()->create(['theme' => $current->theme]);
@@ -203,7 +203,7 @@ it('should publish the drafts of the channel the editor is scoped to, leaving an
         ->toBe(['html' => '<p>draft copy</p>']);
 });
 
-it('should resolve a section to its draft for the preview', function () {
+it('should resolve a section to its draft for the preview', function (): void {
     $channel = core()->getDefaultChannel();
 
     $section = makeSection();
@@ -227,11 +227,11 @@ it('should resolve a section to its draft for the preview', function () {
 // Preview Access
 // ============================================================================
 
-it('should keep the preview off limits to guests', function () {
+it('should keep the preview off limits to guests', function (): void {
     get(route('shop.appearance.preview'))->assertForbidden();
 });
 
-it('should keep the preview off limits to an admin who cannot edit sections', function () {
+it('should keep the preview off limits to an admin who cannot edit sections', function (): void {
     $role = Role::factory()->create([
         'permission_type' => 'custom',
         'permissions' => ['sales', 'sales.orders'],
@@ -242,7 +242,7 @@ it('should keep the preview off limits to an admin who cannot edit sections', fu
     get(route('shop.appearance.preview'))->assertForbidden();
 });
 
-it('should open the preview to an admin who may edit sections', function () {
+it('should open the preview to an admin who may edit sections', function (): void {
     makeSection();
 
     $role = Role::factory()->create([
@@ -255,7 +255,7 @@ it('should open the preview to an admin who may edit sections', function () {
     get(route('shop.appearance.preview'))->assertOk();
 });
 
-it('should render the preview for a signed in admin', function () {
+it('should render the preview for a signed in admin', function (): void {
     makeSection();
 
     $this->loginAsAdmin();
@@ -267,7 +267,7 @@ it('should render the preview for a signed in admin', function () {
 // Duplicating
 // ============================================================================
 
-it('should copy a section including its translated options', function () {
+it('should copy a section including its translated options', function (): void {
     $section = makeSection(['name' => 'Hero', 'status' => 1]);
 
     $this->loginAsAdmin();
@@ -282,7 +282,7 @@ it('should copy a section including its translated options', function () {
         ->toBe($section->translate(app()->getLocale())->options);
 });
 
-it('should copy a section as a pending change rather than straight onto the storefront', function () {
+it('should copy a section as a pending change rather than straight onto the storefront', function (): void {
     $section = makeSection(['status' => 1]);
 
     $this->loginAsAdmin();
@@ -312,7 +312,7 @@ it('should copy a section as a pending change rather than straight onto the stor
 // Reordering
 // ============================================================================
 
-it('should renumber sections when the list is reordered', function () {
+it('should renumber sections when the list is reordered', function (): void {
     $first = makeSection(['sort_order' => 1]);
 
     $second = makeSection(['sort_order' => 2]);
@@ -334,7 +334,7 @@ it('should renumber sections when the list is reordered', function () {
     expect($first->fresh()->sort_order)->toBe(2);
 });
 
-it('should keep a pinned footer at the end whatever order is sent', function () {
+it('should keep a pinned footer at the end whatever order is sent', function (): void {
     $channel = core()->getDefaultChannel();
 
     $footer = Section::factory()->create([
@@ -360,7 +360,7 @@ it('should keep a pinned footer at the end whatever order is sent', function () 
     expect($footer->refresh()->draft_sort_order)->toBeGreaterThan($other->refresh()->draft_sort_order);
 });
 
-it('should keep a services section at the end too, as the layout draws it at a fixed place', function () {
+it('should keep a services section at the end too, as the layout draws it at a fixed place', function (): void {
     $channel = core()->getDefaultChannel();
 
     $services = Section::factory()->create([
@@ -390,7 +390,7 @@ it('should keep a services section at the end too, as the layout draws it at a f
 // Draft Validation
 // ============================================================================
 
-it('should reject a draft with no options', function () {
+it('should reject a draft with no options', function (): void {
     $section = makeSection();
 
     $this->loginAsAdmin();
@@ -403,7 +403,7 @@ it('should reject a draft with no options', function () {
 // Editor
 // ============================================================================
 
-it('should render the split editor when scoped to a theme', function () {
+it('should render the split editor when scoped to a theme', function (): void {
     $section = makeSection(['name' => 'Hero Banner']);
 
     $this->loginAsAdmin();
@@ -415,7 +415,7 @@ it('should render the split editor when scoped to a theme', function () {
         ->assertSee(route('shop.appearance.preview'), false);
 });
 
-it('should flag a section that has unpublished edits in the editor list', function () {
+it('should flag a section that has unpublished edits in the editor list', function (): void {
     $section = makeSection(['name' => 'Pending Hero']);
 
     $this->loginAsAdmin();
@@ -429,7 +429,7 @@ it('should flag a section that has unpublished edits in the editor list', functi
         ->assertSee('"has_draft":true', false);
 });
 
-it('should hand the drawer a schema and the published options', function () {
+it('should hand the drawer a schema and the published options', function (): void {
     $section = makeSection();
 
     $this->loginAsAdmin();
@@ -441,7 +441,7 @@ it('should hand the drawer a schema and the published options', function () {
     expect($response->json('options'))->toBe(['html' => '<p>published</p>']);
 });
 
-it('should hand the drawer the draft once one exists', function () {
+it('should hand the drawer the draft once one exists', function (): void {
     $section = makeSection();
 
     $this->loginAsAdmin();
@@ -459,7 +459,7 @@ it('should hand the drawer the draft once one exists', function () {
 // Uploads
 // ============================================================================
 
-it('should store an uploaded image and return its path', function () {
+it('should store an uploaded image and return its path', function (): void {
     Storage::fake();
 
     $section = makeSection();
@@ -479,7 +479,7 @@ it('should store an uploaded image and return its path', function () {
     Storage::assertExists($path);
 });
 
-it('should store an uploaded video as it was given rather than as an image', function () {
+it('should store an uploaded video as it was given rather than as an image', function (): void {
     Storage::fake();
 
     $section = makeSection();
@@ -498,7 +498,7 @@ it('should store an uploaded video as it was given rather than as an image', fun
     Storage::assertExists($path);
 });
 
-it('should refuse a file that is neither an image nor a video', function () {
+it('should refuse a file that is neither an image nor a video', function (): void {
     Storage::fake();
 
     $section = makeSection();
@@ -510,7 +510,7 @@ it('should refuse a file that is neither an image nor a video', function () {
     ])->assertJsonValidationErrorFor('file');
 });
 
-it('should refuse a media upload that carries no file at all', function () {
+it('should refuse a media upload that carries no file at all', function (): void {
     $section = makeSection();
 
     $this->loginAsAdmin();
@@ -520,7 +520,7 @@ it('should refuse a media upload that carries no file at all', function () {
         ->assertJsonValidationErrorFor('file');
 });
 
-it('should file an upload under the theme the section belongs to', function () {
+it('should file an upload under the theme the section belongs to', function (): void {
     Storage::fake();
 
     $section = makeSection();
@@ -535,7 +535,7 @@ it('should file an upload under the theme the section belongs to', function () {
         ->toStartWith('themes/'.$section->theme_code.'/sections/'.$section->id.'/');
 });
 
-it('should clear a section media directory when the section is deleted', function () {
+it('should clear a section media directory when the section is deleted', function (): void {
     Storage::fake();
 
     $section = makeSection();
@@ -557,7 +557,7 @@ it('should clear a section media directory when the section is deleted', functio
 // Framing
 // ============================================================================
 
-it('should let the preview be framed by the admin', function () {
+it('should let the preview be framed by the admin', function (): void {
     $this->loginAsAdmin();
 
     $response = get(route('shop.appearance.preview'))->assertOk();
@@ -567,7 +567,7 @@ it('should let the preview be framed by the admin', function () {
     expect($response->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'self'");
 });
 
-it('should keep every other page unframable', function () {
+it('should keep every other page unframable', function (): void {
     $this->loginAsAdmin();
 
     foreach ([route('admin.dashboard.index'), route('shop.home.index')] as $url) {
@@ -575,7 +575,7 @@ it('should keep every other page unframable', function () {
     }
 });
 
-it('should not let a visitor turn framing on from outside the application', function () {
+it('should not let a visitor turn framing on from outside the application', function (): void {
     $vectors = [
         ['GET', '/?framable=1', []],
         ['GET', '/?framable=true', []],
@@ -595,7 +595,7 @@ it('should not let a visitor turn framing on from outside the application', func
     }
 });
 
-it('should only mark the preview framable, never a sibling storefront page', function () {
+it('should only mark the preview framable, never a sibling storefront page', function (): void {
     $this->loginAsAdmin();
 
     get(route('shop.appearance.preview'))->assertOk();
@@ -603,7 +603,7 @@ it('should only mark the preview framable, never a sibling storefront page', fun
     expect(get(route('shop.home.index'))->headers->get('X-Frame-Options'))->toBe('DENY');
 });
 
-it('should stop the preview navigating itself onto a page that cannot be framed', function () {
+it('should stop the preview navigating itself onto a page that cannot be framed', function (): void {
     $this->loginAsAdmin();
 
     expect(get(route('shop.home.index'))->headers->get('X-Frame-Options'))->toBe('DENY');
@@ -619,7 +619,7 @@ it('should stop the preview navigating itself onto a page that cannot be framed'
 // Preview Rendering
 // ============================================================================
 
-it('should mark each section in the preview exactly once', function () {
+it('should mark each section in the preview exactly once', function (): void {
     $this->loginAsAdmin();
 
     $html = get(route('shop.appearance.preview'))->assertOk()->getContent();
@@ -632,7 +632,7 @@ it('should mark each section in the preview exactly once', function () {
         ->and(array_diff_assoc($ids, array_unique($ids)))->toBeEmpty();
 });
 
-it('should preview a channel with its own sections, not another channel ones', function () {
+it('should preview a channel with its own sections, not another channel ones', function (): void {
     $current = core()->getDefaultChannel();
 
     $other = Channel::factory()->create(['theme' => $current->theme]);
@@ -660,7 +660,7 @@ it('should preview a channel with its own sections, not another channel ones', f
         ->and($marksIn($current->code))->not->toBeEmpty();
 });
 
-it('should render every services section a channel holds, including any it had before one was the limit', function () {
+it('should render every services section a channel holds, including any it had before one was the limit', function (): void {
     $channel = core()->getDefaultChannel();
 
     $names = ['Promises One', 'Promises Two'];
@@ -698,7 +698,7 @@ it('should render every services section a channel holds, including any it had b
 // Events
 // ============================================================================
 
-it('should announce every write it makes, before and after', function (string $route, string $event, array $payload) {
+it('should announce every write it makes, before and after', function (string $route, string $event, array $payload): void {
     $section = makeSection();
 
     Event::fake();
@@ -716,7 +716,7 @@ it('should announce every write it makes, before and after', function (string $r
     'section duplicated' => ['admin.appearance.sections.duplicate', 'section.create', []],
 ]);
 
-it('should announce a publish for each section it releases, before and after', function () {
+it('should announce a publish for each section it releases, before and after', function (): void {
     $section = makeSection();
 
     $this->loginAsAdmin();
@@ -734,7 +734,7 @@ it('should announce a publish for each section it releases, before and after', f
     Event::assertDispatched('section.update.after');
 });
 
-it('should announce a discard for each section it reverts, before and after', function () {
+it('should announce a discard for each section it reverts, before and after', function (): void {
     $section = makeSection();
 
     $this->loginAsAdmin();
@@ -752,7 +752,7 @@ it('should announce a discard for each section it reverts, before and after', fu
     Event::assertDispatched('section.draft.discard.after');
 });
 
-it('should announce a media upload, before and after', function () {
+it('should announce a media upload, before and after', function (): void {
     $section = makeSection();
 
     Event::fake();
@@ -768,7 +768,7 @@ it('should announce a media upload, before and after', function () {
     Event::assertDispatched('section.media.upload.after');
 });
 
-it('should announce a reorder, before and after', function () {
+it('should announce a reorder, before and after', function (): void {
     $first = makeSection();
 
     $second = makeSection();
@@ -790,7 +790,7 @@ it('should announce a reorder, before and after', function () {
 // Publishing
 // ============================================================================
 
-it('should offer no endpoint that releases a single section', function (string $action) {
+it('should offer no endpoint that releases a single section', function (string $action): void {
     $section = makeSection();
 
     $this->loginAsAdmin();
@@ -807,13 +807,13 @@ it('should offer no endpoint that releases a single section', function (string $
         ->toBe(['html' => '<p>staged</p>']);
 })->with(['publish', 'discard']);
 
-it('should refuse to publish a theme that does not exist', function () {
+it('should refuse to publish a theme that does not exist', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.appearance.sections.publish', 'no-such-theme'))->assertNotFound();
 });
 
-it('should announce nothing when there is no pending edit to publish', function () {
+it('should announce nothing when there is no pending edit to publish', function (): void {
     makeSection();
 
     Event::fake();
@@ -829,7 +829,7 @@ it('should announce nothing when there is no pending edit to publish', function 
 // Pending Changes
 // ============================================================================
 
-it('should hold a new section back from the storefront until it is published', function () {
+it('should hold a new section back from the storefront until it is published', function (): void {
     $channel = core()->getDefaultChannel();
 
     $this->loginAsAdmin();
@@ -854,7 +854,7 @@ it('should hold a new section back from the storefront until it is published', f
         ->and($section->draft_status)->toBeNull();
 });
 
-it('should hold a status change until it is published', function () {
+it('should hold a status change until it is published', function (): void {
     $section = makeSection(['status' => 1]);
 
     $this->loginAsAdmin();
@@ -871,7 +871,7 @@ it('should hold a status change until it is published', function () {
     expect((bool) $section->refresh()->status)->toBeFalse();
 });
 
-it('should hold a reorder until it is published', function () {
+it('should hold a reorder until it is published', function (): void {
     $first = makeSection();
 
     $second = makeSection();
@@ -891,7 +891,7 @@ it('should hold a reorder until it is published', function () {
         ->and($second->draft_sort_order)->toBeNull();
 });
 
-it('should stage only the sections a reorder actually moved', function () {
+it('should stage only the sections a reorder actually moved', function (): void {
     $first = makeSection(['sort_order' => 5]);
 
     $second = makeSection(['sort_order' => 6]);
@@ -915,7 +915,7 @@ it('should stage only the sections a reorder actually moved', function () {
 // Discarding
 // ============================================================================
 
-it('should put a staged change back where it was when it is discarded', function () {
+it('should put a staged change back where it was when it is discarded', function (): void {
     $section = makeSection(['status' => 1]);
 
     $this->loginAsAdmin();
@@ -934,7 +934,7 @@ it('should put a staged change back where it was when it is discarded', function
 // Media Cleanup
 // ============================================================================
 
-it('should delete the uploads a discarded draft brought with it', function () {
+it('should delete the uploads a discarded draft brought with it', function (): void {
     Storage::fake();
 
     $section = makeSection(['type' => SectionTypeEnum::IMAGE_CAROUSEL->value]);
@@ -966,7 +966,7 @@ it('should delete the uploads a discarded draft brought with it', function () {
     Storage::assertExists($published);
 });
 
-it('should delete the upload a published draft replaced', function () {
+it('should delete the upload a published draft replaced', function (): void {
     Storage::fake();
 
     $section = makeSection(['type' => SectionTypeEnum::IMAGE_CAROUSEL->value]);
@@ -996,7 +996,7 @@ it('should delete the upload a published draft replaced', function () {
     Storage::assertExists($new);
 });
 
-it('should keep a fresh upload that a draft saved before it reached the server does not name', function () {
+it('should keep a fresh upload that a draft saved before it reached the server does not name', function (): void {
     Storage::fake();
 
     $section = makeSection(['type' => SectionTypeEnum::IMAGE_CAROUSEL->value]);
@@ -1020,7 +1020,7 @@ it('should keep a fresh upload that a draft saved before it reached the server d
     Storage::assertExists($path);
 });
 
-it('should delete an upload no draft named once it is no longer fresh', function () {
+it('should delete an upload no draft named once it is no longer fresh', function (): void {
     Storage::fake();
 
     $section = makeSection(['type' => SectionTypeEnum::IMAGE_CAROUSEL->value]);
@@ -1040,7 +1040,7 @@ it('should delete an upload no draft named once it is no longer fresh', function
     Storage::assertMissing($path);
 });
 
-it('should keep an upload that only custom HTML points at', function () {
+it('should keep an upload that only custom HTML points at', function (): void {
     Storage::fake();
 
     $section = makeSection();
@@ -1060,7 +1060,7 @@ it('should keep an upload that only custom HTML points at', function () {
     Storage::assertExists($path);
 });
 
-it('should clear a section media directory however the section is deleted', function (string $how) {
+it('should clear a section media directory however the section is deleted', function (string $how): void {
     Storage::fake();
 
     $section = makeSection(['type' => SectionTypeEnum::IMAGE_CAROUSEL->value]);

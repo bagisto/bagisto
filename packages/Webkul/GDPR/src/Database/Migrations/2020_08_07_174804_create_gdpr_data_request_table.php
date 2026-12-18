@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('gdpr_data_request', function (Blueprint $table) {
+        Schema::create('gdpr_data_request', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('customer_id');
             $table->foreign('customer_id')->references('id')->on('customers')->cascadeOnDelete();

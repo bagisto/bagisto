@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('product_attribute_values', function (Blueprint $table) {
+        Schema::create('product_attribute_values', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('locale')->nullable();
             $table->string('channel')->nullable();

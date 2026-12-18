@@ -488,11 +488,11 @@ class CartRule
             ->leftJoin('cart_rule_channels', 'cart_rules.id', '=', 'cart_rule_channels.cart_rule_id')
             ->where('cart_rule_customer_groups.customer_group_id', $customerGroup->id)
             ->where('cart_rule_channels.channel_id', core()->getCurrentChannel()->id)
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->where('cart_rules.starts_from', '<=', Carbon::now()->format('Y-m-d H:i:s'))
                     ->orWhereNull('cart_rules.starts_from');
             })
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->where('cart_rules.ends_till', '>=', Carbon::now()->format('Y-m-d H:i:s'))
                     ->orWhereNull('cart_rules.ends_till');
             })

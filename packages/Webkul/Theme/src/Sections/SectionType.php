@@ -231,7 +231,7 @@ abstract class SectionType
     protected function limitOptions(): array
     {
         return collect(product_toolbar()->getAvailableLimits())
-            ->map(fn ($limit) => ['value' => (string) $limit, 'label' => (string) $limit])
+            ->map(fn ($limit): array => ['value' => (string) $limit, 'label' => (string) $limit])
             ->all();
     }
 

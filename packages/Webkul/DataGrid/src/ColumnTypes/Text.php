@@ -14,7 +14,7 @@ class Text extends Column
     public function processFilter($queryBuilder, $requestedValues)
     {
         if ($this->filterableType === FilterTypeEnum::DROPDOWN->value) {
-            return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues) {
+            return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues): void {
                 if (is_string($requestedValues)) {
                     $scopeQueryBuilder->orWhere($this->columnName, $requestedValues);
                 } elseif (is_array($requestedValues)) {
@@ -27,7 +27,7 @@ class Text extends Column
             });
         }
 
-        return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues) {
+        return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues): void {
             if (is_string($requestedValues)) {
                 $scopeQueryBuilder->orWhere($this->columnName, $this->likeOperator(), '%'.$requestedValues.'%');
             } elseif (is_array($requestedValues)) {

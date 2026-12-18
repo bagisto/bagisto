@@ -63,7 +63,7 @@ function setManageStock(Product $product, bool $enabled): Product
 // Reserving Against A Composite Item's Child
 // ============================================================================
 
-it('should reserve the ordered quantity against a configurable variant', function () {
+it('should reserve the ordered quantity against a configurable variant', function (): void {
     $parentItem = configurableOrderItem(3);
 
     app(OrderItemRepository::class)->manageInventory($parentItem);
@@ -71,7 +71,7 @@ it('should reserve the ordered quantity against a configurable variant', functio
     expect(reservedQuantity($parentItem->children->first()->product))->toBe(3);
 });
 
-it('should reserve a composite child own quantity when it carries one, as a bundle child does', function () {
+it('should reserve a composite child own quantity when it carries one, as a bundle child does', function (): void {
     $parentItem = configurableOrderItem(3);
 
     $child = $parentItem->children->first();
@@ -83,7 +83,7 @@ it('should reserve a composite child own quantity when it carries one, as a bund
     expect(reservedQuantity($child->product))->toBe(5);
 });
 
-it('should reserve nothing against the configurable parent, which holds no stock', function () {
+it('should reserve nothing against the configurable parent, which holds no stock', function (): void {
     $parentItem = configurableOrderItem(3);
 
     app(OrderItemRepository::class)->manageInventory($parentItem);
@@ -95,7 +95,7 @@ it('should reserve nothing against the configurable parent, which holds no stock
 // Adding To An Existing Reservation
 // ============================================================================
 
-it('should add to a reservation the product already holds', function () {
+it('should add to a reservation the product already holds', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(), 50);
 
     $product->ordered_inventories()->create([
@@ -115,7 +115,7 @@ it('should add to a reservation the product already holds', function () {
 // Refusing An Order The Stock Cannot Cover
 // ============================================================================
 
-it('should refuse a configurable order for more units than the variant has in stock', function () {
+it('should refuse a configurable order for more units than the variant has in stock', function (): void {
     $parentItem = configurableOrderItem(3, variantStock: 2);
 
     expect(fn () => app(OrderItemRepository::class)->manageInventory($parentItem))
@@ -127,7 +127,7 @@ it('should refuse a configurable order for more units than the variant has in st
 // Reserving Against A Simple Item
 // ============================================================================
 
-it('should reserve the ordered quantity against a simple product', function () {
+it('should reserve the ordered quantity against a simple product', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(), 50);
 
     $order = $this->createOrder(items: [['product' => $product, 'qty_ordered' => 2]]);
@@ -141,7 +141,7 @@ it('should reserve the ordered quantity against a simple product', function () {
 // Releasing The Reservation On Cancellation
 // ============================================================================
 
-it('should release a configurable variant reservation when the order is canceled', function () {
+it('should release a configurable variant reservation when the order is canceled', function (): void {
     $parentItem = configurableOrderItem(3);
 
     $variant = $parentItem->children->first()->product;
@@ -155,7 +155,7 @@ it('should release a configurable variant reservation when the order is canceled
     expect(reservedQuantity($variant))->toBe(0);
 });
 
-it('should release a simple product reservation when the order is canceled', function () {
+it('should release a simple product reservation when the order is canceled', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(), 50);
 
     $order = $this->createOrder(items: [['product' => $product, 'qty_ordered' => 2]]);
@@ -167,7 +167,7 @@ it('should release a simple product reservation when the order is canceled', fun
     expect(reservedQuantity($product))->toBe(0);
 });
 
-it('should leave nothing reserved when a partly shipped configurable order is canceled', function () {
+it('should leave nothing reserved when a partly shipped configurable order is canceled', function (): void {
     $parentItem = configurableOrderItem(3);
 
     $child = $parentItem->children->first();
@@ -187,7 +187,7 @@ it('should leave nothing reserved when a partly shipped configurable order is ca
 // Releasing When Inventory Management Is Switched Off
 // ============================================================================
 
-it('should release the reservation of a canceled order whose product no longer manages stock', function () {
+it('should release the reservation of a canceled order whose product no longer manages stock', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(), 50);
 
     $order = $this->createOrder(items: [['product' => $product, 'qty_ordered' => 3]]);
@@ -203,7 +203,7 @@ it('should release the reservation of a canceled order whose product no longer m
     expect(reservedQuantity($product))->toBe(0);
 });
 
-it('should release a canceled configurable order whose variant no longer manages stock', function () {
+it('should release a canceled configurable order whose variant no longer manages stock', function (): void {
     $parentItem = configurableOrderItem(3);
 
     $variant = $parentItem->children->first()->product;
@@ -217,7 +217,7 @@ it('should release a canceled configurable order whose variant no longer manages
     expect(reservedQuantity($variant))->toBe(0);
 });
 
-it('should reserve and release nothing for a product that never managed stock', function () {
+it('should reserve and release nothing for a product that never managed stock', function (): void {
     $product = setManageStock($this->setProductStock($this->createSimpleProduct(), 50), false);
 
     $order = $this->createOrder(items: [['product' => $product, 'qty_ordered' => 3]]);

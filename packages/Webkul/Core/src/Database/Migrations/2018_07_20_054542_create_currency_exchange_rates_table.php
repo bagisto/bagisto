@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('currency_exchange_rates', function (Blueprint $table) {
+        Schema::create('currency_exchange_rates', function (Blueprint $table): void {
             $table->increments('id');
             $table->decimal('rate', 24, 12);
             $table->integer('target_currency')->unique()->unsigned();

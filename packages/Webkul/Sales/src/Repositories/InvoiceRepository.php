@@ -263,7 +263,7 @@ class InvoiceRepository extends Repository
         $invoice->base_shipping_amount = $invoice->order->base_shipping_amount;
         $invoice->base_shipping_amount_incl_tax = $invoice->order->base_shipping_amount_incl_tax;
 
-        if (! $invoice->order->invoices->contains(fn ($prevInvoice) => $prevInvoice->id != $invoice->id)) {
+        if (! $invoice->order->invoices->contains(fn ($prevInvoice): bool => $prevInvoice->id != $invoice->id)) {
             $invoice->discount_amount += $invoice->order->shipping_discount_amount;
             $invoice->base_discount_amount += $invoice->order->base_shipping_discount_amount;
         }

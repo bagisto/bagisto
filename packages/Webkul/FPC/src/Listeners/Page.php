@@ -54,7 +54,7 @@ class Page
         return $page->translations
             ->pluck('url_key')
             ->filter()
-            ->map(fn ($urlKey) => '/page/'.$urlKey)
+            ->map(fn ($urlKey): string => '/page/'.$urlKey)
             ->all();
     }
 }

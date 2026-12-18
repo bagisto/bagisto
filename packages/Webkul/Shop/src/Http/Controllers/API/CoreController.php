@@ -14,7 +14,7 @@ class CoreController extends APIController
     public function getCountries()
     {
         return response()->json([
-            'data' => core()->countries()->map(fn ($country) => [
+            'data' => core()->countries()->map(fn ($country): array => [
                 'id' => $country->id,
                 'code' => $country->code,
                 'name' => $country->name,

@@ -31,7 +31,7 @@ class ProductFactory extends Factory
      */
     public function simple(): static
     {
-        return $this->state(fn () => ['type' => 'simple']);
+        return $this->state(fn (): array => ['type' => 'simple']);
     }
 
     /**
@@ -39,7 +39,7 @@ class ProductFactory extends Factory
      */
     public function virtual(): static
     {
-        return $this->state(fn () => ['type' => 'virtual']);
+        return $this->state(fn (): array => ['type' => 'virtual']);
     }
 
     /**
@@ -47,7 +47,7 @@ class ProductFactory extends Factory
      */
     public function grouped(): static
     {
-        return $this->state(fn () => ['type' => 'grouped']);
+        return $this->state(fn (): array => ['type' => 'grouped']);
     }
 
     /**
@@ -55,7 +55,7 @@ class ProductFactory extends Factory
      */
     public function configurable(): static
     {
-        return $this->state(fn () => ['type' => 'configurable']);
+        return $this->state(fn (): array => ['type' => 'configurable']);
     }
 
     /**
@@ -63,7 +63,7 @@ class ProductFactory extends Factory
      */
     public function downloadable(): static
     {
-        return $this->state(fn () => ['type' => 'downloadable']);
+        return $this->state(fn (): array => ['type' => 'downloadable']);
     }
 
     /**
@@ -71,6 +71,6 @@ class ProductFactory extends Factory
      */
     public function bundle(): static
     {
-        return $this->state(fn () => ['type' => 'bundle']);
+        return $this->state(fn (): array => ['type' => 'bundle']);
     }
 }

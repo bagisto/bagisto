@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Event;
 use Webkul\CMS\Models\Page;
 use Webkul\CMS\Models\PageTranslation;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useIsolatedPageCache();
 
     $this->otherHostScope = $this->addChannelOnHost('shop-two.test');
@@ -28,7 +28,7 @@ beforeEach(function () {
 // CMS Page Invalidation
 // ============================================================================
 
-it('should drop a cms page in every locale, currency and channel host when it is updated, and nothing else', function () {
+it('should drop a cms page in every locale, currency and channel host when it is updated, and nothing else', function (): void {
     Event::dispatch('cms.page.update.after', $this->page);
 
     $this->assertPageNotCached($this->guestPage);
@@ -40,7 +40,7 @@ it('should drop a cms page in every locale, currency and channel host when it is
     $this->assertPageCached($this->bystander, 'Editing one page emptied the cache of pages it has nothing to do with.');
 });
 
-it('should drop a cms page in every locale, currency and channel host when it is deleted, and nothing else', function () {
+it('should drop a cms page in every locale, currency and channel host when it is deleted, and nothing else', function (): void {
     Event::dispatch('cms.page.delete.before', $this->page->id);
 
     $this->assertPageNotCached($this->guestPage);
@@ -52,7 +52,7 @@ it('should drop a cms page in every locale, currency and channel host when it is
     $this->assertPageCached($this->bystander);
 });
 
-it('should drop a cms page under the url key of each of its translations', function () {
+it('should drop a cms page under the url key of each of its translations', function (): void {
     PageTranslation::factory()->create([
         'cms_page_id' => $this->page->id,
         'locale' => $this->secondLocale->code,

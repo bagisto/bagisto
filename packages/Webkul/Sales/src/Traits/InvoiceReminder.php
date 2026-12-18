@@ -80,7 +80,7 @@ trait InvoiceReminder
     {
         $query->where('state', '=', 'overdue');
 
-        $query->where(function ($query) {
+        $query->where(function ($query): void {
             $query->where('next_reminder_at', '<=', now())
                 ->orWhereNull('next_reminder_at');
         });

@@ -551,7 +551,7 @@ class SectionTableSeeder extends Seeder
         DB::table('theme_section_translations')
             ->whereIn('section_id', [1, 5, 6, 8, 10])
             ->get()
-            ->each(function ($translation) use ($categorySlugs) {
+            ->each(function ($translation) use ($categorySlugs): void {
                 $options = $translation->options;
 
                 foreach ($categorySlugs as $slug) {

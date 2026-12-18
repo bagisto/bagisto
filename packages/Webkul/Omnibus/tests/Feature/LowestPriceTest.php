@@ -5,7 +5,7 @@ use Webkul\Omnibus\Models\OmnibusPrice;
 use Webkul\Omnibus\Repositories\OmnibusPriceRepository;
 use Webkul\Omnibus\Services\OmnibusPriceManager;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->manager = app(OmnibusPriceManager::class);
     $this->repository = app(OmnibusPriceRepository::class);
 
@@ -17,7 +17,7 @@ beforeEach(function () {
     Carbon::setTestNow($this->now);
 });
 
-afterEach(function () {
+afterEach(function (): void {
     Carbon::setTestNow();
 });
 
@@ -25,7 +25,7 @@ afterEach(function () {
 // Lowest Price
 // ============================================================================
 
-it('should return the lowest snapshot price within the lookback window', function () {
+it('should return the lowest snapshot price within the lookback window', function (): void {
     $product = $this->createSimpleProduct();
 
     $channelId = core()->getCurrentChannel()->id;
@@ -50,7 +50,7 @@ it('should return the lowest snapshot price within the lookback window', functio
     expect($this->manager->getLowestPrice($product))->toBe(100.0);
 });
 
-it('should ignore snapshots older than the configured lookback window', function () {
+it('should ignore snapshots older than the configured lookback window', function (): void {
     $product = $this->createSimpleProduct();
 
     $channelId = core()->getCurrentChannel()->id;
@@ -75,7 +75,7 @@ it('should ignore snapshots older than the configured lookback window', function
     expect($this->manager->getLowestPrice($product))->toBe(100.0);
 });
 
-it('should aggregate the lowest price across configurable variants', function () {
+it('should aggregate the lowest price across configurable variants', function (): void {
     $configurable = $this->createConfigurableProduct([100, 200]);
 
     $channelId = core()->getCurrentChannel()->id;
@@ -94,7 +94,7 @@ it('should aggregate the lowest price across configurable variants', function ()
     expect($this->manager->getLowestPrice($configurable))->toBe(45.0);
 });
 
-it('should return null when Omnibus is disabled', function () {
+it('should return null when Omnibus is disabled', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->setOmnibusEnabled(false);
@@ -106,7 +106,7 @@ it('should return null when Omnibus is disabled', function () {
 // Formatted Lowest Price
 // ============================================================================
 
-it('should format the lowest price as a currency string', function () {
+it('should format the lowest price as a currency string', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->repository->create([
@@ -123,7 +123,7 @@ it('should format the lowest price as a currency string', function () {
         ->toContain('99');
 });
 
-it('should return a null formatted price when Omnibus is disabled', function () {
+it('should return a null formatted price when Omnibus is disabled', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->setOmnibusEnabled(false);
@@ -135,7 +135,7 @@ it('should return a null formatted price when Omnibus is disabled', function () 
 // Omnibus Price Html
 // ============================================================================
 
-it('should return an empty string when Omnibus is disabled', function () {
+it('should return an empty string when Omnibus is disabled', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->setOmnibusEnabled(false);
@@ -143,13 +143,13 @@ it('should return an empty string when Omnibus is disabled', function () {
     expect($this->manager->getOmnibusPriceHtml($product))->toBe('');
 });
 
-it('should return an empty string when the product has no active discount', function () {
+it('should return an empty string when the product has no active discount', function (): void {
     $product = $this->createSimpleProduct();
 
     expect($this->manager->getOmnibusPriceHtml($product))->toBe('');
 });
 
-it('should return an empty string for a grouped product with no discounted associated items', function () {
+it('should return an empty string for a grouped product with no discounted associated items', function (): void {
     $grouped = $this->createGroupedProduct([100, 200]);
 
     expect($this->manager->getOmnibusPriceHtml($grouped))->toBe('');

@@ -38,7 +38,7 @@ class ReviewDataGrid extends DataGrid
     public function prepareQueryBuilder()
     {
         $queryBuilder = DB::table('product_reviews')
-            ->leftJoin('product_flat', function ($leftJoin) {
+            ->leftJoin('product_flat', function ($leftJoin): void {
                 $leftJoin->on('product_flat.product_id', '=', 'product_reviews.product_id');
             })
             ->select(

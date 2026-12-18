@@ -53,7 +53,7 @@ function makeCustomField(string $code): RMACustomField
 // Reasons
 // ============================================================================
 
-it('should delete the reasons that remain and report the ones already gone', function () use ($staleId) {
+it('should delete the reasons that remain and report the ones already gone', function () use ($staleId): void {
     $reason = makeReason('reason to delete');
 
     $this->loginAsAdmin();
@@ -70,7 +70,7 @@ it('should delete the reasons that remain and report the ones already gone', fun
     expect(RMAReason::query()->find($reason->id))->toBeNull();
 });
 
-it('should report the ordinary success message when every selected reason exists', function () {
+it('should report the ordinary success message when every selected reason exists', function (): void {
     $reasons = collect(['first reason', 'second reason'])->map(fn ($title) => makeReason($title));
 
     $this->loginAsAdmin();
@@ -84,7 +84,7 @@ it('should report the ordinary success message when every selected reason exists
     expect(RMAReason::whereIn('id', $reasons->pluck('id'))->count())->toBe(0);
 });
 
-it('should not fail when every selected reason is already gone', function () use ($staleId) {
+it('should not fail when every selected reason is already gone', function () use ($staleId): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.rma.reasons.mass_delete'), [
@@ -101,7 +101,7 @@ it('should not fail when every selected reason is already gone', function () use
 // Rules
 // ============================================================================
 
-it('should delete the rules that remain and report the ones already gone', function () use ($staleId) {
+it('should delete the rules that remain and report the ones already gone', function () use ($staleId): void {
     $rule = makeRule('rule to delete');
 
     $this->loginAsAdmin();
@@ -122,7 +122,7 @@ it('should delete the rules that remain and report the ones already gone', funct
 // Custom Fields
 // ============================================================================
 
-it('should delete the custom fields that remain and report the ones already gone', function () use ($staleId) {
+it('should delete the custom fields that remain and report the ones already gone', function () use ($staleId): void {
     $customField = makeCustomField('field_to_delete');
 
     $this->loginAsAdmin();
@@ -139,7 +139,7 @@ it('should delete the custom fields that remain and report the ones already gone
     expect(RMACustomField::query()->find($customField->id))->toBeNull();
 });
 
-it('should reject a custom field mass delete that does not name a list of records', function () {
+it('should reject a custom field mass delete that does not name a list of records', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.rma.custom_fields.mass_delete'), [

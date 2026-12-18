@@ -39,7 +39,7 @@ class ImportBatch implements ShouldQueue
             ->getTypeImporter();
 
         try {
-            $this->retryOnDeadlock(function () use ($typeImported) {
+            $this->retryOnDeadlock(function () use ($typeImported): void {
                 $typeImported->resetItemCounts();
 
                 $typeImported->importBatch($this->importBatch);

@@ -60,7 +60,7 @@ function bundleImportCsv(int $quantity): string
     return stream_get_contents($csv);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('private');
 });
 
@@ -68,7 +68,7 @@ beforeEach(function () {
 // Index
 // ============================================================================
 
-it('should return the data transfer imports index page', function () {
+it('should return the data transfer imports index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.data_transfer.imports.index'))
@@ -76,7 +76,7 @@ it('should return the data transfer imports index page', function () {
         ->assertSeeText(trans('admin::app.settings.data-transfer.imports.index.title'));
 });
 
-it('should deny guest access to the data transfer imports index page', function () {
+it('should deny guest access to the data transfer imports index page', function (): void {
     get(route('admin.settings.data_transfer.imports.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -85,7 +85,7 @@ it('should deny guest access to the data transfer imports index page', function 
 // Create
 // ============================================================================
 
-it('should return the data transfer import create page', function () {
+it('should return the data transfer import create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.data_transfer.imports.create'))
@@ -97,7 +97,7 @@ it('should return the data transfer import create page', function () {
 // Store
 // ============================================================================
 
-it('should store an import with a CSV file', function () {
+it('should store an import with a CSV file', function (): void {
     $file = UploadedFile::fake()->createWithContent('customers.csv', "email,first_name,last_name\njohn@example.com,John,Doe");
 
     $this->loginAsAdmin();
@@ -120,7 +120,7 @@ it('should store an import with a CSV file', function () {
     ]);
 });
 
-it('should store an import with an XML file', function () {
+it('should store an import with an XML file', function (): void {
     $file = UploadedFile::fake()->createWithContent(
         'customers.xml',
         '<?xml version="1.0"?><customers><customer email="test@example.com"/></customers>'
@@ -145,7 +145,7 @@ it('should store an import with an XML file', function () {
     ]);
 });
 
-it('should accept all supported file formats', function () {
+it('should accept all supported file formats', function (): void {
     $this->loginAsAdmin();
 
     $formats = [
@@ -168,7 +168,7 @@ it('should accept all supported file formats', function () {
     }
 });
 
-it('should accept a CSV file with text/plain MIME type', function () {
+it('should accept a CSV file with text/plain MIME type', function (): void {
     $file = UploadedFile::fake()->createWithContent('test.csv', "id,name\n1,Test");
 
     $this->loginAsAdmin();
@@ -185,7 +185,7 @@ it('should accept a CSV file with text/plain MIME type', function () {
         ->assertSessionHas('success');
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.data_transfer.imports.store'))
@@ -198,7 +198,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrorFor('file');
 });
 
-it('should fail validation with an invalid file type on store', function () {
+it('should fail validation with an invalid file type on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.data_transfer.imports.store'), [
@@ -213,7 +213,7 @@ it('should fail validation with an invalid file type on store', function () {
         ->assertJsonValidationErrorFor('file');
 });
 
-it('should fail validation with an invalid action on store', function () {
+it('should fail validation with an invalid action on store', function (): void {
     $file = UploadedFile::fake()->createWithContent('test.csv', 'data');
 
     $this->loginAsAdmin();
@@ -230,7 +230,7 @@ it('should fail validation with an invalid action on store', function () {
         ->assertJsonValidationErrorFor('action');
 });
 
-it('should fail validation with an invalid validation strategy on store', function () {
+it('should fail validation with an invalid validation strategy on store', function (): void {
     $file = UploadedFile::fake()->createWithContent('test.csv', 'data');
 
     $this->loginAsAdmin();
@@ -247,7 +247,7 @@ it('should fail validation with an invalid validation strategy on store', functi
         ->assertJsonValidationErrorFor('validation_strategy');
 });
 
-it('should handle the process_in_queue option on store', function () {
+it('should handle the process_in_queue option on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.data_transfer.imports.store'), [
@@ -282,7 +282,7 @@ it('should handle the process_in_queue option on store', function () {
     expect($notQueued->process_in_queue)->toBeFalse();
 });
 
-it('should sanitize the filename on store', function () {
+it('should sanitize the filename on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.data_transfer.imports.store'), [
@@ -305,7 +305,7 @@ it('should sanitize the filename on store', function () {
 // Edit
 // ============================================================================
 
-it('should return the edit page for an existing import', function () {
+it('should return the edit page for an existing import', function (): void {
     $import = createImport();
 
     $this->loginAsAdmin();
@@ -319,7 +319,7 @@ it('should return the edit page for an existing import', function () {
 // Update
 // ============================================================================
 
-it('should update an existing import with a new file', function () {
+it('should update an existing import with a new file', function (): void {
     $import = createImport(['file_path' => 'imports/old.csv']);
 
     $this->loginAsAdmin();
@@ -341,7 +341,7 @@ it('should update an existing import with a new file', function () {
     expect($import->state)->toBe('pending');
 });
 
-it('should update an existing import without providing a new file', function () {
+it('should update an existing import without providing a new file', function (): void {
     $import = createImport(['type' => 'customers', 'file_path' => 'imports/existing.csv']);
 
     $this->loginAsAdmin();
@@ -366,7 +366,7 @@ it('should update an existing import without providing a new file', function () 
 // Delete
 // ============================================================================
 
-it('should delete an import and its file', function () {
+it('should delete an import and its file', function (): void {
     $import = createImport();
 
     Storage::disk('private')->put($import->file_path, 'test content');
@@ -384,7 +384,7 @@ it('should delete an import and its file', function () {
 // Import
 // ============================================================================
 
-it('should return the import page with stats', function () {
+it('should return the import page with stats', function (): void {
     $import = createImport(['type' => 'customers', 'processed_rows_count' => 0]);
 
     $this->loginAsAdmin();
@@ -398,7 +398,7 @@ it('should return the import page with stats', function () {
 // Validate
 // ============================================================================
 
-it('should validate an xls import whose sheet reports columns past the header', function () {
+it('should validate an xls import whose sheet reports columns past the header', function (): void {
     $import = createImport([
         'type' => 'customers',
         'file_path' => 'imports/customers.xls',
@@ -416,7 +416,7 @@ it('should validate an xls import whose sheet reports columns past the header', 
         ->assertJsonPath('is_valid', true);
 });
 
-it('should only accept a bundle row whose option quantities are at least 1', function (int $quantity, bool $isValid) {
+it('should only accept a bundle row whose option quantities are at least 1', function (int $quantity, bool $isValid): void {
     $import = createImport(['file_path' => 'imports/bundle-option-quantity.csv']);
 
     Storage::disk('private')->put($import->file_path, bundleImportCsv($quantity));

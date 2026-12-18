@@ -174,7 +174,7 @@ class OrderDataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'filterable_options' => collect(config('payment_methods'))
-                ->map(fn ($type) => ['label' => trans($type['title']), 'value' => $type['title']])
+                ->map(fn ($type): array => ['label' => trans($type['title']), 'value' => $type['title']])
                 ->values()
                 ->toArray(),
             'closure' => function ($row) {

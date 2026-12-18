@@ -33,7 +33,7 @@ class CoreConfigRepository extends Repository
     {
         Event::dispatch('core.configuration.save.before');
 
-        DB::transaction(function () use ($data) {
+        DB::transaction(function () use ($data): void {
             $locale = Arr::pull($data, 'locale') ?: core()->getRequestedLocaleCode();
 
             $channel = Arr::pull($data, 'channel') ?: core()->getRequestedChannelCode();

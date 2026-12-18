@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('tax_categories', function (Blueprint $table) {
+        Schema::create('tax_categories', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('code')->unique();
             $table->string('name');

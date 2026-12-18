@@ -35,7 +35,7 @@ class CustomerDataGrid extends DataGrid
         $tablePrefix = DB::getTablePrefix();
 
         $queryBuilder = DB::table('customers')
-            ->leftJoin('addresses', function ($join) {
+            ->leftJoin('addresses', function ($join): void {
                 $join->on('customers.id', '=', 'addresses.customer_id')
                     ->where('addresses.address_type', '=', 'customer');
             })
@@ -94,7 +94,7 @@ class CustomerDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'dropdown',
             'filterable_options' => collect($allChannels)
-                ->map(fn ($channel) => ['label' => $channel->name, 'value' => $channel->id])
+                ->map(fn ($channel): array => ['label' => $channel->name, 'value' => $channel->id])
                 ->values()
                 ->toArray(),
             'sortable' => true,

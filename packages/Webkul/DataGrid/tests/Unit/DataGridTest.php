@@ -47,7 +47,7 @@ function recordIds(array $payload): array
     return array_column($payload['records'], 'rule_id');
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->batch = Str::uuid()->toString();
 });
 
@@ -55,7 +55,7 @@ beforeEach(function () {
 // Payload
 // ============================================================================
 
-it('should return the payload shape with the default pagination meta', function () {
+it('should return the payload shape with the default pagination meta', function (): void {
     fixtureRule($this->batch);
 
     $payload = runFixtureGrid($this->batch);
@@ -82,7 +82,7 @@ it('should return the payload shape with the default pagination meta', function 
         ]);
 });
 
-it('should expose the mass actions with their options', function () {
+it('should expose the mass actions with their options', function (): void {
     expect(runFixtureGrid($this->batch)['mass_actions'])->toBe([
         [
             'icon' => 'icon-delete',
@@ -104,7 +104,7 @@ it('should expose the mass actions with their options', function () {
     ]);
 });
 
-it('should dispatch lifecycle events named after the snake cased grid', function () {
+it('should dispatch lifecycle events named after the snake cased grid', function (): void {
     fixtureRule($this->batch);
 
     Event::fake([
@@ -126,7 +126,7 @@ it('should dispatch lifecycle events named after the snake cased grid', function
 // Records
 // ============================================================================
 
-it('should apply column closures and strip tags from record values', function () {
+it('should apply column closures and strip tags from record values', function (): void {
     fixtureRule($this->batch, ['name' => '<b>bold</b> rule', 'status' => false]);
 
     $record = runFixtureGrid($this->batch)['records'][0];
@@ -135,7 +135,7 @@ it('should apply column closures and strip tags from record values', function ()
         ->and($record['status'])->toBe('inactive');
 });
 
-it('should attach the row actions whose condition passes to each record', function () {
+it('should attach the row actions whose condition passes to each record', function (): void {
     $active = fixtureRule($this->batch, ['name' => 'active rule', 'status' => true]);
 
     $inactive = fixtureRule($this->batch, ['name' => 'inactive rule', 'status' => false]);
@@ -155,7 +155,7 @@ it('should attach the row actions whose condition passes to each record', functi
 // Sorting
 // ============================================================================
 
-it('should sort by the primary column descending by default', function () {
+it('should sort by the primary column descending by default', function (): void {
     $first = fixtureRule($this->batch);
 
     $second = fixtureRule($this->batch);
@@ -163,7 +163,7 @@ it('should sort by the primary column descending by default', function () {
     expect(recordIds(runFixtureGrid($this->batch)))->toBe([$second->id, $first->id]);
 });
 
-it('should sort by a requested sortable column in the requested order', function () {
+it('should sort by a requested sortable column in the requested order', function (): void {
     $bravo = fixtureRule($this->batch, ['name' => 'bravo']);
 
     $alpha = fixtureRule($this->batch, ['name' => 'alpha']);
@@ -174,7 +174,7 @@ it('should sort by a requested sortable column in the requested order', function
         ->and(recordIds(runFixtureGrid($this->batch, ['sort' => ['column' => 'name', 'order' => 'desc']])))->toBe([$charlie->id, $bravo->id, $alpha->id]);
 });
 
-it('should ignore a sort on a column that is not sortable', function () {
+it('should ignore a sort on a column that is not sortable', function (): void {
     $first = fixtureRule($this->batch, ['action_type' => 'by_percent']);
 
     $second = fixtureRule($this->batch, ['action_type' => 'by_fixed']);
@@ -182,7 +182,7 @@ it('should ignore a sort on a column that is not sortable', function () {
     expect(recordIds(runFixtureGrid($this->batch, ['sort' => ['column' => 'action_type', 'order' => 'asc']])))->toBe([$first->id, $second->id]);
 });
 
-it('should fall back to the default sort order for an unknown order', function () {
+it('should fall back to the default sort order for an unknown order', function (): void {
     $first = fixtureRule($this->batch, ['name' => 'bravo']);
 
     $second = fixtureRule($this->batch, ['name' => 'alpha']);
@@ -194,7 +194,7 @@ it('should fall back to the default sort order for an unknown order', function (
 // Pagination
 // ============================================================================
 
-it('should paginate with the requested page size and page', function () {
+it('should paginate with the requested page size and page', function (): void {
     $rules = collect(range(1, 5))->map(fn () => fixtureRule($this->batch));
 
     $payload = runFixtureGrid($this->batch, ['pagination' => ['per_page' => '2', 'page' => '2']]);
@@ -210,7 +210,7 @@ it('should paginate with the requested page size and page', function () {
         ]);
 });
 
-it('should honour the page size and options configured on the grid', function () {
+it('should honour the page size and options configured on the grid', function (): void {
     collect(range(1, 3))->each(fn () => fixtureRule($this->batch));
 
     $grid = new CartRuleFixtureDataGrid($this->batch);
@@ -233,7 +233,7 @@ it('should honour the page size and options configured on the grid', function ()
 // Filtering
 // ============================================================================
 
-it('should filter a text column by a partial match and combine several values', function () {
+it('should filter a text column by a partial match and combine several values', function (): void {
     $alpha = fixtureRule($this->batch, ['name' => 'alpha rule']);
 
     $beta = fixtureRule($this->batch, ['name' => 'beta rule']);
@@ -244,7 +244,7 @@ it('should filter a text column by a partial match and combine several values', 
         ->and(recordIds(runFixtureGrid($this->batch, ['filters' => ['name' => ['alpha', 'beta']]])))->toBe([$beta->id, $alpha->id]);
 });
 
-it('should filter a dropdown text column by its exact value', function () {
+it('should filter a dropdown text column by its exact value', function (): void {
     $fixed = fixtureRule($this->batch, ['action_type' => 'by_fixed']);
 
     fixtureRule($this->batch, ['action_type' => 'by_percent']);
@@ -253,7 +253,7 @@ it('should filter a dropdown text column by its exact value', function () {
         ->and(runFixtureGrid($this->batch, ['filters' => ['action_type' => 'by_']])['records'])->toBeEmpty();
 });
 
-it('should filter an integer column by an exact value, an operator or a range', function (string|array $filter, array $expectedOrders) {
+it('should filter an integer column by an exact value, an operator or a range', function (string|array $filter, array $expectedOrders): void {
     foreach ([1, 5, 10] as $sortOrder) {
         fixtureRule($this->batch, ['sort_order' => $sortOrder]);
     }
@@ -272,7 +272,7 @@ it('should filter an integer column by an exact value, an operator or a range', 
     'several' => [['< 5', '10'], [1, 10]],
 ]);
 
-it('should filter a decimal column by an exact value, an operator or a range', function (string $filter, array $expectedAmounts) {
+it('should filter a decimal column by an exact value, an operator or a range', function (string $filter, array $expectedAmounts): void {
     foreach ([2.5, 7.5, 12.5] as $amount) {
         fixtureRule($this->batch, ['discount_amount' => $amount]);
     }
@@ -284,7 +284,7 @@ it('should filter a decimal column by an exact value, an operator or a range', f
 
     expect(array_column($payload['records'], 'discount_amount'))
         ->toHaveCount(count($expectedAmounts))
-        ->sequence(...array_map(fn (float $expected) => fn ($amount) => $amount->toBePrice($expected), $expectedAmounts));
+        ->sequence(...array_map(fn (float $expected): Closure => fn ($amount) => $amount->toBePrice($expected), $expectedAmounts));
 })->with([
     'exact' => ['7.5', [7.5]],
     'greater than' => ['> 7.5', [12.5]],
@@ -292,7 +292,7 @@ it('should filter a decimal column by an exact value, an operator or a range', f
     'range' => ['5 - 10', [7.5]],
 ]);
 
-it('should filter a boolean column by its dropdown value', function (string|array $filter, array $expectedStatuses) {
+it('should filter a boolean column by its dropdown value', function (string|array $filter, array $expectedStatuses): void {
     fixtureRule($this->batch, ['status' => true]);
 
     fixtureRule($this->batch, ['status' => false]);
@@ -306,7 +306,7 @@ it('should filter a boolean column by its dropdown value', function (string|arra
     'both' => [['1', '0'], ['inactive', 'active']],
 ]);
 
-it('should filter a date column by a range, an open ended range or a named range', function (string|array $filter, array $expectedNames) {
+it('should filter a date column by a range, an open ended range or a named range', function (string|array $filter, array $expectedNames): void {
     fixtureRule($this->batch, ['name' => 'march', 'starts_from' => '2024-03-15 00:00:00']);
 
     fixtureRule($this->batch, ['name' => 'april', 'starts_from' => '2024-04-20 09:30:00']);
@@ -327,7 +327,7 @@ it('should filter a date column by a range, an open ended range or a named range
     'named range' => ['today', ['today']],
 ]);
 
-it('should filter a datetime column by a range that carries times', function () {
+it('should filter a datetime column by a range that carries times', function (): void {
     $morning = fixtureRule($this->batch, ['created_at' => '2024-05-01 08:00:00']);
 
     fixtureRule($this->batch, ['created_at' => '2024-05-01 18:00:00']);
@@ -337,7 +337,7 @@ it('should filter a datetime column by a range that carries times', function () 
     expect(recordIds($payload))->toBe([$morning->id]);
 });
 
-it('should search every searchable column with the all filter', function () {
+it('should search every searchable column with the all filter', function (): void {
     $needle = Str::random(8);
 
     $match = fixtureRule($this->batch, ['name' => 'rule '.$needle]);
@@ -347,7 +347,7 @@ it('should search every searchable column with the all filter', function () {
     expect(recordIds(runFixtureGrid($this->batch, ['filters' => ['all' => $needle]])))->toBe([$match->id]);
 });
 
-it('should map a filter onto its query column through addFilter', function () {
+it('should map a filter onto its query column through addFilter', function (): void {
     $rule = fixtureRule($this->batch);
 
     fixtureRule($this->batch);
@@ -356,13 +356,13 @@ it('should map a filter onto its query column through addFilter', function () {
 
     $payload = processGrid($grid, ['filters' => ['rule_id' => (string) $rule->id]]);
 
-    $column = collect($grid->getColumns())->first(fn ($column) => $column->getIndex() === 'rule_id');
+    $column = collect($grid->getColumns())->first(fn ($column): bool => $column->getIndex() === 'rule_id');
 
     expect($column->getColumnName())->toBe('cart_rules.id')
         ->and(recordIds($payload))->toBe([$rule->id]);
 });
 
-it('should ignore a filter on a column the grid does not declare', function () {
+it('should ignore a filter on a column the grid does not declare', function (): void {
     fixtureRule($this->batch);
 
     fixtureRule($this->batch);
@@ -370,7 +370,7 @@ it('should ignore a filter on a column the grid does not declare', function () {
     expect(runFixtureGrid($this->batch, ['filters' => ['unknown' => 'value']])['records'])->toHaveCount(2);
 });
 
-it('should reject a filter value that is neither a string nor an array', function () {
+it('should reject a filter value that is neither a string nor an array', function (): void {
     fixtureRule($this->batch);
 
     runFixtureGrid($this->batch, ['filters' => ['sort_order' => 5]]);
@@ -380,7 +380,7 @@ it('should reject a filter value that is neither a string nor an array', functio
 // Request Validation
 // ============================================================================
 
-it('should validate the request parameters', function (array $request) {
+it('should validate the request parameters', function (array $request): void {
     runFixtureGrid($this->batch, $request);
 })->with([
     'filters must be an array' => [['filters' => 'name']],
@@ -394,7 +394,7 @@ it('should validate the request parameters', function (array $request) {
 // Export
 // ============================================================================
 
-it('should download an export in the requested format instead of paginating', function () {
+it('should download an export in the requested format instead of paginating', function (): void {
     Excel::fake();
 
     fixtureRule($this->batch, ['name' => 'exported rule']);
@@ -415,7 +415,7 @@ it('should download an export in the requested format instead of paginating', fu
     });
 });
 
-it('should export as csv when no format is requested', function () {
+it('should export as csv when no format is requested', function (): void {
     Excel::fake();
 
     fixtureRule($this->batch);
@@ -434,11 +434,11 @@ it('should export as csv when no format is requested', function () {
 // Helper
 // ============================================================================
 
-it('should resolve a datagrid class through the helper', function () {
+it('should resolve a datagrid class through the helper', function (): void {
     expect(datagrid(CartRuleFixtureDataGrid::class))->toBeInstanceOf(CartRuleFixtureDataGrid::class);
 });
 
-it('should reject a class that is not a datagrid in the helper', function () {
+it('should reject a class that is not a datagrid in the helper', function (): void {
     datagrid(CartRule::class);
 })->throws(InvalidDataGridException::class);
 
@@ -446,7 +446,7 @@ it('should reject a class that is not a datagrid in the helper', function () {
 // Row Sanitization
 // ============================================================================
 
-it('should strip the tags from the strings a row holds, inside arrays as well', function () {
+it('should strip the tags from the strings a row holds, inside arrays as well', function (): void {
     $grid = new class extends DataGrid
     {
         public function sanitize(object $row): object

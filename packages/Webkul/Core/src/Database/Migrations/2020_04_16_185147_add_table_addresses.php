@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('addresses', function (Blueprint $table) {
+        Schema::create('addresses', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('address_type');
             $table->unsignedInteger('customer_id')->nullable()->comment('null if guest checkout');

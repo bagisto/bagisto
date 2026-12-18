@@ -8,7 +8,7 @@ use Webkul\Shop\Mail\Customer\InvoiceOverdueReminder;
 // Overdue Reminders
 // ============================================================================
 
-it('should send the overdue reminder to the customer who placed the order', function () {
+it('should send the overdue reminder to the customer who placed the order', function (): void {
     Mail::fake();
 
     $order = $this->createOrder();
@@ -19,14 +19,14 @@ it('should send the overdue reminder to the customer who placed the order', func
 
     Mail::assertQueued(
         InvoiceOverdueReminder::class,
-        fn (InvoiceOverdueReminder $mail) => $mail->invoice->is($invoice)
+        fn (InvoiceOverdueReminder $mail): bool => $mail->invoice->is($invoice)
             && $mail->hasTo($order->customer_email)
     );
 
     expect($invoice->refresh()->reminders)->toBe(1);
 });
 
-it('should not send the overdue reminder to the store sender address', function () {
+it('should not send the overdue reminder to the store sender address', function (): void {
     Mail::fake();
 
     $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_OVERDUE);
@@ -35,7 +35,7 @@ it('should not send the overdue reminder to the store sender address', function 
 
     Mail::assertNotQueued(
         InvoiceOverdueReminder::class,
-        fn (InvoiceOverdueReminder $mail) => $mail->invoice->is($invoice)
+        fn (InvoiceOverdueReminder $mail): bool => $mail->invoice->is($invoice)
             && $mail->hasTo(core()->getSenderEmailDetails()['email'])
     );
 });

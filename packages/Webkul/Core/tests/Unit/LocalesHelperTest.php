@@ -21,7 +21,7 @@ function localeQueries(): int
 // Locales Helper
 // ============================================================================
 
-it('should load the locales once however many translated values are read', function () {
+it('should load the locales once however many translated values are read', function (): void {
     $attributes = Attribute::query()->limit(10)->get();
 
     DB::flushQueryLog();
@@ -34,11 +34,11 @@ it('should load the locales once however many translated values are read', funct
         ->and(localeQueries())->toBeLessThanOrEqual(1);
 });
 
-it('should resolve the same locales helper within a request', function () {
+it('should resolve the same locales helper within a request', function (): void {
     expect(app(Locales::class))->toBe(app(Locales::class));
 });
 
-it('should see a locale created later in the same request', function () {
+it('should see a locale created later in the same request', function (): void {
     app(Locales::class)->all();
 
     $locale = app(LocaleRepository::class)->create(Locale::factory()->make()->only(['code', 'name', 'direction']));
@@ -46,7 +46,7 @@ it('should see a locale created later in the same request', function () {
     expect(app(Locales::class)->has($locale->code))->toBeTrue();
 });
 
-it('should drop a locale deleted later in the same request', function () {
+it('should drop a locale deleted later in the same request', function (): void {
     $locale = app(LocaleRepository::class)->create(Locale::factory()->make()->only(['code', 'name', 'direction']));
 
     expect(app(Locales::class)->has($locale->code))->toBeTrue();
@@ -56,7 +56,7 @@ it('should drop a locale deleted later in the same request', function () {
     expect(app(Locales::class)->has($locale->code))->toBeFalse();
 });
 
-it('should refresh the helper of the application copy an Octane request runs in', function () {
+it('should refresh the helper of the application copy an Octane request runs in', function (): void {
     $application = app();
 
     $sandbox = clone $application;

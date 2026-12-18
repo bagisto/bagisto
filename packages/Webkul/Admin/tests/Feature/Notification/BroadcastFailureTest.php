@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Webkul\Notification\Models\Notification;
 
-beforeEach(function () {
-    Broadcast::extend('failing', fn () => new class implements Broadcaster
+beforeEach(function (): void {
+    Broadcast::extend('failing', fn (): object => new class implements Broadcaster
     {
         public function auth($request) {}
 
@@ -31,22 +31,22 @@ beforeEach(function () {
 // Unreachable Broadcaster
 // ============================================================================
 
-it('should still record the notification when the broadcaster is unreachable', function () {
+it('should still record the notification when the broadcaster is unreachable', function (): void {
     $order = $this->createOrder();
 
     Event::dispatch('checkout.order.save.after', $order);
 
-    expect(Notification::query()->where('type', 'order.placed')->get()->contains(fn ($notification) => $notification->data['order_id'] === $order->id))->toBeTrue();
+    expect(Notification::query()->where('type', 'order.placed')->get()->contains(fn ($notification): bool => $notification->data['order_id'] === $order->id))->toBeTrue();
 });
 
-it('should not let an unreachable broadcaster fail what raised the notification', function () {
+it('should not let an unreachable broadcaster fail what raised the notification', function (): void {
     notifier()->notify('order.placed', $this->createOrder());
 })->throwsNoExceptions();
 
-it('should log the reason a notification was not broadcast', function () {
+it('should log the reason a notification was not broadcast', function (): void {
     Log::shouldReceive('error')
         ->once()
-        ->withArgs(fn ($message) => str_contains($message, 'The broadcaster is unreachable.'));
+        ->withArgs(fn ($message): bool => str_contains($message, 'The broadcaster is unreachable.'));
 
     notifier()->notify('order.placed', $this->createOrder());
 });

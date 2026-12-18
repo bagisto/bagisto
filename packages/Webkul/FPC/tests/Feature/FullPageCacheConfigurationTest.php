@@ -34,7 +34,7 @@ function configField(string $sectionKey, string $name): ?array
 // Cache Profile
 // ============================================================================
 
-it('should drive the page cache through the profile that reads the admin settings', function () {
+it('should drive the page cache through the profile that reads the admin settings', function (): void {
     expect(config('responsecache.cache_profile'))->toBe(FullPageCacheProfile::class);
 });
 
@@ -42,7 +42,7 @@ it('should drive the page cache through the profile that reads the admin setting
 // Configuration Section
 // ============================================================================
 
-it('should offer Full Page Cache under Cache Management, after General', function () {
+it('should offer Full Page Cache under Cache Management, after General', function (): void {
     $section = configSection('cache_management.full_page_cache');
 
     $general = configSection('cache_management.general');
@@ -51,7 +51,7 @@ it('should offer Full Page Cache under Cache Management, after General', functio
         ->and($section['sort'])->toBeGreaterThan($general['sort']);
 });
 
-it('should give the Full Page Cache section an icon of its own', function () {
+it('should give the Full Page Cache section an icon of its own', function (): void {
     $icon = configSection('cache_management.full_page_cache')['icon'];
 
     $path = base_path('packages/Webkul/Admin/src/Resources/assets/images/'.$icon);
@@ -64,20 +64,20 @@ it('should give the Full Page Cache section an icon of its own', function () {
 // Configuration Fields
 // ============================================================================
 
-it('should turn the page cache on by default so an upgrade does not silently disable it', function () {
+it('should turn the page cache on by default so an upgrade does not silently disable it', function (): void {
     $field = configField('cache_management.full_page_cache.settings', 'enabled');
 
     expect($field['type'])->toBe('boolean')
         ->and($field['default'])->toBe(1);
 });
 
-it('should accept only a positive number of minutes as the cache lifetime', function () {
+it('should accept only a positive number of minutes as the cache lifetime', function (): void {
     $field = configField('cache_management.full_page_cache.settings', 'lifetime');
 
     expect($field['validation'])->toBe('nullable|numeric|min:1');
 });
 
-it('should keep the settings store wide, not per channel or per locale', function (string $name) {
+it('should keep the settings store wide, not per channel or per locale', function (string $name): void {
     $field = configField('cache_management.full_page_cache.settings', $name);
 
     expect($field['channel_based'])->toBeFalse()
@@ -88,7 +88,7 @@ it('should keep the settings store wide, not per channel or per locale', functio
 // Translations
 // ============================================================================
 
-it('should translate every Full Page Cache string in every admin locale', function (string $locale) {
+it('should translate every Full Page Cache string in every admin locale', function (string $locale): void {
     $keys = [
         'admin::app.configuration.index.cache-management.full-page-cache.title',
         'admin::app.configuration.index.cache-management.full-page-cache.info',
@@ -103,7 +103,7 @@ it('should translate every Full Page Cache string in every admin locale', functi
     foreach ($keys as $key) {
         expect(trans($key, [], $locale))->not->toBe($key, "{$key} is missing from the {$locale} locale.");
     }
-})->with(fn () => array_map(
+})->with(fn (): array => array_map(
     'basename',
     glob(dirname(__DIR__, 3).'/Admin/src/Resources/lang/*', GLOB_ONLYDIR)
 ));

@@ -43,7 +43,7 @@ class CatalogRuleFactory extends Factory
      */
     public function withIndex(array $channelIds = [1], array $customerGroupIds = [1, 2, 3]): static
     {
-        return $this->afterCreating(function (CatalogRule $catalogRule) use ($channelIds, $customerGroupIds) {
+        return $this->afterCreating(function (CatalogRule $catalogRule) use ($channelIds, $customerGroupIds): void {
             $catalogRule->channels()->sync($channelIds);
             $catalogRule->customer_groups()->sync($customerGroupIds);
 

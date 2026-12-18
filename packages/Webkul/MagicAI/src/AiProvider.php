@@ -126,7 +126,7 @@ class AiProvider
      */
     public static function textProviders(): array
     {
-        return self::providersWithModels(fn (AiModelContract $m) => $m->isTextModel());
+        return self::providersWithModels(fn (AiModelContract $m): bool => $m->isTextModel());
     }
 
     /**
@@ -136,7 +136,7 @@ class AiProvider
      */
     public static function imageProviders(): array
     {
-        return self::providersWithModels(fn (AiModelContract $m) => $m->isImageModel());
+        return self::providersWithModels(fn (AiModelContract $m): bool => $m->isImageModel());
     }
 
     /**
@@ -146,7 +146,7 @@ class AiProvider
      */
     public static function textModels(): array
     {
-        return self::filterModels(fn (AiModelContract $m) => $m->isTextModel());
+        return self::filterModels(fn (AiModelContract $m): bool => $m->isTextModel());
     }
 
     /**
@@ -156,7 +156,7 @@ class AiProvider
      */
     public static function imageModels(): array
     {
-        return self::filterModels(fn (AiModelContract $m) => $m->isImageModel());
+        return self::filterModels(fn (AiModelContract $m): bool => $m->isImageModel());
     }
 
     // -------------------------------------------------------------------------
@@ -221,8 +221,8 @@ class AiProvider
     public static function modelsForProviders(array $enabledProviders, string $type = 'text'): array
     {
         $filter = $type === 'image'
-            ? fn (AiModelContract $m) => $m->isImageModel()
-            : fn (AiModelContract $m) => $m->isTextModel();
+            ? fn (AiModelContract $m): bool => $m->isImageModel()
+            : fn (AiModelContract $m): bool => $m->isTextModel();
 
         $models = [];
 
@@ -233,7 +233,7 @@ class AiProvider
 
             $lab = self::resolve($provider);
 
-            foreach (self::filterModels(fn (AiModelContract $m) => $filter($m) && $m->provider() === $lab) as $m) {
+            foreach (self::filterModels(fn (AiModelContract $m): bool => $filter($m) && $m->provider() === $lab) as $m) {
                 $models[] = [
                     'title' => self::label($provider).': '.$m->label(),
                     'value' => $m->value,
@@ -298,7 +298,7 @@ class AiProvider
 
         return array_values(array_filter(
             Lab::cases(),
-            fn (Lab $p) => isset($seen[$p->value]),
+            fn (Lab $p): bool => isset($seen[$p->value]),
         ));
     }
 
@@ -311,7 +311,7 @@ class AiProvider
     private static function buildProviderOptions(array $providers): array
     {
         return array_map(
-            fn (Lab $p) => ['title' => self::label($p->value), 'value' => $p->value],
+            fn (Lab $p): array => ['title' => self::label($p->value), 'value' => $p->value],
             $providers,
         );
     }
@@ -324,7 +324,7 @@ class AiProvider
      */
     private static function buildModelOptions(array $models): array
     {
-        return array_map(fn (AiModelContract $model) => [
+        return array_map(fn (AiModelContract $model): array => [
             'title' => self::label($model->provider()->value).': '.$model->label(),
             'value' => $model->value,
         ], $models);

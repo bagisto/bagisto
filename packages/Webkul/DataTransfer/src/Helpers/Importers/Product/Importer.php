@@ -604,7 +604,7 @@ class Importer extends AbstractImporter
             }
 
             if ($attribute->is_unique) {
-                array_push($validations, function ($field, $value, $fail) use ($attribute, $rowData) {
+                array_push($validations, function ($field, $value, $fail) use ($attribute, $rowData): void {
                     $product = $this->skuStorage->get($rowData['sku']);
 
                     if (! $product) {
@@ -2587,7 +2587,7 @@ class Importer extends AbstractImporter
 
             foreach ($localeOptions as $locale => $options) {
                 foreach ($options as $optionName => $option) {
-                    $queryBuilder->orWhere(function ($query) use ($product, $optionName, $locale) {
+                    $queryBuilder->orWhere(function ($query) use ($product, $optionName, $locale): void {
                         $query->where('product_bundle_options.product_id', $product['id'])
                             ->where('product_bundle_option_translations.label', $optionName)
                             ->where('product_bundle_option_translations.locale', $locale);

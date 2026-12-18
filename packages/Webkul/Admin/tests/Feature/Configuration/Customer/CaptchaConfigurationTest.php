@@ -11,7 +11,7 @@ use function Pest\Laravel\postJson;
 // Configuration Page
 // ============================================================================
 
-it('should return the captcha configuration page', function () {
+it('should return the captcha configuration page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.configuration.index', ['customer', 'captcha']))
@@ -20,7 +20,7 @@ it('should return the captcha configuration page', function () {
         ->assertSeeText(trans('admin::app.configuration.index.customer.captcha.credentials.title'));
 });
 
-it('should display captcha configuration form fields', function () {
+it('should display captcha configuration form fields', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.configuration.index', ['customer', 'captcha']))
@@ -32,7 +32,7 @@ it('should display captcha configuration form fields', function () {
         ->assertSee('customer[captcha][credentials][score_threshold]', false);
 });
 
-it('should display existing captcha configuration values', function () {
+it('should display existing captcha configuration values', function (): void {
     $credentials = [
         'status' => '1',
         'project_id' => 'display-test-project',
@@ -57,7 +57,7 @@ it('should display existing captcha configuration values', function () {
 // Saving
 // ============================================================================
 
-it('should save captcha configuration with all required fields', function () {
+it('should save captcha configuration with all required fields', function (): void {
     $channel = Channel::factory()->create();
 
     $locale = Locale::factory()->create();
@@ -110,7 +110,7 @@ it('should save captcha configuration with all required fields', function () {
     ]);
 });
 
-it('should update existing captcha configuration', function () {
+it('should update existing captcha configuration', function (): void {
     $channel = Channel::factory()->create();
 
     $locale = Locale::factory()->create();
@@ -158,7 +158,7 @@ it('should update existing captcha configuration', function () {
     ]);
 });
 
-it('should save captcha configuration with status disabled', function () {
+it('should save captcha configuration with status disabled', function (): void {
     $channel = Channel::factory()->create();
 
     $locale = Locale::factory()->create();
@@ -186,7 +186,7 @@ it('should save captcha configuration with status disabled', function () {
     ]);
 });
 
-it('should save captcha configuration with different score thresholds', function () {
+it('should save captcha configuration with different score thresholds', function (): void {
     $channel = Channel::factory()->create();
 
     $locale = Locale::factory()->create();
@@ -234,7 +234,7 @@ it('should save captcha configuration with different score thresholds', function
     ]);
 });
 
-it('should handle special characters in API keys and site keys', function () {
+it('should handle special characters in API keys and site keys', function (): void {
     $channel = Channel::factory()->create();
 
     $locale = Locale::factory()->create();
@@ -274,7 +274,7 @@ it('should handle special characters in API keys and site keys', function () {
 // Hidden Fields
 // ============================================================================
 
-it('should not store a blank over a hidden field, so its default still applies', function () {
+it('should not store a blank over a hidden field, so its default still applies', function (): void {
     DB::table('core_config')->where('code', 'customer.captcha.credentials.score_threshold')->delete();
 
     $this->loginAsAdmin();

@@ -11,7 +11,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the RMA rules index page', function () {
+it('should return the RMA rules index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.sales.rma.rules.index'))
@@ -19,7 +19,7 @@ it('should return the RMA rules index page', function () {
         ->assertSeeText(trans('admin::app.sales.rma.rules.index.title'));
 });
 
-it('should deny guest access to the RMA rules index page', function () {
+it('should deny guest access to the RMA rules index page', function (): void {
     get(route('admin.sales.rma.rules.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -28,7 +28,7 @@ it('should deny guest access to the RMA rules index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created RMA rule', function () {
+it('should store a newly created RMA rule', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.rma.rules.store'), [
@@ -46,7 +46,7 @@ it('should store a newly created RMA rule', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.rma.rules.store'))
@@ -60,7 +60,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return RMA rule details for edit', function () {
+it('should return RMA rule details for edit', function (): void {
     $rule = RMARule::create([
         'name' => fake()->words(3, true),
         'description' => fake()->sentence(),
@@ -77,7 +77,7 @@ it('should return RMA rule details for edit', function () {
 // Update
 // ============================================================================
 
-it('should update an existing RMA rule', function () {
+it('should update an existing RMA rule', function (): void {
     $rule = RMARule::create([
         'name' => fake()->words(3, true),
         'description' => fake()->sentence(),
@@ -105,7 +105,7 @@ it('should update an existing RMA rule', function () {
 // Delete
 // ============================================================================
 
-it('should delete an RMA rule', function () {
+it('should delete an RMA rule', function (): void {
     $rule = RMARule::create([
         'name' => fake()->words(3, true),
         'description' => fake()->sentence(),
@@ -125,7 +125,7 @@ it('should delete an RMA rule', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete RMA rules', function () {
+it('should mass delete RMA rules', function (): void {
     $rules = collect([
         RMARule::create(['name' => fake()->words(3, true), 'description' => fake()->sentence(), 'status' => true]),
         RMARule::create(['name' => fake()->words(3, true), 'description' => fake()->sentence(), 'status' => true]),

@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('attribute_groups', function (Blueprint $table) {
+        Schema::create('attribute_groups', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('attribute_family_id')->unsigned();
             $table->string('name');
@@ -24,7 +24,7 @@ return new class extends Migration
             $table->foreign('attribute_family_id')->references('id')->on('attribute_families')->onDelete('cascade');
         });
 
-        Schema::create('attribute_group_mappings', function (Blueprint $table) {
+        Schema::create('attribute_group_mappings', function (Blueprint $table): void {
             $table->integer('attribute_id')->unsigned();
             $table->integer('attribute_group_id')->unsigned();
             $table->integer('position')->nullable();

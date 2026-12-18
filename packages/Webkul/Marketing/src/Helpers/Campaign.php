@@ -32,7 +32,7 @@ class Campaign
             ->select('marketing_campaigns.*')
             ->where('marketing_campaigns.status', 1)
             ->where('marketing_templates.status', 'active')
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->where('marketing_events.date', Carbon::now()->format('Y-m-d'))
                     ->orWhereNull('marketing_events.date');
             })

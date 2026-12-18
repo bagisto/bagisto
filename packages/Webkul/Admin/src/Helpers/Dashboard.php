@@ -124,7 +124,7 @@ class Dashboard
     {
         $customers = $this->customerReporting->getCustomersWithMostSales(5);
 
-        $customers->map(function ($customer) {
+        $customers->map(function ($customer): void {
             $customer->formatted_total = core()->formatBasePrice($customer->total);
         });
 

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use Webkul\Core\Helpers\RevokedSessions;
 use Webkul\Core\Http\Middleware\PreventSessionRevival;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Cache::flush();
 });
 
@@ -66,10 +66,10 @@ function passThroughRevivalGuard(Store $session, ?Closure $during = null): Store
 // Requests That Carry No Session
 // ============================================================================
 
-it('should let a request whose route starts no session straight through', function () {
+it('should let a request whose route starts no session straight through', function (): void {
     $request = Request::create('/payglocal/callback', 'POST');
 
-    $response = (new PreventSessionRevival(new RevokedSessions))->handle($request, fn () => new Response('handled'));
+    $response = (new PreventSessionRevival(new RevokedSessions))->handle($request, fn (): Response => new Response('handled'));
 
     expect($request->hasSession())->toBeFalse()
         ->and($response->getContent())->toBe('handled');
@@ -79,7 +79,7 @@ it('should let a request whose route starts no session straight through', functi
 // Turning Away A Revived Session
 // ============================================================================
 
-it('should turn away a session written back after it was logged out', function () {
+it('should turn away a session written back after it was logged out', function (): void {
     passThroughRevivalGuard(
         revivableSession('revived', [revivalGuardKey() => 1]),
         fn (Store $session) => $session->forget(revivalGuardKey()),
@@ -95,7 +95,7 @@ it('should turn away a session written back after it was logged out', function (
 // Leaving Every Other Session Alone
 // ============================================================================
 
-it('should leave a session it never logged out signed in', function () {
+it('should leave a session it never logged out signed in', function (): void {
     passThroughRevivalGuard(revivableSession('steady', [revivalGuardKey() => 1]));
 
     $again = passThroughRevivalGuard(revivableSession('steady', [revivalGuardKey() => 1]));
@@ -104,7 +104,7 @@ it('should leave a session it never logged out signed in', function () {
         ->and($again->getId())->toBe(revivableSessionId('steady'));
 });
 
-it('should keep a guest session whose identifier a logged out one once used', function () {
+it('should keep a guest session whose identifier a logged out one once used', function (): void {
     passThroughRevivalGuard(
         revivableSession('recycled', [revivalGuardKey() => 1]),
         fn (Store $session) => $session->forget(revivalGuardKey()),
@@ -116,7 +116,7 @@ it('should keep a guest session whose identifier a logged out one once used', fu
         ->and($guest->getId())->toBe(revivableSessionId('recycled'));
 });
 
-it('should not revoke a session that signs in during the request', function () {
+it('should not revoke a session that signs in during the request', function (): void {
     passThroughRevivalGuard(
         revivableSession('fresh'),
         fn (Store $session) => $session->put(revivalGuardKey(), 1),

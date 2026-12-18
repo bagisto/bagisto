@@ -50,7 +50,7 @@ function categoryUpdatePayload(Category $category, array $extra = []): array
 // Edit Page
 // ============================================================================
 
-it('should render the seo drawer on the category edit page', function () {
+it('should render the seo drawer on the category edit page', function (): void {
     Storage::fake();
 
     $category = makeCategoryWithLogo();
@@ -68,7 +68,7 @@ it('should render the seo drawer on the category edit page', function () {
 // Saving Image Meta
 // ============================================================================
 
-it('should save the alt text of the category logo and banner', function () {
+it('should save the alt text of the category logo and banner', function (): void {
     Storage::fake();
 
     $category = makeCategoryWithLogo();
@@ -89,7 +89,7 @@ it('should save the alt text of the category logo and banner', function () {
     expect($category->banner_alt)->toBe('Winter collection banner');
 });
 
-it('should rename the category logo file', function () {
+it('should rename the category logo file', function (): void {
     Storage::fake();
 
     $category = makeCategoryWithLogo();
@@ -117,7 +117,7 @@ it('should rename the category logo file', function () {
 // Uploads
 // ============================================================================
 
-it('should name a newly uploaded category logo after the requested file name', function () {
+it('should name a newly uploaded category logo after the requested file name', function (): void {
     Storage::fake();
 
     $category = (new CategoryFaker)->factory()->create();
@@ -142,7 +142,7 @@ it('should name a newly uploaded category logo after the requested file name', f
 // Validation And Removal
 // ============================================================================
 
-it('should reject a category alt text longer than the column allows', function () {
+it('should reject a category alt text longer than the column allows', function (): void {
     Storage::fake();
 
     $category = makeCategoryWithLogo();
@@ -155,7 +155,7 @@ it('should reject a category alt text longer than the column allows', function (
     ]))->assertUnprocessable();
 });
 
-it('should drop the alt text when the category image is removed', function () {
+it('should drop the alt text when the category image is removed', function (): void {
     Storage::fake();
 
     $category = makeCategoryWithLogo();

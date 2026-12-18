@@ -57,10 +57,10 @@ class SectionSchema
             : null;
 
         return collect($declared ?? SectionTypeEnum::cases())
-            ->map(fn ($entry) => $this->resolve($entry))
+            ->map(fn ($entry): ?SectionType => $this->resolve($entry))
             ->filter()
-            ->unique(fn (SectionType $type) => $type->getCode())
-            ->keyBy(fn (SectionType $type) => $type->getCode());
+            ->unique(fn (SectionType $type): string => $type->getCode())
+            ->keyBy(fn (SectionType $type): string => $type->getCode());
     }
 
     /**
@@ -87,7 +87,7 @@ class SectionSchema
     public function all(?string $themeCode = null): array
     {
         return $this->types($themeCode)
-            ->map(fn (SectionType $type) => $type->getFields())
+            ->map(fn (SectionType $type): array => $type->getFields())
             ->all();
     }
 

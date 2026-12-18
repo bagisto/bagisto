@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('channel_inventory_sources', function (Blueprint $table) {
+        Schema::create('channel_inventory_sources', function (Blueprint $table): void {
             $table->integer('channel_id')->unsigned();
             $table->integer('inventory_source_id')->unsigned();
 

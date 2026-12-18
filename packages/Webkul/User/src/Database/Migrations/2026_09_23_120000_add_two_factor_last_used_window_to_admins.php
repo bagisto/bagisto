@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('admins', function (Blueprint $table) {
+        Schema::table('admins', function (Blueprint $table): void {
             $table->unsignedBigInteger('two_factor_last_used_window')->after('two_factor_verified_at')->nullable();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('admins', function (Blueprint $table) {
+        Schema::table('admins', function (Blueprint $table): void {
             $table->dropColumn('two_factor_last_used_window');
         });
     }

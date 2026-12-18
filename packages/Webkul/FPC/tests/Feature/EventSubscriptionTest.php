@@ -17,7 +17,7 @@ use Webkul\FPC\Listeners\URLRewrite;
 // Listener Registration
 // ============================================================================
 
-it('should subscribe the page cache to the event', function (string $event, string $listener, string $method) {
+it('should subscribe the page cache to the event', function (string $event, string $listener, string $method): void {
     $registered = Event::getRawListeners()[$event] ?? [];
 
     expect($registered)->toContain([$listener, $method]);

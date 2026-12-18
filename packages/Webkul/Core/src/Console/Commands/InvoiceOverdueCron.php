@@ -41,7 +41,7 @@ class InvoiceOverdueCron extends Command
     {
         InvoiceProxy::inOverdueAndRemindersLimit()
             ->get()
-            ->each(function (Invoice $invoice) {
+            ->each(function (Invoice $invoice): void {
                 $invoice->sendInvoiceReminder();
             });
     }

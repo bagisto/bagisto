@@ -94,7 +94,7 @@ function rmaRequestPayload(Order $order, int $orderItemId, int $quantity): array
 // Store
 // ============================================================================
 
-it('should create a return request for an item of the order', function () {
+it('should create a return request for an item of the order', function (): void {
     $this->loginAsAdmin();
 
     $order = returnableOrder();
@@ -111,7 +111,7 @@ it('should create a return request for an item of the order', function () {
         ->and((int) $rma->item->quantity)->toBe(2);
 });
 
-it('should refuse more of an item than the requests already made leave of it', function () {
+it('should refuse more of an item than the requests already made leave of it', function (): void {
     $this->loginAsAdmin();
 
     $order = returnableOrder();
@@ -135,7 +135,7 @@ it('should refuse more of an item than the requests already made leave of it', f
     expect((int) RMAItem::query()->where('order_item_id', $orderItem->id)->sum('quantity'))->toBe(3);
 });
 
-it('should refuse an item that belongs to another order', function () {
+it('should refuse an item that belongs to another order', function (): void {
     $this->loginAsAdmin();
 
     $order = returnableOrder();
@@ -153,7 +153,7 @@ it('should refuse an item that belongs to another order', function () {
 // Update Status
 // ============================================================================
 
-it('should change only the status of a request, whatever else is posted with it', function () {
+it('should change only the status of a request, whatever else is posted with it', function (): void {
     Mail::fake();
 
     $this->loginAsAdmin();
@@ -178,7 +178,7 @@ it('should change only the status of a request, whatever else is posted with it'
         ->information->toBe('Arrived damaged');
 });
 
-it('should refuse a status that does not exist', function () {
+it('should refuse a status that does not exist', function (): void {
     $this->loginAsAdmin();
 
     $rma = RMA::query()->create([
@@ -197,7 +197,7 @@ it('should refuse a status that does not exist', function () {
 // Received Package
 // ============================================================================
 
-it('should refund a returned item after an earlier refund carried an adjustment', function () {
+it('should refund a returned item after an earlier refund carried an adjustment', function (): void {
     Mail::fake();
 
     $this->loginAsAdmin();
@@ -218,7 +218,7 @@ it('should refund a returned item after an earlier refund carried an adjustment'
         ->and($rma->fresh()->rma_status_id)->toBe(DefaultRMAStatusEnum::RECEIVED_PACKAGE->value);
 });
 
-it('should refuse the refund for a returned item once the invoiced amount is used up', function () {
+it('should refuse the refund for a returned item once the invoiced amount is used up', function (): void {
     Mail::fake();
 
     $this->loginAsAdmin();
@@ -237,7 +237,7 @@ it('should refuse the refund for a returned item once the invoiced amount is use
         ->and($rma->fresh()->rma_status_id)->toBe(DefaultRMAStatusEnum::PENDING->value);
 });
 
-it('should refund no more of a discounted shipping amount for a returned item than the customer paid', function () {
+it('should refund no more of a discounted shipping amount for a returned item than the customer paid', function (): void {
     Mail::fake();
 
     $this->loginAsAdmin();

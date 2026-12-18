@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('product_reviews', function (Blueprint $table) {
+        Schema::create('product_reviews', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name')->default('');
             $table->string('title');

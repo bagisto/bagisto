@@ -19,11 +19,11 @@ use Webkul\Admin\Http\Controllers\Sales\TransactionController;
 /**
  * Sales routes.
  */
-Route::prefix('sales')->group(function () {
+Route::prefix('sales')->group(function (): void {
     /**
      * Invoices routes.
      */
-    Route::controller(InvoiceController::class)->prefix('invoices')->group(function () {
+    Route::controller(InvoiceController::class)->prefix('invoices')->group(function (): void {
         Route::get('', 'index')->name('admin.sales.invoices.index');
 
         Route::post('create/{order_id}', 'store')
@@ -42,7 +42,7 @@ Route::prefix('sales')->group(function () {
     /**
      * Orders routes.
      */
-    Route::controller(OrderController::class)->prefix('orders')->group(function () {
+    Route::controller(OrderController::class)->prefix('orders')->group(function (): void {
         Route::get('', 'index')->name('admin.sales.orders.index');
 
         Route::get('create/{cartId}', 'create')->name('admin.sales.orders.create');
@@ -65,7 +65,7 @@ Route::prefix('sales')->group(function () {
     /**
      * Refunds routes.
      */
-    Route::controller(RefundController::class)->prefix('refunds')->group(function () {
+    Route::controller(RefundController::class)->prefix('refunds')->group(function (): void {
         Route::get('', 'index')->name('admin.sales.refunds.index');
 
         Route::post('create/{order_id}', 'store')
@@ -80,7 +80,7 @@ Route::prefix('sales')->group(function () {
     /**
      * Shipments routes.
      */
-    Route::controller(ShipmentController::class)->prefix('shipments')->group(function () {
+    Route::controller(ShipmentController::class)->prefix('shipments')->group(function (): void {
         Route::get('', 'index')->name('admin.sales.shipments.index');
 
         Route::post('create/{order_id}', 'store')
@@ -93,7 +93,7 @@ Route::prefix('sales')->group(function () {
     /**
      * Transactions routes.
      */
-    Route::controller(TransactionController::class)->prefix('transactions')->group(function () {
+    Route::controller(TransactionController::class)->prefix('transactions')->group(function (): void {
         Route::get('', 'index')->name('admin.sales.transactions.index');
 
         Route::post('create', 'store')->name('admin.sales.transactions.store');
@@ -104,13 +104,13 @@ Route::prefix('sales')->group(function () {
     /**
      * Booking-product helpers for the create-order drawer.
      */
-    Route::controller(BookingProductController::class)->prefix('booking-product')->group(function () {
+    Route::controller(BookingProductController::class)->prefix('booking-product')->group(function (): void {
         Route::get('config/{productId}', 'config')->name('admin.sales.booking_product.config');
 
         Route::get('slots/{productId}', 'slots')->name('admin.sales.booking_product.slots');
     });
 
-    Route::controller(CartController::class)->prefix('cart')->group(function () {
+    Route::controller(CartController::class)->prefix('cart')->group(function (): void {
         Route::get('{id}', 'index')->name('admin.sales.cart.index');
 
         Route::post('create', 'store')->name('admin.sales.cart.store');
@@ -148,7 +148,7 @@ Route::prefix('sales')->group(function () {
             ->name('admin.sales.cart.remove_coupon');
     });
 
-    Route::controller(BookingController::class)->prefix('bookings')->group(function () {
+    Route::controller(BookingController::class)->prefix('bookings')->group(function (): void {
         Route::get('', 'index')->name('admin.sales.bookings.index');
 
         Route::get('get', 'get')->name('admin.sales.bookings.get');
@@ -157,11 +157,11 @@ Route::prefix('sales')->group(function () {
     /**
      * RMA routes.
      */
-    Route::prefix('rma')->group(function () {
+    Route::prefix('rma')->group(function (): void {
         /**
          * Request routes.
          */
-        Route::controller(RequestController::class)->prefix('requests')->group(function () {
+        Route::controller(RequestController::class)->prefix('requests')->group(function (): void {
             Route::get('', 'index')->name('admin.sales.rma.requests.index');
 
             Route::get('view/{id}', 'view')->name('admin.sales.rma.requests.view');
@@ -190,7 +190,7 @@ Route::prefix('sales')->group(function () {
         /**
          * Reason routes.
          */
-        Route::controller(ReasonController::class)->prefix('reasons')->group(function () {
+        Route::controller(ReasonController::class)->prefix('reasons')->group(function (): void {
             Route::get('', 'index')->name('admin.sales.rma.reasons.index');
 
             Route::post('store', 'store')->name('admin.sales.rma.reasons.store');
@@ -209,7 +209,7 @@ Route::prefix('sales')->group(function () {
         /**
          * Status routes.
          */
-        Route::controller(StatusController::class)->prefix('rma-status')->group(function () {
+        Route::controller(StatusController::class)->prefix('rma-status')->group(function (): void {
             Route::get('', 'index')->name('admin.sales.rma.statuses.index');
 
             Route::post('store', 'store')->name('admin.sales.rma.statuses.store');
@@ -228,7 +228,7 @@ Route::prefix('sales')->group(function () {
         /**
          * Rules routes.
          */
-        Route::controller(RulesController::class)->prefix('rules')->group(function () {
+        Route::controller(RulesController::class)->prefix('rules')->group(function (): void {
             Route::get('', 'index')->name('admin.sales.rma.rules.index');
 
             Route::post('store', 'store')->name('admin.sales.rma.rules.store');
@@ -247,7 +247,7 @@ Route::prefix('sales')->group(function () {
         /**
          * Custom field routes.
          */
-        Route::controller(CustomFieldController::class)->prefix('custom-fields')->group(function () {
+        Route::controller(CustomFieldController::class)->prefix('custom-fields')->group(function (): void {
             Route::get('', 'index')->name('admin.sales.rma.custom_fields.index');
 
             Route::get('create', 'create')->name('admin.sales.rma.custom_fields.create');
@@ -269,7 +269,7 @@ Route::prefix('sales')->group(function () {
     /**
      * EU Withdrawal routes (Directive (EU) 2023/2673, Art. 11a).
      */
-    Route::controller(EUWithdrawalController::class)->prefix('eu-withdrawals')->group(function () {
+    Route::controller(EUWithdrawalController::class)->prefix('eu-withdrawals')->group(function (): void {
         Route::get('', 'index')->name('admin.sales.eu_withdrawals.index');
 
         Route::get('{id}', 'view')->name('admin.sales.eu_withdrawals.view');

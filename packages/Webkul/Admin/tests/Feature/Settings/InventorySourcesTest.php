@@ -11,7 +11,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the inventory sources index page', function () {
+it('should return the inventory sources index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.inventory_sources.index'))
@@ -20,7 +20,7 @@ it('should return the inventory sources index page', function () {
         ->assertSeeText(trans('admin::app.settings.inventory-sources.index.create-btn'));
 });
 
-it('should deny guest access to the inventory sources index page', function () {
+it('should deny guest access to the inventory sources index page', function (): void {
     get(route('admin.settings.inventory_sources.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -29,7 +29,7 @@ it('should deny guest access to the inventory sources index page', function () {
 // Create
 // ============================================================================
 
-it('should return the inventory source create page', function () {
+it('should return the inventory source create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.inventory_sources.create'))
@@ -41,7 +41,7 @@ it('should return the inventory source create page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created inventory source', function () {
+it('should store a newly created inventory source', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.inventory_sources.store'), [
@@ -67,7 +67,7 @@ it('should store a newly created inventory source', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.inventory_sources.store'))
@@ -88,7 +88,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return the inventory source edit page', function () {
+it('should return the inventory source edit page', function (): void {
     $inventorySource = InventorySource::factory()->create();
 
     $this->loginAsAdmin();
@@ -102,7 +102,7 @@ it('should return the inventory source edit page', function () {
 // Update
 // ============================================================================
 
-it('should update an existing inventory source', function () {
+it('should update an existing inventory source', function (): void {
     $inventorySource = InventorySource::factory()->create();
 
     $this->loginAsAdmin();
@@ -131,7 +131,7 @@ it('should update an existing inventory source', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $inventorySource = InventorySource::factory()->create();
 
     $this->loginAsAdmin();
@@ -154,7 +154,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete an inventory source', function () {
+it('should delete an inventory source', function (): void {
     $inventorySource = InventorySource::factory()->create();
 
     $this->loginAsAdmin();

@@ -13,11 +13,11 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('shipments', function (Blueprint $table) {
+        Schema::table('shipments', function (Blueprint $table): void {
             $table->decimal('total_weight', 12, 4)->nullable()->change();
         });
 
-        Schema::table('shipment_items', function (Blueprint $table) {
+        Schema::table('shipment_items', function (Blueprint $table): void {
             $table->decimal('weight', 12, 4)->nullable()->change();
         });
     }
@@ -29,11 +29,11 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('shipment_items', function (Blueprint $table) {
+        Schema::table('shipment_items', function (Blueprint $table): void {
             $table->integer('weight')->nullable()->change();
         });
 
-        Schema::table('shipments', function (Blueprint $table) {
+        Schema::table('shipments', function (Blueprint $table): void {
             $table->integer('total_weight')->nullable()->change();
         });
     }

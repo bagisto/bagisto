@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('cart_rule_coupons', function (Blueprint $table) {
+        Schema::create('cart_rule_coupons', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('code')->nullable();
             $table->integer('usage_limit')->unsigned()->default(0);

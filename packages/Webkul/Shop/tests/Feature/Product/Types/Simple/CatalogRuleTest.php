@@ -8,7 +8,7 @@ use Webkul\Product\Models\ProductPriceIndex;
 // Discounts
 // ============================================================================
 
-it('should apply a percentage catalog rule to a simple product', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a percentage catalog rule to a simple product', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 1000]]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20], $ruleGroups);
@@ -20,7 +20,7 @@ it('should apply a percentage catalog rule to a simple product', function (array
     $this->assertCartItemPrice($response, 800);
 })->with('customer groups');
 
-it('should apply a fixed catalog rule to a simple product', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a fixed catalog rule to a simple product', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 1000]]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_fixed', 'discount_amount' => 150], $ruleGroups);
@@ -32,7 +32,7 @@ it('should apply a fixed catalog rule to a simple product', function (array $rul
     $this->assertCartItemPrice($response, 850);
 })->with('customer groups');
 
-it('should not apply a catalog rule limited to another customer group to a simple product', function () {
+it('should not apply a catalog rule limited to another customer group to a simple product', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 1000]]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20], [3]);
@@ -48,7 +48,7 @@ it('should not apply a catalog rule limited to another customer group to a simpl
 // Batched Reindexing
 // ============================================================================
 
-it('should reprice the products of a saved catalog rule when an earlier batched reindex left its cursor in the request', function () {
+it('should reprice the products of a saved catalog rule when an earlier batched reindex left its cursor in the request', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 1000]]);
 
     request()->query->add(['cursor' => (new Cursor(['products.id' => $product->id]))->encode()]);
@@ -58,7 +58,7 @@ it('should reprice the products of a saved catalog rule when an earlier batched 
     expect($this->listedPrice($product))->toBePrice(800);
 });
 
-it('should reprice every product in a full price reindex when an earlier batched reindex left its cursor in the request', function () {
+it('should reprice every product in a full price reindex when an earlier batched reindex left its cursor in the request', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 1000]]);
 
     $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20]);

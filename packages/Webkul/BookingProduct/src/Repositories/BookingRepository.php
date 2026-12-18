@@ -111,7 +111,7 @@ class BookingRepository extends Repository
             ->leftJoin('orders', 'bookings.order_id', '=', 'orders.id')
             ->leftJoin('order_items', 'bookings.order_item_id', '=', 'order_items.id')
             ->leftJoin('products', 'bookings.product_id', '=', 'products.id')
-            ->leftJoin('product_flat', function ($join) {
+            ->leftJoin('product_flat', function ($join): void {
                 $join->on('product_flat.product_id', '=', 'products.id')
                     ->where('product_flat.locale', core()->getCurrentLocale()->code)
                     ->where('product_flat.channel', core()->getCurrentChannelCode());

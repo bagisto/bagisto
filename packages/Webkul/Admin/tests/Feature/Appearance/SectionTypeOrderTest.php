@@ -40,19 +40,19 @@ function offeredCodes(string $themeCode = 'ordered'): array
 // Declared Order
 // ============================================================================
 
-it('should declare the default theme section types explicitly, in enum order', function () {
+it('should declare the default theme section types explicitly, in enum order', function (): void {
     expect(config('themes.shop.default.customize.sections'))->toBe(SectionTypeEnum::cases())
         ->and(offeredCodes('default'))->toBe(SectionTypeEnum::getValues());
 });
 
-it('should keep the enum order for a theme that declares no sections', function () {
+it('should keep the enum order for a theme that declares no sections', function (): void {
     config(['themes.shop.ordered' => array_merge(Arr::except(config('themes.shop.default'), 'customize'), ['name' => 'Ordered'])]);
 
     expect(config('themes.shop.ordered'))->not->toHaveKey('customize')
         ->and(offeredCodes())->toBe(SectionTypeEnum::getValues());
 });
 
-it('should offer a theme core types in exactly the order it lists their codes', function () {
+it('should offer a theme core types in exactly the order it lists their codes', function (): void {
     themeDeclaringSections([
         SectionTypeEnum::PRODUCT_CAROUSEL->value,
         SectionTypeEnum::IMAGE_CAROUSEL->value,
@@ -66,7 +66,7 @@ it('should offer a theme core types in exactly the order it lists their codes', 
     ]);
 });
 
-it('should order a theme own section types alongside core ones, however each is declared', function () {
+it('should order a theme own section types alongside core ones, however each is declared', function (): void {
     themeDeclaringSections([
         HeroSection::class,
         SectionTypeEnum::STATIC_CONTENT,
@@ -84,7 +84,7 @@ it('should order a theme own section types alongside core ones, however each is 
     ]);
 });
 
-it('should follow the explicitly ordered types with the remaining core types in enum order', function () {
+it('should follow the explicitly ordered types with the remaining core types in enum order', function (): void {
     themeDeclaringSections([
         HeroSection::class,
         SectionTypeEnum::SERVICES_CONTENT->value,
@@ -102,7 +102,7 @@ it('should follow the explicitly ordered types with the remaining core types in 
     ]);
 });
 
-it('should lead with a theme own type and fill in the rest from the spread enum cases', function () {
+it('should lead with a theme own type and fill in the rest from the spread enum cases', function (): void {
     themeDeclaringSections([
         HeroSection::class,
         SectionTypeEnum::STATIC_CONTENT,
@@ -124,7 +124,7 @@ it('should lead with a theme own type and fill in the rest from the spread enum 
 // Type Overrides
 // ============================================================================
 
-it('should let a theme replace a core type ahead of the spread enum cases', function () {
+it('should let a theme replace a core type ahead of the spread enum cases', function (): void {
     themeDeclaringSections([
         NarrowFooterLinks::class,
         ...SectionTypeEnum::cases(),
@@ -135,7 +135,7 @@ it('should let a theme replace a core type ahead of the spread enum cases', func
         ->and(offeredCodes())->toHaveCount(count(SectionTypeEnum::cases()));
 });
 
-it('should keep a theme override of a core type where the theme first declares it', function () {
+it('should keep a theme override of a core type where the theme first declares it', function (): void {
     themeDeclaringSections([
         ProductCarouselOverride::class,
         ...SectionTypeEnum::getClassNames(),
@@ -152,7 +152,7 @@ it('should keep a theme override of a core type where the theme first declares i
 // Duplicate Declarations
 // ============================================================================
 
-it('should list a type declared more than once a single time, where it first appears', function () {
+it('should list a type declared more than once a single time, where it first appears', function (): void {
     themeDeclaringSections([
         SectionTypeEnum::IMAGE_CAROUSEL->value,
         ImageCarousel::class,
@@ -179,7 +179,7 @@ it('should list a type declared more than once a single time, where it first app
 // Invalid Declarations
 // ============================================================================
 
-it('should skip and report a declared entry that is not a section type, keeping the rest', function () {
+it('should skip and report a declared entry that is not a section type, keeping the rest', function (): void {
     Exceptions::fake();
 
     themeDeclaringSections([
@@ -194,9 +194,9 @@ it('should skip and report a declared entry that is not a section type, keeping 
 
     expect(offeredCodes())->toBe([SectionTypeEnum::IMAGE_CAROUSEL->value, 'hero']);
 
-    Exceptions::assertReported(fn (InvalidSectionType $exception) => str_contains($exception->getMessage(), 'hero_without_a_class'));
+    Exceptions::assertReported(fn (InvalidSectionType $exception): bool => str_contains($exception->getMessage(), 'hero_without_a_class'));
 
-    Exceptions::assertReported(fn (InvalidSectionType $exception) => str_contains($exception->getMessage(), '[int]'));
+    Exceptions::assertReported(fn (InvalidSectionType $exception): bool => str_contains($exception->getMessage(), '[int]'));
 
     $this->loginAsAdmin();
 
@@ -207,7 +207,7 @@ it('should skip and report a declared entry that is not a section type, keeping 
 // Editor Order
 // ============================================================================
 
-it('should hand the editor the section types already in the theme order', function () {
+it('should hand the editor the section types already in the theme order', function (): void {
     themeDeclaringSections([
         HeroSection::class,
         SectionTypeEnum::FOOTER_LINKS->value,
@@ -227,7 +227,7 @@ it('should hand the editor the section types already in the theme order', functi
         ], false);
 });
 
-it('should leave the order of the sections already placed on the page alone', function () {
+it('should leave the order of the sections already placed on the page alone', function (): void {
     $channel = themeDeclaringSections([
         SectionTypeEnum::STATIC_CONTENT->value,
         SectionTypeEnum::PRODUCT_CAROUSEL->value,
@@ -257,7 +257,7 @@ it('should leave the order of the sections already placed on the page alone', fu
 // Unlisted Types
 // ============================================================================
 
-it('should still resolve a stored section of a core type the theme no longer lists', function () {
+it('should still resolve a stored section of a core type the theme no longer lists', function (): void {
     themeDeclaringSections([SectionTypeEnum::IMAGE_CAROUSEL->value]);
 
     $section = Section::factory()->make([

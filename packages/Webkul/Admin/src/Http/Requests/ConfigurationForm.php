@@ -30,7 +30,7 @@ class ConfigurationForm extends FormRequest
     public function rules()
     {
         return collect(config('core'))
-            ->filter(fn ($item) => $this->submitsFieldOf($item))
+            ->filter(fn ($item): bool => $this->submitsFieldOf($item))
             ->mapWithKeys(function ($item) {
                 return collect($item['fields'])->mapWithKeys(function ($field) use ($item) {
                     $key = "{$item['key']}.{$field['name']}";
@@ -63,7 +63,7 @@ class ConfigurationForm extends FormRequest
     public function attributes(): array
     {
         return collect(config('core'))
-            ->filter(fn ($item) => $this->submitsFieldOf($item))
+            ->filter(fn ($item): bool => $this->submitsFieldOf($item))
             ->flatMap(function ($item) {
                 return collect($item['fields'] ?? [])->mapWithKeys(function ($field) use ($item) {
                     return ["{$item['key']}.{$field['name']}" => trans($field['title'] ?? '')];

@@ -9,7 +9,7 @@ use function Pest\Laravel\get;
 // Listing
 // ============================================================================
 
-it('should return the downloadable products page', function () {
+it('should return the downloadable products page', function (): void {
     $this->loginAsCustomer();
 
     get(route('shop.customers.account.downloadable_products.index'))->assertOk();
@@ -19,14 +19,14 @@ it('should return the downloadable products page', function () {
 // Downloading
 // ============================================================================
 
-it('should not find a purchased link that does not exist', function () {
+it('should not find a purchased link that does not exist', function (): void {
     $this->loginAsCustomer();
 
     get(route('shop.customers.account.downloadable_products.download', ['id' => 999999]))
         ->assertNotFound();
 });
 
-it('should not find the purchased link of another customer', function () {
+it('should not find the purchased link of another customer', function (): void {
     $product = $this->createDownloadableProduct();
 
     $order = $this->createOrder(items: [[
@@ -75,7 +75,7 @@ function purchasedLinkOwnedByCustomer(array $linkOverrides): DownloadableLinkPur
     return $purchased->refresh();
 }
 
-it('should not spend a download when the file is missing', function () {
+it('should not spend a download when the file is missing', function (): void {
     $purchased = purchasedLinkOwnedByCustomer([
         'type' => 'file',
         'file' => 'downloadable/does-not-exist.pdf',
@@ -87,7 +87,7 @@ it('should not spend a download when the file is missing', function () {
     expect($purchased->refresh()->download_used)->toBe(0);
 });
 
-it('should not spend a download when the external url is refused', function () {
+it('should not spend a download when the external url is refused', function (): void {
     $purchased = purchasedLinkOwnedByCustomer([
         'type' => 'url',
         'url' => 'http://127.0.0.1/private-file.pdf',
@@ -99,7 +99,7 @@ it('should not spend a download when the external url is refused', function () {
     expect($purchased->refresh()->download_used)->toBe(0);
 });
 
-it('should refuse an external url that is not http at all', function () {
+it('should refuse an external url that is not http at all', function (): void {
     $purchased = purchasedLinkOwnedByCustomer([
         'type' => 'url',
         'url' => 'file:///etc/passwd',

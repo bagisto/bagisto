@@ -218,7 +218,7 @@ class WishlistController extends APIController
         $customer->load(['wishlist_items.product']);
 
         $inactiveItemIds = $customer->wishlist_items
-            ->filter(fn ($item) => ! $item->product->status)
+            ->filter(fn ($item): bool => ! $item->product->status)
             ->pluck('product_id')
             ->toArray();
 

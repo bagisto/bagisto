@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('refund_items', function (Blueprint $table) {
+        Schema::create('refund_items', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('parent_id')->unsigned()->nullable();
             $table->string('name')->nullable();

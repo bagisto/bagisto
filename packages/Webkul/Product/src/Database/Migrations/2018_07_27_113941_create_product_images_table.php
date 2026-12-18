@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('product_images', function (Blueprint $table) {
+        Schema::create('product_images', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('type')->nullable();
             $table->string('path');

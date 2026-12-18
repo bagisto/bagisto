@@ -41,7 +41,7 @@ function defaultListingChoice(): array
     return [$toolbar->getOrder([])['value'], (string) $toolbar->getLimit([]), $toolbar->getMode([])];
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useIsolatedPageCache();
 });
 
@@ -49,7 +49,7 @@ beforeEach(function () {
 // Listing Choices In The Query String
 // ============================================================================
 
-it('should not serve the plain listing with the choices another visitor asked for', function () {
+it('should not serve the plain listing with the choices another visitor asked for', function (): void {
     $path = listingPath();
 
     renderedListingChoice($path.'?mode=list&limit=24&sort=price-desc');
@@ -57,7 +57,7 @@ it('should not serve the plain listing with the choices another visitor asked fo
     expect(renderedListingChoice($path))->toBe(defaultListingChoice());
 });
 
-it('should serve a visitor the choices they asked for when the plain listing is already cached', function () {
+it('should serve a visitor the choices they asked for when the plain listing is already cached', function (): void {
     $path = listingPath();
 
     renderedListingChoice($path);
@@ -65,7 +65,7 @@ it('should serve a visitor the choices they asked for when the plain listing is 
     expect(renderedListingChoice($path.'?mode=list&limit=24&sort=price-desc'))->toBe(['price-desc', '24', 'list']);
 });
 
-it('should cache choices the store does not offer under the plain listing', function () {
+it('should cache choices the store does not offer under the plain listing', function (): void {
     $path = listingPath();
 
     expect(renderedListingChoice($path.'?mode=poster&limit=9999&sort=rank'))->toBe(defaultListingChoice());
