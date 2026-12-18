@@ -16,14 +16,6 @@ export class AdminOrderPage extends BasePage {
         );
     }
 
-    private orderRow(incrementId: string) {
-        return this.gridRows.filter({
-            has: this.page.locator("p", {
-                hasText: new RegExp(`^\\s*#${incrementId}\\s*$`),
-            }),
-        });
-    }
-
     private get orderHeading() {
         return this.page.locator("p").filter({ hasText: /^\s*Order #\s*\d+\s*$/ });
     }
@@ -48,6 +40,22 @@ export class AdminOrderPage extends BasePage {
 
     private get statusBadge() {
         return this.orderHeading.locator("xpath=following-sibling::span[1]");
+    }
+
+    private get orderNoteLabel() {
+        return this.page.getByText("Order Note", { exact: true });
+    }
+
+    private orderRow(incrementId: string) {
+        return this.gridRows.filter({
+            has: this.page.locator("p", {
+                hasText: new RegExp(`^\\s*#${incrementId}\\s*$`),
+            }),
+        });
+    }
+
+    private orderNoteText(note: string) {
+        return this.page.getByText(note, { exact: true });
     }
 
     async open(incrementId: string): Promise<void> {
@@ -96,6 +104,13 @@ export class AdminOrderPage extends BasePage {
         await expect(
             this.page.getByText("Refund created successfully"),
         ).toBeVisible();
+    }
+
+    async expectOrderNote(incrementId: string, note: string): Promise<void> {
+        await this.open(incrementId);
+
+        await expect(this.orderNoteLabel).toBeVisible();
+        await expect(this.orderNoteText(note)).toBeVisible();
     }
 
     async expectStatus(incrementId: string, status: string): Promise<void> {

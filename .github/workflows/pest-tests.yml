@@ -143,5 +143,151 @@ jobs:
           app-env: testing
           app-debug: "true"
 
+      - name: Record Start Time
+        run: echo "STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Run Pest Tests
-        run: vendor/bin/pest --parallel --colors=always
+        run: vendor/bin/pest --parallel --colors=always --log-junit "$RUNNER_TEMP/junit.xml"
+
+      - name: Summarize Job
+        if: ${{ !cancelled() }}
+        env:
+          PHP: ${{ matrix.php }}
+          DB: ${{ matrix.db }}
+          DB_LABEL: ${{ matrix.db-label }}
+          JUNIT_FILE: ${{ runner.temp }}/junit.xml
+          OUTPUT_FILE: pest-summary/${{ strategy.job-index }}.json
+        run: node .github/scripts/pest/summarize-job.mjs
+
+      - name: Upload Job Summary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pest-summary-${{ strategy.job-index }}
+          path: pest-summary
+          retention-days: 7
+          if-no-files-found: ignore
+
+  pest_coverage:
+    runs-on: ubuntu-24.04
+
+    name: Pest · Coverage
+
+    services:
+      database:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: bagisto
+        ports:
+          - 3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch Base Commit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git fetch --no-tags --depth=1 origin "$BASE_SHA"
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.5"
+          extensions: curl, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_mysql, tokenizer, zip
+          ini-values: ${{ format('error_reporting=E_ALL, memory_limit=-1, pcov.directory={0}, pcov.exclude="~/(vendor|storage|tests|Resources)/~"', github.workspace) }}
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Setup Bagisto
+        uses: ./.github/actions/setup-bagisto
+        with:
+          db-connection: mysql
+          db-port: ${{ job.services.database.ports[3306] }}
+          db-username: root
+          db-password: root
+          app-env: testing
+          app-debug: "true"
+
+      - name: Run Pest Tests with Coverage
+        env:
+          PEST_MEMORY_LIMIT: "-1"
+        run: vendor/bin/pest --parallel --colors=always --coverage-clover "$RUNNER_TEMP/clover.xml"
+
+      - name: Summarize Coverage
+        if: ${{ !cancelled() }}
+        env:
+          PHP: "8.5"
+          DB: mysql
+          DB_LABEL: MySQL 8.4
+          ROLE: coverage
+          CLOVER_FILE: ${{ runner.temp }}/clover.xml
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          OUTPUT_FILE: pest-summary/coverage.json
+        run: node .github/scripts/pest/summarize-job.mjs
+
+      - name: Upload Coverage Summary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pest-summary-coverage
+          path: pest-summary
+          retention-days: 7
+          if-no-files-found: ignore
+
+  pest_summary:
+    if: ${{ always() }}
+
+    needs: [pest_tests, pest_coverage]
+
+    runs-on: ubuntu-24.04
+
+    name: Pest · Summary
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch Base Commit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git fetch --no-tags --depth=1 origin "$BASE_SHA"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.13.1"
+
+      - name: Download Job Summaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pest-summary-*
+          path: pest-summary
+          merge-multiple: true
+
+      - name: Build Summary
+        env:
+          MODE: ${{ github.event_name == 'pull_request' && 'results' || 'summary' }}
+          SUMMARY_DIR: pest-summary
+          OUTPUT_DIR: ${{ github.event_name == 'pull_request' && 'results-comment' || '' }}
+          PHP_VERSIONS: "8.4,8.5"
+          DATABASES: "MySQL 8.0,MySQL 8.4,MySQL 9.7,MariaDB 10.11,MariaDB 11.8,MariaDB 12.3,PostgreSQL 10,PostgreSQL 14,PostgreSQL 18"
+          COVERAGE_JOB: PHP 8.5 with MySQL 8.4
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node .github/scripts/pest/build-comment.mjs
+
+      - name: Upload Comment
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-comment
+          path: results-comment
+          retention-days: 7

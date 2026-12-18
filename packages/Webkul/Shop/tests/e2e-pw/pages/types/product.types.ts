@@ -23,6 +23,7 @@ export interface BaseProduct {
     bundleOptionalItems?: string[];
     downloadableFile?: string;
     downloadableExtraFile?: string;
+    downloadableSampleFile?: string;
     downloadsAllowed?: number;
     bookingType?: "default" | "appointment" | "event" | "rental" | "table";
     defaultBookingType?: "one" | "many";

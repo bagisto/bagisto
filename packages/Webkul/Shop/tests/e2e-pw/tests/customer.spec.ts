@@ -33,6 +33,10 @@ const imagePath = path.resolve(
 const PROFILE_IMAGE_REFUSED =
     "The Profile Image field must be a file of type: bmp, jpeg, jpg, png, webp.";
 
+const ORDER_SETTINGS_PATH = "admin/configuration/sales/order_settings";
+
+const SHOP_REORDER_FIELD = "sales[order_settings][reorder][shop]";
+
 function buildAddress(): AddressData {
     return {
         companyName: "Webkul",
@@ -350,6 +354,43 @@ test.describe("customer account", () => {
             await orderPage.reorder(orderId);
 
             await orderPage.expectCartContains(productName);
+        });
+
+        test("should offer reorder on no screen size and refuse its link while storefront reorder is off", async ({
+            adminPage,
+            shopPage,
+        }) => {
+            const reorderWasOn = await setConfigSwitch(
+                adminPage,
+                ORDER_SETTINGS_PATH,
+                SHOP_REORDER_FIELD,
+                true,
+            );
+
+            try {
+                const orderId = await placeOrder(shopPage);
+                const orderPage = new OrderPage(shopPage);
+
+                await orderPage.expectReorderOfferedOnPhone(orderId);
+
+                await setConfigSwitch(
+                    adminPage,
+                    ORDER_SETTINGS_PATH,
+                    SHOP_REORDER_FIELD,
+                    false,
+                );
+
+                await orderPage.expectReorderNotOffered(orderId);
+                await orderPage.expectReorderNotOfferedOnPhone(orderId);
+                await orderPage.expectReorderLinkRefused(orderId);
+            } finally {
+                await setConfigSwitch(
+                    adminPage,
+                    ORDER_SETTINGS_PATH,
+                    SHOP_REORDER_FIELD,
+                    reorderWasOn,
+                );
+            }
         });
 
         test("should cancel a pending order", async ({ shopPage }) => {

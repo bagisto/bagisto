@@ -2,7 +2,7 @@
 
 This changelog consists of the bug & security fixes and new features being included in the releases listed below.
 
-## Unreleased
+## **v2.5.3 (21st of December 2026)** - *Release*
 
 - The graph of the sold quantities now counts the sold units, like the total above it, instead of the order lines.
 

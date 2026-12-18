@@ -17,13 +17,6 @@ export class ReviewPage extends BasePage {
         return this.page.getByPlaceholder("Search products here");
     }
 
-    private productLink(productName: string) {
-        return this.page
-            .locator("div.group")
-            .filter({ has: this.page.locator(`p:text-is("${productName}")`) })
-            .getByRole("link", { name: productName });
-    }
-
     private get cookieConsentAccept() {
         return this.page
             .locator(".js-cookie-consent")
@@ -40,12 +33,6 @@ export class ReviewPage extends BasePage {
 
     private get writeReviewButton() {
         return this.reviewTabPanel.getByText("Write a Review");
-    }
-
-    private ratingStar(rating: number) {
-        return this.reviewTabPanel.getByRole("button", {
-            name: `Rating ${rating} Stars`,
-        });
     }
 
     private get titleInput() {
@@ -66,6 +53,23 @@ export class ReviewPage extends BasePage {
         );
     }
 
+    private productLink(productName: string) {
+        return this.page
+            .locator("div.group")
+            .filter({ has: this.page.locator(`p:text-is("${productName}")`) })
+            .getByRole("link", { name: productName });
+    }
+
+    private ratingStar(rating: number) {
+        return this.reviewTabPanel.getByRole("button", {
+            name: `Rating ${rating} Stars`,
+        });
+    }
+
+    private accountReview(title: string) {
+        return this.page.getByRole("link", { name: title, exact: true });
+    }
+
     private async dismissCookieConsent(): Promise<void> {
         if (await this.cookieConsentAccept.count()) {
             await this.cookieConsentAccept.click();
@@ -82,6 +86,19 @@ export class ReviewPage extends BasePage {
         await expect(this.productLink(productName)).toHaveCount(1);
 
         await this.productLink(productName).click();
+        await this.dismissCookieConsent();
+
+        await expect(this.reviewsTab).toBeVisible();
+    }
+
+    async openAccountReviews(): Promise<void> {
+        await this.visit("customer/account/reviews");
+
+        await expect(this.page).toHaveURL(/customer\/account\/reviews$/);
+    }
+
+    async openProductFromAccountReview(title: string): Promise<void> {
+        await this.accountReview(title).click();
         await this.dismissCookieConsent();
 
         await expect(this.reviewsTab).toBeVisible();
@@ -161,6 +178,21 @@ export class ReviewPage extends BasePage {
     async expectReviewFormStillOpen(title: string): Promise<void> {
         await expect(this.submitButton).toBeVisible();
         await expect(this.titleInput).toHaveValue(title);
+    }
+
+    async expectAccountReviewListed(review: ReviewData): Promise<void> {
+        const listed = this.accountReview(review.title);
+
+        await expect(listed).toBeVisible();
+        await expect(
+            listed.getByText(review.comment).filter({ visible: true }),
+        ).toBeVisible();
+    }
+
+    async expectNoAccountReviews(): Promise<void> {
+        await expect(
+            this.page.getByText("You have not reviewed any product yet"),
+        ).toBeVisible();
     }
 
     async expectReviewHidden(title: string): Promise<void> {
