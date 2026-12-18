@@ -1,5 +1,6 @@
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { clean, joinList, minutes, number, plural, publish, readJsonFiles, sentence, shortTime } from "../lib/report.mjs";
 
 const MARKER = "<!-- bagisto-playwright-results -->";
 
@@ -24,72 +25,12 @@ const runUrl = env.RUN_URL ?? "";
 
 const shortSha = (env.HEAD_SHA ?? "").slice(0, 7);
 
-function number(value) {
-    return value.toLocaleString("en-US");
-}
-
-function plural(count, word, many = `${word}s`) {
-    return `${number(count)} ${count === 1 ? word : many}`;
-}
-
-function minutes(milliseconds) {
-    const rounded = Math.round(milliseconds / 60000);
-
-    return rounded < 1 ? "less than a minute" : plural(rounded, "minute");
-}
-
-function shortTime(milliseconds) {
-    const seconds = Math.round(milliseconds / 1000);
-
-    if (seconds < 60) {
-        return `${seconds} s`;
-    }
-
-    return seconds % 60 ? `${Math.floor(seconds / 60)} m ${seconds % 60} s` : `${seconds / 60} m`;
-}
-
-function joinList(items) {
-    return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
-}
-
-function clean(text, limit = 200) {
-    const flat = String(text)
-        .replace(/\s+/g, " ")
-        .replace(/`/g, "'")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/@/g, "@\u200b")
-        .trim();
-
-    return flat.length > limit ? `${flat.slice(0, limit - 1)}…` : flat;
-}
-
-function sentence(text) {
-    return /[.!?…]$/.test(text) ? text : `${text}.`;
-}
-
 function dbLabel(code) {
     return databases.find((database) => database.code === code)?.label ?? code;
 }
 
 function testLabel(test, withLine = false) {
     return `**${test.project}** · \`${test.file}${withLine ? `:${test.line}` : ""}\``;
-}
-
-function readSummaries(directory) {
-    if (!directory || !existsSync(directory)) {
-        return [];
-    }
-
-    return readdirSync(directory).flatMap((name) => {
-        const path = join(directory, name);
-
-        if (statSync(path).isDirectory()) {
-            return readSummaries(path);
-        }
-
-        return name.endsWith(".json") ? [JSON.parse(readFileSync(path, "utf8"))] : [];
-    });
 }
 
 function cellFor(summaries, project, db) {
@@ -491,21 +432,4 @@ function untestedComment() {
     ];
 }
 
-const lines = env.MODE === "untested" ? untestedComment() : resultsComment(readSummaries(env.SUMMARY_DIR));
-const markdown = `${MARKER}\n${lines.join("\n")}\n`;
-
-if (env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(env.GITHUB_STEP_SUMMARY, markdown);
-}
-
-if (env.OUTPUT_DIR) {
-    mkdirSync(env.OUTPUT_DIR, { recursive: true });
-
-    writeFileSync(join(env.OUTPUT_DIR, "comment.md"), markdown);
-    writeFileSync(
-        join(env.OUTPUT_DIR, "pr.json"),
-        JSON.stringify({ number: Number(env.PR_NUMBER), headSha: env.HEAD_SHA, mode: env.MODE }),
-    );
-}
-
-console.log(markdown);
+publish(MARKER, env.MODE === "untested" ? untestedComment() : resultsComment(readJsonFiles(env.SUMMARY_DIR)), env);
