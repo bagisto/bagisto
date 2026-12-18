@@ -93,6 +93,7 @@ export class EUWithdrawalPage extends BasePage {
 
     async lookUpGuestOrder(orderNumber: string, email: string): Promise<void> {
         await this.visit("withdraw");
+        await this.waitForBackgroundRequestsToSettle();
 
         await this.lookupOrderInput.fill(orderNumber);
         await this.lookupEmailInput.fill(email);

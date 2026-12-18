@@ -52,9 +52,8 @@ export class CategoryPage extends BasePage {
     }
 
     async filterBy(attribute: string, option: string): Promise<void> {
-        if (!(await this.filterOption(option).count())) {
-            await this.filterHeading(attribute).click();
-        }
+        await expect(this.filterHeading(attribute)).toBeVisible();
+        await expect(this.filterOption(option)).toBeVisible();
 
         await Promise.all([
             this.page.waitForResponse(
