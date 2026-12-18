@@ -283,4 +283,104 @@ jobs:
             packages/Webkul/${{ matrix.project }}/tests/e2e-pw/test-results
             storage/logs/laravel.log
             server-logs
-          retention-days: 1
+          retention-days: 7
+
+      - name: Summarize Shard
+        if: ${{ !cancelled() }}
+        env:
+          PROJECT: ${{ matrix.project }}
+          DB: ${{ matrix.db }}
+          SHARD_INDEX: ${{ matrix.shard-index }}
+          SHARD_TOTAL: ${{ matrix.shard-total }}
+          RESULTS_FILE: packages/Webkul/${{ matrix.project }}/tests/e2e-pw/playwright-results.json
+          LARAVEL_LOG: storage/logs/laravel.log
+          OUTPUT_FILE: playwright-summary/${{ matrix.project }}-${{ matrix.db }}-${{ matrix.shard-index }}.json
+        run: |
+          export ACCESS_LOG="$RUNNER_TEMP/nginx-access.log" ROUTES_FILE="$RUNNER_TEMP/routes.json"
+          sudo cat /var/log/nginx/access.log > "$ACCESS_LOG" 2>/dev/null || true
+          php artisan route:list --json > "$ROUTES_FILE" 2>/dev/null || true
+          node .github/scripts/playwright/summarize-shard.mjs
+
+      - name: Upload Shard Summary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-summary-${{ matrix.project }}-${{ matrix.db }}-${{ matrix.shard-index }}
+          path: playwright-summary
+          retention-days: 7
+          if-no-files-found: ignore
+
+  playwright_summary:
+    if: ${{ always() }}
+
+    needs: [installer_gate, playwright_tests]
+
+    runs-on: ubuntu-24.04
+
+    name: Playwright · Summary
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch Base Commit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git fetch --no-tags --depth=1 origin "$BASE_SHA"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.13.1"
+
+      - name: List Tests on the Base Commit
+        if: github.event_name == 'pull_request' && needs.playwright_tests.result != 'skipped'
+        env:
+          BASE_URL: "http://localhost"
+          BASE_DIR: ${{ runner.temp }}/base
+        run: |
+          git worktree add --detach "$BASE_DIR" FETCH_HEAD
+          mkdir -p base-tests
+
+          for project in Admin Shop; do
+            (cd "packages/Webkul/$project" && npm install --ignore-scripts --no-audit --no-fund > /dev/null)
+            ln -s "$GITHUB_WORKSPACE/packages/Webkul/$project/node_modules" "$BASE_DIR/packages/Webkul/$project/node_modules" || continue
+
+            (cd "$BASE_DIR/packages/Webkul/$project" \
+              && PLAYWRIGHT_JSON_OUTPUT_NAME="$GITHUB_WORKSPACE/base-tests/$project.json" \
+                npx playwright test --config=tests/e2e-pw/playwright.config.ts --list --reporter=json > /dev/null) || true
+          done
+
+      - name: Download Shard Summaries
+        if: needs.playwright_tests.result != 'skipped'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: playwright-summary-*
+          path: playwright-summary
+          merge-multiple: true
+
+      - name: Build Summary
+        env:
+          MODE: ${{ github.event_name != 'pull_request' && 'summary' || (contains(github.event.pull_request.labels.*.name, 'Need Playwright Testing') && 'results' || 'untested') }}
+          SUMMARY_DIR: playwright-summary
+          BASE_LISTS_DIR: base-tests
+          OUTPUT_DIR: ${{ github.event_name == 'pull_request' && 'playwright-comment' || '' }}
+          PROJECTS: Admin,Shop
+          DATABASES: mysql=MySQL,mariadb=MariaDB,pgsql=PostgreSQL
+          SHARD_TOTAL: "10"
+          INSTALLER_RESULT: ${{ needs.installer_gate.result }}
+          TESTS_RESULT: ${{ needs.playwright_tests.result }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node .github/scripts/playwright/build-comment.mjs
+
+      - name: Upload Comment
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-comment
+          path: playwright-comment
+          retention-days: 7
