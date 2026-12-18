@@ -32,7 +32,11 @@ test.describe("currency switching", () => {
             inventory: 100,
         });
 
-        rupee = await offerCurrencyAtRate(adminPage, "INR", "2.5");
+        rupee = await offerCurrencyAtRate(
+            adminPage,
+            { code: "INR", name: "Indian Rupee", symbol: "₹" },
+            "2.5",
+        );
     });
 
     test.afterEach(async ({ adminPage }) => {

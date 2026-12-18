@@ -304,7 +304,7 @@ test.describe("customer grid saved filters and export", () => {
             filteredOut.email,
         );
 
-        await customersPage.deleteSavedFilterIfPresent(filterName);
+        await customersPage.deleteSavedFilter(filterName);
 
         await customersPage.expectSavedFilterOffered(filterName, false);
     });

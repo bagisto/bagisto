@@ -86,6 +86,13 @@ export class CustomersPage extends DatagridPage {
             .filter({ visible: true });
     }
 
+    private get filterDrawerTitle() {
+        return this.page
+            .locator("p")
+            .filter({ hasText: /^\s*Filters\s*$/ })
+            .filter({ visible: true });
+    }
+
     private savedFilter(name: string) {
         return this.page
             .locator("span", {
@@ -110,6 +117,17 @@ export class CustomersPage extends DatagridPage {
         ]);
 
         await this.filterToggle.click();
+
+        await expect(this.filterDrawerTitle).toBeVisible();
+    }
+
+    private async removeSavedFilter(name: string): Promise<void> {
+        await this.savedFilter(name).locator("span.icon-cross").click();
+        await this.agreeButton.click();
+
+        await expect(
+            this.flashMessage("Filter has been deleted successfully."),
+        ).toBeVisible();
     }
 
     private async exportCsv(): Promise<string> {
@@ -251,6 +269,14 @@ export class CustomersPage extends DatagridPage {
         ]);
     }
 
+    async deleteSavedFilter(name: string): Promise<void> {
+        await this.openFilterDrawerWithSavedFilters();
+
+        await expect(this.savedFilter(name)).toBeVisible();
+
+        await this.removeSavedFilter(name);
+    }
+
     async deleteSavedFilterIfPresent(name: string): Promise<void> {
         await this.openFilterDrawerWithSavedFilters();
 
@@ -258,12 +284,7 @@ export class CustomersPage extends DatagridPage {
             return;
         }
 
-        await this.savedFilter(name).locator("span.icon-cross").click();
-        await this.agreeButton.click();
-
-        await expect(
-            this.flashMessage("Filter has been deleted successfully."),
-        ).toBeVisible();
+        await this.removeSavedFilter(name);
     }
 
     async expectOnlyCustomerShown(

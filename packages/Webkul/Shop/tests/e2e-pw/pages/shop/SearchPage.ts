@@ -265,6 +265,7 @@ export class SearchPage extends BasePage {
 
     async expectShownAsGridCard(productName: string): Promise<void> {
         await expect(this.productName(productName)).toBeVisible();
+        await expect(this.productImage(productName)).toBeVisible();
 
         expect(
             (await this.box(this.productName(productName))).y,
@@ -276,6 +277,7 @@ export class SearchPage extends BasePage {
 
     async expectShownAsListItem(productName: string): Promise<void> {
         await expect(this.productName(productName)).toBeVisible();
+        await expect(this.productImage(productName)).toBeVisible();
 
         expect(
             (await this.box(this.productName(productName))).x,

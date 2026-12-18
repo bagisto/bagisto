@@ -7,10 +7,19 @@ import {
     setOfferedOnDefaultChannel,
 } from "./admin-requests";
 
+const CURRENCIES_PATH = "admin/settings/currencies";
+
 const EXCHANGE_RATES_PATH = "admin/settings/exchange-rates";
+
+export interface CurrencyDetails {
+    code: string;
+    name: string;
+    symbol: string;
+}
 
 export interface OfferedCurrency {
     currencyId: string;
+    created: boolean;
     wasOffered: boolean;
     rateId: string | null;
     previousRate: string | null;
@@ -21,18 +30,66 @@ interface ExistingRate {
     rate: string;
 }
 
-async function findCurrencyId(adminPage: Page, code: string): Promise<string> {
+async function findCurrencyId(
+    adminPage: Page,
+    code: string,
+): Promise<string | null> {
     const records = await listGridRecords<{ id: number; code: string }>(
         adminPage,
-        "admin/settings/currencies",
+        CURRENCIES_PATH,
         { "filters[code][]": code },
     );
 
     const record = records.find((currency) => currency.code === code);
 
-    expect(record, `No ${code} currency in the store`).toBeTruthy();
+    return record ? String(record.id) : null;
+}
 
-    return String(record!.id);
+async function createCurrency(
+    adminPage: Page,
+    currency: CurrencyDetails,
+): Promise<string> {
+    const response = await adminPage.request.post(`${CURRENCIES_PATH}/create`, {
+        headers: {
+            Accept: "application/json",
+            ...(await csrfHeaders(adminPage)),
+        },
+        form: { ...currency, decimal: "2" },
+    });
+
+    expect(
+        response.ok(),
+        `Creating the ${currency.code} currency answered ${response.status()}`,
+    ).toBeTruthy();
+
+    const currencyId = await findCurrencyId(adminPage, currency.code);
+
+    expect(
+        currencyId,
+        `No ${currency.code} currency in the store`,
+    ).toBeTruthy();
+
+    return currencyId!;
+}
+
+async function deleteCurrency(
+    adminPage: Page,
+    currencyId: string,
+): Promise<void> {
+    const response = await adminPage.request.delete(
+        `${CURRENCIES_PATH}/edit/${currencyId}`,
+        {
+            headers: {
+                Accept: "application/json",
+                ...(await csrfHeaders(adminPage)),
+            },
+        },
+    );
+
+    expect(
+        response.ok(),
+        `Deleting the currency answered ${response.status()}`,
+    ).toBeTruthy();
 }
 
 async function findExchangeRate(
@@ -92,18 +149,55 @@ async function saveExchangeRate(
     ).toBeTruthy();
 }
 
+async function restoreExchangeRate(
+    adminPage: Page,
+    currency: OfferedCurrency,
+): Promise<void> {
+    if (currency.previousRate !== null) {
+        await saveExchangeRate(
+            adminPage,
+            currency.currencyId,
+            currency.previousRate,
+            currency.rateId,
+        );
+
+        return;
+    }
+
+    if (!currency.rateId) {
+        return;
+    }
+
+    const response = await adminPage.request.delete(
+        `${EXCHANGE_RATES_PATH}/edit/${currency.rateId}`,
+        {
+            headers: {
+                Accept: "application/json",
+                ...(await csrfHeaders(adminPage)),
+            },
+        },
+    );
+
+    expect(
+        response.ok(),
+        `Deleting the exchange rate answered ${response.status()}`,
+    ).toBeTruthy();
+}
+
 export async function offerCurrencyAtRate(
     adminPage: Page,
-    code: string,
+    currency: CurrencyDetails,
     rate: string,
 ): Promise<OfferedCurrency> {
-    const currencyId = await findCurrencyId(adminPage, code);
+    const foundId = await findCurrencyId(adminPage, currency.code);
+    const currencyId = foundId ?? (await createCurrency(adminPage, currency));
     const existing = await findExchangeRate(adminPage, currencyId);
 
     await saveExchangeRate(adminPage, currencyId, rate, existing?.id ?? null);
 
     const offered: OfferedCurrency = {
         currencyId,
+        created: foundId === null,
         wasOffered: await isOfferedOnDefaultChannel(
             adminPage,
             `currencies_${currencyId}`,
@@ -133,28 +227,12 @@ export async function restoreOfferedCurrency(
             currency.wasOffered,
         );
     } finally {
-        if (currency.previousRate !== null) {
-            await saveExchangeRate(
-                adminPage,
-                currency.currencyId,
-                currency.previousRate,
-                currency.rateId,
-            );
-        } else if (currency.rateId) {
-            const response = await adminPage.request.delete(
-                `${EXCHANGE_RATES_PATH}/edit/${currency.rateId}`,
-                {
-                    headers: {
-                        Accept: "application/json",
-                        ...(await csrfHeaders(adminPage)),
-                    },
-                },
-            );
-
-            expect(
-                response.ok(),
-                `Deleting the exchange rate answered ${response.status()}`,
-            ).toBeTruthy();
+        try {
+            await restoreExchangeRate(adminPage, currency);
+        } finally {
+            if (currency.created) {
+                await deleteCurrency(adminPage, currency.currencyId);
+            }
         }
     }
 }
