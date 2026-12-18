@@ -583,7 +583,11 @@ export class ProductEditPage extends BasePage {
             );
         }
 
-        expect(listed.sort()).toEqual([...combinations].sort());
+        const alphabetically = (a: string, b: string) => a.localeCompare(b);
+
+        expect(listed.sort(alphabetically)).toEqual(
+            [...combinations].sort(alphabetically),
+        );
     }
 
     async expectVariantListed(sku: string): Promise<void> {

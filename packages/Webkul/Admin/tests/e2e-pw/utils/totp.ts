@@ -9,7 +9,7 @@ const CODE_DIGITS = 6;
 function decodeBase32(secret: string): Buffer {
     let bits = "";
 
-    for (const character of secret.replace(/=+$/, "").toUpperCase()) {
+    for (const character of secret.replaceAll("=", "").toUpperCase()) {
         const value = BASE32_ALPHABET.indexOf(character);
 
         if (value < 0) {
@@ -22,7 +22,7 @@ function decodeBase32(secret: string): Buffer {
     const bytes: number[] = [];
 
     for (let index = 0; index + 8 <= bits.length; index += 8) {
-        bytes.push(parseInt(bits.slice(index, index + 8), 2));
+        bytes.push(Number.parseInt(bits.slice(index, index + 8), 2));
     }
 
     return Buffer.from(bytes);

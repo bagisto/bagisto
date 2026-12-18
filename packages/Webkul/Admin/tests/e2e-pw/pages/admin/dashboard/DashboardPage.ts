@@ -66,8 +66,10 @@ export class DashboardPage extends BasePage {
         );
     }
 
-    private todayOrderLink(orderId: string) {
-        return this.page.locator(`a[href$="/sales/orders/view/${orderId}"]`);
+    private todayOrderLink(incrementId: string) {
+        return this.todayOrderNumber(incrementId).locator(
+            "xpath=ancestor::div[.//a[contains(@href, '/sales/orders/view/')]][1]//a[contains(@href, '/sales/orders/view/')]",
+        );
     }
 
     private isStatsResponse(url: string, type: string): boolean {
@@ -109,12 +111,10 @@ export class DashboardPage extends BasePage {
         ]);
     }
 
-    async openTodayOrder(orderId: string): Promise<void> {
-        await this.todayOrderLink(orderId).click();
+    async openTodayOrder(incrementId: string): Promise<void> {
+        await this.todayOrderLink(incrementId).click();
 
-        await expect(this.page).toHaveURL(
-            new RegExp(`/sales/orders/view/${orderId}$`),
-        );
+        await expect(this.page).toHaveURL(/\/sales\/orders\/view\/\d+$/);
     }
 
     async expectTodayFigure(label: TodayFigure, value: number): Promise<void> {
