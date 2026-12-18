@@ -198,7 +198,7 @@ jobs:
         with:
           php-version: "8.5"
           extensions: curl, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_mysql, tokenizer, zip
-          ini-values: ${{ format('error_reporting=E_ALL, memory_limit=-1, pcov.directory={0}, pcov.exclude="~vendor~"', github.workspace) }}
+          ini-values: ${{ format('error_reporting=E_ALL, memory_limit=-1, pcov.directory={0}, pcov.exclude="~/(vendor|storage|tests|Resources)/~"', github.workspace) }}
           coverage: pcov
           tools: composer:v2
 
@@ -213,6 +213,8 @@ jobs:
           app-debug: "true"
 
       - name: Run Pest Tests with Coverage
+        env:
+          PEST_MEMORY_LIMIT: "-1"
         run: vendor/bin/pest --parallel --colors=always --coverage-clover "$RUNNER_TEMP/clover.xml"
 
       - name: Summarize Coverage
