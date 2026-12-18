@@ -64,22 +64,6 @@ export class RuleCreatePage extends BasePage {
         return this.page.locator('div.secondary-button:has-text("Add Condition")');
     }
 
-    private conditionAttributeSelect(index = 0) {
-        return this.page.locator(`select[id="conditions[${index}][attribute]"]`);
-    }
-
-    private conditionOperatorSelect(index = 0) {
-        return this.page.locator(`select[name="conditions[${index}][operator]"]`);
-    }
-
-    private conditionValueInput(index = 0) {
-        return this.page.locator(`input[name="conditions[${index}][value]"]`);
-    }
-
-    private conditionValueSelect(index = 0) {
-        return this.page.locator(`select[name="conditions[${index}][value]"]`);
-    }
-
     private get actionTypeSelect() {
         return this.page.locator("#action_type");
     }
@@ -112,6 +96,22 @@ export class RuleCreatePage extends BasePage {
         return this.page.locator("select[name='apply_to_shipping']");
     }
 
+    private conditionAttributeSelect(index = 0) {
+        return this.page.locator(`select[id="conditions[${index}][attribute]"]`);
+    }
+
+    private conditionOperatorSelect(index = 0) {
+        return this.page.locator(`select[name="conditions[${index}][operator]"]`);
+    }
+
+    private conditionValueInput(index = 0) {
+        return this.page.locator(`input[name="conditions[${index}][value]"]`);
+    }
+
+    private conditionValueSelect(index = 0) {
+        return this.page.locator(`select[name="conditions[${index}][value]"]`);
+    }
+
     private checkboxLabel(forId: string) {
         return this.page.locator(`label[for="${forId}"]`).filter({ hasText: /\S/ });
     }
@@ -128,7 +128,7 @@ export class RuleCreatePage extends BasePage {
         await expect(this.checkboxInput(forId)).toBeChecked();
     }
 
-    private async fillGeneralCartDetails(couponCode: string): Promise<string> {
+    private async fillGeneralCartDetails(couponCode?: string): Promise<string> {
         const name = `${generateName()} ${uniqueStamp()}`;
 
         await this.createCartRuleButton.click();
@@ -137,8 +137,16 @@ export class RuleCreatePage extends BasePage {
         await this.nameInput.fill(name);
         await this.descriptionInput.fill(generateName());
         await this.couponTypeSelect.selectOption("1");
-        await this.autoGenerationSelect.selectOption("0");
-        await this.couponCodeInput.fill(couponCode);
+
+        if (couponCode === undefined) {
+            await this.autoGenerationSelect.selectOption("1");
+
+            await expect(this.couponCodeInput).toBeHidden();
+        } else {
+            await this.autoGenerationSelect.selectOption("0");
+            await this.couponCodeInput.fill(couponCode);
+        }
+
         await this.usesPerCouponInput.fill("100");
         await this.usesPerCustomerInput.fill("100");
 
@@ -315,6 +323,35 @@ export class RuleCreatePage extends BasePage {
         await this.configureSettings();
 
         return { name, couponCode: "" };
+    }
+
+    async createWholeCartRuleWithCoupon(
+        couponCode: string,
+        discountAmount: number,
+    ): Promise<string> {
+        await this.visit("admin/marketing/promotions/cart-rules");
+
+        const name = await this.fillGeneralCartDetails(couponCode);
+
+        await this.setDiscount("cart_fixed", discountAmount);
+        await this.configureSettings();
+        await this.saveCartRule();
+
+        return name;
+    }
+
+    async createWholeCartRuleWithGeneratedCoupons(
+        discountAmount: number,
+    ): Promise<string> {
+        await this.visit("admin/marketing/promotions/cart-rules");
+
+        const name = await this.fillGeneralCartDetails();
+
+        await this.setDiscount("cart_fixed", discountAmount);
+        await this.configureSettings();
+        await this.saveCartRule();
+
+        return name;
     }
 
     async createFixedCartRuleWithCoupon(

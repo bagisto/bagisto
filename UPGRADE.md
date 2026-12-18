@@ -4,20 +4,21 @@
 > We aim to keep modules working across every release, but 100% compatibility with every module cannot be guaranteed. If something breaks after an upgrade, check the section below for each version between the one you ran and the one you upgraded to.
 
 - [Upgrading To v2.5.3 From v2.5.2](#upgrading-to-v253-from-v252)
-- [Upgrading To v2.5.2 From v2.5.1](#upgrading-to-v252-from-v251)
   - [Before You Start](#before-you-start)
   - [The Upgrade Itself](#the-upgrade-itself)
-- [Upgrading To v2.5.1 From v2.5.0](#upgrading-to-v251-from-v250)
+- [Upgrading To v2.5.2 From v2.5.1](#upgrading-to-v252-from-v251)
   - [Before You Start](#before-you-start-1)
   - [The Upgrade Itself](#the-upgrade-itself-1)
-- [Upgrading To v2.5.0 From v2.4](#upgrading-to-v250-from-v24)
+- [Upgrading To v2.5.1 From v2.5.0](#upgrading-to-v251-from-v250)
   - [Before You Start](#before-you-start-2)
   - [The Upgrade Itself](#the-upgrade-itself-2)
+- [Upgrading To v2.5.0 From v2.4](#upgrading-to-v250-from-v24)
+  - [Before You Start](#before-you-start-3)
+  - [The Upgrade Itself](#the-upgrade-itself-3)
 
 ## Upgrading To v2.5.3 From v2.5.2
 
-> [!IMPORTANT]
-> **Upcoming release.** v2.5.3 is not out yet — this section covers changes already merged into the `2.5` branch and is still being added to.
+v2.5.3 keeps the classes, routes, columns and translations that code written against v2.5.2 relies on, so that code should keep working. Everything named below as deprecated still works in the 2.5 line and is removed in the next major release; the few changes custom code has to follow are listed with each section.
 
 ### Low Impact Changes
 
@@ -37,9 +38,63 @@
 - [Campaign Emails Carry An Unsubscribe Link](#campaign-emails-carry-an-unsubscribe-link)
 - [A Product Attribute Is Found By Its Code](#a-product-attribute-is-found-by-its-code)
 - [The WebMCP Add To Wishlist Tool Posts](#the-webmcp-add-to-wishlist-tool-posts)
+- [Pages Give Their Language As A Hyphenated Tag](#pages-give-their-language-as-a-hyphenated-tag)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
+
+### Before You Start
+
+v2.5.3 is a patch release on the 2.5 line, so it asks nothing new of the platform: PHP 8.4 or 8.5 as before. Every `package.json` is unchanged. `composer.json` now requires `bacon/bacon-qr-code`, which draws the two-factor QR code, directly; it was already installed as a dependency of `simplesoftwareio/simple-qrcode`. `composer.lock` takes only minor and patch updates, Laravel 13.44 among them, and adds `phpoffice/wmf`, a new dependency of PhpSpreadsheet.
+
+1. **Back up the database.** Two of the release's five migrations delete rows before adding a unique index. Newsletter subscriptions repeated for one email on one channel are merged into the earliest, which stays subscribed only if every copy was, and a customer's repeated compare list entries for one product are deleted. The other three add `cart.order_note` and `orders.order_note` and create `sequence_counters`, as [Concurrent Requests Take Turns](#concurrent-requests-take-turns) describes.
+
+2. **Take the store down while it migrates.** The two index migrations rewrite tables the storefront writes to, so the sequence below brackets the work with `php artisan down` and `php artisan up`.
+
+3. **Check what you override.** Code written for v2.5.2 should keep loading, and each section below says what changes for custom code. Code still written for v2.5.1 follows [Upgrading To v2.5.2 From v2.5.1](#upgrading-to-v252-from-v251) first.
+
+> [!WARNING]
+> Do not run `php artisan bagisto:install` on an existing store. It is the fresh-install command and calls `db:wipe` followed by `migrate:fresh` — it will destroy your data. An upgrade only ever runs `php artisan migrate`.
+
+### The Upgrade Itself
+
+Start by bringing your application files up to the new release, reconciling anything you changed. The root files that carry changes are `composer.json`, `composer.lock`, `app/Providers/AppServiceProvider.php`, which keeps parallel test runs off the store's own disks, and the production images under `docker/production/`.
+
+Then run:
+
+```bash
+# Take the store down
+php artisan down
+
+# Install the dependency tree
+composer install
+
+# Run the migrations
+php artisan migrate --force
+
+# Rebuild the Admin, Shop and Installer bundles, each from its own package directory
+(cd packages/Webkul/Admin && npm install && npm run build)
+(cd packages/Webkul/Shop && npm install && npm run build)
+(cd packages/Webkul/Installer && npm install && npm run build)
+
+# Clear every cached config, route, view and compiled service, and the page cache
+php artisan optimize:clear
+php artisan responsecache:clear
+
+# Bring the store back up
+php artisan up
+```
+
+All three bundles have to be rebuilt because the pages now give their language as a hyphenated tag, such as `pt-BR`, which each bundle maps back to its validation messages, as [Pages Give Their Language As A Hyphenated Tag](#pages-give-their-language-as-a-hyphenated-tag) describes. A bundle built before v2.5.3 shows those messages in English in a regional locale. The admin's date picker also follows regional locales now, and long words in storefront rich text wrap rather than widen the page. The dependency set is unchanged, so `npm install` over the existing `node_modules` is enough.
+
+Then verify:
+
+```bash
+php artisan bagisto:version
+php artisan migrate:status
+```
+
+`bagisto:version` should report 2.5.3, and every migration should read `Ran`. Finally load the storefront home page, a product page, the cart and checkout, and the admin dashboard.
 
 ---
 
@@ -257,6 +312,19 @@ Every campaign email now ends with an unsubscribe link and carries a `List-Unsub
 **Impact Probability: Low**
 
 `shop.webmcp.wishlist.add` now answers `POST` only, so a link opened on another site can no longer add a product to a signed-in customer's wishlist. The `add_to_wishlist` form in `shop::components.layouts.webmcp` posts with `@csrf`, and a theme that overrides that view has to do the same, or the agent's tool is refused. A `GET` to the old path now reaches the storefront's 404.
+
+---
+
+### Pages Give Their Language As A Hyphenated Tag
+
+**Impact Probability: Low**
+
+The `lang` attribute of the admin, storefront and installer layouts, the email layouts and the storefront's PDFs held the locale code, such as `pt_BR`, which is not a valid language tag. It now holds `pt-BR`, as `str_replace('_', '-', app()->getLocale())`, and the date picker and form validation in the shipped bundles map it back to the locale.
+
+What this changes for custom code:
+
+- **A theme that builds its own copy of the validation plugin** and uses the shipped layout sets the hyphenated tag as its locale and shows validation messages in English in a regional locale. Map it back as the Shop package's `src/Resources/assets/js/plugins/vee-validate.js` now does, with `.replace("-", "_")`.
+- **A theme that overrides the layout** keeps printing the locale code, which the shipped bundles still accept.
 
 ---
 
@@ -2551,7 +2619,7 @@ If you maintain a custom Bagisto theme, extension, or admin package with its own
 
 4. **Rewrite `app.css`** — replace `@tailwind` directives with `@import "tailwindcss" source("...");`, pointing at the directory your class names are written under, and translate any `theme.extend.*` values from your old JS config into `@theme` blocks. If you overrode Bagisto's colors, breakpoints, or fonts, register them in `@theme` with `--color-*`, `--breakpoint-*`, `--font-*` variables.
 
-5. **Rebuild frontend assets** as shown in [The Upgrade Itself](#the-upgrade-itself-2).
+5. **Rebuild frontend assets** as shown in [The Upgrade Itself](#the-upgrade-itself-3).
 
 6. **Visually verify** the storefront, admin panel, and installer flow. Common regression spots after a v4 upgrade:
 

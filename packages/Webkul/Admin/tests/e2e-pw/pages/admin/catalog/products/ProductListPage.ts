@@ -122,6 +122,27 @@ export class ProductListPage extends DatagridPage {
         }
     }
 
+    async deleteProduct(productId: string): Promise<void> {
+        const token = (await this.page.context().cookies()).find(
+            (cookie) => cookie.name === "XSRF-TOKEN",
+        );
+
+        const deleted = await this.page.request.delete(
+            `admin/catalog/products/edit/${productId}`,
+            {
+                headers: {
+                    Accept: "application/json",
+                    "X-XSRF-TOKEN": decodeURIComponent(token?.value ?? ""),
+                },
+            },
+        );
+
+        expect(
+            deleted.ok(),
+            `Deleting product ${productId} answered ${deleted.status()}`,
+        ).toBe(true);
+    }
+
     async expectProductListed(name: string): Promise<void> {
         await this.open();
         await this.searchFor(name);

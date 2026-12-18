@@ -1,15 +1,11 @@
 import { expect, Page } from "@playwright/test";
 import { BasePage } from "../BasePage";
 
+const PHONE_VIEWPORT = { width: 390, height: 844 };
+
 export class OrderPage extends BasePage {
     constructor(page: Page) {
         super(page);
-    }
-
-    private orderCard(orderId: string) {
-        return this.page.locator("div.rounded-md").filter({
-            hasText: new RegExp(`Order ID:\\s*#${orderId}\\b`),
-        });
     }
 
     private get orderCards() {
@@ -42,16 +38,48 @@ export class OrderPage extends BasePage {
         return this.page.locator('td[data-value="Item Status"]');
     }
 
+    private get orderNoteLabel() {
+        return this.page
+            .getByText("Order Note", { exact: true })
+            .filter({ visible: true });
+    }
+
+    private orderCard(orderId: string) {
+        return this.page.locator("div.rounded-md").filter({
+            hasText: new RegExp(`Order ID:\\s*#${orderId}\\b`),
+        });
+    }
+
     private statusLabel(status: string) {
         return this.page.locator('p[class^="label-"]', {
             hasText: new RegExp(`^\\s*${status}\\s*$`),
         });
     }
 
+    private orderNoteText(note: string) {
+        return this.page
+            .getByText(note, { exact: true })
+            .filter({ visible: true });
+    }
+
     private cartItem(productName: string) {
         return this.page
             .locator("div.grid.gap-y-6")
             .filter({ has: this.page.getByRole("link", { name: productName, exact: true }) });
+    }
+
+    private async onPhone(action: () => Promise<void>): Promise<void> {
+        const viewport = this.page.viewportSize();
+
+        await this.page.setViewportSize(PHONE_VIEWPORT);
+
+        try {
+            await action();
+        } finally {
+            if (viewport) {
+                await this.page.setViewportSize(viewport);
+            }
+        }
     }
 
     async openOrders(): Promise<void> {
@@ -138,6 +166,43 @@ export class OrderPage extends BasePage {
         await this.openOrder(orderId);
 
         await expect(this.cancelLink).toHaveCount(0);
+    }
+
+    async expectOrderNote(orderId: string, note: string): Promise<void> {
+        await this.openOrder(orderId);
+
+        await expect(this.orderNoteLabel).toBeVisible();
+        await expect(this.orderNoteText(note)).toBeVisible();
+    }
+
+    async expectReorderNotOffered(orderId: string): Promise<void> {
+        await this.openOrder(orderId);
+
+        await expect(this.reorderLink).toHaveCount(0);
+    }
+
+    async expectReorderOfferedOnPhone(orderId: string): Promise<void> {
+        await this.onPhone(async () => {
+            await this.openOrder(orderId);
+
+            await expect(this.reorderLink).toBeVisible();
+        });
+    }
+
+    async expectReorderNotOfferedOnPhone(orderId: string): Promise<void> {
+        await this.onPhone(async () => {
+            await this.openOrder(orderId);
+
+            await expect(this.reorderLink).toHaveCount(0);
+        });
+    }
+
+    async expectReorderLinkRefused(orderId: string): Promise<void> {
+        const response = await this.page.goto(
+            `customer/account/orders/reorder/${orderId}`,
+        );
+
+        expect(response?.status()).toBe(404);
     }
 
     async expectCartContains(productName: string): Promise<void> {

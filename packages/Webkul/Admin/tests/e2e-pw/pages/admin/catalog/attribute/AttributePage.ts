@@ -20,6 +20,7 @@ export interface AttributeData {
     swatchType?: string;
     options?: AttributeOptionData[];
     wysiwyg?: boolean;
+    visibleOnFront?: boolean;
 }
 
 export class AttributePage extends DatagridPage {
@@ -61,6 +62,16 @@ export class AttributePage extends DatagridPage {
 
     private get wysiwygToggle() {
         return this.page.locator('label[for="enable_wysiwyg"]');
+    }
+
+    private get visibleOnFrontInput() {
+        return this.page.locator("input#is_visible_on_front");
+    }
+
+    private get visibleOnFrontLabel() {
+        return this.page
+            .locator('label[for="is_visible_on_front"]')
+            .filter({ hasText: "Visible on Product View Page on Front-end" });
     }
 
     private get addRowButton() {
@@ -191,6 +202,12 @@ export class AttributePage extends DatagridPage {
 
         if (data.wysiwyg) {
             await this.setSwitch(this.wysiwygToggle, this.wysiwygInput, true);
+        }
+
+        if (data.visibleOnFront) {
+            await this.visibleOnFrontLabel.click();
+
+            await expect(this.visibleOnFrontInput).toBeChecked();
         }
 
         if (data.swatchType) {

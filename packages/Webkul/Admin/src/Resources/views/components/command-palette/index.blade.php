@@ -448,6 +448,7 @@
 
                 /**
                  * Show the palette, fetching what it searches the first time only.
+                 * A query typed while that fetch runs is searched once it lands.
                  */
                 async show() {
                     this.isOpen = true;
@@ -482,6 +483,8 @@
                     }
 
                     this.isLoading = false;
+
+                    this.searchRecords();
                 },
 
                 /**
