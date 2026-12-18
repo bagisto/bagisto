@@ -48,7 +48,9 @@ export class CheckoutHelper extends BasePage {
     }
 
     private get searchInput() {
-        return this.page.getByRole("textbox", { name: "Search products here" });
+        return this.page
+            .getByPlaceholder("Search products here")
+            .filter({ visible: true });
     }
 
     protected get productForm() {
@@ -60,7 +62,9 @@ export class CheckoutHelper extends BasePage {
     }
 
     protected get addCartSuccess() {
-        return this.page.getByText("Item Added Successfully").first();
+        return this.page
+            .getByText("Item Added Successfully")
+            .filter({ visible: true });
     }
 
     private get proceedToCheckoutLink() {

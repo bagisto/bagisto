@@ -304,7 +304,9 @@ export class CartPage extends BasePage {
         await this.updateCartButton.click();
 
         await expect(
-            this.page.getByText("Quantity updated successfully").first(),
+            this.page
+                .getByText("Quantity updated successfully")
+                .filter({ visible: true }),
         ).toBeVisible();
     }
 

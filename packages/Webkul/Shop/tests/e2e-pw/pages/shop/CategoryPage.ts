@@ -1,4 +1,5 @@
 import { expect, Page } from "@playwright/test";
+import { escapeRegExp } from "@shared/regex";
 import { BasePage } from "../BasePage";
 
 export class CategoryPage extends BasePage {
@@ -24,10 +25,54 @@ export class CategoryPage extends BasePage {
         return this.listViewToggle.and(this.page.locator(".icon-listing-fill"));
     }
 
+    private exactText(tag: string, text: string) {
+        return this.page
+            .locator(tag, {
+                hasText: new RegExp(`^\\s*${escapeRegExp(text)}\\s*$`),
+            })
+            .filter({ visible: true });
+    }
+
+    private filterHeading(attribute: string) {
+        return this.exactText("p", attribute);
+    }
+
+    private filterOption(option: string) {
+        return this.exactText("label", option);
+    }
+
+    private listedProduct(productName: string) {
+        return this.exactText("p", productName);
+    }
+
     async open(slug: string, query = ""): Promise<void> {
         await this.visit(query ? `${slug}?${query}` : slug);
 
         await expect(this.gridViewToggle).toBeVisible();
+    }
+
+    async filterBy(attribute: string, option: string): Promise<void> {
+        if (!(await this.filterOption(option).count())) {
+            await this.filterHeading(attribute).click();
+        }
+
+        await Promise.all([
+            this.page.waitForResponse(
+                (response) =>
+                    response.url().includes("/api/products") && response.ok(),
+            ),
+            this.filterOption(option).click(),
+        ]);
+    }
+
+    async expectListing(shown: string[], hidden: string[]): Promise<void> {
+        for (const productName of shown) {
+            await expect(this.listedProduct(productName)).toBeVisible();
+        }
+
+        for (const productName of hidden) {
+            await expect(this.listedProduct(productName)).toHaveCount(0);
+        }
     }
 
     async expectGridView(): Promise<void> {

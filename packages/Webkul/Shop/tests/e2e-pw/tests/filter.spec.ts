@@ -1,5 +1,6 @@
 import { expect, test } from "../setup";
 import { ProductCreatePage } from "../pages/admin/catalog/products/ProductCreatePage";
+import { ProductEditPage } from "../pages/admin/catalog/products/ProductEditPage";
 import { ProductListPage } from "../pages/admin/catalog/products/ProductListPage";
 import { CategoryPage } from "../pages/shop/CategoryPage";
 import { SearchPage } from "../pages/shop/SearchPage";
@@ -230,5 +231,81 @@ test.describe("listing pages, layouts and price range", () => {
         await searchPage.expectProductShown(products[1].name);
         await searchPage.expectProductShown(products[2].name);
         await searchPage.expectProductAbsent(products[0].name);
+    });
+});
+
+test.describe("attribute filters", () => {
+    test.setTimeout(240000);
+
+    let categoryId: string;
+    let categoryName: string;
+    let slug: string;
+    let redProduct: string;
+    let greenProduct: string;
+
+    test.beforeEach(async ({ adminPage }) => {
+        const stamp = uniqueStamp();
+
+        categoryId = "";
+        categoryName = `Colours ${stamp}`;
+        slug = `colours-${stamp}`;
+        redProduct = `Red-${stamp}`;
+        greenProduct = `Green-${stamp}`;
+
+        categoryId = await createCategory(
+            adminPage,
+            { name: categoryName, slug },
+            ["Price", "Color"],
+        );
+
+        const productCreatePage = new ProductCreatePage(adminPage);
+        const productEditPage = new ProductEditPage(adminPage);
+
+        for (const [productName, colour] of [
+            [redProduct, "Red"],
+            [greenProduct, "Green"],
+        ]) {
+            await productCreatePage.createProduct({
+                type: "simple",
+                sku: `SKU-${uniqueStamp()}`,
+                name: productName,
+                shortDescription: "Short desc",
+                description: "Full desc",
+                price: 199,
+                weight: 1,
+                inventory: 100,
+            });
+
+            await productEditPage.openProduct(productName);
+            await productEditPage.selectOption("color", colour);
+            await productEditPage.assignCategory(categoryName);
+            await productEditPage.save();
+        }
+    });
+
+    test.afterEach(async ({ adminPage }) => {
+        try {
+            await new ProductListPage(adminPage).deleteProductsIfPresent([
+                redProduct,
+                greenProduct,
+            ]);
+        } finally {
+            if (categoryId) {
+                await deleteCategory(adminPage, categoryId);
+            }
+        }
+    });
+
+    test("should list only the products in the chosen colour", async ({
+        shopPage,
+    }) => {
+        const categoryPage = new CategoryPage(shopPage);
+
+        await categoryPage.open(slug);
+        await categoryPage.expectListing([redProduct, greenProduct], []);
+
+        await categoryPage.filterBy("Color", "Red");
+
+        await categoryPage.expectListing([redProduct], [greenProduct]);
     });
 });

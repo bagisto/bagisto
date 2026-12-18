@@ -206,6 +206,10 @@ export class ProductEditPage extends BasePage {
         });
     }
 
+    private get variantSkuInputs() {
+        return this.page.locator('input[name^="variants["][name$="[sku]"]');
+    }
+
     private taxCategoryOption(label: string) {
         return this.taxCategoryField
             .locator("div.max-h-60 > div")
@@ -548,6 +552,38 @@ export class ProductEditPage extends BasePage {
 
     async expectDownloadableLinkListed(title: string): Promise<void> {
         await expect(this.linkRow(title)).toBeVisible();
+    }
+
+    async expectVariantCombinations(
+        attributes: string[],
+        combinations: string[],
+    ): Promise<void> {
+        await expect(this.variantSkuInputs).toHaveCount(combinations.length);
+
+        const listed: string[] = [];
+
+        for (const sku of await this.variantSkuInputs.evaluateAll((inputs) =>
+            inputs.map((input) => (input as HTMLInputElement).value),
+        )) {
+            const options = await this.variantRow(sku)
+                .locator("span", { hasText: /^[^:]+: / })
+                .allInnerTexts();
+
+            listed.push(
+                attributes
+                    .map((attribute) =>
+                        options
+                            .find((option) =>
+                                option.trim().startsWith(`${attribute}: `),
+                            )
+                            ?.trim()
+                            .slice(attribute.length + 2),
+                    )
+                    .join(" / "),
+            );
+        }
+
+        expect(listed.sort()).toEqual([...combinations].sort());
     }
 
     async expectVariantListed(sku: string): Promise<void> {

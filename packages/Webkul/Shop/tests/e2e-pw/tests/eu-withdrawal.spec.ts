@@ -7,6 +7,7 @@ import { SimpleProductCheckout } from "../pages/shop/checkout/product-types/Simp
 import { setConfigSwitch } from "../utils/admin";
 import { addAddress, loginAsCustomer } from "../utils/customer";
 import { generateEmail, uniqueStamp } from "../utils/faker";
+import type { Page } from "@playwright/test";
 
 const EU_WITHDRAWAL_CONFIG_PATH = "admin/configuration/sales/eu_withdrawal";
 
@@ -49,9 +50,7 @@ test.describe("eu withdrawal", () => {
         }
     });
 
-    async function placeOrder(
-        shopPage: import("@playwright/test").Page,
-    ): Promise<string> {
+    async function placeOrder(shopPage: Page): Promise<string> {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
@@ -122,6 +121,33 @@ test.describe("eu withdrawal", () => {
             "Your withdrawal was declined",
         );
         await withdrawalPage.expectDeclinedReason(reason);
+    });
+
+    test("should send the customer the outcome email only once the admin asks for it", async ({
+        adminPage,
+        shopPage,
+    }) => {
+        withdrawalWasOn = await setConfigSwitch(
+            adminPage,
+            EU_WITHDRAWAL_CONFIG_PATH,
+            EU_WITHDRAWAL_FIELD,
+            true,
+        );
+
+        const orderId = await placeOrder(shopPage);
+
+        await new EUWithdrawalPage(shopPage).withdrawFromOrder(
+            orderId,
+            `Changed my mind ${uniqueStamp()}`,
+        );
+
+        const adminWithdrawals = new EUWithdrawalsAdminPage(adminPage);
+
+        await adminWithdrawals.decline(orderId, `Opened ${uniqueStamp()}`);
+        await adminWithdrawals.expectFinalConfirmationSent(false);
+
+        await adminWithdrawals.sendFinalConfirmation(orderId);
+        await adminWithdrawals.expectFinalConfirmationSent(true);
     });
 
     test("should offer no withdrawal to customers or guests while it is off", async ({

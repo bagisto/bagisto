@@ -52,6 +52,13 @@ export class EUWithdrawalsAdminPage extends BasePage {
         });
     }
 
+    private get sendFinalConfirmationButton() {
+        return this.page.getByRole("button", {
+            name: "Send Final Confirmation Email",
+            exact: true,
+        });
+    }
+
     private get agreeButton() {
         return this.page.getByRole("button", { name: "Agree", exact: true });
     }
@@ -108,6 +115,28 @@ export class EUWithdrawalsAdminPage extends BasePage {
 
         await expect(
             this.page.getByText("Withdrawal has been declined."),
+        ).toBeVisible();
+    }
+
+    async sendFinalConfirmation(orderIncrementId: string): Promise<void> {
+        await this.open(orderIncrementId);
+
+        await this.sendFinalConfirmationButton.click();
+        await this.agreeButton.click();
+
+        await expect(
+            this.page.getByText("Confirmation email has been resent."),
+        ).toBeVisible();
+    }
+
+    async expectFinalConfirmationSent(sent: boolean): Promise<void> {
+        await expect(
+            this.page.getByText(
+                sent
+                    ? "Outcome email delivered to the customer."
+                    : "Final confirmation email has not been sent yet.",
+                { exact: true },
+            ),
         ).toBeVisible();
     }
 

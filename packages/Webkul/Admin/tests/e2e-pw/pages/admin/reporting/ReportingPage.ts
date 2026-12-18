@@ -19,6 +19,18 @@ export class ReportingPage extends BasePage {
         return this.page.getByText("Export CSV", { exact: true });
     }
 
+    private get dateRangeToggle() {
+        return this.page
+            .locator('button[aria-haspopup="dialog"]')
+            .filter({ visible: true });
+    }
+
+    private preset(label: string) {
+        return this.page
+            .getByRole("dialog")
+            .getByRole("button", { name: label, exact: true });
+    }
+
     private async readColumnHeaders(): Promise<string[]> {
         await expect(this.columnHeaders).not.toHaveCount(0);
 
@@ -38,6 +50,18 @@ export class ReportingPage extends BasePage {
         return fs.readFileSync(await download.path(), "utf8");
     }
 
+    async open(entity: string, type: string): Promise<void> {
+        await Promise.all([
+            this.page.waitForResponse(
+                (response) =>
+                    response.url().includes(`/reporting/${entity}/stats`) &&
+                    response.url().includes(`type=${type}`) &&
+                    response.ok(),
+            ),
+            this.visit(`admin/reporting/${entity}`),
+        ]);
+    }
+
     async openDetail(entity: string, type: string): Promise<void> {
         await Promise.all([
             this.page.waitForResponse(
@@ -49,6 +73,37 @@ export class ReportingPage extends BasePage {
             ),
             this.visit(`admin/reporting/${entity}/view?type=${type}`),
         ]);
+    }
+
+    async expectPresetAsksFor(
+        entity: string,
+        type: string,
+        label: string,
+        range: { start: string; end: string },
+    ): Promise<void> {
+        await this.dateRangeToggle.click();
+
+        const [request] = await Promise.all([
+            this.page.waitForRequest(
+                (sent) =>
+                    sent.url().includes(`/reporting/${entity}/stats`) &&
+                    sent.url().includes(`type=${type}`),
+            ),
+            this.preset(label).click(),
+        ]);
+
+        const params = new URL(request.url()).searchParams;
+
+        expect({ start: params.get("start"), end: params.get("end") }).toEqual(
+            range,
+        );
+
+        await this.dateRangeToggle.click();
+
+        await expect(this.preset(label)).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
     }
 
     async expectExportHeadedByTheColumnsShown(): Promise<void> {

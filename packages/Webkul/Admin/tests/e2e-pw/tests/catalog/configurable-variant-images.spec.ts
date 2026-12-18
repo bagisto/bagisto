@@ -94,3 +94,26 @@ test.describe("configurable product variants", () => {
         await productEditPage.expectVariantListed(configurable.spareVariantSku);
     });
 });
+
+test.describe("configurable product variant generation", () => {
+    test("should create one variant for each pair of the colours and sizes kept", async ({
+        adminPage,
+    }) => {
+        const productListPage = new ProductListPage(adminPage);
+        const productId = await new ProductCreatePage(
+            adminPage,
+        ).createConfigurableKeeping(`SKU-${uniqueStamp()}`, {
+            Color: ["Red", "Green"],
+            Size: ["S", "M"],
+        });
+
+        try {
+            await new ProductEditPage(adminPage).expectVariantCombinations(
+                ["Color", "Size"],
+                ["Green / M", "Green / S", "Red / M", "Red / S"],
+            );
+        } finally {
+            await productListPage.deleteProduct(productId);
+        }
+    });
+});
