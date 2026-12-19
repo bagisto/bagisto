@@ -63,7 +63,7 @@ class ProductCustomerGroupPriceRepository extends Repository
      */
     public function prices($product, $customerGroupId)
     {
-        $prices = $product->customer_group_prices->filter(function ($customerGroupPrice) use ($customerGroupId) {
+        $prices = $product->customer_group_prices->filter(function ($customerGroupPrice) use ($customerGroupId): bool {
             return $customerGroupPrice->customer_group_id == $customerGroupId
                 || is_null($customerGroupPrice->customer_group_id);
         });

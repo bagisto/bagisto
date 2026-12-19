@@ -409,7 +409,7 @@ it('should download an export in the requested format instead of paginating', fu
         ->and($grid->isExportable())->toBeTrue()
         ->and($grid->getExportFileNameWithExtension())->toEndWith('.xlsx');
 
-    Excel::assertDownloaded($grid->getExportFileNameWithExtension(), function (DataGridExport $export) {
+    Excel::assertDownloaded($grid->getExportFileNameWithExtension(), function (DataGridExport $export): bool {
         return $export->headings() === ['ID', 'Name', 'Action Type', 'Discount', 'Priority', 'Status', 'Starts From']
             && $export->query()->pluck('name')->all() === ['exported rule'];
     });

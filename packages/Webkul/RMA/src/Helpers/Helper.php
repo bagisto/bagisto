@@ -88,7 +88,7 @@ class Helper
             return false;
         }
 
-        return $rmaItems->every(function ($rmaItem) {
+        return $rmaItems->every(function ($rmaItem): bool {
             return in_array($rmaItem->rma->rma_status_id ?? null, self::REFUND_EXCLUDED_STATUSES);
         });
     }

@@ -33,7 +33,7 @@ class InvoiceFactory extends Factory
 
     public function pending(): InvoiceFactory
     {
-        return $this->state(function (array $attributes) {
+        return $this->state(function (array $attributes): array {
             return [
                 'status' => 'pending',
             ];
@@ -42,7 +42,7 @@ class InvoiceFactory extends Factory
 
     public function paid(): InvoiceFactory
     {
-        return $this->state(function (array $attributes) {
+        return $this->state(function (array $attributes): array {
             return [
                 'status' => 'paid',
             ];
@@ -51,7 +51,7 @@ class InvoiceFactory extends Factory
 
     public function refunded(): InvoiceFactory
     {
-        return $this->state(function (array $attributes) {
+        return $this->state(function (array $attributes): array {
             return [
                 'status' => 'refunded',
             ];

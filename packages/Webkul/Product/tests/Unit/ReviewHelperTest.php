@@ -49,7 +49,7 @@ it('should raise no deprecation for a product with no approved reviews', functio
 
     $raised = [];
 
-    set_error_handler(function (int $errno, string $message) use (&$raised) {
+    set_error_handler(function (int $errno, string $message) use (&$raised): bool {
         $raised[] = $message;
 
         return true;

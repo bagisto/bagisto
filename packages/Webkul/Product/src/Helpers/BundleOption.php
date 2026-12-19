@@ -54,7 +54,7 @@ class BundleOption
             $options[$option->id] = $data;
         }
 
-        usort($options, function ($a, $b) {
+        usort($options, function ($a, $b): int {
             if ($a['sort_order'] == $b['sort_order']) {
                 return 0;
             }
@@ -111,7 +111,7 @@ class BundleOption
             ];
         }
 
-        usort($products, function ($a, $b) {
+        usort($products, function ($a, $b): int {
             if ($a['sort_order'] == $b['sort_order']) {
                 return 0;
             }

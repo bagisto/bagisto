@@ -42,7 +42,7 @@ class OrderAddressFactory extends Factory
 
     public function shipping(): void
     {
-        $this->state(function () {
+        $this->state(function (): array {
             return [
                 'address_type' => OrderAddress::ADDRESS_TYPE_SHIPPING,
             ];

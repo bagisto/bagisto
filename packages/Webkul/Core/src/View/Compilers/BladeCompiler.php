@@ -26,7 +26,7 @@ class BladeCompiler extends BaseBladeCompiler
 
             $contents = preg_replace_callback(
                 '/^(\s*)<([a-zA-Z][a-zA-Z0-9-]*)([\s>])/m',
-                function ($matches) use ($escapedPath) {
+                function ($matches) use ($escapedPath): string {
                     return $matches[1].'<'.$matches[2].' data-blade-path="'.$escapedPath.'"'.$matches[3];
                 },
                 $contents,

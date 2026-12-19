@@ -102,7 +102,7 @@ class DownloadableLinkPurchasedRepository extends Repository
      */
     public function consumeDownload(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        return DB::transaction(function () use ($id): bool {
             $purchasedLink = $this->getModel()
                 ->newQuery()
                 ->lockForUpdate()

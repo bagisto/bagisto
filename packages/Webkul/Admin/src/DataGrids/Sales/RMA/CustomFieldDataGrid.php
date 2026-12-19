@@ -85,7 +85,7 @@ class CustomFieldDataGrid extends DataGrid
                     'value' => 0,
                 ],
             ],
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 if ($row->is_required) {
                     return '<span class="label-active">'.trans('admin::app.sales.rma.custom-field.index.datagrid.yes').'</span>';
                 }
@@ -111,7 +111,7 @@ class CustomFieldDataGrid extends DataGrid
                     'value' => 0,
                 ],
             ],
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 if ($row->status) {
                     return '<span class="label-active">'.trans('admin::app.sales.rma.custom-field.index.datagrid.enabled').'</span>';
                 }

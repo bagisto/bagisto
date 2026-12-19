@@ -274,7 +274,7 @@ class StripeController extends Controller
             return 'order_not_found';
         }
 
-        return Cache::lock('stripe.refund.'.$order->id, 30)->block(10, function () use ($order, $charge) {
+        return Cache::lock('stripe.refund.'.$order->id, 30)->block(10, function () use ($order, $charge): string {
             $order = $this->orderRepository->find($order->id);
 
             $refunded = $this->stripe->fromStripeAmount((int) $charge->amount_refunded, $charge->currency);

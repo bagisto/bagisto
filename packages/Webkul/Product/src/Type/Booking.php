@@ -240,7 +240,7 @@ class Booking extends AbstractType
                 return trans('shop::app.products.booking.cart.integrity.event.expired');
             }
 
-            $filtered = Arr::where($data['booking']['qty'], function ($qty, $key) {
+            $filtered = Arr::where($data['booking']['qty'], function ($qty, $key): bool {
                 return (int) $qty > 0;
             });
 
