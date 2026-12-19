@@ -228,7 +228,7 @@ class SessionController extends Controller
      * @param  string  $route
      * @return bool
      */
-    private function hasAllRequiredPermissionsForRoute($allPermissions, $route)
+    private function hasAllRequiredPermissionsForRoute($allPermissions, $route): bool
     {
         $requiredPermissions = $allPermissions->where('route', $route);
 

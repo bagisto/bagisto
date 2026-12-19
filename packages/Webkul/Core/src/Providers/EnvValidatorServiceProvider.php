@@ -42,7 +42,7 @@ class EnvValidatorServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    private function validateEnvVariables()
+    private function validateEnvVariables(): void
     {
         $validator = Validator::make($_ENV, $this->rules, $this->messages);
 
@@ -77,7 +77,7 @@ class EnvValidatorServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    private function writeErrorAndDie(InvalidFileException $e)
+    private function writeErrorAndDie(InvalidFileException $e): void
     {
         $output = (new ConsoleOutput)->getErrorOutput();
 

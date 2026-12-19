@@ -13,7 +13,7 @@ trait InvoiceReminder
      *
      * @return bool
      */
-    private function hasOverdueRemindersLimit()
+    private function hasOverdueRemindersLimit(): bool
     {
         return (bool) $this->getOverdueRemindersLimit();
     }
@@ -23,7 +23,7 @@ trait InvoiceReminder
      *
      * @return int
      */
-    private function getOverdueRemindersLimit()
+    private function getOverdueRemindersLimit(): int
     {
         return (int) core()->getConfigData('sales.invoice_settings.invoice_reminders.reminders_limit');
     }

@@ -71,7 +71,7 @@ class BundleOption
      * @param  ProductBundleOption  $option
      * @return array
      */
-    private function getOptionItemData($option)
+    private function getOptionItemData($option): array
     {
         return [
             'id' => $option->id,
@@ -89,7 +89,7 @@ class BundleOption
      * @param  ProductBundleOption  $option
      * @return array
      */
-    private function getOptionProducts($option)
+    private function getOptionProducts($option): array
     {
         $products = [];
 

@@ -37,7 +37,7 @@ class Decimal extends Column
     /**
      * Apply decimal filter.
      */
-    private function applyDecimalFilter($queryBuilder, $value)
+    private function applyDecimalFilter($queryBuilder, $value): void
     {
         if (preg_match('/^([<>]=?|=)\s*(-?[\d.]+)$/', $value, $matches)) {
             $operator = $matches[1];

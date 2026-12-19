@@ -445,7 +445,7 @@ class CategoryRepository extends Repository
      * @param  string  $attributeNames
      * @return array
      */
-    private function setSameAttributeValueToAllLocale(array $data, ...$attributeNames)
+    private function setSameAttributeValueToAllLocale(array $data, ...$attributeNames): array
     {
         $requestedLocale = core()->getRequestedLocaleCode();
 
