@@ -55,7 +55,7 @@ class CatalogRuleProductPrice
                 }
             }
 
-            foreach ($dates as $key => $date) {
+            foreach ($dates as $date) {
                 if (
                     (
                         ! $row->starts_from

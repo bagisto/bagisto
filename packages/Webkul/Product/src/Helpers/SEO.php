@@ -67,7 +67,7 @@ class SEO
 
         $names = [];
 
-        foreach ($categories as $key => $category) {
+        foreach ($categories as $category) {
             $names[] = $category->name;
         }
 

@@ -93,7 +93,7 @@ class BundleOption
     {
         $products = [];
 
-        foreach ($option->bundle_option_products as $index => $bundleOptionProduct) {
+        foreach ($option->bundle_option_products as $bundleOptionProduct) {
             if (! $bundleOptionProduct->product->getTypeInstance()->isSaleable()) {
                 continue;
             }
