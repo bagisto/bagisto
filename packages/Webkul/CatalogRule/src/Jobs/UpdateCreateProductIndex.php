@@ -21,10 +21,7 @@ class UpdateCreateProductIndex implements ShouldQueue
      * @param  Product  $product
      * @return void
      */
-    public function __construct(protected $product)
-    {
-        $this->product = $product;
-    }
+    public function __construct(protected $product) {}
 
     /**
      * Execute the job.
