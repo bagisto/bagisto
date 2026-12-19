@@ -278,7 +278,7 @@ class Importer extends AbstractImporter
 
         $this->attributes = $this->attributeRepository->all();
 
-        foreach ($this->attributes as $key => $attribute) {
+        foreach ($this->attributes as $attribute) {
             $this->validColumnNames[] = $attribute->code;
         }
     }
