@@ -47,7 +47,7 @@ function payGlocalCartStub(): object
 
         public $base_currency_code = 'INR';
 
-        public $billing_address = null;
+        public $billing_address;
     };
 }
 
