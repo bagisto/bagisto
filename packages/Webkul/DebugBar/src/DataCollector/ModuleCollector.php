@@ -152,12 +152,10 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
             }
         }
 
-        $data = [
+        return [
             'count' => count($modules),
             'modules' => $modules,
         ];
-
-        return $data;
     }
 
     /**

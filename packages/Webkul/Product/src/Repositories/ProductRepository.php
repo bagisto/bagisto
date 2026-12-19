@@ -69,9 +69,7 @@ class ProductRepository extends Repository
     {
         $typeInstance = app(config('product_types.'.$data['type'].'.class'));
 
-        $product = $typeInstance->create($data);
-
-        return $product;
+        return $typeInstance->create($data);
     }
 
     /**
@@ -129,9 +127,7 @@ class ProductRepository extends Repository
         }
 
         return DB::transaction(function () use ($product) {
-            $copiedProduct = $product->getTypeInstance()->copy();
-
-            return $copiedProduct;
+            return $product->getTypeInstance()->copy();
         });
     }
 
@@ -370,12 +366,10 @@ class ProductRepository extends Repository
 
         $items = $indices['total'] ? $query->get() : [];
 
-        $results = new LengthAwarePaginator($items, $indices['total'], $limit, $currentPage, [
+        return new LengthAwarePaginator($items, $indices['total'], $limit, $currentPage, [
             'path' => request()->url(),
             'query' => $params,
         ]);
-
-        return $results;
     }
 
     /**
