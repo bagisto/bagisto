@@ -21,7 +21,7 @@ class StatusDataGrid extends DataGrid
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('rma_statuses')
+        return DB::table('rma_statuses')
             ->addSelect(
                 'id',
                 'title',
@@ -29,8 +29,6 @@ class StatusDataGrid extends DataGrid
                 'status',
                 'default',
             );
-
-        return $queryBuilder;
     }
 
     /**

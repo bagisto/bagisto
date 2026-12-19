@@ -117,13 +117,11 @@ if (! function_exists('clean_content')) {
             $cleaned = preg_replace($pattern, '', $cleaned);
         }
 
-        $cleaned = str_replace(
+        return str_replace(
             ['{{', '}}', '{!!', '!!}'],
             ['&#123;&#123;', '&#125;&#125;', '&#123;!!', '!!&#125;'],
             $cleaned
         );
-
-        return $cleaned;
     }
 }
 

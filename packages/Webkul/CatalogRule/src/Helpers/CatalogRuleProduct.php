@@ -180,7 +180,7 @@ class CatalogRuleProduct
      */
     public function getCatalogRuleProducts($product = null)
     {
-        $ruleProducts = $this->catalogRuleProductRepository->scopeQuery(function ($query) use ($product) {
+        return $this->catalogRuleProductRepository->scopeQuery(function ($query) use ($product) {
             $query = $query->distinct()
                 ->select('catalog_rule_products.*')
                 ->leftJoin('products', 'catalog_rule_products.product_id', '=', 'products.id')
@@ -208,8 +208,6 @@ class CatalogRuleProduct
 
             return $query;
         })->get();
-
-        return $ruleProducts;
     }
 
     /**

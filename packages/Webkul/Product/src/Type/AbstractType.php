@@ -598,13 +598,11 @@ abstract class AbstractType
     {
         $customerGroup = $this->customerRepository->getCurrentGroup();
 
-        $indices = $this->product
+        return $this->product
             ->price_indices
             ->where('channel_id', core()->getCurrentChannel()->id)
             ->where('customer_group_id', $customerGroup->id)
             ->first();
-
-        return $indices;
     }
 
     /**
@@ -614,12 +612,10 @@ abstract class AbstractType
      */
     public function getInventoryIndex()
     {
-        $indices = $this->product
+        return $this->product
             ->inventory_indices
             ->where('channel_id', core()->getCurrentChannel()->id)
             ->first();
-
-        return $indices;
     }
 
     /**
@@ -702,7 +698,7 @@ abstract class AbstractType
 
         $price = $this->getFinalPrice();
 
-        $products = [
+        return [
             [
                 'product_id' => $this->product->id,
                 'sku' => $this->product->sku,
@@ -723,8 +719,6 @@ abstract class AbstractType
                 'additional' => $this->getAdditionalOptions($data),
             ],
         ];
-
-        return $products;
     }
 
     /**
@@ -942,13 +936,11 @@ abstract class AbstractType
             2
         );
 
-        $offerLines = trans('product::app.type.abstract.offers', [
+        return trans('product::app.type.abstract.offers', [
             'qty' => $customerGroupPrice->qty,
             'price' => e(core()->currency($price)),
             'discount' => '<span>'.$discount.'%</span>',
         ]);
-
-        return $offerLines;
     }
 
     /**
