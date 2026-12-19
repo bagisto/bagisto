@@ -123,8 +123,6 @@ class CSV extends AbstractSource
 
     /**
      * Close file handle.
-     *
-     * @return void
      */
     public function __destruct()
     {

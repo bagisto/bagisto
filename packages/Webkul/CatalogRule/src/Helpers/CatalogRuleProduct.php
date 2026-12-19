@@ -16,8 +16,6 @@ class CatalogRuleProduct
 {
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected AttributeRepository $attributeRepository,

@@ -10,8 +10,6 @@ class Currency
 {
     /**
      * Create a middleware instance.
-     *
-     * @return void
      */
     public function __construct(protected CurrencyRepository $currencyRepository) {}
 

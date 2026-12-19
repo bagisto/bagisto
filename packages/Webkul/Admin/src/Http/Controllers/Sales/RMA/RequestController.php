@@ -42,8 +42,6 @@ class RequestController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderItemRepository $orderItemRepository,

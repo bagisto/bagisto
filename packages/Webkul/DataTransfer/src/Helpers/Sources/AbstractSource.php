@@ -53,8 +53,6 @@ abstract class AbstractSource
 
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected string $filePath,

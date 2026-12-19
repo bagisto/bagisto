@@ -20,8 +20,6 @@ class CustomerDataGrid extends DataGrid
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected CustomerGroupRepository $customerGroupRepository) {}
 

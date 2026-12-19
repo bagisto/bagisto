@@ -11,8 +11,6 @@ class CanceledNotification extends Mailable
 {
     /**
      * Create a new CanceledNotification instance.
-     *
-     * @return void
      */
     public function __construct(public $order) {}
 

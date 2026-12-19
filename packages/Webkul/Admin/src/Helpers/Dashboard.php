@@ -13,8 +13,6 @@ class Dashboard
 {
     /**
      * Create a helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected Sale $saleReporting,

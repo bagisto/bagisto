@@ -13,8 +13,6 @@ class Reporting
 {
     /**
      * Create a controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected Cart $cartReporting,

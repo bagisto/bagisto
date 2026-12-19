@@ -66,8 +66,6 @@ class Flat extends AbstractIndexer
 
     /**
      * Create a new indexer instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,
