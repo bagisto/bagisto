@@ -407,8 +407,6 @@ class Installer extends Command
 
     /**
      * Method for asking choice based on the list of options.
-     *
-     * @return string
      */
     protected function updateChoiceTypeEnv(string $key, string $question, array $choices, bool $useSuggest = false): void
     {

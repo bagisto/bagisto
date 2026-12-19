@@ -38,7 +38,6 @@ class Theme
     /**
      * Sets the parent.
      *
-     * @param  Theme
      * @return void
      */
     public function setParent(Theme $parent)
