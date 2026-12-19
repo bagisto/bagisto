@@ -8,8 +8,6 @@ class InventorySource
 {
     /**
      * Create a new listener instance.
-     *
-     * @return void
      */
     public function __construct(protected FlatIndexer $flatIndexer) {}
 

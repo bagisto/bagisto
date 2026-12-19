@@ -14,8 +14,6 @@ class CustomerSocialAccountRepository extends Repository
 {
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerRepository $customerRepository,

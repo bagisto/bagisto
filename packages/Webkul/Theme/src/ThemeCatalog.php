@@ -26,8 +26,6 @@ class ThemeCatalog
 
     /**
      * Create a new catalog instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ChannelRepository $channelRepository,

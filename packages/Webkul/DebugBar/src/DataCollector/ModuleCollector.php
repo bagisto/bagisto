@@ -25,9 +25,6 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
 
     public $count = 0;
 
-    /**
-     * @return void
-     */
     public function __construct(
         Dispatcher $events,
         DataFormatter $formatter

@@ -12,8 +12,6 @@ class WebMcpController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,

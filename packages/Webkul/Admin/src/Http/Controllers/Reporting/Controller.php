@@ -25,8 +25,6 @@ class Controller extends BaseController
 
     /**
      * Create a controller instance.
-     *
-     * @return void
      */
     public function __construct(protected ReportingHelper $reportingHelper) {}
 

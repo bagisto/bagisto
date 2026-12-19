@@ -14,8 +14,6 @@ class WishlistController extends APIController
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected WishlistRepository $wishlistRepository,

@@ -13,8 +13,6 @@ class ShipmentRepository extends Repository
 {
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,

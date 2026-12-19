@@ -26,8 +26,6 @@ class PayUController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CartRepository $cartRepository,

@@ -18,8 +18,6 @@ class CategoryDataGrid extends DataGrid
 
     /**
      * Constructor for the class.
-     *
-     * @return void
      */
     public function __construct(protected CategoryRepository $categoryRepository) {}
 

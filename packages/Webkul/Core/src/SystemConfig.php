@@ -23,8 +23,6 @@ class SystemConfig
 
     /**
      * Create a new class instance.
-     *
-     * @return void
      */
     public function __construct(protected CoreConfigRepository $coreConfigRepository) {}
 

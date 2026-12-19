@@ -17,7 +17,6 @@ class Indexing implements ShouldQueue
      * Create a new job instance.
      *
      * @param  mixed  $import
-     * @return void
      */
     public function __construct(protected $import) {}
 

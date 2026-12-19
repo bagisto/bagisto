@@ -12,8 +12,6 @@ class RMADataGrid extends DataGrid
 {
     /**
      * Constructor.
-     *
-     * @return void
      */
     public function __construct(
         protected RMAStatusRepository $rmaStatusRepository,

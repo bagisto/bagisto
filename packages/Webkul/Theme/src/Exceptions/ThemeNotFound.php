@@ -8,7 +8,6 @@ class ThemeNotFound extends \Exception
      * Create an instance.
      *
      * @param  string  $themeName
-     * @return void
      */
     public function __construct($themeName)
     {

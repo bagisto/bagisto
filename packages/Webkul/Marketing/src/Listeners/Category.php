@@ -17,8 +17,6 @@ class Category
 
     /**
      * Create a new listener instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CategoryRepository $categoryRepository,

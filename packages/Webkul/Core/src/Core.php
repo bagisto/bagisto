@@ -97,8 +97,6 @@ class Core
 
     /**
      * Create a new instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ChannelRepository $channelRepository,

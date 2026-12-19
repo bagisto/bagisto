@@ -14,8 +14,6 @@ class CacheResponse extends BaseCacheResponseMiddleware
 {
     /**
      * Create a middleware instance.
-     *
-     * @return void
      */
     public function __construct(protected BaseResponseCache $responseCache)
     {

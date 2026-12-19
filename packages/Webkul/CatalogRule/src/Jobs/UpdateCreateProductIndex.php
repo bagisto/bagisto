@@ -19,7 +19,6 @@ class UpdateCreateProductIndex implements ShouldQueue
      * Create a new job instance.
      *
      * @param  Product  $product
-     * @return void
      */
     public function __construct(protected $product) {}
 

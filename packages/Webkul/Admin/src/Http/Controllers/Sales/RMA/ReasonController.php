@@ -16,8 +16,6 @@ class ReasonController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected RMAReasonRepository $rmaReasonRepository,

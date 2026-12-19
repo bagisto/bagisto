@@ -13,8 +13,6 @@ class Campaign
 {
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected EventRepository $eventRepository,

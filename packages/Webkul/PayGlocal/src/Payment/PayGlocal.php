@@ -29,8 +29,6 @@ class PayGlocal extends Payment
 
     /**
      * Create a new payment method instance.
-     *
-     * @return void
      */
     public function __construct(protected Crypto $crypto) {}
 

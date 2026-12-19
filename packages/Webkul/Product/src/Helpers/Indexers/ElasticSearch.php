@@ -84,8 +84,6 @@ class ElasticSearch extends AbstractIndexer
 
     /**
      * Create a new indexer instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ChannelRepository $channelRepository,

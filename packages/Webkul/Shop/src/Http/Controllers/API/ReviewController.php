@@ -24,8 +24,6 @@ class ReviewController extends APIController
 
     /**
      * Create a controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,

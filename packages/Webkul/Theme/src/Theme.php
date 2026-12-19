@@ -20,7 +20,6 @@ class Theme
      * @param  string  $name
      * @param  string  $assetsPath
      * @param  string  $viewsPath
-     * @return void
      */
     public function __construct(
         public $code,
