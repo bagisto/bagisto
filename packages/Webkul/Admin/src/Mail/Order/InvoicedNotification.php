@@ -20,8 +20,6 @@ class InvoicedNotification extends Mailable
      */
     public function envelope(): Envelope
     {
-        $order = $this->invoice->order;
-
         return new Envelope(
             to: [
                 new Address(
