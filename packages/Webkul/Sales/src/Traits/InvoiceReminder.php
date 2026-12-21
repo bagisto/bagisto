@@ -10,8 +10,6 @@ trait InvoiceReminder
 {
     /**
      * Wether the core config have maximum limit of reminders.
-     *
-     * @return bool
      */
     private function hasOverdueRemindersLimit(): bool
     {
@@ -20,8 +18,6 @@ trait InvoiceReminder
 
     /**
      * Get maximum limit of reminders from the core config.
-     *
-     * @return int
      */
     private function getOverdueRemindersLimit(): int
     {

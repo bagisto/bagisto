@@ -226,7 +226,6 @@ class SessionController extends Controller
      *
      * @param  Collection  $allPermissions
      * @param  string  $route
-     * @return bool
      */
     private function hasAllRequiredPermissionsForRoute($allPermissions, $route): bool
     {

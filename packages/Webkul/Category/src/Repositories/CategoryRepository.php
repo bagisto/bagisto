@@ -443,7 +443,6 @@ class CategoryRepository extends Repository
      * onto `categories` and this is no longer needed.
      *
      * @param  string  $attributeNames
-     * @return array
      */
     private function setSameAttributeValueToAllLocale(array $data, ...$attributeNames): array
     {

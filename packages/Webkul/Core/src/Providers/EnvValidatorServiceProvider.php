@@ -39,8 +39,6 @@ class EnvValidatorServiceProvider extends ServiceProvider
 
     /**
      * Validate environment variables.
-     *
-     * @return void
      */
     private function validateEnvVariables(): void
     {
@@ -74,8 +72,6 @@ class EnvValidatorServiceProvider extends ServiceProvider
 
     /**
      * Write the error information to the screen and exit.
-     *
-     * @return void
      */
     private function writeErrorAndDie(InvalidFileException $e): void
     {

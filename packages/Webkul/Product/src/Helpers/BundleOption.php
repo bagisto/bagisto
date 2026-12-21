@@ -69,7 +69,6 @@ class BundleOption
      * Get formed data from bundle option
      *
      * @param  ProductBundleOption  $option
-     * @return array
      */
     private function getOptionItemData($option): array
     {
@@ -87,7 +86,6 @@ class BundleOption
      * Get formed data from bundle option product
      *
      * @param  ProductBundleOption  $option
-     * @return array
      */
     private function getOptionProducts($option): array
     {

@@ -42,7 +42,6 @@ class SecureHeaders
      *
      * @param  Response  $response
      * @param  Request  $request
-     * @return void
      */
     private function setHeaders($response, $request = null): void
     {
@@ -65,8 +64,6 @@ class SecureHeaders
 
     /**
      * Remove unwanted headers.
-     *
-     * @return void
      */
     private function removeUnwantedHeaders(): void
     {
