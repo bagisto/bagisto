@@ -41,7 +41,7 @@ class LocaleFactory extends Factory
 
     public function rtl(): LocaleFactory
     {
-        return $this->state(function (array $attributes) {
+        return $this->state(function (array $attributes): array {
             return [
                 'direction' => 'rtl',
             ];

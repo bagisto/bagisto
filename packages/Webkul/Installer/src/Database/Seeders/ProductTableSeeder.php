@@ -197,8 +197,8 @@ class ProductTableSeeder extends Seeder
     {
         $data = $this->loadJsonData();
 
-        return collect($this->locales)->mapWithKeys(function ($locale) use ($data) {
-            $products = collect($data['products'])->map(function ($product) use ($locale) {
+        return collect($this->locales)->mapWithKeys(function ($locale) use ($data): array {
+            $products = collect($data['products'])->map(function ($product) use ($locale): array {
                 return $this->buildSingleProductData($product, $locale);
             })->all();
 
@@ -816,7 +816,7 @@ class ProductTableSeeder extends Seeder
     protected function insertTranslations(array $items, string $table, string $foreignKey, array $fieldMap): void
     {
         foreach ($this->locales as $locale) {
-            $rows = collect($items)->map(function ($item) use ($locale, $foreignKey, $fieldMap) {
+            $rows = collect($items)->map(function ($item) use ($locale, $foreignKey, $fieldMap): array {
                 $row = [
                     $foreignKey => $item['id'],
                     'locale' => $locale,

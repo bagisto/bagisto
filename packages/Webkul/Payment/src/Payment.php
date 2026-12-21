@@ -42,7 +42,7 @@ class Payment
             }
         }
 
-        usort($paymentMethods, function ($a, $b) {
+        usort($paymentMethods, function ($a, $b): int {
             if ($a['sort'] == $b['sort']) {
                 return 0;
             }

@@ -21,11 +21,11 @@ class CartResource extends JsonResource
         });
 
         $taxBreakdown = core()->getConfigData('sales.taxes.shopping_cart.show_tax_breakdown')
-            ? collect(Tax::getTaxBreakdown($this, true))->map(function ($data, $rateLabel) {
+            ? collect(Tax::getTaxBreakdown($this, true))->map(function ($data, $rateLabel): array {
                 return [
                     'rate' => $rateLabel,
                     'tax_amount' => core()->currency($data['tax_amount']),
-                    'items' => collect($data['items'])->map(function ($item) {
+                    'items' => collect($data['items'])->map(function ($item): array {
                         return [
                             'name' => $item['name'] ?: trans('shop::app.checkout.cart.summary.delivery-charges'),
                             'tax_amount' => core()->currency($item['tax_amount']),

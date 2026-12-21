@@ -167,7 +167,7 @@ it('should page the product grid in Elasticsearch, listing each product once in 
 
     useElasticSearchAdminGrid();
 
-    ElasticSearch::shouldReceive('search')->once()->andReturnUsing(function (array $params) use (&$body, $first, $second) {
+    ElasticSearch::shouldReceive('search')->once()->andReturnUsing(function (array $params) use (&$body, $first, $second): array {
         $body = $params['body'];
 
         return [
@@ -193,7 +193,7 @@ it('should page the product grid in Elasticsearch, listing each product once in 
 it('should search the indices named with the recorded prefix from the Elasticsearch product grid', function (): void {
     useElasticSearchAdminGrid();
 
-    ElasticSearch::shouldReceive('search')->once()->andReturnUsing(function (array $params) use (&$indices) {
+    ElasticSearch::shouldReceive('search')->once()->andReturnUsing(function (array $params) use (&$indices): array {
         $indices = $params['index'];
 
         return [

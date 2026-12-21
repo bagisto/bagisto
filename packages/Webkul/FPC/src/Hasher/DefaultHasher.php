@@ -38,12 +38,10 @@ class DefaultHasher extends BaseDefaultHasher
             return $request->attributes->get('responsecache.cacheNameSuffix');
         }
 
-        $cacheNameSuffix = core()->getCurrentChannel()->code
+        return core()->getCurrentChannel()->code
             .'-'.core()->getCurrentLocale()->code
             .'-'.core()->getCurrentCurrency()->code
             .'-'.$this->cacheProfile->useCacheNameSuffix($request);
-
-        return $cacheNameSuffix;
     }
 
     /**

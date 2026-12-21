@@ -133,7 +133,7 @@ class CatalogRuleIndex
      */
     public function getCatalogRules()
     {
-        $catalogRules = $this->catalogRuleRepository->scopeQuery(function ($query) {
+        return $this->catalogRuleRepository->scopeQuery(function ($query) {
             return $query->where(function ($query1): void {
                 $query1->where('catalog_rules.starts_from', '<=', Carbon::now()->format('Y-m-d'))
                     ->orWhereNull('catalog_rules.starts_from');
@@ -144,7 +144,5 @@ class CatalogRuleIndex
                 })
                 ->orderBy('sort_order', 'asc');
         })->findWhere(['status' => 1]);
-
-        return $catalogRules;
     }
 }

@@ -345,7 +345,7 @@ it('should send the correct payload to the google api', function (): void {
     $captcha = new Captcha;
     $captcha->validateResponse('test-token-value');
 
-    Http::assertSent(function ($request) {
+    Http::assertSent(function ($request): bool {
         $data = $request->data();
         $url = $request->url();
 

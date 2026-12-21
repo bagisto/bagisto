@@ -53,7 +53,7 @@ class CustomerFactory extends Factory
      */
     public function male(): CustomerFactory
     {
-        return $this->state(function (array $attributes) {
+        return $this->state(function (array $attributes): array {
             return [
                 'gender' => 'Male',
             ];
@@ -65,7 +65,7 @@ class CustomerFactory extends Factory
      */
     public function female(): CustomerFactory
     {
-        return $this->state(function (array $attributes) {
+        return $this->state(function (array $attributes): array {
             return [
                 'gender' => 'Female',
             ];

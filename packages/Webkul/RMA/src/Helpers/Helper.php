@@ -88,7 +88,7 @@ class Helper
             return false;
         }
 
-        return $rmaItems->every(function ($rmaItem) {
+        return $rmaItems->every(function ($rmaItem): bool {
             return in_array($rmaItem->rma->rma_status_id ?? null, self::REFUND_EXCLUDED_STATUSES);
         });
     }
@@ -174,7 +174,7 @@ class Helper
             ->selectRaw('order_item_id, SUM(quantity) as total_quantity')
             ->pluck('total_quantity', 'order_item_id');
 
-        $filteredItems = $orderItems->filter(function ($orderItem) use ($today) {
+        return $orderItems->filter(function ($orderItem) use ($today) {
             if (is_null($orderItem->rma_return_period)) {
                 return false;
             }
@@ -195,8 +195,6 @@ class Helper
 
             return $orderItem;
         })->values();
-
-        return $filteredItems;
     }
 
     /**
