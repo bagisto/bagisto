@@ -174,7 +174,7 @@ class GDPRRequestsDatagrid extends DataGrid
             'sortable' => false,
             'searchable' => false,
             'filterable' => false,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 $isPending = self::$status == 'pending';
 
                 $url = route('shop.customers.account.gdpr.revoke', $row->id);

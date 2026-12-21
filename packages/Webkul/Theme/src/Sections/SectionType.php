@@ -206,7 +206,7 @@ abstract class SectionType
         $parents = $categories->pluck('parent_id', 'id');
 
         return $categories
-            ->map(function ($category) use ($names, $parents) {
+            ->map(function ($category) use ($names, $parents): array {
                 $path = [];
 
                 for ($id = $category->id; $id && isset($names[$id]); $id = $parents[$id] ?? null) {

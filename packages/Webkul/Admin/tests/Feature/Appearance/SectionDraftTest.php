@@ -646,7 +646,7 @@ it('should preview a channel with its own sections, not another channel ones', f
 
     $this->loginAsAdmin();
 
-    $marksIn = function ($channelCode) {
+    $marksIn = function ($channelCode): array {
         $html = get(route('shop.appearance.preview', [PreviewChannel::PARAMETER => $channelCode]))
             ->assertOk()
             ->getContent();

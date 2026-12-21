@@ -90,7 +90,7 @@ it('should delete the parent and every variant from the search index when the co
 
     Event::dispatch('catalog.product.delete.before', $configurable->id);
 
-    Queue::assertPushed(DeleteSearchIndexJob::class, function ($job) use ($configurable, $variantIds) {
+    Queue::assertPushed(DeleteSearchIndexJob::class, function ($job) use ($configurable, $variantIds): bool {
         $ids = searchJobProductIds($job);
 
         return in_array($configurable->id, $ids)

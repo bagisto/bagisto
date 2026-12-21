@@ -20,7 +20,7 @@ class ThemeServiceProvider extends ServiceProvider
     {
         include __DIR__.'/../Http/helpers.php';
 
-        $this->app->singleton('view.finder', function ($app) {
+        $this->app->singleton('view.finder', function ($app): ThemeViewFinder {
             return new ThemeViewFinder(
                 $app['files'],
                 $app['config']['view.paths'],
@@ -42,7 +42,7 @@ class ThemeServiceProvider extends ServiceProvider
 
         SectionProxy::observe(SectionObserver::class);
 
-        Blade::directive('bagistoVite', function ($expression) {
+        Blade::directive('bagistoVite', function ($expression): string {
             return "<?php echo themes()->setBagistoVite({$expression})->toHtml(); ?>";
         });
     }

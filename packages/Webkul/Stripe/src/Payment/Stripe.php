@@ -264,10 +264,8 @@ class Stripe extends Payment
 
     /**
      * Prepare line items for Stripe Checkout.
-     *
-     * @return array
      */
-    private function prepareLineItems($cart)
+    private function prepareLineItems($cart): array
     {
         $lineItems = [];
 

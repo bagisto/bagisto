@@ -53,7 +53,7 @@ function passThroughRevivalGuard(Store $session, ?Closure $during = null): Store
 
     $request->setLaravelSession($session);
 
-    (new PreventSessionRevival(new RevokedSessions))->handle($request, function () use ($session, $during) {
+    (new PreventSessionRevival(new RevokedSessions))->handle($request, function () use ($session, $during): Response {
         $during?->__invoke($session);
 
         return new Response;

@@ -251,7 +251,7 @@ class Product extends AbstractReporting
             ->limit($limit)
             ->get();
 
-        $items = $items->map(function ($item) {
+        $items = $items->map(function ($item): array {
             return [
                 'id' => $item->product_id,
                 'name' => $item->name,
@@ -296,7 +296,7 @@ class Product extends AbstractReporting
             ->limit($limit)
             ->get();
 
-        $items = $items->map(function ($item) {
+        $items = $items->map(function ($item): array {
             return [
                 'id' => $item->product_id,
                 'name' => $item->name,

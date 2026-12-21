@@ -32,7 +32,7 @@ class ConfigurationForm extends FormRequest
         return collect(config('core'))
             ->filter(fn ($item): bool => $this->submitsFieldOf($item))
             ->mapWithKeys(function ($item) {
-                return collect($item['fields'])->mapWithKeys(function ($field) use ($item) {
+                return collect($item['fields'])->mapWithKeys(function ($field) use ($item): array {
                     $key = "{$item['key']}.{$field['name']}";
 
                     if ($this->has("{$key}.delete")) {
@@ -65,7 +65,7 @@ class ConfigurationForm extends FormRequest
         return collect(config('core'))
             ->filter(fn ($item): bool => $this->submitsFieldOf($item))
             ->flatMap(function ($item) {
-                return collect($item['fields'] ?? [])->mapWithKeys(function ($field) use ($item) {
+                return collect($item['fields'] ?? [])->mapWithKeys(function ($field) use ($item): array {
                     return ["{$item['key']}.{$field['name']}" => trans($field['title'] ?? '')];
                 });
             })

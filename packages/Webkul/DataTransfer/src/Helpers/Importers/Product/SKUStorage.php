@@ -116,7 +116,7 @@ class SKUStorage
      */
     public function getByType(string $type): ?array
     {
-        return Arr::where($this->items, function (string $row, string $key) use ($type) {
+        return Arr::where($this->items, function (string $row, string $key) use ($type): bool {
             return str_contains($row, '|'.$type.'|');
         });
     }

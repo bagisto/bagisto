@@ -64,7 +64,7 @@ class WishlistController extends APIController
             'customer_id' => auth()->guard()->user()->id,
         ];
 
-        return $this->wishlistRepository->withCustomerLock($data['customer_id'], function () use ($data, $productId) {
+        return $this->wishlistRepository->withCustomerLock($data['customer_id'], function () use ($data, $productId): JsonResource {
             if (! $this->wishlistRepository->findOneWhere($data)) {
                 Event::dispatch('customer.wishlist.create.before', $productId);
 

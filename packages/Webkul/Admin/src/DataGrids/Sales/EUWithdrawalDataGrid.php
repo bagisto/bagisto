@@ -67,7 +67,7 @@ class EUWithdrawalDataGrid extends DataGrid
             'type' => 'string',
             'searchable' => true,
             'filterable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<a href="'
                     .route('admin.sales.orders.view', $row->order_id)
                     .'" class="text-blue-600 hover:underline dark:text-blue-400">#'
@@ -96,7 +96,7 @@ class EUWithdrawalDataGrid extends DataGrid
                 ['label' => trans('admin::app.eu-withdrawal.status.declined'), 'value' => WithdrawalStatus::DECLINED],
             ],
             'sortable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 $label = e(trans('admin::app.eu-withdrawal.status.'.$row->status));
 
                 return match ($row->status) {
