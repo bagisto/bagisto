@@ -13,7 +13,7 @@ use Webkul\Core\Repositories\LocaleRepository;
 function localeQueries(): int
 {
     return collect(DB::getQueryLog())
-        ->filter(fn ($query) => preg_match('/from\s+[`"]?locales[`"]?(\s|$)/i', $query['query']))
+        ->filter(fn ($query): int|false => preg_match('/from\s+[`"]?locales[`"]?(\s|$)/i', $query['query']))
         ->count();
 }
 

@@ -224,7 +224,7 @@ class SystemConfig
         return collect($configItem)
             ->sortBy('sort')
             ->filter(fn ($value): bool => is_array($value) && isset($value['name']))
-            ->map(function ($subConfigItem) {
+            ->map(function ($subConfigItem): Item {
                 $configItemChildren = $this->processSubConfigItems($subConfigItem);
 
                 return new Item(

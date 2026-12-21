@@ -25,7 +25,7 @@ function pdfHandlerUser(): object
 it('should generate a PDF without raising a deprecation', function (): void {
     $deprecations = [];
 
-    set_error_handler(function (int $level, string $message) use (&$deprecations) {
+    set_error_handler(function (int $level, string $message) use (&$deprecations): bool {
         $deprecations[] = $message;
 
         return true;

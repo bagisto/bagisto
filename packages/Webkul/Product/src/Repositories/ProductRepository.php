@@ -597,7 +597,7 @@ class ProductRepository extends Repository
             'status',
             'visible_individually',
             'url_key',
-        ])->filter(function ($attribute) {
+        ])->filter(function ($attribute): bool {
             return $attribute->type !== AttributeTypeEnum::PRICE->value;
         });
 

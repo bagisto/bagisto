@@ -430,7 +430,7 @@ class TranslationsChecker extends Command
         $grouped->each(function ($localeResults, $package) use (&$passCount, &$failCount): void {
             $this->info("📦 {$package}");
 
-            $tableRows = $localeResults->map(function ($result) use (&$passCount, &$failCount) {
+            $tableRows = $localeResults->map(function ($result) use (&$passCount, &$failCount): array {
                 $isPassing = $result['status'] === 'pass';
 
                 $statusIcon = $isPassing ? '<fg=green>✓</>' : '<fg=red>✗</>';
@@ -846,7 +846,7 @@ class TranslationsChecker extends Command
      */
     protected function flattenArray(array $array, string $prefix = ''): array
     {
-        return collect($array)->flatMap(function ($value, $key) use ($prefix) {
+        return collect($array)->flatMap(function ($value, $key) use ($prefix): array {
             $fullKey = $prefix === '' ? (string) $key : "{$prefix}.{$key}";
 
             return is_array($value)

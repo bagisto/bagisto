@@ -37,7 +37,7 @@ class Integer extends Column
     /**
      * Apply integer filter.
      */
-    private function applyIntegerFilter($queryBuilder, $value)
+    private function applyIntegerFilter($queryBuilder, $value): void
     {
         if (preg_match('/^([<>]=?|=)\s*(-?\d+)$/', $value, $matches)) {
             $operator = $matches[1];

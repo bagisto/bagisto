@@ -67,7 +67,7 @@ function queriesOn(string $table): int
     $table = preg_quote(DB::getTablePrefix().$table, '/');
 
     return collect(DB::getQueryLog())
-        ->filter(fn ($query) => preg_match('/from\s+[`"]?'.$table.'[`"]?(\s|$)/i', $query['query']))
+        ->filter(fn ($query): int|false => preg_match('/from\s+[`"]?'.$table.'[`"]?(\s|$)/i', $query['query']))
         ->count();
 }
 

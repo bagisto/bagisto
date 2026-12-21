@@ -31,7 +31,7 @@ function fakeTranslator(string $answer = 'Mooi product!'): Closure
 
     $prompts = new ArrayObject;
 
-    AnonymousAgent::fake(function (string $prompt) use ($prompts, $answer) {
+    AnonymousAgent::fake(function (string $prompt) use ($prompts, $answer): string {
         $prompts[] = $prompt;
 
         return $answer;
