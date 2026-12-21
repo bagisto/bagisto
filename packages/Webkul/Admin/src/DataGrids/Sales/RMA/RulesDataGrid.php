@@ -13,15 +13,13 @@ class RulesDataGrid extends DataGrid
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('rma_rules')
+        return DB::table('rma_rules')
             ->addSelect(
                 'id',
                 'name',
                 'status',
                 'return_period',
             );
-
-        return $queryBuilder;
     }
 
     /**

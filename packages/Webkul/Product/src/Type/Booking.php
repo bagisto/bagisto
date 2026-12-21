@@ -304,9 +304,7 @@ class Booking extends AbstractType
             throw new InsufficientProductInventoryException(trans($messageKey));
         }
 
-        $products = $typeHelper->addAdditionalPrices($products);
-
-        return $products;
+        return $typeHelper->addAdditionalPrices($products);
     }
 
     /**

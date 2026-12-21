@@ -15,7 +15,7 @@ class OrderDataGrid extends DataGrid
      */
     public function prepareQueryBuilder()
     {
-        $queryBuilder = DB::table('orders')
+        return DB::table('orders')
             ->addSelect(
                 'orders.id',
                 'orders.increment_id',
@@ -25,8 +25,6 @@ class OrderDataGrid extends DataGrid
                 'orders.order_currency_code'
             )
             ->where('customer_id', auth()->guard('customer')->user()->id);
-
-        return $queryBuilder;
     }
 
     /**

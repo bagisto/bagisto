@@ -13,7 +13,7 @@ class CustomFieldDataGrid extends DataGrid
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('rma_custom_fields')
+        return DB::table('rma_custom_fields')
             ->addSelect(
                 'id',
                 'code',
@@ -23,8 +23,6 @@ class CustomFieldDataGrid extends DataGrid
                 'position',
                 'status',
             );
-
-        return $queryBuilder;
     }
 
     /**
