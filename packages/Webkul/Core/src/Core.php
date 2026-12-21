@@ -754,8 +754,6 @@ class Core
      */
     public function findStateByCountryCode($countryCode = null, $stateCode = null)
     {
-        $collection = [];
-
         $collection = $this->countryStateRepository->findByField(['country_code' => $countryCode, 'code' => $stateCode]);
 
         if (count($collection)) {

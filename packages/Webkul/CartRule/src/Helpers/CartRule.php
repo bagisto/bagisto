@@ -21,14 +21,14 @@ class CartRule
      *
      * @var Cart|null
      */
-    protected $cart = null;
+    protected $cart;
 
     /**
      * Cached collection of cart rules for the current request.
      *
      * @var Collection|null
      */
-    protected $cartRules = null;
+    protected $cartRules;
 
     /**
      * Per-collect memoization of `canProcessRule` results, keyed by rule id.
