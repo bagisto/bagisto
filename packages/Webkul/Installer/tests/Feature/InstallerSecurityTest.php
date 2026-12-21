@@ -7,12 +7,12 @@ use function Pest\Laravel\post;
 // Browser Requests
 // ============================================================================
 
-it('should block access to installer index page when application is already installed', function () {
+it('should block access to installer index page when application is already installed', function (): void {
     get(route('installer.index'))
         ->assertRedirect(route('shop.home.index'));
 });
 
-it('should block access to run migration endpoint when application is already installed', function () {
+it('should block access to run migration endpoint when application is already installed', function (): void {
     post(route('installer.run_migration'), [
         'db_hostname' => 'localhost',
         'db_port' => '3306',
@@ -23,7 +23,7 @@ it('should block access to run migration endpoint when application is already in
         ->assertRedirect(route('shop.home.index'));
 });
 
-it('should block access to run seeder endpoint when application is already installed', function () {
+it('should block access to run seeder endpoint when application is already installed', function (): void {
     post(route('installer.run_seeder'), [
         'selectedParameters' => [
             'allowed_locales' => ['en'],
@@ -37,7 +37,7 @@ it('should block access to run seeder endpoint when application is already insta
         ->assertRedirect(route('shop.home.index'));
 });
 
-it('should block access to create admin user endpoint when application is already installed', function () {
+it('should block access to create admin user endpoint when application is already installed', function (): void {
     post(route('installer.create_admin_user'), [
         'admin' => 'Admin User',
         'email' => 'admin@example.com',
@@ -46,7 +46,7 @@ it('should block access to create admin user endpoint when application is alread
         ->assertRedirect(route('shop.home.index'));
 });
 
-it('should block access to seed sample products endpoint when application is already installed', function () {
+it('should block access to seed sample products endpoint when application is already installed', function (): void {
     post(route('installer.seed_sample_products'), [
         'selectedLocales' => ['en'],
         'selectedCurrencies' => ['USD'],
@@ -58,7 +58,7 @@ it('should block access to seed sample products endpoint when application is alr
 // Ajax Requests
 // ============================================================================
 
-it('should return 403 for ajax request to run migration endpoint when already installed', function () {
+it('should return 403 for ajax request to run migration endpoint when already installed', function (): void {
     post(route('installer.run_migration'), [
         'db_hostname' => 'localhost',
         'db_port' => '3306',
@@ -74,7 +74,7 @@ it('should return 403 for ajax request to run migration endpoint when already in
         ]);
 });
 
-it('should return 403 for ajax request to run seeder endpoint when already installed', function () {
+it('should return 403 for ajax request to run seeder endpoint when already installed', function (): void {
     post(route('installer.run_seeder'), [
         'selectedParameters' => [
             'allowed_locales' => ['en'],
@@ -93,7 +93,7 @@ it('should return 403 for ajax request to run seeder endpoint when already insta
         ]);
 });
 
-it('should return 403 for ajax request to create admin user endpoint when already installed', function () {
+it('should return 403 for ajax request to create admin user endpoint when already installed', function (): void {
     post(route('installer.create_admin_user'), [
         'admin' => 'Admin User',
         'email' => 'admin@example.com',
@@ -107,7 +107,7 @@ it('should return 403 for ajax request to create admin user endpoint when alread
         ]);
 });
 
-it('should return 403 for ajax request to seed sample products endpoint when already installed', function () {
+it('should return 403 for ajax request to seed sample products endpoint when already installed', function (): void {
     post(route('installer.seed_sample_products'), [
         'selectedLocales' => ['en'],
         'selectedCurrencies' => ['USD'],
@@ -124,12 +124,12 @@ it('should return 403 for ajax request to seed sample products endpoint when alr
 // Percent-Encoded Paths
 // ============================================================================
 
-it('should block the installer index when it is reached through a percent-encoded path', function () {
+it('should block the installer index when it is reached through a percent-encoded path', function (): void {
     get('/%69nstall')
         ->assertRedirect(route('shop.home.index'));
 });
 
-it('should block the run migration endpoint when it is reached through a percent-encoded path', function () {
+it('should block the run migration endpoint when it is reached through a percent-encoded path', function (): void {
     post('/%69nstall/api/run-migration', [
         'app_name' => 'Bagisto',
         'db_hostname' => '127.0.0.2',
@@ -141,7 +141,7 @@ it('should block the run migration endpoint when it is reached through a percent
         ->assertRedirect(route('shop.home.index'));
 });
 
-it('should return 403 for an ajax request to the run migration endpoint reached through a percent-encoded path', function () {
+it('should return 403 for an ajax request to the run migration endpoint reached through a percent-encoded path', function (): void {
     post('/%69nstall/api/run-migration', [
         'app_name' => 'Bagisto',
     ], [
@@ -150,7 +150,7 @@ it('should return 403 for an ajax request to the run migration endpoint reached 
         ->assertForbidden();
 });
 
-it('should not leave the .env writable to a request that reaches the installer through a percent-encoded path', function () {
+it('should not leave the .env writable to a request that reaches the installer through a percent-encoded path', function (): void {
     $before = file_get_contents(base_path('.env'));
 
     post('/%69nstall/api/run-migration', [

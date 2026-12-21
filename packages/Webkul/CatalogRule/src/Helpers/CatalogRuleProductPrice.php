@@ -10,8 +10,6 @@ class CatalogRuleProductPrice
 {
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CatalogRuleProductPriceRepository $catalogRuleProductPriceRepository,
@@ -55,7 +53,7 @@ class CatalogRuleProductPrice
                 }
             }
 
-            foreach ($dates as $key => $date) {
+            foreach ($dates as $date) {
                 if (
                     (
                         ! $row->starts_from

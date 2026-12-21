@@ -18,8 +18,6 @@ class CategoryDataGrid extends DataGrid
 
     /**
      * Constructor for the class.
-     *
-     * @return void
      */
     public function __construct(protected CategoryRepository $categoryRepository) {}
 
@@ -39,12 +37,12 @@ class CategoryDataGrid extends DataGrid
                 'categories.status',
                 'category_translations.locale',
             )
-            ->leftJoin('category_translations', function ($join) {
+            ->leftJoin('category_translations', function ($join): void {
                 $join->on('categories.id', '=', 'category_translations.category_id')
                     ->where('category_translations.locale', '=', app()->getLocale());
             })
             ->leftJoin('categories as parent_categories', 'parent_categories.id', '=', 'categories.parent_id')
-            ->leftJoin('category_translations as parent_translations', function ($join) {
+            ->leftJoin('category_translations as parent_translations', function ($join): void {
                 $join->on('parent_categories.id', '=', 'parent_translations.category_id')
                     ->where('parent_translations.locale', '=', app()->getLocale());
             })
@@ -126,7 +124,7 @@ class CategoryDataGrid extends DataGrid
                 ],
             ],
             'sortable' => true,
-            'closure' => function ($value) {
+            'closure' => function ($value): string {
                 if ($value->status) {
                     return '<span class="badge badge-md badge-success">'.trans('admin::app.catalog.categories.index.datagrid.active').'</span>';
                 }
@@ -207,7 +205,7 @@ class CategoryDataGrid extends DataGrid
             ->filter()
             ->unique()
             ->sort()
-            ->map(fn ($name) => [
+            ->map(fn ($name): array => [
                 'label' => $name,
                 'value' => $name,
             ])

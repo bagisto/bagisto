@@ -16,15 +16,15 @@ return new class extends Migration
         }
 
         $hasOrderForeignKey = collect(Schema::getForeignKeys('notifications'))
-            ->contains(fn ($foreignKey) => $foreignKey['columns'] === ['order_id']);
+            ->contains(fn ($foreignKey): bool => $foreignKey['columns'] === ['order_id']);
 
-        Schema::table('notifications', function (Blueprint $table) use ($hasOrderForeignKey) {
+        Schema::table('notifications', function (Blueprint $table) use ($hasOrderForeignKey): void {
             if ($hasOrderForeignKey) {
                 $table->dropForeign(['order_id']);
             }
         });
 
-        Schema::table('notifications', function (Blueprint $table) {
+        Schema::table('notifications', function (Blueprint $table): void {
             $table->dropColumn(Schema::hasColumn('notifications', 'read') ? ['order_id', 'read'] : ['order_id']);
         });
     }

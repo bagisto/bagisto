@@ -14,7 +14,7 @@ class Aggregate extends Column
     public function processFilter($queryBuilder, $requestedValues)
     {
         if ($this->filterableType === FilterTypeEnum::DROPDOWN->value) {
-            return $queryBuilder->having(function ($scopeQueryBuilder) use ($requestedValues) {
+            return $queryBuilder->having(function ($scopeQueryBuilder) use ($requestedValues): void {
                 if (is_string($requestedValues)) {
                     $scopeQueryBuilder->orHaving($this->columnName, $requestedValues);
                 } elseif (is_array($requestedValues)) {
@@ -27,7 +27,7 @@ class Aggregate extends Column
             });
         }
 
-        return $queryBuilder->having(function ($scopeQueryBuilder) use ($requestedValues) {
+        return $queryBuilder->having(function ($scopeQueryBuilder) use ($requestedValues): void {
             if (is_string($requestedValues)) {
                 $scopeQueryBuilder->orHaving($this->columnName, $this->likeOperator(), '%'.$requestedValues.'%');
             } elseif (is_array($requestedValues)) {

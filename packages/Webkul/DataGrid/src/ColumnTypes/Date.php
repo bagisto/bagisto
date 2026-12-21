@@ -42,7 +42,7 @@ class Date extends Column
      */
     public function processFilter($queryBuilder, $requestedDates)
     {
-        return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedDates) {
+        return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedDates): void {
             if (is_string($requestedDates)) {
                 $rangeOption = collect($this->filterableOptions)->firstWhere('name', $requestedDates);
 

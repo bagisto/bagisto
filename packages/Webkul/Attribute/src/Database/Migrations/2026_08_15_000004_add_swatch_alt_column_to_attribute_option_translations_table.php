@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('attribute_option_translations', function (Blueprint $table) {
+        Schema::table('attribute_option_translations', function (Blueprint $table): void {
             if (! Schema::hasColumn('attribute_option_translations', 'swatch_alt')) {
                 $table->text('swatch_alt')->nullable()->after('label');
             }
@@ -23,7 +23,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('attribute_option_translations', function (Blueprint $table) {
+        Schema::table('attribute_option_translations', function (Blueprint $table): void {
             if (Schema::hasColumn('attribute_option_translations', 'swatch_alt')) {
                 $table->dropColumn('swatch_alt');
             }

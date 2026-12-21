@@ -26,7 +26,7 @@ function recordCartEvents(array $names): ArrayObject
     $fired = new ArrayObject;
 
     foreach ($names as $name) {
-        Event::listen($name, function () use ($name, $fired) {
+        Event::listen($name, function () use ($name, $fired): void {
             $fired[] = $name;
         });
     }
@@ -38,7 +38,7 @@ function recordCartEvents(array $names): ArrayObject
 // Adding And Removing Announce Themselves
 // ============================================================================
 
-it('should announce a product going into the cart before and after it is written', function () {
+it('should announce a product going into the cart before and after it is written', function (): void {
     $product = $this->createSimpleProduct();
 
     $fired = recordCartEvents(['checkout.cart.add.before', 'checkout.cart.add.after']);
@@ -48,7 +48,7 @@ it('should announce a product going into the cart before and after it is written
     expect($fired->getArrayCopy())->toBe(['checkout.cart.add.before', 'checkout.cart.add.after']);
 });
 
-it('should announce a cart item being removed before and after it goes', function () {
+it('should announce a cart item being removed before and after it goes', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -62,7 +62,7 @@ it('should announce a cart item being removed before and after it goes', functio
     expect($fired->getArrayCopy())->toBe(['checkout.cart.delete.before', 'checkout.cart.delete.after']);
 });
 
-it('should announce each item it updates, once per item', function () {
+it('should announce each item it updates, once per item', function (): void {
     $first = $this->createSimpleProduct();
 
     $second = $this->createSimpleProduct();
@@ -85,7 +85,7 @@ it('should announce each item it updates, once per item', function () {
     ]);
 });
 
-it('should hand the written item to the update event that follows the write', function () {
+it('should hand the written item to the update event that follows the write', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -95,7 +95,7 @@ it('should hand the written item to the update event that follows the write', fu
     $totals = new ArrayObject;
 
     foreach (['before', 'after'] as $phase) {
-        Event::listen("checkout.cart.update.{$phase}", function ($item) use ($totals, $phase) {
+        Event::listen("checkout.cart.update.{$phase}", function ($item) use ($totals, $phase): void {
             $totals[$phase] = (float) $item->base_total;
         });
     }
@@ -110,7 +110,7 @@ it('should hand the written item to the update event that follows the write', fu
 // Collecting Totals Announces Its Phases In Order
 // ============================================================================
 
-it('should announce the totals collection around the tax it calculates', function () {
+it('should announce the totals collection around the tax it calculates', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -136,7 +136,7 @@ it('should announce the totals collection around the tax it calculates', functio
 // Moving Between The Cart And The Wishlist Announces Itself
 // ============================================================================
 
-it('should announce a wishlist row being created when a cart item moves out', function () {
+it('should announce a wishlist row being created when a cart item moves out', function (): void {
     $product = $this->createSimpleProduct();
 
     actAsCustomer();
@@ -150,7 +150,7 @@ it('should announce a wishlist row being created when a cart item moves out', fu
     expect($fired->getArrayCopy())->toBe(['customer.wishlist.create.before', 'customer.wishlist.create.after']);
 });
 
-it('should announce the cart line going away when an item moves to the wishlist', function () {
+it('should announce the cart line going away when an item moves to the wishlist', function (): void {
     $product = $this->createSimpleProduct();
 
     actAsCustomer();
@@ -164,7 +164,7 @@ it('should announce the cart line going away when an item moves to the wishlist'
     expect($fired->getArrayCopy())->toBe(['checkout.cart.delete.before', 'checkout.cart.delete.after']);
 });
 
-it('should announce a wishlist row being updated when the product is already on it', function () {
+it('should announce a wishlist row being updated when the product is already on it', function (): void {
     $product = $this->createSimpleProduct();
 
     actAsCustomer();
@@ -186,7 +186,7 @@ it('should announce a wishlist row being updated when the product is already on 
 // The Cart's Own Removal, And The Validation That Can Cause It
 // ============================================================================
 
-it('should announce the cart itself being destroyed', function () {
+it('should announce the cart itself being destroyed', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -198,7 +198,7 @@ it('should announce the cart itself being destroyed', function () {
     expect($fired->getArrayCopy())->toBe(['checkout.cart.destroy.before', 'checkout.cart.destroy.after']);
 });
 
-it('should announce the cart being destroyed once its last item has been removed', function () {
+it('should announce the cart being destroyed once its last item has been removed', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -214,7 +214,7 @@ it('should announce the cart being destroyed once its last item has been removed
     expect($fired->getArrayCopy())->toBe(['checkout.cart.destroy.before', 'checkout.cart.destroy.after']);
 });
 
-it('should announce validation around the items it may remove', function () {
+it('should announce validation around the items it may remove', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);
@@ -229,7 +229,7 @@ it('should announce validation around the items it may remove', function () {
     ]);
 });
 
-it('should let validation announce itself before it empties the cart', function () {
+it('should let validation announce itself before it empties the cart', function (): void {
     $product = $this->createSimpleProduct();
 
     Cart::addProduct($product, ['product_id' => $product->id, 'quantity' => 1]);

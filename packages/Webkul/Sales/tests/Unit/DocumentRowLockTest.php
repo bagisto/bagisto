@@ -11,7 +11,7 @@ function tablesHeldDuring(callable $callback): array
 {
     $tables = [];
 
-    DB::listen(function ($query) use (&$tables) {
+    DB::listen(function ($query) use (&$tables): void {
         if (
             stripos($query->sql, 'for update') !== false
             && preg_match('/from\s+[`"]?'.preg_quote(DB::getTablePrefix(), '/').'(\w+)[`"]?/i', $query->sql, $match)
@@ -29,13 +29,13 @@ function tablesHeldDuring(callable $callback): array
 // Raising A Document Holds The Order And Its Items
 // ============================================================================
 
-it('should hold the order and its items while raising an invoice', function () {
+it('should hold the order and its items while raising an invoice', function (): void {
     $order = $this->createOrder();
 
     expect(tablesHeldDuring(fn () => $this->invoiceOrder($order)))->toContain('orders', 'order_items');
 });
 
-it('should hold the order and its items while raising a shipment', function () {
+it('should hold the order and its items while raising a shipment', function (): void {
     $order = $this->createOrder();
 
     $this->invoiceOrder($order);
@@ -43,7 +43,7 @@ it('should hold the order and its items while raising a shipment', function () {
     expect(tablesHeldDuring(fn () => $this->shipOrder($order->refresh())))->toContain('orders', 'order_items');
 });
 
-it('should hold the order and its items while raising a refund', function () {
+it('should hold the order and its items while raising a refund', function (): void {
     Mail::fake();
 
     $order = $this->createOrder();

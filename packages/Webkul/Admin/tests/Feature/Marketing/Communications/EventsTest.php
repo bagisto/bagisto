@@ -12,7 +12,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the events index page', function () {
+it('should return the events index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.communications.events.index'))
@@ -21,7 +21,7 @@ it('should return the events index page', function () {
         ->assertSeeText(trans('admin::app.marketing.communications.events.index.create-btn'));
 });
 
-it('should deny guest access to the events index page', function () {
+it('should deny guest access to the events index page', function (): void {
     get(route('admin.marketing.communications.events.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -30,7 +30,7 @@ it('should deny guest access to the events index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created event', function () {
+it('should store a newly created event', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.communications.events.store'), $data = [
@@ -48,7 +48,7 @@ it('should store a newly created event', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.communications.events.store'))
@@ -62,7 +62,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return event details as JSON', function () {
+it('should return event details as JSON', function (): void {
     $event = Event::factory()->create();
 
     $this->loginAsAdmin();
@@ -76,7 +76,7 @@ it('should return event details as JSON', function () {
 // Update
 // ============================================================================
 
-it('should update an existing event', function () {
+it('should update an existing event', function (): void {
     $event = Event::factory()->create();
 
     $this->loginAsAdmin();
@@ -98,7 +98,7 @@ it('should update an existing event', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $this->loginAsAdmin();
 
     putJson(route('admin.marketing.communications.events.update'))
@@ -112,7 +112,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete an event', function () {
+it('should delete an event', function (): void {
     $event = Event::factory()->create();
 
     $this->loginAsAdmin();
@@ -124,7 +124,7 @@ it('should delete an event', function () {
     $this->assertDatabaseMissing('marketing_events', ['id' => $event->id]);
 });
 
-it('should refuse to delete an event a campaign is using', function () {
+it('should refuse to delete an event a campaign is using', function (): void {
     $event = Event::factory()->create();
 
     Campaign::factory()->create(['marketing_event_id' => $event->id]);

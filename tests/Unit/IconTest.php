@@ -116,7 +116,7 @@ function referencedIcons(string $path): array
 // Icon Fonts
 // ============================================================================
 
-it('should declare every icon the package uses', function (string $path) {
+it('should declare every icon the package uses', function (string $path): void {
     $undeclared = array_diff(referencedIcons($path), declaredIcons($path));
 
     expect($undeclared)->toBeEmpty(
@@ -124,7 +124,7 @@ it('should declare every icon the package uses', function (string $path) {
     );
 })->with('icon packages');
 
-it('should use every icon the package declares', function (string $path) {
+it('should use every icon the package declares', function (string $path): void {
     $unused = array_diff(declaredIcons($path), referencedIcons($path), safelistedIcons($path));
 
     expect($unused)->toBeEmpty(
@@ -132,7 +132,7 @@ it('should use every icon the package declares', function (string $path) {
     );
 })->with('icon packages');
 
-it('should declare every icon it safelists', function (string $path) {
+it('should declare every icon it safelists', function (string $path): void {
     $undeclared = array_diff(safelistedIcons($path), declaredIcons($path));
 
     expect($undeclared)->toBeEmpty(
@@ -140,7 +140,7 @@ it('should declare every icon it safelists', function (string $path) {
     );
 })->with('icon packages');
 
-it('should name no icon with a numeric suffix', function (string $path) {
+it('should name no icon with a numeric suffix', function (string $path): void {
     $suffixed = preg_grep('/-\d+$/', declaredIcons($path));
 
     expect($suffixed)->toBeEmpty(

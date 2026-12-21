@@ -17,7 +17,7 @@ class CartRuleDataGrid extends DataGrid
     {
         $queryBuilder = DB::table('cart_rules')
             ->distinct()
-            ->leftJoin('cart_rule_coupons', function ($leftJoin) {
+            ->leftJoin('cart_rule_coupons', function ($leftJoin): void {
                 $leftJoin->on('cart_rule_coupons.cart_rule_id', '=', 'cart_rules.id')
                     ->where('cart_rule_coupons.is_primary', 1);
             })

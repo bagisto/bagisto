@@ -113,7 +113,7 @@ class TwoFactorAuthentication
     public function generateBackupCodes(int $count = 8): array
     {
         return collect(range(1, $count))
-            ->map(fn () => str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT))
+            ->map(fn (): string => str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT))
             ->toArray();
     }
 

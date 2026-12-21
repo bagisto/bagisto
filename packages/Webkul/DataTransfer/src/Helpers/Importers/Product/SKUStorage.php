@@ -30,8 +30,6 @@ class SKUStorage
 
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(protected ProductRepository $productRepository) {}
 
@@ -55,7 +53,7 @@ class SKUStorage
         } else {
             $products = $this->productRepository->findWhereIn(
                 DB::raw('LOWER('.DB::getTablePrefix().'products.sku)'),
-                array_map(fn ($sku) => $this->key((string) $sku), $skus),
+                array_map(fn ($sku): string => $this->key((string) $sku), $skus),
                 $this->selectColumns
             );
         }
@@ -116,11 +114,9 @@ class SKUStorage
      */
     public function getByType(string $type): ?array
     {
-        $result = Arr::where($this->items, function (string $row, string $key) use ($type) {
+        return Arr::where($this->items, function (string $row, string $key) use ($type): bool {
             return str_contains($row, '|'.$type.'|');
         });
-
-        return $result;
     }
 
     /**

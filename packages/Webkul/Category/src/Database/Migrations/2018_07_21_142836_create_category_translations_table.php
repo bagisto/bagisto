@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('category_translations', function (Blueprint $table) {
+        Schema::create('category_translations', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('category_id')->unsigned();
             $table->text('name');
@@ -34,10 +32,8 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('category_translations');
     }

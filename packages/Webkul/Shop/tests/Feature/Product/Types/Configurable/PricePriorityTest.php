@@ -4,7 +4,7 @@
 // Special Price vs Catalog Rule
 // ============================================================================
 
-it('should charge a configurable variant at its special price when it beats the catalog rule', function () {
+it('should charge a configurable variant at its special price when it beats the catalog rule', function (): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $this->setSpecialPriceOnProduct($product->variants->first(), 800);
@@ -16,7 +16,7 @@ it('should charge a configurable variant at its special price when it beats the 
     $this->assertCartItemPrice($response, 800);
 });
 
-it('should charge a configurable variant at the catalog rule price when it beats the special price', function () {
+it('should charge a configurable variant at the catalog rule price when it beats the special price', function (): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $this->setSpecialPriceOnProduct($product->variants->first(), 800);
@@ -32,7 +32,7 @@ it('should charge a configurable variant at the catalog rule price when it beats
 // Group Price As Floor
 // ============================================================================
 
-it('should charge a configurable variant at its customer group price when it beats the special price', function () {
+it('should charge a configurable variant at its customer group price when it beats the special price', function (): void {
     $product = $this->createConfigurableProduct([1000]);
 
     $this->setSpecialPriceOnProduct($product->variants->first(), 800);
@@ -48,7 +48,7 @@ it('should charge a configurable variant at its customer group price when it bea
 // Cart Rule Stacking
 // ============================================================================
 
-it('should take a cart rule discount off the variant price of a configurable product', function () {
+it('should take a cart rule discount off the variant price of a configurable product', function (): void {
     $product = $this->createConfigurableProduct([800]);
 
     $this->createCartRuleForPricing(['action_type' => 'by_fixed', 'discount_amount' => 50]);

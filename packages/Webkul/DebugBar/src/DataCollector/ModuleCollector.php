@@ -26,13 +26,13 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
     public $count = 0;
 
     /**
-     * @return void
+     * Create a new module collector.
      */
     public function __construct(
         Dispatcher $events,
         DataFormatter $formatter
     ) {
-        $events->listen('eloquent.*', function ($event, $models) {
+        $events->listen('eloquent.*', function ($event, $models): void {
             if (Str::contains($event, 'eloquent.retrieved')) {
                 foreach (array_filter($models) as $model) {
                     $class = get_class($model);
@@ -42,14 +42,14 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
             }
         });
 
-        $events->listen('composing:*', function ($view, $data = []) {
+        $events->listen('composing:*', function ($view, $data = []): void {
             $view = $data ? $data[0] : $view;
 
             $this->views[] = $this->trimViewName($view->getName(), $view->getPath());
         });
 
         app()['db']->listen(
-            function ($query, $bindings = null, $time = null, $connectionName = null) use ($formatter) {
+            function ($query, $bindings = null, $time = null, $connectionName = null) use ($formatter): void {
                 $this->queries[] = [
                     'sql' => $this->addQueryBindings($query),
                     'duration' => $query->time,
@@ -131,7 +131,7 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
     {
         $modules = [];
 
-        foreach (Concord::getModules() as $moduleId => $module) {
+        foreach (Concord::getModules() as $module) {
             $models = $this->getModels($module->getNamespaceRoot());
 
             $views = $this->getTemplates($module->getNamespaceRoot());
@@ -152,12 +152,10 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
             }
         }
 
-        $data = [
+        return [
             'count' => count($modules),
             'modules' => $modules,
         ];
-
-        return $data;
     }
 
     /**
@@ -235,7 +233,7 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
     {
         $tables = [];
 
-        foreach (Concord::getModelBindings() as $contract => $model) {
+        foreach (Concord::getModelBindings() as $model) {
             if (strpos($model, $classNamespace.'\\') !== false) {
                 $tables[] = app($model)->getTable();
             }

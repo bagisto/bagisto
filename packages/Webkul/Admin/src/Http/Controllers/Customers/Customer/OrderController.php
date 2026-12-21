@@ -26,7 +26,7 @@ class OrderController extends Controller
             ->leftJoin('orders', 'order_items.order_id', 'orders.id')
             ->whereNull('order_items.parent_id')
             ->where('orders.customer_id', $id)
-            ->whereIn('order_items.id', function ($query) use ($id, $prefix) {
+            ->whereIn('order_items.id', function ($query) use ($id, $prefix): void {
                 $query->selectRaw("MAX({$prefix}order_items.id)")
                     ->from('order_items')
                     ->leftJoin('orders', 'order_items.order_id', 'orders.id')

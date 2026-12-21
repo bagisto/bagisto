@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('product_flat', function (Blueprint $table) {
+        Schema::table('product_flat', function (Blueprint $table): void {
             $table->integer('quantity')->nullable()->after('weight');
             $table->integer('images_count')->default(0)->after('quantity');
             $table->boolean('manage_stock')->nullable()->after('images_count');
@@ -26,7 +26,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('product_flat', function (Blueprint $table) {
+        Schema::table('product_flat', function (Blueprint $table): void {
             $table->dropColumn([
                 'quantity',
                 'images_count',

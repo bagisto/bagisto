@@ -28,19 +28,19 @@ function repriceProduct(Product $product, float $price): Product
 // Saleability
 // ============================================================================
 
-it('should be for sale while active and in stock', function () {
+it('should be for sale while active and in stock', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(), 5);
 
     expect($product->getTypeInstance()->isSaleable())->toBeTrue();
 });
 
-it('should not be for sale once out of stock', function () {
+it('should not be for sale once out of stock', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(), 0);
 
     expect($product->getTypeInstance()->isSaleable())->toBeFalse();
 });
 
-it('should be for sale out of stock when back orders are allowed', function () {
+it('should be for sale out of stock when back orders are allowed', function (): void {
     $this->setConfig('catalog.inventory.stock_options.back_orders', '1');
 
     $product = $this->setProductStock($this->createSimpleProduct(), 0);
@@ -48,7 +48,7 @@ it('should be for sale out of stock when back orders are allowed', function () {
     expect($product->getTypeInstance()->isSaleable())->toBeTrue();
 });
 
-it('should not be for sale while inactive', function () {
+it('should not be for sale while inactive', function (): void {
     $product = $this->createSimpleProduct([
         'status' => ['boolean_value' => false, 'channel' => core()->getCurrentChannelCode()],
     ]);
@@ -56,7 +56,7 @@ it('should not be for sale while inactive', function () {
     expect($product->getTypeInstance()->isSaleable())->toBeFalse();
 });
 
-it('should have enough of any quantity when its stock is not managed', function () {
+it('should have enough of any quantity when its stock is not managed', function (): void {
     $product = $this->createSimpleProduct([
         'manage_stock' => ['boolean_value' => false, 'channel' => core()->getCurrentChannelCode()],
     ]);
@@ -66,7 +66,7 @@ it('should have enough of any quantity when its stock is not managed', function 
     expect($product->getTypeInstance()->haveSufficientQuantity(1000))->toBeTrue();
 });
 
-it('should only be available on the channels it is assigned to', function () {
+it('should only be available on the channels it is assigned to', function (): void {
     $product = $this->createSimpleProduct();
 
     expect($product->isAvailableInChannel())->toBeTrue()
@@ -77,7 +77,7 @@ it('should only be available on the channels it is assigned to', function () {
 // Cart Lines
 // ============================================================================
 
-it('should price a cart line from the final price and the quantity', function () {
+it('should price a cart line from the final price and the quantity', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(['price' => ['float_value' => 100]]), 10);
 
     Cart::setCart(CartModel::factory()->create());
@@ -96,7 +96,7 @@ it('should price a cart line from the final price and the quantity', function ()
         ->and((float) $line['base_total'])->toBePrice(300);
 });
 
-it('should refuse a cart line beyond the stock', function () {
+it('should refuse a cart line beyond the stock', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(), 2);
 
     Cart::setCart(CartModel::factory()->create());
@@ -105,14 +105,14 @@ it('should refuse a cart line beyond the stock', function () {
         ->toThrow(InsufficientProductInventoryException::class);
 });
 
-it('should treat a missing quantity as one', function () {
+it('should treat a missing quantity as one', function (): void {
     $product = $this->createSimpleProduct();
 
     expect($product->getTypeInstance()->handleQuantity(0))->toBe(1)
         ->and($product->getTypeInstance()->handleQuantity(4))->toBe(4);
 });
 
-it('should recognise a cart line for the same product with the same customizable options', function () {
+it('should recognise a cart line for the same product with the same customizable options', function (): void {
     $product = $this->createSimpleProduct();
 
     $type = $product->getTypeInstance();
@@ -124,7 +124,7 @@ it('should recognise a cart line for the same product with the same customizable
         ->and($type->compareOptions(['product_id' => $product->id, 'customizable_options' => [1 => 'red']], ['product_id' => $product->id]))->toBeFalse();
 });
 
-it('should reprice a cart item once the price of its product changes', function () {
+it('should reprice a cart item once the price of its product changes', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(['price' => ['float_value' => 100]]), 10);
 
     $cart = CartModel::factory()->create();
@@ -156,7 +156,7 @@ it('should reprice a cart item once the price of its product changes', function 
         ->and((float) $item->base_total)->toBePrice(160);
 });
 
-it('should flag a cart item whose product went inactive', function () {
+it('should flag a cart item whose product went inactive', function (): void {
     $product = $this->createSimpleProduct();
 
     $cart = CartModel::factory()->create();
@@ -182,7 +182,7 @@ it('should flag a cart item whose product went inactive', function () {
 // Customer Group Prices
 // ============================================================================
 
-it('should apply the customer group price of the quantity tier reached', function () {
+it('should apply the customer group price of the quantity tier reached', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     ProductCustomerGroupPrice::factory()->create([
@@ -200,7 +200,7 @@ it('should apply the customer group price of the quantity tier reached', functio
         ->and((float) $type->getCustomerGroupPrice($product, 9))->toBePrice(80);
 });
 
-it('should apply a percentage customer group discount', function () {
+it('should apply a percentage customer group discount', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 200]]);
 
     ProductCustomerGroupPrice::factory()->create([

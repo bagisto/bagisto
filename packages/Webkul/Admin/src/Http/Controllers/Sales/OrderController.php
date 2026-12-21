@@ -22,8 +22,6 @@ class OrderController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,
@@ -234,7 +232,7 @@ class OrderController extends Controller
                 ->orderBy('created_at', 'desc');
         })->paginate(10);
 
-        $orders->getCollection()->transform(fn ($order) => array_merge($order->toArray(), [
+        $orders->getCollection()->transform(fn ($order): array => array_merge($order->toArray(), [
             'formatted_created_at' => core()->formatDate($order->created_at, 'd M Y'),
             'status_label' => trans('admin::app.sales.orders.view.'.str_replace('_', '-', $order->status)),
             'customer_full_name' => $order->customer_full_name,

@@ -79,8 +79,6 @@ class Core
 
     /**
      * Create a new instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ChannelRepository $channelRepository,
@@ -734,8 +732,6 @@ class Core
      */
     public function findStateByCountryCode($countryCode = null, $stateCode = null)
     {
-        $collection = [];
-
         $collection = $this->countryStateRepository->findByField(['country_code' => $countryCode, 'code' => $stateCode]);
 
         if (count($collection)) {
@@ -864,12 +860,12 @@ class Core
 
             $prerenderIgnoreUrls = array_filter(
                 explode('|', $this->getConfigData($configPath.'prerender_ignore_urls')),
-                fn ($url) => trim($url) !== ''
+                fn ($url): bool => trim($url) !== ''
             );
 
             $prerenderIgnoreParams = array_filter(
                 explode('|', $this->getConfigData($configPath.'prerender_ignore_url_params')),
-                fn ($param) => trim($param) !== ''
+                fn ($param): bool => trim($param) !== ''
             );
 
             $conditions = [['href_matches' => '/*']];
@@ -895,12 +891,12 @@ class Core
 
             $prefetchIgnoreUrls = array_filter(
                 explode('|', $this->getConfigData($configPath.'prefetch_ignore_urls')),
-                fn ($url) => trim($url) !== ''
+                fn ($url): bool => trim($url) !== ''
             );
 
             $prefetchIgnoreParams = array_filter(
                 explode('|', $this->getConfigData($configPath.'prefetch_ignore_url_params')),
-                fn ($param) => trim($param) !== ''
+                fn ($param): bool => trim($param) !== ''
             );
 
             $conditions = [['href_matches' => '/*']];

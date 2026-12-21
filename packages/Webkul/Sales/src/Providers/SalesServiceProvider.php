@@ -17,7 +17,7 @@ class SalesServiceProvider extends ServiceProvider
 
         $this->registerCommands();
 
-        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('invoice:cron')->dailyAt('3:00');
         });
     }

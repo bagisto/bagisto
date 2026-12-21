@@ -4,7 +4,7 @@
 // Special Price vs Catalog Rule
 // ============================================================================
 
-it('should charge an option product of a bundle product at its special price when it beats the catalog rule', function () {
+it('should charge an option product of a bundle product at its special price when it beats the catalog rule', function (): void {
     $product = $this->createBundleProduct([1000]);
 
     $this->setSpecialPriceOnProduct($product->bundle_options->first()->bundle_option_products->first()->product, 800);
@@ -16,7 +16,7 @@ it('should charge an option product of a bundle product at its special price whe
     $this->assertCartItemPrice($response, 800);
 });
 
-it('should charge an option product of a bundle product at the catalog rule price when it beats the special price', function () {
+it('should charge an option product of a bundle product at the catalog rule price when it beats the special price', function (): void {
     $product = $this->createBundleProduct([1000]);
 
     $this->setSpecialPriceOnProduct($product->bundle_options->first()->bundle_option_products->first()->product, 800);
@@ -32,7 +32,7 @@ it('should charge an option product of a bundle product at the catalog rule pric
 // Group Price As Floor
 // ============================================================================
 
-it('should charge an option product of a bundle product at its customer group price when it beats the special price', function () {
+it('should charge an option product of a bundle product at its customer group price when it beats the special price', function (): void {
     $product = $this->createBundleProduct([1000]);
 
     $optionProduct = $product->bundle_options->first()->bundle_option_products->first()->product;
@@ -50,7 +50,7 @@ it('should charge an option product of a bundle product at its customer group pr
 // Cart Rule Stacking
 // ============================================================================
 
-it('should take a cart rule discount off the option product price of a bundle product', function () {
+it('should take a cart rule discount off the option product price of a bundle product', function (): void {
     $product = $this->createBundleProduct([800]);
 
     $this->createCartRuleForPricing(['action_type' => 'by_fixed', 'discount_amount' => 50]);

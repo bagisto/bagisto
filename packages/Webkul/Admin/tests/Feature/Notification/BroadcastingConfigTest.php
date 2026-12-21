@@ -6,13 +6,13 @@ use Webkul\Admin\Helpers\Broadcasting;
 // Disabled Broadcasting
 // ============================================================================
 
-it('should expose no client configuration for a connection a browser cannot reach', function ($connection) {
+it('should expose no client configuration for a connection a browser cannot reach', function ($connection): void {
     config(['broadcasting.default' => $connection]);
 
     expect(app(Broadcasting::class)->clientConfig())->toBeNull();
 })->with([null, 'null', 'log', 'redis', 'ably']);
 
-it('should expose no client configuration when the connection has no key', function () {
+it('should expose no client configuration when the connection has no key', function (): void {
     config([
         'broadcasting.default' => 'reverb',
         'broadcasting.connections.reverb.key' => null,
@@ -22,7 +22,7 @@ it('should expose no client configuration when the connection has no key', funct
     expect(app(Broadcasting::class)->clientConfig())->toBeNull();
 });
 
-it('should expose no client configuration when the connection has no host', function () {
+it('should expose no client configuration when the connection has no host', function (): void {
     config([
         'broadcasting.default' => 'reverb',
         'broadcasting.connections.reverb.key' => 'reverb-key',
@@ -36,7 +36,7 @@ it('should expose no client configuration when the connection has no host', func
 // Client Configuration
 // ============================================================================
 
-it('should expose the reverb connection to the browser', function () {
+it('should expose the reverb connection to the browser', function (): void {
     config([
         'broadcasting.default' => 'reverb',
         'broadcasting.connections.reverb.key' => 'reverb-key',
@@ -55,7 +55,7 @@ it('should expose the reverb connection to the browser', function () {
     ]);
 });
 
-it('should expose the pusher connection to the browser', function () {
+it('should expose the pusher connection to the browser', function (): void {
     config([
         'broadcasting.default' => 'pusher',
         'broadcasting.connections.pusher.key' => 'pusher-key',
@@ -79,7 +79,7 @@ it('should expose the pusher connection to the browser', function () {
 // Secret Handling
 // ============================================================================
 
-it('should never expose the application secret or id to the browser', function () {
+it('should never expose the application secret or id to the browser', function (): void {
     config([
         'broadcasting.default' => 'reverb',
         'broadcasting.connections.reverb.key' => 'reverb-key',

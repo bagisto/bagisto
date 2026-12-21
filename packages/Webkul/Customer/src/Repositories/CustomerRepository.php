@@ -17,8 +17,6 @@ class CustomerRepository extends Repository
 {
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerGroupRepository $customerGroupRepository,
@@ -112,7 +110,7 @@ class CustomerRepository extends Repository
 
         $orders = OrderProxy::query()->where('customer_id', $customer->id)->get();
 
-        $orders->each(function ($order) use ($customer) {
+        $orders->each(function ($order) use ($customer): void {
             $order->addresses()->update([
                 'customer_id' => $customer->id,
             ]);
@@ -142,7 +140,7 @@ class CustomerRepository extends Repository
             return false;
         }
 
-        DB::transaction(function () use ($subscriber, $subscribersListRepository) {
+        DB::transaction(function () use ($subscriber, $subscribersListRepository): void {
             $this->getModel()->newQuery()
                 ->where('email', $subscriber->email)
                 ->update(['subscribed_to_news_letter' => false]);

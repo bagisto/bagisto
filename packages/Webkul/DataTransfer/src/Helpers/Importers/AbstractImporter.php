@@ -133,8 +133,6 @@ abstract class AbstractImporter
 
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(protected ImportBatchRepository $importBatchRepository) {}
 
@@ -439,11 +437,9 @@ abstract class AbstractImporter
      */
     protected function prepareRowForDb(array $rowData): array
     {
-        $rowData = array_map(function ($value) {
+        return array_map(function ($value) {
             return $value === '' ? null : $value;
         }, $rowData);
-
-        return $rowData;
     }
 
     /**

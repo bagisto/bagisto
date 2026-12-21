@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('notifications', function (Blueprint $table) {
+        Schema::table('notifications', function (Blueprint $table): void {
             $table->string('audience')->nullable()->after('type');
             $table->json('data')->nullable()->after('audience');
             $table->nullableMorphs('notifiable');
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->index(['audience', 'type']);
         });
 
-        Schema::create('notification_reads', function (Blueprint $table) {
+        Schema::create('notification_reads', function (Blueprint $table): void {
             $table->integer('notification_id')->unsigned();
             $table->morphs('reader');
             $table->timestamp('read_at')->nullable();
@@ -33,11 +33,11 @@ return new class extends Migration
 
         $this->convertOrderNotifications();
 
-        Schema::table('notifications', function (Blueprint $table) {
+        Schema::table('notifications', function (Blueprint $table): void {
             $table->dropForeign(['order_id']);
         });
 
-        Schema::table('notifications', function (Blueprint $table) {
+        Schema::table('notifications', function (Blueprint $table): void {
             $table->dropColumn(['order_id', 'read']);
 
             $table->string('audience')->nullable(false)->change();
@@ -49,7 +49,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('notifications', function (Blueprint $table) {
+        Schema::table('notifications', function (Blueprint $table): void {
             $table->boolean('read')->default(0)->after('type');
             $table->integer('order_id')->unsigned()->nullable()->after('read');
         });
@@ -58,7 +58,7 @@ return new class extends Migration
             ->where(fn ($query) => $query->where('type', '!=', 'order.placed')->orWhere('audience', '!=', 'admin'))
             ->delete();
 
-        DB::table('notifications')->orderBy('id')->chunkById(500, function ($notifications) {
+        DB::table('notifications')->orderBy('id')->chunkById(500, function ($notifications): void {
             foreach ($notifications as $notification) {
                 $data = json_decode($notification->data ?? '[]', true) ?: [];
 
@@ -76,7 +76,7 @@ return new class extends Migration
 
         Schema::dropIfExists('notification_reads');
 
-        Schema::table('notifications', function (Blueprint $table) {
+        Schema::table('notifications', function (Blueprint $table): void {
             $table->dropIndex(['audience', 'type']);
             $table->dropMorphs('notifiable');
             $table->dropColumn(['audience', 'data']);
@@ -94,7 +94,7 @@ return new class extends Migration
 
         $adminIds = DB::table('admins')->pluck('id');
 
-        DB::table('notifications')->orderBy('id')->chunkById(500, function ($notifications) use ($adminType, $adminIds) {
+        DB::table('notifications')->orderBy('id')->chunkById(500, function ($notifications) use ($adminType, $adminIds): void {
             $orders = DB::table('orders')
                 ->whereIn('id', $notifications->pluck('order_id'))
                 ->get(['id', 'increment_id', 'customer_first_name', 'customer_last_name', 'base_grand_total', 'base_currency_code'])
@@ -119,7 +119,7 @@ return new class extends Migration
                     continue;
                 }
 
-                DB::table('notification_reads')->insert($adminIds->map(fn ($adminId) => [
+                DB::table('notification_reads')->insert($adminIds->map(fn ($adminId): array => [
                     'notification_id' => $notification->id,
                     'reader_type' => $adminType,
                     'reader_id' => $adminId,

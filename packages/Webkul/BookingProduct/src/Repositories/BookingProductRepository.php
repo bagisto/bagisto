@@ -16,8 +16,6 @@ class BookingProductRepository extends Repository
 
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected BookingProductDefaultSlotRepository $bookingProductDefaultSlotRepository,
@@ -212,7 +210,7 @@ class BookingProductRepository extends Repository
 
         $validSlots = [];
 
-        foreach ($slots as $key => $timeInterval) {
+        foreach ($slots as $timeInterval) {
             $from = Carbon::createFromTimeString($timeInterval['from'])->getTimestamp();
 
             $to = Carbon::createFromTimeString($timeInterval['to'])->getTimestamp();

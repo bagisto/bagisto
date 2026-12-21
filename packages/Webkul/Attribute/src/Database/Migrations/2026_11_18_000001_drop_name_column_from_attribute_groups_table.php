@@ -20,23 +20,23 @@ return new class extends Migration
             ->whereNull('admin_name')
             ->update(['admin_name' => DB::raw('name')]);
 
-        Schema::table('attribute_groups', function (Blueprint $table) {
+        Schema::table('attribute_groups', function (Blueprint $table): void {
             $table->string('admin_name')->nullable(false)->change();
         });
 
         if (! $this->uniqueIndexOn(['attribute_family_id', 'admin_name'])) {
-            Schema::table('attribute_groups', function (Blueprint $table) {
+            Schema::table('attribute_groups', function (Blueprint $table): void {
                 $table->unique(['attribute_family_id', 'admin_name']);
             });
         }
 
         if ($nameIndex = $this->uniqueIndexOn(['attribute_family_id', 'name'])) {
-            Schema::table('attribute_groups', function (Blueprint $table) use ($nameIndex) {
+            Schema::table('attribute_groups', function (Blueprint $table) use ($nameIndex): void {
                 $table->dropUnique($nameIndex);
             });
         }
 
-        Schema::table('attribute_groups', function (Blueprint $table) {
+        Schema::table('attribute_groups', function (Blueprint $table): void {
             $table->dropColumn('name');
         });
 
@@ -54,7 +54,7 @@ return new class extends Migration
     protected function uniqueIndexOn(array $columns): ?string
     {
         return collect(Schema::getIndexes('attribute_groups'))
-            ->first(fn ($index) => $index['unique'] && $index['columns'] === $columns)['name'] ?? null;
+            ->first(fn ($index): bool => $index['unique'] && $index['columns'] === $columns)['name'] ?? null;
     }
 
     /**
@@ -73,7 +73,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('attribute_groups', function (Blueprint $table) use ($current, $freshName) {
+        Schema::table('attribute_groups', function (Blueprint $table) use ($current, $freshName): void {
             $table->renameIndex($current, $freshName);
         });
     }

@@ -35,7 +35,7 @@ class SocialLoginServiceProvider extends ServiceProvider
          * Register custom `SocialiteManager` to override the default laravel socialite manager
          * to use the core config data for social login.
          */
-        $this->app->singleton(Factory::class, function ($app) {
+        $this->app->singleton(Factory::class, function ($app): SocialiteManager {
             return new SocialiteManager($app);
         });
     }

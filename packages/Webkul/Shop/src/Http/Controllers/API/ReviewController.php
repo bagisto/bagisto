@@ -24,8 +24,6 @@ class ReviewController extends APIController
 
     /**
      * Create a controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,
@@ -142,7 +140,7 @@ class ReviewController extends APIController
     private function censorReviewerName(string $name): string
     {
         return collect(explode(' ', $name))
-            ->map(fn ($part) => mb_substr($part, 0, 1).str_repeat('*', max(mb_strlen($part) - 1, 0)))
+            ->map(fn ($part): string => mb_substr($part, 0, 1).str_repeat('*', max(mb_strlen($part) - 1, 0)))
             ->join(' ');
     }
 }

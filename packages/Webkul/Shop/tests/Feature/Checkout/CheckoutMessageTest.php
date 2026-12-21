@@ -9,7 +9,7 @@ use function Pest\Laravel\withSession;
 // Generated Message
 // ============================================================================
 
-it('should escape the markup a generated checkout message carries', function () {
+it('should escape the markup a generated checkout message carries', function (): void {
     $order = $this->createOrder();
 
     $this->setConfig([
@@ -17,7 +17,7 @@ it('should escape the markup a generated checkout message carries', function () 
         'magic_ai.storefront_features.checkout_message.enabled' => 1,
     ]);
 
-    AnonymousAgent::fake(fn () => 'Thank you <script>alert(1)</script> for your order.');
+    AnonymousAgent::fake(fn (): string => 'Thank you <script>alert(1)</script> for your order.');
 
     withSession(['order_id' => $order->id]);
 
@@ -28,7 +28,7 @@ it('should escape the markup a generated checkout message carries', function () 
         ->not->toContain('<script>alert(1)</script>');
 });
 
-it('should leave the checkout message out while the feature is switched off', function () {
+it('should leave the checkout message out while the feature is switched off', function (): void {
     $order = $this->createOrder();
 
     $this->setConfig([
@@ -36,7 +36,7 @@ it('should leave the checkout message out while the feature is switched off', fu
         'magic_ai.storefront_features.checkout_message.enabled' => 0,
     ]);
 
-    AnonymousAgent::fake(fn () => 'Generated message.');
+    AnonymousAgent::fake(fn (): string => 'Generated message.');
 
     withSession(['order_id' => $order->id]);
 

@@ -10,7 +10,7 @@ use function Pest\Laravel\get;
 use function Pest\Laravel\postJson;
 use function Pest\Laravel\putJson;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('public');
 
     Storage::fake('private');
@@ -20,7 +20,7 @@ beforeEach(function () {
 // Store
 // ============================================================================
 
-it('should store a downloadable product and redirect to edit', function () {
+it('should store a downloadable product and redirect to edit', function (): void {
     $this->loginAsAdmin();
 
     $sku = fake()->uuid();
@@ -43,7 +43,7 @@ it('should store a downloadable product and redirect to edit', function () {
 // Edit
 // ============================================================================
 
-it('should return the edit page of a downloadable product', function () {
+it('should return the edit page of a downloadable product', function (): void {
     $this->loginAsAdmin();
 
     $product = $this->createDownloadableProduct();
@@ -58,7 +58,7 @@ it('should return the edit page of a downloadable product', function () {
 // Product Flat — Via Real Store + Update Flow
 // ============================================================================
 
-it('should populate product_flat after store and update', function () {
+it('should populate product_flat after store and update', function (): void {
     $product = $this->storeAndUpdateDownloadableProduct();
 
     $flat = ProductFlat::query()->where('product_id', $product->id)->first();
@@ -80,7 +80,7 @@ it('should populate product_flat after store and update', function () {
 // Downloadable Links and Samples — Via Real Store + Update Flow
 // ============================================================================
 
-it('should create downloadable links after store and update', function () {
+it('should create downloadable links after store and update', function (): void {
     $product = $this->storeAndUpdateDownloadableProduct();
 
     expect($product->downloadable_links)->toHaveCount(2);
@@ -93,7 +93,7 @@ it('should create downloadable links after store and update', function () {
     expect($linkOne->type)->toBe('url');
 });
 
-it('should create downloadable samples after store and update', function () {
+it('should create downloadable samples after store and update', function (): void {
     $product = $this->storeAndUpdateDownloadableProduct();
 
     expect($product->downloadable_samples)->toHaveCount(1);
@@ -103,7 +103,7 @@ it('should create downloadable samples after store and update', function () {
     expect($sample->type)->toBe('url');
 });
 
-it('should not create inventory for a downloadable product', function () {
+it('should not create inventory for a downloadable product', function (): void {
     $product = $this->storeAndUpdateDownloadableProduct();
 
     $this->assertDatabaseMissing('product_inventories', [
@@ -115,7 +115,7 @@ it('should not create inventory for a downloadable product', function () {
 // File Upload
 // ============================================================================
 
-it('should upload a downloadable link file', function () {
+it('should upload a downloadable link file', function (): void {
     $product = $this->storeAndUpdateDownloadableProduct();
 
     $response = postJson(route('admin.catalog.products.upload_link', $product->id), [
@@ -129,7 +129,7 @@ it('should upload a downloadable link file', function () {
     }
 });
 
-it('should upload a downloadable sample file', function () {
+it('should upload a downloadable sample file', function (): void {
     $product = $this->storeAndUpdateDownloadableProduct();
 
     $response = postJson(route('admin.catalog.products.upload_sample', $product->id), [
@@ -147,7 +147,7 @@ it('should upload a downloadable sample file', function () {
 // Update Validation
 // ============================================================================
 
-it('should fail validation when required fields are missing on downloadable product update', function () {
+it('should fail validation when required fields are missing on downloadable product update', function (): void {
     $this->loginAsAdmin();
 
     $product = $this->createDownloadableProduct();
@@ -166,7 +166,7 @@ it('should fail validation when required fields are missing on downloadable prod
 // Delete
 // ============================================================================
 
-it('should delete a downloadable product and clean up all related tables', function () {
+it('should delete a downloadable product and clean up all related tables', function (): void {
     $product = $this->storeAndUpdateDownloadableProduct();
     $productId = $product->id;
 

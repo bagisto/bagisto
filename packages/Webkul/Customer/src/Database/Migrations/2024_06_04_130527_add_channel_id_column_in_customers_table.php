@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('customers', function (Blueprint $table) {
+        Schema::table('customers', function (Blueprint $table): void {
             $table->integer('channel_id')->unsigned()->nullable()->after('customer_group_id');
 
             $table->foreign('channel_id')->references('id')->on('channels')->onDelete('SET NULL');
@@ -31,7 +31,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('customers', function (Blueprint $table) {
+        Schema::table('customers', function (Blueprint $table): void {
             $table->dropForeign(['channel_id']);
             $table->dropColumn('channel_id');
         });

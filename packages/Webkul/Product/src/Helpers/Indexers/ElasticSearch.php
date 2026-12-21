@@ -84,8 +84,6 @@ class ElasticSearch extends AbstractIndexer
 
     /**
      * Create a new indexer instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ChannelRepository $channelRepository,
@@ -161,7 +159,7 @@ class ElasticSearch extends AbstractIndexer
                 'inventory_indices',
                 'variants.inventory_indices',
             ])
-            ->chunkById($this->batchSize, function ($products) {
+            ->chunkById($this->batchSize, function ($products): void {
                 $this->reindexBatch($products->all());
             }, 'products.id', 'id');
 

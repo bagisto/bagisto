@@ -33,7 +33,7 @@ function countingProduct(Product $product): Product
 // Product Attribute Reads
 // ============================================================================
 
-it('should work out an attribute with no value once however many times it is read', function () {
+it('should work out an attribute with no value once however many times it is read', function (): void {
     $product = countingProduct($this->createSimpleProduct());
 
     foreach (range(1, 10) as $read) {
@@ -43,7 +43,7 @@ it('should work out an attribute with no value once however many times it is rea
     expect($product->lookups)->toBe(1);
 });
 
-it('should work out an attribute with a value once however many times it is read', function () {
+it('should work out an attribute with a value once however many times it is read', function (): void {
     $product = countingProduct($this->createSimpleProduct(['name' => ['text_value' => 'Blue Shirt', 'locale' => app()->getLocale()]]));
 
     foreach (range(1, 10) as $read) {
@@ -53,7 +53,7 @@ it('should work out an attribute with a value once however many times it is read
     expect($product->lookups)->toBe(1);
 });
 
-it('should read the values of different attributes independently', function () {
+it('should read the values of different attributes independently', function (): void {
     $product = countingProduct($this->createSimpleProduct(['name' => ['text_value' => 'Blue Shirt', 'locale' => app()->getLocale()]]));
 
     expect($product->special_price)->toBeNull()

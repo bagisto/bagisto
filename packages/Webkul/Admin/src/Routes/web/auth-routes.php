@@ -10,13 +10,13 @@ use Webkul\Admin\Http\Controllers\User\TwoFactorController;
 /**
  * Auth routes.
  */
-Route::group(['prefix' => config('app.admin_url')], function () {
+Route::group(['prefix' => config('app.admin_url')], function (): void {
     /**
      * Redirect route.
      */
     Route::get('/', [Controller::class, 'redirectToLogin']);
 
-    Route::controller(SessionController::class)->prefix('login')->group(function () {
+    Route::controller(SessionController::class)->prefix('login')->group(function (): void {
         /**
          * Login routes.
          */
@@ -31,7 +31,7 @@ Route::group(['prefix' => config('app.admin_url')], function () {
     /**
      * Two-factor authentication verification routes.
      */
-    Route::controller(TwoFactorController::class)->prefix('two-factor')->group(function () {
+    Route::controller(TwoFactorController::class)->prefix('two-factor')->group(function (): void {
         Route::get('verify', 'showVerifyForm')->name('admin.two_factor.verify.form');
 
         Route::post('verify', 'verifyTwoFactorCode')
@@ -42,7 +42,7 @@ Route::group(['prefix' => config('app.admin_url')], function () {
     /**
      * Forget password routes.
      */
-    Route::controller(ForgetPasswordController::class)->prefix('forget-password')->group(function () {
+    Route::controller(ForgetPasswordController::class)->prefix('forget-password')->group(function (): void {
         Route::get('', 'create')->name('admin.forget_password.create');
 
         Route::post('', 'store')
@@ -53,7 +53,7 @@ Route::group(['prefix' => config('app.admin_url')], function () {
     /**
      * Reset password routes.
      */
-    Route::controller(ResetPasswordController::class)->prefix('reset-password')->group(function () {
+    Route::controller(ResetPasswordController::class)->prefix('reset-password')->group(function (): void {
         Route::get('{token}', 'create')->name('admin.reset_password.create');
 
         Route::post('', 'store')->name('admin.reset_password.store');

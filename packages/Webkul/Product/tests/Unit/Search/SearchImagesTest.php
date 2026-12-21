@@ -21,7 +21,7 @@ function searchImageOn(string $day, string $name = 'shoe.png'): string
     return $path;
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake();
 
     $this->freezeTime();
@@ -31,7 +31,7 @@ beforeEach(function () {
 // Pruning
 // ============================================================================
 
-it('should delete the image search uploads of every day before today, keeping today', function () {
+it('should delete the image search uploads of every day before today, keeping today', function (): void {
     $older = searchImageOn(now()->subDays(2)->toDateString());
 
     $yesterday = searchImageOn(now()->subDay()->toDateString());
@@ -45,7 +45,7 @@ it('should delete the image search uploads of every day before today, keeping to
         ->and(Storage::exists($today))->toBeTrue();
 });
 
-it('should delete the folder image search uploads were kept in before they were filed by day', function () {
+it('should delete the folder image search uploads were kept in before they were filed by day', function (): void {
     Storage::put('product-search/old-search.png', 'image');
 
     $this->artisan('search-images:prune')->assertSuccessful();
@@ -53,7 +53,7 @@ it('should delete the folder image search uploads were kept in before they were 
     expect(Storage::directoryExists('product-search'))->toBeFalse();
 });
 
-it('should leave a folder that is not a day of uploads alone', function (string $folder) {
+it('should leave a folder that is not a day of uploads alone', function (string $folder): void {
     $kept = SearchRepository::SEARCH_IMAGES_DIRECTORY.'/'.$folder.'/notes.txt';
 
     Storage::put($kept, 'kept');
@@ -63,16 +63,16 @@ it('should leave a folder that is not a day of uploads alone', function (string 
     expect(Storage::exists($kept))->toBeTrue();
 })->with([
     'folder of another name' => ['keep'],
-    'folder named after a past day with more after it' => [fn () => now()->subDay()->toDateString().'-backup'],
+    'folder named after a past day with more after it' => [fn (): string => now()->subDay()->toDateString().'-backup'],
 ]);
 
-it('should prune nothing when no image search was ever made', function () {
+it('should prune nothing when no image search was ever made', function (): void {
     $this->artisan('search-images:prune')->assertSuccessful();
 
     expect(Storage::directories(SearchRepository::SEARCH_IMAGES_DIRECTORY))->toBe([]);
 });
 
-it('should fail, naming the folder in its output and in the log, when a day of uploads cannot be deleted', function () {
+it('should fail, naming the folder in its output and in the log, when a day of uploads cannot be deleted', function (): void {
     Log::spy();
 
     $adapter = new UndeletableDirectoriesAdapter(Storage::fake()->path(''));
@@ -87,7 +87,7 @@ it('should fail, naming the folder in its output and in the log, when a day of u
 
     Log::shouldHaveReceived('error')
         ->once()
-        ->withArgs(fn (string $message) => str_contains($message, dirname($yesterday)));
+        ->withArgs(fn (string $message): bool => str_contains($message, dirname($yesterday)));
 
     expect(Storage::exists($yesterday))->toBeTrue();
 });
@@ -96,11 +96,11 @@ it('should fail, naming the folder in its output and in the log, when a day of u
 // Schedule
 // ============================================================================
 
-it('should prune the image search uploads every day shortly after midnight', function () {
+it('should prune the image search uploads every day shortly after midnight', function (): void {
     app()->forgetInstance(Schedule::class);
 
     $event = collect(app(Schedule::class)->events())
-        ->first(fn (Event $event) => str_contains($event->command, 'search-images:prune'));
+        ->first(fn (Event $event): bool => str_contains($event->command, 'search-images:prune'));
 
     expect($event)->not->toBeNull()
         ->expression->toBe('5 0 * * *');

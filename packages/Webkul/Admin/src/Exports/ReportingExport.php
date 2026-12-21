@@ -15,7 +15,6 @@ class ReportingExport implements FromCollection
      * Create a new instance.
      *
      * @param mixed records
-     * @return void
      */
     public function __construct(protected $records = []) {}
 
@@ -26,7 +25,7 @@ class ReportingExport implements FromCollection
     {
         $rows[] = Arr::pluck($this->records['columns'], 'label');
 
-        foreach ($this->records['records'] as $key => $record) {
+        foreach ($this->records['records'] as $record) {
             $data = [];
 
             foreach ($this->records['columns'] as $column) {

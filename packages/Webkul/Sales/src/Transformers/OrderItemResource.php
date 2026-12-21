@@ -68,7 +68,7 @@ class OrderItemResource extends JsonResource
             return null;
         }
 
-        $allowedProductTypes = once(function () {
+        $allowedProductTypes = once(function (): array {
             $config = core()->getConfigData('sales.rma.setting.select_allowed_product_type');
 
             return $config ? array_map('trim', explode(',', $config)) : [];
@@ -111,7 +111,7 @@ class OrderItemResource extends JsonResource
         $returnPeriod = DB::table('product_attribute_values')
             ->where('product_id', $this->product_id)
             ->where('attribute_id', $rmaRuleAttrId)
-            ->join('rma_rules', function ($join) {
+            ->join('rma_rules', function ($join): void {
                 $join->on('product_attribute_values.integer_value', '=', 'rma_rules.id')
                     ->where('rma_rules.status', 1);
             })

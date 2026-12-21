@@ -13,7 +13,7 @@ use function Pest\Laravel\postJson;
 // Registration Page
 // ============================================================================
 
-it('should return the customer registration page', function () {
+it('should return the customer registration page', function (): void {
     get(route('shop.customers.register.index'))
         ->assertOk()
         ->assertSeeText(trans('shop::app.customers.signup-form.page-title'));
@@ -23,7 +23,7 @@ it('should return the customer registration page', function () {
 // Register
 // ============================================================================
 
-it('should register a new customer', function () {
+it('should register a new customer', function (): void {
     $this->setConfig('customer.settings.email.verification', 0);
 
     post(route('shop.customers.register.store'), [
@@ -37,7 +37,7 @@ it('should register a new customer', function () {
         ->assertSessionHas('success', trans('shop::app.customers.signup-form.success'));
 });
 
-it('should register a customer and send verification email', function () {
+it('should register a customer and send verification email', function (): void {
     Mail::fake();
 
     $this->setConfig('customer.settings.email.verification', 1);
@@ -55,7 +55,7 @@ it('should register a customer and send verification email', function () {
     Mail::assertQueued(EmailVerificationNotification::class);
 });
 
-it('should register and send notification to customer and admin', function () {
+it('should register and send notification to customer and admin', function (): void {
     Mail::fake();
 
     $this->setConfig([
@@ -79,7 +79,7 @@ it('should register and send notification to customer and admin', function () {
     Mail::assertQueued(ShopRegistrationNotification::class);
 });
 
-it('should fail validation when required fields are missing on register', function () {
+it('should fail validation when required fields are missing on register', function (): void {
     postJson(route('shop.customers.register.store'))
         ->assertUnprocessable()
         ->assertJsonValidationErrorFor('first_name')
@@ -88,7 +88,7 @@ it('should fail validation when required fields are missing on register', functi
         ->assertJsonValidationErrorFor('password');
 });
 
-it('should fail validation with invalid email on register', function () {
+it('should fail validation with invalid email on register', function (): void {
     postJson(route('shop.customers.register.store'), [
         'email' => 'invalid.email.com',
     ])
@@ -96,7 +96,7 @@ it('should fail validation with invalid email on register', function () {
         ->assertJsonValidationErrorFor('email');
 });
 
-it('should fail validation when password is too short on register', function () {
+it('should fail validation when password is too short on register', function (): void {
     postJson(route('shop.customers.register.store'), [
         'password' => 'shop',
     ])

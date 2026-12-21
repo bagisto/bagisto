@@ -41,8 +41,6 @@ class AttributeController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected AttributeRepository $attributeRepository,
@@ -296,7 +294,7 @@ class AttributeController extends Controller
      */
     protected function swatchValueRules(): NestedRules
     {
-        return Rule::forEach(fn ($value) => $value instanceof UploadedFile
+        return Rule::forEach(fn ($value): array => $value instanceof UploadedFile
             ? ['image', 'mimes:bmp,jpeg,jpg,png,webp']
             : ['nullable']
         );

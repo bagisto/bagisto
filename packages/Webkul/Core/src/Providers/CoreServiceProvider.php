@@ -67,15 +67,15 @@ class CoreServiceProvider extends ServiceProvider
 
         $this->refreshSystemConfigOnConfigChange();
 
-        Event::listen('bagisto.shop.layout.body.after', static function (ViewRenderEventManager $viewRenderEventManager) {
+        Event::listen('bagisto.shop.layout.body.after', static function (ViewRenderEventManager $viewRenderEventManager): void {
             $viewRenderEventManager->addTemplate('core::blade.tracer.style');
         });
 
-        Event::listen('bagisto.admin.layout.head', static function (ViewRenderEventManager $viewRenderEventManager) {
+        Event::listen('bagisto.admin.layout.head', static function (ViewRenderEventManager $viewRenderEventManager): void {
             $viewRenderEventManager->addTemplate('core::blade.tracer.style');
         });
 
-        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $this->registerExchangeRateSchedule($schedule);
         });
 
@@ -188,12 +188,12 @@ class CoreServiceProvider extends ServiceProvider
     {
         $this->app->extend(
             UpCommand::class,
-            fn () => new \Webkul\Core\Console\Commands\UpCommand
+            fn (): \Webkul\Core\Console\Commands\UpCommand => new \Webkul\Core\Console\Commands\UpCommand
         );
 
         $this->app->extend(
             DownCommand::class,
-            fn () => new \Webkul\Core\Console\Commands\DownCommand
+            fn (): \Webkul\Core\Console\Commands\DownCommand => new \Webkul\Core\Console\Commands\DownCommand
         );
 
         $this->app->bind(
@@ -203,7 +203,7 @@ class CoreServiceProvider extends ServiceProvider
 
         $this->app->bind(
             PreventRequestsDuringMaintenance::class,
-            fn ($app) => new \Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance($app)
+            fn ($app): \Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance => new \Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance($app)
         );
 
         $this->app->singleton(
@@ -213,7 +213,7 @@ class CoreServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             'blade.compiler',
-            fn ($app) => new BladeCompiler($app['files'], $app['config']['view.compiled'])
+            fn ($app): BladeCompiler => new BladeCompiler($app['files'], $app['config']['view.compiled'])
         );
     }
 
@@ -224,7 +224,7 @@ class CoreServiceProvider extends ServiceProvider
     {
         $this->app->singleton(
             DatabaseGrammar::class,
-            fn ($app) => match ($app['db']->getDriverName()) {
+            fn ($app): PgSqlGrammar|MySqlGrammar => match ($app['db']->getDriverName()) {
                 SupportedDatabaseEnum::PGSQL->value => new PgSqlGrammar,
                 SupportedDatabaseEnum::MYSQL->value,
                 SupportedDatabaseEnum::MARIADB->value => new MySqlGrammar,

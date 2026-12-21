@@ -6,7 +6,7 @@ use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderTransaction;
 use Webkul\Stripe\Payment\Stripe;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.active' => '1',
         'sales.payment_methods.stripe.sandbox' => '1',
@@ -19,7 +19,7 @@ beforeEach(function () {
 // Redirect
 // ============================================================================
 
-it('should redirect to the cart when the Stripe credentials are invalid', function () {
+it('should redirect to the cart when the Stripe credentials are invalid', function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.api_test_key' => '',
         'sales.payment_methods.stripe.api_test_publishable_key' => '',
@@ -32,7 +32,7 @@ it('should redirect to the cart when the Stripe credentials are invalid', functi
     $response->assertSessionHas('error');
 });
 
-it('should redirect to the cart when the cart is not found', function () {
+it('should redirect to the cart when the cart is not found', function (): void {
     Cart::shouldReceive('getCart')->andReturn(null);
 
     $response = $this->get(route('stripe.standard.redirect'));
@@ -42,7 +42,7 @@ it('should redirect to the cart when the cart is not found', function () {
     $response->assertSessionHas('error');
 });
 
-it('should send a guest who has to sign in back to checkout instead of starting a Stripe session', function () {
+it('should send a guest who has to sign in back to checkout instead of starting a Stripe session', function (): void {
     $this->setConfig('sales.checkout.shopping_cart.allow_guest_checkout', '0');
 
     $cart = $this->createCartWithItems('stripe');
@@ -62,7 +62,7 @@ it('should send a guest who has to sign in back to checkout instead of starting 
 // Payment Callbacks
 // ============================================================================
 
-it('should redirect to the cart when the session id is missing on the success callback', function () {
+it('should redirect to the cart when the session id is missing on the success callback', function (): void {
     $response = $this->get(route('stripe.payment.success'));
 
     $response->assertRedirect(route('shop.checkout.cart.index'));
@@ -70,7 +70,7 @@ it('should redirect to the cart when the session id is missing on the success ca
     $response->assertSessionHas('error');
 });
 
-it('should redirect to the cart when the Stripe session is invalid or not found', function () {
+it('should redirect to the cart when the Stripe session is invalid or not found', function (): void {
     $stripeMock = $this->mock(Stripe::class)->makePartial();
 
     $stripeMock->shouldReceive('retrieveCheckoutSession')
@@ -86,7 +86,7 @@ it('should redirect to the cart when the Stripe session is invalid or not found'
     $response->assertSessionHas('error');
 });
 
-it('should show an error message when the payment is cancelled', function () {
+it('should show an error message when the payment is cancelled', function (): void {
     $response = $this->get(route('stripe.payment.cancel', ['session_id' => 'cs_test_123']));
 
     $response->assertRedirect(route('shop.checkout.cart.index'));
@@ -94,7 +94,7 @@ it('should show an error message when the payment is cancelled', function () {
     $response->assertSessionHas('error');
 });
 
-it('should redirect to the cart when the cart is already processed', function () {
+it('should redirect to the cart when the cart is already processed', function (): void {
     $cart = $this->createCartWithItems('stripe', [
         'is_active' => 0,
         'base_grand_total' => 100.00,
@@ -126,7 +126,7 @@ it('should redirect to the cart when the cart is already processed', function ()
     expect($response->getSession()->get('error'))->toContain('cart');
 });
 
-it('should process the Stripe payment and create the order with an invoice', function () {
+it('should process the Stripe payment and create the order with an invoice', function (): void {
     $cart = $this->createCartWithItems('stripe');
 
     $mockSession = (object) [

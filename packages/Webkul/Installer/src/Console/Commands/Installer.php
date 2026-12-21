@@ -254,7 +254,7 @@ class Installer extends Command
                 label   : 'Please enter the database prefix',
                 default : $this->getEnvVariable('DB_PREFIX', ''),
                 hint    : 'or press enter to continue',
-                validate: function (string $value) {
+                validate: function (string $value): ?string {
                     if (strlen($value) > 0) {
                         if (strlen($value) > 4) {
                             return 'The database prefix must be at most 4 characters long.';
@@ -311,7 +311,7 @@ class Installer extends Command
         $adminEmail = text(
             label    : 'Enter the email address of the admin user',
             default  : 'admin@example.com',
-            validate : fn (string $value) => match (true) {
+            validate : fn (string $value): ?string => match (true) {
                 ! filter_var($value, FILTER_VALIDATE_EMAIL) => 'The email address you entered is not valid please try again.',
                 default => null
             }
@@ -407,8 +407,6 @@ class Installer extends Command
 
     /**
      * Method for asking choice based on the list of options.
-     *
-     * @return string
      */
     protected function updateChoiceTypeEnv(string $key, string $question, array $choices, bool $useSuggest = false): void
     {

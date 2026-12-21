@@ -28,7 +28,7 @@ function pendingGdprRequest(string $type = 'delete'): GDPRDataRequest
 // Index
 // ============================================================================
 
-it('should return the GDPR requests index page', function () {
+it('should return the GDPR requests index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.customers.gdpr.index'))
@@ -36,7 +36,7 @@ it('should return the GDPR requests index page', function () {
         ->assertSeeText(trans('admin::app.customers.gdpr.index.title'));
 });
 
-it('should deny guest access to the GDPR requests index page', function () {
+it('should deny guest access to the GDPR requests index page', function (): void {
     get(route('admin.customers.gdpr.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -45,7 +45,7 @@ it('should deny guest access to the GDPR requests index page', function () {
 // Edit
 // ============================================================================
 
-it('should return GDPR request details', function () {
+it('should return GDPR request details', function (): void {
     $gdprRequest = pendingGdprRequest();
 
     $this->loginAsAdmin();
@@ -57,7 +57,7 @@ it('should return GDPR request details', function () {
         ->assertJsonPath('data.type', 'delete');
 });
 
-it('should return 404 for a GDPR request that does not exist', function () {
+it('should return 404 for a GDPR request that does not exist', function (): void {
     $this->loginAsAdmin();
 
     getJson(route('admin.customers.gdpr.edit', 999999))
@@ -68,7 +68,7 @@ it('should return 404 for a GDPR request that does not exist', function () {
 // Update
 // ============================================================================
 
-it('should update a GDPR request status', function () {
+it('should update a GDPR request status', function (): void {
     $gdprRequest = pendingGdprRequest();
 
     $this->loginAsAdmin();
@@ -89,7 +89,7 @@ it('should update a GDPR request status', function () {
 // Delete
 // ============================================================================
 
-it('should delete a GDPR request', function () {
+it('should delete a GDPR request', function (): void {
     $gdprRequest = pendingGdprRequest('update');
 
     $this->loginAsAdmin();
@@ -101,7 +101,7 @@ it('should delete a GDPR request', function () {
     $this->assertDatabaseMissing('gdpr_data_request', ['id' => $gdprRequest->id]);
 });
 
-it('should return 404 when deleting a GDPR request that does not exist', function () {
+it('should return 404 when deleting a GDPR request that does not exist', function (): void {
     $this->loginAsAdmin();
 
     deleteJson(route('admin.customers.gdpr.delete', 999999))

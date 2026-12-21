@@ -13,7 +13,7 @@ class CustomFieldDataGrid extends DataGrid
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('rma_custom_fields')
+        return DB::table('rma_custom_fields')
             ->addSelect(
                 'id',
                 'code',
@@ -23,8 +23,6 @@ class CustomFieldDataGrid extends DataGrid
                 'position',
                 'status',
             );
-
-        return $queryBuilder;
     }
 
     /**
@@ -85,7 +83,7 @@ class CustomFieldDataGrid extends DataGrid
                     'value' => 0,
                 ],
             ],
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 if ($row->is_required) {
                     return '<span class="label-active">'.trans('admin::app.sales.rma.custom-field.index.datagrid.yes').'</span>';
                 }
@@ -111,7 +109,7 @@ class CustomFieldDataGrid extends DataGrid
                     'value' => 0,
                 ],
             ],
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 if ($row->status) {
                     return '<span class="label-active">'.trans('admin::app.sales.rma.custom-field.index.datagrid.enabled').'</span>';
                 }

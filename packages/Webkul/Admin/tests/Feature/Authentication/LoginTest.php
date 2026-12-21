@@ -11,13 +11,13 @@ use function Pest\Laravel\postJson;
 // Login Page
 // ============================================================================
 
-it('should return the admin login page', function () {
+it('should return the admin login page', function (): void {
     get(route('admin.session.create'))
         ->assertOk()
         ->assertSeeText(trans('admin::app.users.sessions.title'));
 });
 
-it('should redirect to dashboard if already authenticated', function () {
+it('should redirect to dashboard if already authenticated', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.session.create'))
@@ -28,7 +28,7 @@ it('should redirect to dashboard if already authenticated', function () {
 // Login
 // ============================================================================
 
-it('should login with valid credentials', function () {
+it('should login with valid credentials', function (): void {
     $admin = Admin::factory()->create([
         'password' => Hash::make('admin123'),
         'status' => true,
@@ -43,7 +43,7 @@ it('should login with valid credentials', function () {
     $this->assertAuthenticatedAs($admin, 'admin');
 });
 
-it('should not login with a wrong password', function () {
+it('should not login with a wrong password', function (): void {
     $admin = Admin::factory()->create([
         'password' => Hash::make('admin123'),
     ]);
@@ -58,7 +58,7 @@ it('should not login with a wrong password', function () {
     $this->assertGuest('admin');
 });
 
-it('should not login with an email no admin has', function () {
+it('should not login with an email no admin has', function (): void {
     postJson(route('admin.session.store'), [
         'email' => fake()->unique()->safeEmail(),
         'password' => 'admin123',
@@ -69,7 +69,7 @@ it('should not login with an email no admin has', function () {
     $this->assertGuest('admin');
 });
 
-it('should fail validation when email or password is missing', function () {
+it('should fail validation when email or password is missing', function (): void {
     postJson(route('admin.session.store'))
         ->assertUnprocessable()
         ->assertJsonValidationErrorFor('email')
@@ -78,7 +78,7 @@ it('should fail validation when email or password is missing', function () {
     $this->assertGuest('admin');
 });
 
-it('should not login when admin account is inactive', function () {
+it('should not login when admin account is inactive', function (): void {
     $admin = Admin::factory()->create([
         'password' => Hash::make('admin123'),
         'status' => false,
@@ -98,7 +98,7 @@ it('should not login when admin account is inactive', function () {
 // Logout
 // ============================================================================
 
-it('should logout the admin', function () {
+it('should logout the admin', function (): void {
     $this->loginAsAdmin();
 
     deleteJson(route('admin.session.destroy'))

@@ -53,8 +53,6 @@ class Booking
 
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected BookingProductRepository $bookingProductRepository,
@@ -98,7 +96,7 @@ class Booking
             return [];
         }
 
-        $availableDays = $this->getAvailableWeekDays($bookingProduct);
+        $availableDays = $this->getAvailableWeekDays();
 
         $slotRelation = $bookingProduct->appointment_slot ?? $bookingProduct->table_slot;
 
@@ -117,7 +115,7 @@ class Booking
                 ? $this->convert24To12Hours($slots)
                 : [];
 
-            $filteredSlots = array_values(array_filter($convertedSlots, function ($slot) use ($minDuration) {
+            $filteredSlots = array_values(array_filter($convertedSlots, function ($slot) use ($minDuration): bool {
                 if (
                     empty($slot['from'])
                     || empty($slot['to'])
@@ -236,7 +234,7 @@ class Booking
 
         $slots = $typeHelper->getSlotsByDate($bookingProduct, $cartItem['additional']['booking']['date']);
 
-        $slotExists = collect($slots)->contains(function ($slot) use ($cartItem) {
+        $slotExists = collect($slots)->contains(function ($slot) use ($cartItem): bool {
             return $slot['timestamp'] == $cartItem['additional']['booking']['slot'];
         });
 
@@ -348,7 +346,7 @@ class Booking
         $slots = [];
 
         if ($bookingProduct->type == 'default') {
-            [$availableFrom, $availableTo, $timeDurations] = $this->getDefaultSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate);
+            [$availableFrom, $availableTo, $timeDurations] = $this->getDefaultSlotDetails($bookingProductSlot, $requestedDate);
 
             if (! count($timeDurations)) {
                 return [];
@@ -497,7 +495,7 @@ class Booking
             ! empty($slots)
             && $bookingProduct->type != 'rental'
         ) {
-            usort($slots, fn ($first, $second) => strtotime($first['from']) <=> strtotime($second['from']));
+            usort($slots, fn ($first, $second): int => strtotime($first['from']) <=> strtotime($second['from']));
         }
 
         return $slots;
@@ -654,7 +652,7 @@ class Booking
     /**
      * Returns the available week days.
      */
-    private function getAvailableWeekDays(BookingProduct $bookingProduct)
+    private function getAvailableWeekDays()
     {
         return $this->daysOfWeek;
     }
@@ -664,7 +662,7 @@ class Booking
      */
     private function convert24To12Hours(array $slots): array
     {
-        return array_map(function ($slot) {
+        return array_map(function ($slot): array {
             return [
                 'from' => Carbon::createFromTimeString($slot['from'])->format('h:i a'),
                 'to' => Carbon::createFromTimeString($slot['to'])->format('h:i a'),
@@ -693,7 +691,7 @@ class Booking
     /**
      * Get default slot details.
      */
-    private function getDefaultSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate): array
+    private function getDefaultSlotDetails($bookingProductSlot, $requestedDate): array
     {
         $availableFrom = $bookingProductSlot->available_from
             ? Carbon::parse($bookingProductSlot->available_from)->startOfDay()
@@ -716,7 +714,7 @@ class Booking
     private function getSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate): array
     {
         if ($bookingProduct->type == 'default') {
-            return $this->getDefaultSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate);
+            return $this->getDefaultSlotDetails($bookingProductSlot, $requestedDate);
         }
 
         $availableFrom = ! $bookingProduct->available_every_week && $bookingProduct->available_from

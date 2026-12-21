@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('product_attribute_values', function (Blueprint $table) {
+        Schema::table('product_attribute_values', function (Blueprint $table): void {
             $table->string('unique_id')->nullable()->unique();
         });
 
@@ -24,7 +24,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('product_attribute_values', function (Blueprint $table) {
+        Schema::table('product_attribute_values', function (Blueprint $table): void {
             $table->dropColumn('unique_id');
         });
     }

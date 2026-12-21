@@ -33,8 +33,6 @@ class Simple extends AbstractType
 
     /**
      * Create a new product type instance.
-     *
-     * @return void
      */
     public function __construct(
         CustomerRepository $customerRepository,
@@ -333,7 +331,7 @@ class Simple extends AbstractType
         return [
             'customizable_options' => [
                 'array',
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     if (! $this->isCustomizable()) {
                         $fail(trans('admin::app.catalog.products.edit.types.simple.customizable-options.validations.associated-product'));
                     }
@@ -475,7 +473,7 @@ class Simple extends AbstractType
                         'id' => $customizableOption->id,
                         'type' => $customizableOption->type,
                         'label' => $customizableOption->translations->pluck('label', 'locale')->toArray(),
-                        'prices' => $optionPrices->map(fn ($price) => [
+                        'prices' => $optionPrices->map(fn ($price): array => [
                             'id' => $price->id,
                             'label' => $price->label,
                             'price' => $price->price,
@@ -502,8 +500,8 @@ class Simple extends AbstractType
                         'type' => $customizableOption->type,
                         'label' => $customizableOption->translations->pluck('label', 'locale')->toArray(),
                         'supported_file_extensions' => collect(explode(',', $customizableOption->supported_file_extensions))
-                            ->map(fn ($extension) => trim($extension))
-                            ->filter(fn ($extension) => ! empty($extension))
+                            ->map(fn ($extension): string => trim($extension))
+                            ->filter(fn ($extension): bool => ! empty($extension))
                             ->toArray(),
                         'prices' => [[
                             'id' => $optionPrice->id,

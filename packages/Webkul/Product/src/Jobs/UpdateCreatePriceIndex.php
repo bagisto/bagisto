@@ -19,12 +19,8 @@ class UpdateCreatePriceIndex implements ShouldQueue
      * Create a new job instance.
      *
      * @param  array  $productIds
-     * @return void
      */
-    public function __construct(protected $productIds)
-    {
-        $this->productIds = $productIds;
-    }
+    public function __construct(protected $productIds) {}
 
     /**
      * Execute the job.

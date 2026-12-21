@@ -13,8 +13,6 @@ class BookingController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected BookingRepository $bookingRepository) {}
 

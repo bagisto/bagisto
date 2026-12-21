@@ -17,8 +17,6 @@ class PageController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected PageRepository $pageRepository) {}
 
@@ -173,7 +171,7 @@ class PageController extends Controller
      */
     protected function uniqueUrlKeyRule(?int $id = null): Closure
     {
-        return function (string $attribute, mixed $value, Closure $fail) use ($id) {
+        return function (string $attribute, mixed $value, Closure $fail) use ($id): void {
             if (! is_string($value)) {
                 return;
             }

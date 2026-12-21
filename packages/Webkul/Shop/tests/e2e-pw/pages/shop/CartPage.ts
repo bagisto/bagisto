@@ -8,14 +8,32 @@ export class CartPage extends BasePage {
         super(page);
     }
 
-    private get searchInput() {
-        return this.page.getByPlaceholder("Search products here");
+    private get estimateToggle() {
+        return this.page.getByRole("button", {
+            name: /^Estimate Shipping and Tax/,
+        });
     }
 
-    private productCard(productName: string) {
+    private get estimateCountrySelect() {
         return this.page
-            .locator("div.group")
-            .filter({ has: this.page.locator(`p:text-is("${productName}")`) });
+            .locator('select[name="country"]')
+            .filter({ visible: true });
+    }
+
+    private get estimateStateSelect() {
+        return this.page
+            .locator('select[name="state"]')
+            .filter({ visible: true });
+    }
+
+    private get estimatePostcodeInput() {
+        return this.page
+            .locator('input[name="postcode"]')
+            .filter({ visible: true });
+    }
+
+    private get searchInput() {
+        return this.page.getByPlaceholder("Search products here");
     }
 
     private get productForm() {
@@ -33,8 +51,65 @@ export class CartPage extends BasePage {
     private get miniCartDrawer() {
         return this.page
             .locator("div.fixed")
-            .filter({ has: this.page.locator("p", { hasText: /^\s*Shopping Cart\s*$/ }) })
+            .filter({
+                has: this.page.locator("p", {
+                    hasText: /^\s*Shopping Cart\s*$/,
+                }),
+            })
             .filter({ visible: true });
+    }
+
+    private get agreeButton() {
+        return this.page.getByRole("button", { name: "Agree", exact: true });
+    }
+
+    private get selectAllLabel() {
+        return this.page.locator('label[for="select-all"]');
+    }
+
+    private get removeSelectedButton() {
+        return this.selectAllLabel
+            .locator(
+                'xpath=ancestor::div[.//span[@role="button"][normalize-space()="Remove"]][1]',
+            )
+            .getByRole("button", { name: "Remove", exact: true });
+    }
+
+    private get updateCartButton() {
+        return this.page.getByRole("button", { name: "Update Cart" });
+    }
+
+    private get applyCouponButton() {
+        return this.page.getByRole("button", { name: "Apply Coupon" });
+    }
+
+    private get couponInput() {
+        return this.page.getByPlaceholder("Enter your code");
+    }
+
+    private get applyButton() {
+        return this.page.getByRole("button", { name: "Apply", exact: true });
+    }
+
+    private get crossSellCarousel() {
+        return this.page.locator("div.container").filter({
+            has: this.page.getByRole("heading", {
+                name: "More choices",
+                exact: true,
+            }),
+        });
+    }
+
+    private estimatedRate(method: string) {
+        return this.page
+            .locator(`label[for="${method}"]`)
+            .filter({ hasText: /\S/ });
+    }
+
+    private productCard(productName: string) {
+        return this.page
+            .locator("div.group")
+            .filter({ has: this.page.locator(`p:text-is("${productName}")`) });
     }
 
     private miniCartItem(productName: string) {
@@ -69,41 +144,13 @@ export class CartPage extends BasePage {
         return scope.getByRole("button", { name: "Remove", exact: true });
     }
 
-    private get agreeButton() {
-        return this.page.getByRole("button", { name: "Agree", exact: true });
-    }
-
-    private get selectAllLabel() {
-        return this.page.locator('label[for="select-all"]');
-    }
-
-    private get removeSelectedButton() {
-        return this.selectAllLabel
-            .locator('xpath=ancestor::div[.//span[@role="button"][normalize-space()="Remove"]][1]')
-            .getByRole("button", { name: "Remove", exact: true });
-    }
-
-    private get updateCartButton() {
-        return this.page.getByRole("button", { name: "Update Cart" });
-    }
-
-    private get applyCouponButton() {
-        return this.page.getByRole("button", { name: "Apply Coupon" });
-    }
-
-    private get couponInput() {
-        return this.page.getByPlaceholder("Enter your code");
-    }
-
-    private get applyButton() {
-        return this.page.getByRole("button", { name: "Apply", exact: true });
-    }
-
     private summaryRow(label: string) {
         return this.page
             .locator("div.flex.justify-between")
             .filter({
-                has: this.page.locator(`xpath=./p[normalize-space()="${label}"]`),
+                has: this.page.locator(
+                    `xpath=./p[normalize-space()="${label}"]`,
+                ),
             })
             .filter({ visible: true });
     }
@@ -126,7 +173,9 @@ export class CartPage extends BasePage {
         await card.hover();
         await card.getByRole("button", { name: "Add To Cart" }).click();
 
-        await expect(this.page.getByText("Item Added Successfully").first()).toBeVisible();
+        await expect(
+            this.page.getByText("Item Added Successfully").first(),
+        ).toBeVisible();
     }
 
     async openProduct(productName: string): Promise<void> {
@@ -154,7 +203,9 @@ export class CartPage extends BasePage {
             times: 2,
         });
 
-        expect(responses.map((response) => response.status)).toEqual([200, 200]);
+        expect(responses.map((response) => response.status)).toEqual([
+            200, 200,
+        ]);
     }
 
     async openMiniCart(): Promise<void> {
@@ -169,14 +220,19 @@ export class CartPage extends BasePage {
         await expect(this.page).toHaveURL(/checkout\/cart/);
     }
 
-    async setMiniCartQuantity(productName: string, quantity: number): Promise<void> {
+    async setMiniCartQuantity(
+        productName: string,
+        quantity: number,
+    ): Promise<void> {
         const item = this.miniCartItem(productName);
         const current = Number(await this.quantityDisplay(item).innerText());
 
         for (let step = current; step < quantity; step++) {
             await Promise.all([
-                this.page.waitForResponse((response) =>
-                    response.url().includes("/api/checkout/cart") && response.request().method() === "PUT",
+                this.page.waitForResponse(
+                    (response) =>
+                        response.url().includes("/api/checkout/cart") &&
+                        response.request().method() === "PUT",
                 ),
                 this.increaseButton(item).click(),
             ]);
@@ -184,8 +240,10 @@ export class CartPage extends BasePage {
 
         for (let step = current; step > quantity; step--) {
             await Promise.all([
-                this.page.waitForResponse((response) =>
-                    response.url().includes("/api/checkout/cart") && response.request().method() === "PUT",
+                this.page.waitForResponse(
+                    (response) =>
+                        response.url().includes("/api/checkout/cart") &&
+                        response.request().method() === "PUT",
                 ),
                 this.decreaseButton(item).click(),
             ]);
@@ -194,7 +252,10 @@ export class CartPage extends BasePage {
         await expect(this.quantityDisplay(item)).toHaveText(String(quantity));
     }
 
-    async setCartQuantity(productName: string, quantity: number): Promise<void> {
+    async setCartQuantity(
+        productName: string,
+        quantity: number,
+    ): Promise<void> {
         const item = this.cartItem(productName);
         const current = Number(await this.quantityDisplay(item).innerText());
 
@@ -210,13 +271,17 @@ export class CartPage extends BasePage {
     }
 
     async setProductPageQuantity(quantity: number): Promise<void> {
-        const current = Number(await this.quantityDisplay(this.productForm).innerText());
+        const current = Number(
+            await this.quantityDisplay(this.productForm).innerText(),
+        );
 
         for (let step = current; step < quantity; step++) {
             await this.increaseButton(this.productForm).click();
         }
 
-        await expect(this.quantityDisplay(this.productForm)).toHaveText(String(quantity));
+        await expect(this.quantityDisplay(this.productForm)).toHaveText(
+            String(quantity),
+        );
     }
 
     async buyNowProduct(productName: string): Promise<void> {
@@ -238,7 +303,11 @@ export class CartPage extends BasePage {
     async updateCart(): Promise<void> {
         await this.updateCartButton.click();
 
-        await expect(this.page.getByText("Quantity updated successfully").first()).toBeVisible();
+        await expect(
+            this.page
+                .getByText("Quantity updated successfully")
+                .filter({ visible: true }),
+        ).toBeVisible();
     }
 
     async removeFromMiniCartWithBin(productName: string): Promise<void> {
@@ -246,7 +315,9 @@ export class CartPage extends BasePage {
         await this.agreeButton.click();
 
         await expect(
-            this.page.getByText("Item is successfully removed from the cart.").first(),
+            this.page
+                .getByText("Item is successfully removed from the cart.")
+                .first(),
         ).toBeVisible();
     }
 
@@ -255,7 +326,9 @@ export class CartPage extends BasePage {
         await this.agreeButton.click();
 
         await expect(
-            this.page.getByText("Item is successfully removed from the cart.").first(),
+            this.page
+                .getByText("Item is successfully removed from the cart.")
+                .first(),
         ).toBeVisible();
     }
 
@@ -264,7 +337,9 @@ export class CartPage extends BasePage {
         await this.agreeButton.click();
 
         await expect(
-            this.page.getByText("Item is successfully removed from the cart.").first(),
+            this.page
+                .getByText("Item is successfully removed from the cart.")
+                .first(),
         ).toBeVisible();
     }
 
@@ -275,7 +350,9 @@ export class CartPage extends BasePage {
         await this.agreeButton.click();
 
         await expect(
-            this.page.getByText("Item is successfully removed from the cart.").first(),
+            this.page
+                .getByText("Item is successfully removed from the cart.")
+                .first(),
         ).toBeVisible();
     }
 
@@ -288,8 +365,38 @@ export class CartPage extends BasePage {
         await this.agreeButton.click();
 
         await expect(
-            this.page.getByText("Selected items successfully removed from cart.").first(),
+            this.page
+                .getByText("Selected items successfully removed from cart.")
+                .first(),
         ).toBeVisible();
+    }
+
+    async estimateShippingTo(address: {
+        country: string;
+        state: string;
+        postcode: string;
+    }): Promise<void> {
+        await this.estimateToggle.click();
+        await this.estimateCountrySelect.selectOption(address.country);
+        await this.estimateStateSelect.selectOption(address.state);
+
+        await Promise.all([
+            this.page.waitForResponse((response) =>
+                response.url().includes("estimate-shipping-methods"),
+            ),
+            this.estimatePostcodeInput
+                .fill(address.postcode)
+                .then(() => this.estimatePostcodeInput.blur()),
+        ]);
+    }
+
+    async chooseEstimatedRate(method: string): Promise<void> {
+        await Promise.all([
+            this.page.waitForResponse((response) =>
+                response.url().includes("estimate-shipping-methods"),
+            ),
+            this.estimatedRate(method).click(),
+        ]);
     }
 
     async applyCoupon(code: string): Promise<void> {
@@ -308,40 +415,66 @@ export class CartPage extends BasePage {
         await this.applyButton.click();
     }
 
-    async expectCouponRejected(): Promise<void> {
-        await expect(this.page.getByText("Coupon code is invalid.").first()).toBeVisible();
+    async expectEstimatedRate(method: string, price: string): Promise<void> {
+        await expect(this.estimatedRate(method)).toContainText(price);
     }
 
-    async expectMiniCartQuantity(productName: string, quantity: number): Promise<void> {
-        await expect(this.quantityDisplay(this.miniCartItem(productName))).toHaveText(
-            String(quantity),
-        );
+    async expectEstimateNotOffered(): Promise<void> {
+        await expect(this.summaryAmount("Grand Total")).toBeVisible();
+
+        await expect(this.estimateToggle).toHaveCount(0);
+    }
+
+    async expectCouponRejected(): Promise<void> {
+        await expect(
+            this.page.getByText("Coupon code is invalid.").first(),
+        ).toBeVisible();
+    }
+
+    async expectMiniCartQuantity(
+        productName: string,
+        quantity: number,
+    ): Promise<void> {
+        await expect(
+            this.quantityDisplay(this.miniCartItem(productName)),
+        ).toHaveText(String(quantity));
     }
 
     async expectCartLines(productName: string, lines: number): Promise<void> {
         await expect(this.cartItem(productName)).toHaveCount(lines);
     }
 
-    async expectCartQuantity(productName: string, quantity: number): Promise<void> {
-        await expect(this.quantityDisplay(this.cartItem(productName))).toHaveText(
-            String(quantity),
-        );
+    async expectCartQuantity(
+        productName: string,
+        quantity: number,
+    ): Promise<void> {
+        await expect(
+            this.quantityDisplay(this.cartItem(productName)),
+        ).toHaveText(String(quantity));
     }
 
-    async expectMiniCartBinOffered(productName: string, offered: boolean): Promise<void> {
-        await expect(this.binButton(this.miniCartItem(productName))).toHaveCount(
-            offered ? 1 : 0,
-        );
+    async expectMiniCartBinOffered(
+        productName: string,
+        offered: boolean,
+    ): Promise<void> {
+        await expect(
+            this.binButton(this.miniCartItem(productName)),
+        ).toHaveCount(offered ? 1 : 0);
     }
 
-    async expectCartBinOffered(productName: string, offered: boolean): Promise<void> {
+    async expectCartBinOffered(
+        productName: string,
+        offered: boolean,
+    ): Promise<void> {
         await expect(this.binButton(this.cartItem(productName))).toHaveCount(
             offered ? 1 : 0,
         );
     }
 
     async expectProductPageBinOffered(offered: boolean): Promise<void> {
-        await expect(this.binButton(this.productForm)).toHaveCount(offered ? 1 : 0);
+        await expect(this.binButton(this.productForm)).toHaveCount(
+            offered ? 1 : 0,
+        );
     }
 
     async expectProductPageDecreaseDisabled(disabled: boolean): Promise<void> {
@@ -361,11 +494,21 @@ export class CartPage extends BasePage {
 
     async expectCartEmpty(): Promise<void> {
         await expect(
-            this.page.getByText(/You don.t have a product in your cart/).first(),
+            this.page
+                .getByText(/You don.t have a product in your cart/)
+                .first(),
+        ).toBeVisible();
+    }
+
+    async expectCrossSellListed(productName: string): Promise<void> {
+        await expect(
+            this.crossSellCarousel.getByText(productName, { exact: true }),
         ).toBeVisible();
     }
 
     async expectSummaryAmount(label: string, amount: string): Promise<void> {
-        await expect(this.summaryAmount(label)).toHaveText(new RegExp(escapeRegExp(amount)));
+        await expect(this.summaryAmount(label)).toHaveText(
+            new RegExp(escapeRegExp(amount)),
+        );
     }
 }

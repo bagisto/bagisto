@@ -52,19 +52,19 @@ function retiredSection(): Section
 // Offered Types
 // ============================================================================
 
-it('should offer the default theme every core section type', function () {
+it('should offer the default theme every core section type', function (): void {
     expect(app(SectionSchema::class)->types('default')->keys()->all())
         ->toBe(SectionTypeEnum::getValues());
 });
 
-it('should offer only the section types a theme declares, in its order', function () {
+it('should offer only the section types a theme declares, in its order', function (): void {
     activeStudioTheme([LookbookSection::class, ImageCarousel::class, DealsCarousel::class]);
 
     expect(app(SectionSchema::class)->types('studio')->keys()->all())
         ->toBe(['lookbook', SectionTypeEnum::IMAGE_CAROUSEL->value, 'deals_carousel']);
 });
 
-it('should let a theme offer no section types at all', function () {
+it('should let a theme offer no section types at all', function (): void {
     activeStudioTheme([]);
 
     expect(app(SectionSchema::class)->types('studio'))->toBeEmpty();
@@ -74,7 +74,7 @@ it('should let a theme offer no section types at all', function () {
 // Type Validation
 // ============================================================================
 
-it('should keep a theme own product section type out of every other theme', function () {
+it('should keep a theme own product section type out of every other theme', function (): void {
     $studio = activeStudioTheme([DealsCarousel::class]);
 
     expect(app(SectionSchema::class)->types('default')->has('deals_carousel'))->toBeFalse();
@@ -95,7 +95,7 @@ it('should keep a theme own product section type out of every other theme', func
         ->assertJsonPath('section.type', 'deals_carousel');
 });
 
-it('should refuse a core section type the theme does not offer', function () {
+it('should refuse a core section type the theme does not offer', function (): void {
     $studio = activeStudioTheme([DealsCarousel::class]);
 
     $this->loginAsAdmin();
@@ -110,7 +110,7 @@ it('should refuse a core section type the theme does not offer', function () {
 // Field Schema
 // ============================================================================
 
-it('should extend a core section type field schema from the theme own type', function () {
+it('should extend a core section type field schema from the theme own type', function (): void {
     activeStudioTheme([DealsCarousel::class]);
 
     $filters = collect(app(SectionSchema::class)->for('deals_carousel', 'studio'))->firstWhere('key', 'filters');
@@ -123,7 +123,7 @@ it('should extend a core section type field schema from the theme own type', fun
 // Titles And Icons
 // ============================================================================
 
-it('should hand the editor the title, icon and flags of each type the theme offers', function () {
+it('should hand the editor the title, icon and flags of each type the theme offers', function (): void {
     activeStudioTheme([LookbookSection::class, DealsCarousel::class]);
 
     $this->loginAsAdmin();
@@ -136,7 +136,7 @@ it('should hand the editor the title, icon and flags of each type the theme offe
         ->assertDontSee('"code":"'.SectionTypeEnum::STATIC_CONTENT->value.'"', false);
 });
 
-it('should resolve a core section type title and icon', function () {
+it('should resolve a core section type title and icon', function (): void {
     $type = app(SectionSchema::class)->type('default', SectionTypeEnum::PRODUCT_CAROUSEL->value);
 
     expect($type->getTitle())->toBe(trans('admin::app.appearance.sections.create.type.product-carousel'))
@@ -144,7 +144,7 @@ it('should resolve a core section type title and icon', function () {
         ->and($type->isSingleton())->toBeFalse();
 });
 
-it('should fall back to a title and icon when a section type declares neither', function () {
+it('should fall back to a title and icon when a section type declares neither', function (): void {
     $type = new LookbookSection;
 
     expect($type->getTitle())->toBe('Lookbook')
@@ -156,7 +156,7 @@ it('should fall back to a title and icon when a section type declares neither', 
 // Singletons
 // ============================================================================
 
-it('should refuse a second section of a theme own singleton type', function () {
+it('should refuse a second section of a theme own singleton type', function (): void {
     $studio = activeStudioTheme([LookbookSection::class]);
 
     Section::factory()->create([
@@ -179,7 +179,7 @@ it('should refuse a second section of a theme own singleton type', function () {
 // Retired Types
 // ============================================================================
 
-it('should hand the editor an empty schema for a stored type the theme no longer offers', function () {
+it('should hand the editor an empty schema for a stored type the theme no longer offers', function (): void {
     $section = retiredSection();
 
     $this->loginAsAdmin();
@@ -190,7 +190,7 @@ it('should hand the editor an empty schema for a stored type the theme no longer
         ->assertJsonPath('options.legacy', 'kept');
 });
 
-it('should still list a stored type the theme no longer offers', function () {
+it('should still list a stored type the theme no longer offers', function (): void {
     retiredSection();
 
     $this->loginAsAdmin();
@@ -200,7 +200,7 @@ it('should still list a stored type the theme no longer offers', function () {
         ->assertSee('"type":"retired_type"', false);
 });
 
-it('should still preview a page holding a stored type the theme no longer offers', function () {
+it('should still preview a page holding a stored type the theme no longer offers', function (): void {
     $section = retiredSection();
 
     $this->loginAsAdmin();
@@ -210,7 +210,7 @@ it('should still preview a page holding a stored type the theme no longer offers
         ->assertSee('data-section-id="'.$section->id.'"', false);
 });
 
-it('should still clean static content a theme stopped offering', function () {
+it('should still clean static content a theme stopped offering', function (): void {
     $studio = activeStudioTheme([DealsCarousel::class]);
 
     $section = Section::factory()->create([
@@ -234,14 +234,14 @@ it('should still clean static content a theme stopped offering', function () {
 // Core Types
 // ============================================================================
 
-it('should implement every core section type with a class of the same code', function (SectionTypeEnum $case) {
+it('should implement every core section type with a class of the same code', function (SectionTypeEnum $case): void {
     expect(app($case->getClassName())->getCode())->toBe($case->value);
 })->with(SectionTypeEnum::cases());
 
-it('should mark only the footer and the service promises as drawn by the layout', function () {
+it('should mark only the footer and the service promises as drawn by the layout', function (): void {
     $layout = app(SectionSchema::class)
         ->types()
-        ->filter(fn (SectionType $type) => $type->rendersInLayout())
+        ->filter(fn (SectionType $type): bool => $type->rendersInLayout())
         ->keys()
         ->all();
 
@@ -255,7 +255,7 @@ it('should mark only the footer and the service promises as drawn by the layout'
 // Type Resolution
 // ============================================================================
 
-it('should resolve a stored section to the type its theme handles it with', function () {
+it('should resolve a stored section to the type its theme handles it with', function (): void {
     activeStudioTheme([DealsCarousel::class]);
 
     $section = Section::factory()->make([

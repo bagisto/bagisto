@@ -82,7 +82,7 @@ function prepareAdminCartForOrder(Cart $cart, Customer $customer, Product $produ
 // Customer Search
 // ============================================================================
 
-it('should search customers via email or name', function () {
+it('should search customers via email or name', function (): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -93,7 +93,7 @@ it('should search customers via email or name', function () {
         ->assertJsonPath('data.0.email', $customer->email);
 });
 
-it('should name the channel of each customer the search finds', function () {
+it('should name the channel of each customer the search finds', function (): void {
     $channel = Channel::factory()->create();
 
     $customer = Customer::factory()->create(['channel_id' => $channel->id]);
@@ -111,7 +111,7 @@ it('should name the channel of each customer the search finds', function () {
 // Cart Creation
 // ============================================================================
 
-it('should create an inactive cart for the customer to build the order in', function () {
+it('should create an inactive cart for the customer to build the order in', function (): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -135,7 +135,7 @@ it('should create an inactive cart for the customer to build the order in', func
 // Order Create Page
 // ============================================================================
 
-it('should return the admin order create page', function () {
+it('should return the admin order create page', function (): void {
     ['customer' => $customer, 'cart' => $cart] = createAdminCart();
 
     $this->loginAsAdmin();
@@ -145,7 +145,7 @@ it('should return the admin order create page', function () {
         ->assertSeeText(trans('admin::app.sales.orders.create.title', ['name' => $customer->name]));
 });
 
-it('should fill every street line of an address edited on the order create page', function () {
+it('should fill every street line of an address edited on the order create page', function (): void {
     $this->setConfig('customer.address.information.street_lines', 3);
 
     ['cart' => $cart] = createAdminCart();
@@ -159,7 +159,7 @@ it('should fill every street line of an address edited on the order create page'
         ->assertSee(':value="address.address[2]"', false);
 });
 
-it('should follow the address settings of the customer channel on the order create page', function () {
+it('should follow the address settings of the customer channel on the order create page', function (): void {
     $channel = Channel::factory()->create();
 
     foreach (['customer.address.information.street_lines' => 2, 'customer.address.countries.allowed' => 'IN'] as $code => $value) {
@@ -193,7 +193,7 @@ it('should follow the address settings of the customer channel on the order crea
         ->assertJsonValidationErrors(['billing.country' => trans('customer::app.validations.allowed-country.not-allowed')]);
 });
 
-it('should name the customer channel before a product search and when nothing matches it', function () {
+it('should name the customer channel before a product search and when nothing matches it', function (): void {
     $channel = Channel::factory()->create();
 
     ['customer' => $customer, 'cart' => $cart] = createAdminCart();
@@ -208,7 +208,7 @@ it('should name the customer channel before a product search and when nothing ma
         ->assertSeeText(trans('admin::app.sales.orders.create.cart.items.search.empty-info', ['channel' => $channel->name]));
 });
 
-it('should send the admin to the orders listing when the cart does not exist', function () {
+it('should send the admin to the orders listing when the cart does not exist', function (): void {
     $this->loginAsAdmin();
 
     getJson(route('admin.sales.orders.create', Cart::query()->max('id') + 1))
@@ -219,7 +219,7 @@ it('should send the admin to the orders listing when the cart does not exist', f
 // Product Search
 // ============================================================================
 
-it('should search products for adding to cart', function () {
+it('should search products for adding to cart', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsAdmin();
@@ -234,7 +234,7 @@ it('should search products for adding to cart', function () {
 // Cart Item Management
 // ============================================================================
 
-it('should add a product to the admin cart', function () {
+it('should add a product to the admin cart', function (): void {
     ['cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -257,7 +257,7 @@ it('should add a product to the admin cart', function () {
     ]);
 });
 
-it('should update the cart item quantity', function () {
+it('should update the cart item quantity', function (): void {
     ['cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -284,7 +284,7 @@ it('should update the cart item quantity', function () {
     ]);
 });
 
-it('should remove an item from the admin cart', function () {
+it('should remove an item from the admin cart', function (): void {
     ['cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -311,7 +311,7 @@ it('should remove an item from the admin cart', function () {
 // Addresses
 // ============================================================================
 
-it('should fail validation when a stockable cart is given no shipping address', function () {
+it('should fail validation when a stockable cart is given no shipping address', function (): void {
     ['cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -331,7 +331,7 @@ it('should fail validation when a stockable cart is given no shipping address', 
     $this->assertDatabaseMissing('addresses', ['cart_id' => $cart->id]);
 });
 
-it('should fail validation when the billing address is incomplete', function () {
+it('should fail validation when the billing address is incomplete', function (): void {
     ['cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -353,7 +353,7 @@ it('should fail validation when the billing address is incomplete', function () 
         ->assertJsonValidationErrorFor('billing.country');
 });
 
-it('should refuse billing address fields longer than the address columns hold', function () {
+it('should refuse billing address fields longer than the address columns hold', function (): void {
     ['customer' => $customer, 'cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -377,7 +377,7 @@ it('should refuse billing address fields longer than the address columns hold', 
     $this->assertDatabaseMissing('addresses', ['cart_id' => $cart->id]);
 });
 
-it('should copy the billing address to the shipping address and offer the shipping methods', function () {
+it('should copy the billing address to the shipping address and offer the shipping methods', function (): void {
     ['customer' => $customer, 'cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -409,7 +409,7 @@ it('should copy the billing address to the shipping address and offer the shippi
     ]);
 });
 
-it('should store only a billing address for a non-stockable cart when use_for_shipping is false', function () {
+it('should store only a billing address for a non-stockable cart when use_for_shipping is false', function (): void {
     ['customer' => $customer, 'cart' => $cart] = createAdminCart();
 
     $product = $this->createVirtualProduct();
@@ -444,7 +444,7 @@ it('should store only a billing address for a non-stockable cart when use_for_sh
 // Place Order
 // ============================================================================
 
-it('should place the order from the admin cart and remove the cart', function () {
+it('should place the order from the admin cart and remove the cart', function (): void {
     ['customer' => $customer, 'cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
@@ -482,7 +482,7 @@ it('should place the order from the admin cart and remove the cart', function ()
     $this->assertDatabaseMissing('cart', ['id' => $cart->id]);
 });
 
-it('should refuse to place an order paid through an online payment method', function () {
+it('should refuse to place an order paid through an online payment method', function (): void {
     ['customer' => $customer, 'cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -498,7 +498,7 @@ it('should refuse to place an order paid through an online payment method', func
     $this->assertDatabaseMissing('orders', ['cart_id' => $cart->id]);
 });
 
-it('should refuse to place an order before a shipping address is given', function () {
+it('should refuse to place an order before a shipping address is given', function (): void {
     ['cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -517,7 +517,7 @@ it('should refuse to place an order before a shipping address is given', functio
     $this->assertDatabaseMissing('orders', ['cart_id' => $cart->id]);
 });
 
-it('should refuse to place an order before a shipping method is chosen', function () {
+it('should refuse to place an order before a shipping method is chosen', function (): void {
     ['customer' => $customer, 'cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -540,7 +540,7 @@ it('should refuse to place an order before a shipping method is chosen', functio
     $this->assertDatabaseMissing('orders', ['cart_id' => $cart->id]);
 });
 
-it('should refuse to place an order before a payment method is chosen', function () {
+it('should refuse to place an order before a payment method is chosen', function (): void {
     ['customer' => $customer, 'cart' => $cart] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -571,7 +571,7 @@ it('should refuse to place an order before a payment method is chosen', function
 // Wishlist And Recent Orders
 // ============================================================================
 
-it('should list the wishlist items of the customer', function () {
+it('should list the wishlist items of the customer', function (): void {
     ['customer' => $customer] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -589,7 +589,7 @@ it('should list the wishlist items of the customer', function () {
         ->assertJsonPath('data.0.product.id', $product->id);
 });
 
-it('should list the recently ordered items of the customer', function () {
+it('should list the recently ordered items of the customer', function (): void {
     ['customer' => $customer] = createAdminCart();
 
     $product = $this->createSimpleProduct();
@@ -608,7 +608,7 @@ it('should list the recently ordered items of the customer', function () {
 // Types That Offer No Quantity Box
 // ============================================================================
 
-it('should add a downloadable product without being given a quantity', function () {
+it('should add a downloadable product without being given a quantity', function (): void {
     ['cart' => $cart] = createAdminCart();
 
     $product = $this->createDownloadableProduct();
@@ -624,7 +624,7 @@ it('should add a downloadable product without being given a quantity', function 
         ->assertJsonPath('data.items_qty', 1);
 });
 
-it('should hold a downloadable product at one however many the admin asks for', function () {
+it('should hold a downloadable product at one however many the admin asks for', function (): void {
     ['cart' => $cart] = createAdminCart();
 
     $product = $this->createDownloadableProduct();
@@ -643,7 +643,7 @@ it('should hold a downloadable product at one however many the admin asks for', 
         ->and($item->base_total)->toEqual($item->base_price);
 });
 
-it('should hold a downloadable product at one when the admin updates its quantity', function () {
+it('should hold a downloadable product at one when the admin updates its quantity', function (): void {
     ['cart' => $cart] = createAdminCart();
 
     $product = $this->createDownloadableProduct();
@@ -664,7 +664,7 @@ it('should hold a downloadable product at one when the admin updates its quantit
     expect($item->refresh()->quantity)->toBe(1);
 });
 
-it('should tell the admin which cart items may have their quantity changed', function (string $type, bool $canChange) {
+it('should tell the admin which cart items may have their quantity changed', function (string $type, bool $canChange): void {
     ['cart' => $cart] = createAdminCart();
 
     $product = $type === 'downloadable'
@@ -684,7 +684,7 @@ it('should tell the admin which cart items may have their quantity changed', fun
     'simple' => ['simple', true],
 ]);
 
-it('should tell the admin which searched products may have their quantity changed', function () {
+it('should tell the admin which searched products may have their quantity changed', function (): void {
     ['cart' => $cart] = createAdminCart();
 
     $downloadable = $this->createDownloadableProduct();
@@ -703,7 +703,7 @@ it('should tell the admin which searched products may have their quantity change
 // Requests Take Turns
 // ============================================================================
 
-it('should make the requests that change an order being created wait their turn within one admin session', function (string $route) {
+it('should make the requests that change an order being created wait their turn within one admin session', function (string $route): void {
     expect(Route::getRoutes()->getByName($route)->locksFor())->not->toBeNull();
 })->with([
     'admin.sales.orders.store',

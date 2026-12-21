@@ -62,8 +62,6 @@ class Cart
 
     /**
      * Create a new class instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CartRepository $cartRepository,
@@ -756,7 +754,7 @@ class Cart
             return false;
         }
 
-        $moved = $this->wishlistRepository->withCustomerLock($this->cart->customer_id, function () use ($itemId, $quantity) {
+        $moved = $this->wishlistRepository->withCustomerLock($this->cart->customer_id, function () use ($itemId, $quantity): bool {
             $cartItem = $this->cart->items()->find($itemId);
 
             if (! $cartItem) {
@@ -871,7 +869,7 @@ class Cart
             return true;
         }
 
-        return $this->getOrderAmount() >= ((int) core()->getConfigData('sales.order_settings.minimum_order.minimum_order_amount') ?: 0);
+        return $this->getOrderAmount() >= ((int) core()->getConfigData('sales.order_settings.minimum_order.minimum_order_amount'));
     }
 
     /**
@@ -1338,7 +1336,7 @@ class Cart
      */
     protected function persistCartProducts(array $cartProducts, array $data): void
     {
-        DB::transaction(function () use ($cartProducts, $data) {
+        DB::transaction(function () use ($cartProducts, $data): void {
             $parentCartItem = null;
 
             foreach ($cartProducts as $cartProduct) {

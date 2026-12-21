@@ -45,6 +45,18 @@ export class AuthPage extends BasePage {
         return this.page.getByRole("button", { name: "Register" });
     }
 
+    private get signInForm() {
+        return this.page.locator('form[action$="/customer/login"]');
+    }
+
+    private get signInFormErrors() {
+        return this.signInForm.locator("[data-field-error]");
+    }
+
+    private get signInFormSubmit() {
+        return this.signInForm.locator('button[type="submit"]');
+    }
+
     private get signInButton() {
         return this.page.getByRole("button", { name: "Sign In" });
     }
@@ -130,6 +142,17 @@ export class AuthPage extends BasePage {
         await this.waitForBackgroundRequestsToSettle();
     }
 
+    async openSignInFormIn(localeCode: string): Promise<void> {
+        await this.visit(`customer/login?locale=${localeCode}`);
+        await this.waitForVueMount();
+
+        await expect(this.signInFormSubmit).toBeVisible();
+    }
+
+    async submitEmptySignInForm(): Promise<void> {
+        await this.signInFormSubmit.click();
+    }
+
     async fillSignInForm(email: string, password: string): Promise<void> {
         await this.emailInput.fill(email);
         await this.passwordInput.fill(password);
@@ -169,6 +192,17 @@ export class AuthPage extends BasePage {
 
     async togglePasswordVisibility(field: PasswordField): Promise<void> {
         await this.passwordVisibilityToggle(field).click();
+    }
+
+    async expectPageLanguage(languageTag: string): Promise<void> {
+        await expect(this.page.locator("html")).toHaveAttribute(
+            "lang",
+            languageTag,
+        );
+    }
+
+    async expectEverySignInFieldRequired(message: RegExp): Promise<void> {
+        await expect(this.signInFormErrors).toHaveText([message, message]);
     }
 
     async expectLoginAccepted(): Promise<void> {

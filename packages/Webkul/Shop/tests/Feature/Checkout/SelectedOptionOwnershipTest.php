@@ -6,7 +6,7 @@ use Webkul\Checkout\Facades\Cart;
 // A Configurable Is Priced Only By Its Own Variants
 // ============================================================================
 
-it('should refuse a configurable option that is not one of the product\'s variants', function () {
+it('should refuse a configurable option that is not one of the product\'s variants', function (): void {
     $configurable = $this->createConfigurableProduct([500, 900]);
 
     $foreign = $this->createSimpleProduct(['price' => ['float_value' => 1]]);
@@ -22,7 +22,7 @@ it('should refuse a configurable option that is not one of the product\'s varian
     expect(Cart::getCart())->toBeNull();
 });
 
-it('should still add a configurable by one of its own variants', function () {
+it('should still add a configurable by one of its own variants', function (): void {
     $configurable = $this->createConfigurableProduct([500, 900]);
 
     $variant = $configurable->variants->first();
@@ -41,7 +41,7 @@ it('should still add a configurable by one of its own variants', function () {
 // A Bundle Is Priced Only By Its Own Options
 // ============================================================================
 
-it('should refuse a bundle option belonging to another bundle', function () {
+it('should refuse a bundle option belonging to another bundle', function (): void {
     $bundle = $this->createBundleProduct([900]);
 
     $other = $this->createBundleProduct([1]);
@@ -59,7 +59,7 @@ it('should refuse a bundle option belonging to another bundle', function () {
     expect(Cart::getCart())->toBeNull();
 });
 
-it('should still add a bundle by one of its own options', function () {
+it('should still add a bundle by one of its own options', function (): void {
     $bundle = $this->createBundleProduct([900]);
 
     $option = $bundle->bundle_options->first();

@@ -12,8 +12,6 @@ class Review
 
     /**
      * Create a new listener instance.
-     *
-     * @return void
      */
     public function __construct(protected ProductReviewRepository $productReviewRepository) {}
 

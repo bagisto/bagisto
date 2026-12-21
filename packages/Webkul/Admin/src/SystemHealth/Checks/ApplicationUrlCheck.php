@@ -66,7 +66,7 @@ class ApplicationUrlCheck extends AbstractCheck
         return core()->getAllChannels()
             ->pluck('hostname')
             ->filter()
-            ->map(fn (string $hostname) => strtolower(parse_url($hostname, PHP_URL_HOST) ?: explode('/', $hostname)[0]))
+            ->map(fn (string $hostname): string => strtolower(parse_url($hostname, PHP_URL_HOST) ?: explode('/', $hostname)[0]))
             ->values()
             ->all();
     }

@@ -51,7 +51,7 @@ function createReview(bool $withAttachment = false): array
 // Index
 // ============================================================================
 
-it('should return the reviews index page', function () {
+it('should return the reviews index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.customers.customers.review.index'))
@@ -59,7 +59,7 @@ it('should return the reviews index page', function () {
         ->assertSeeText(trans('admin::app.customers.reviews.index.title'));
 });
 
-it('should deny guest access to the reviews index page', function () {
+it('should deny guest access to the reviews index page', function (): void {
     get(route('admin.customers.customers.review.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -68,7 +68,7 @@ it('should deny guest access to the reviews index page', function () {
 // Edit
 // ============================================================================
 
-it('should return review details with attachment', function () {
+it('should return review details with attachment', function (): void {
     ['review' => $review, 'attachment' => $attachment] = createReview(withAttachment: true);
 
     $this->loginAsAdmin();
@@ -86,7 +86,7 @@ it('should return review details with attachment', function () {
 // Update
 // ============================================================================
 
-it('should update the status of a review', function () {
+it('should update the status of a review', function (): void {
     ['review' => $review] = createReview();
 
     $this->loginAsAdmin();
@@ -105,7 +105,7 @@ it('should update the status of a review', function () {
     ]);
 });
 
-it('should fail validation when status is missing on update', function () {
+it('should fail validation when status is missing on update', function (): void {
     ['review' => $review] = createReview();
 
     $this->loginAsAdmin();
@@ -115,7 +115,7 @@ it('should fail validation when status is missing on update', function () {
         ->assertJsonValidationErrorFor('status');
 });
 
-it('should fail validation when status is invalid on update', function () {
+it('should fail validation when status is invalid on update', function (): void {
     ['review' => $review] = createReview();
 
     $this->loginAsAdmin();
@@ -127,7 +127,7 @@ it('should fail validation when status is invalid on update', function () {
         ->assertJsonValidationErrorFor('status');
 });
 
-it('should dispatch events when updating a review', function () {
+it('should dispatch events when updating a review', function (): void {
     Event::fake();
 
     ['review' => $review] = createReview();
@@ -147,7 +147,7 @@ it('should dispatch events when updating a review', function () {
 // Destroy
 // ============================================================================
 
-it('should delete a review and its attachments', function () {
+it('should delete a review and its attachments', function (): void {
     ['review' => $review, 'attachment' => $attachment] = createReview(withAttachment: true);
 
     $this->loginAsAdmin();
@@ -160,7 +160,7 @@ it('should delete a review and its attachments', function () {
     $this->assertDatabaseMissing('product_review_attachments', ['id' => $attachment->id]);
 });
 
-it('should dispatch events when deleting a review', function () {
+it('should dispatch events when deleting a review', function (): void {
     Event::fake();
 
     ['review' => $review] = createReview();
@@ -178,7 +178,7 @@ it('should dispatch events when deleting a review', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete reviews', function () {
+it('should mass delete reviews', function (): void {
     $product = $this->createSimpleProduct();
     $customer = Customer::factory()->create();
 
@@ -205,7 +205,7 @@ it('should mass delete reviews', function () {
 // Mass Update
 // ============================================================================
 
-it('should mass update review status', function () {
+it('should mass update review status', function (): void {
     $product = $this->createSimpleProduct();
     $customer = Customer::factory()->create();
 

@@ -40,7 +40,7 @@ class SitemapDataGrid extends DataGrid
             ))
             ->leftJoin('sitemap_channels', 'sitemaps.id', '=', 'sitemap_channels.sitemap_id')
             ->leftJoin('channels', 'sitemap_channels.channel_id', '=', 'channels.id')
-            ->leftJoin('channel_translations', function ($join) use ($currentLocale) {
+            ->leftJoin('channel_translations', function ($join) use ($currentLocale): void {
                 $join->on('channels.id', '=', 'channel_translations.channel_id')
                     ->where('channel_translations.locale', '=', $currentLocale);
             })
@@ -74,7 +74,7 @@ class SitemapDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'dropdown',
             'filterable_options' => collect(core()->getAllChannels())
-                ->map(fn ($channel) => ['label' => $channel->name, 'value' => $channel->id])
+                ->map(fn ($channel): array => ['label' => $channel->name, 'value' => $channel->id])
                 ->values()
                 ->toArray(),
             'sortable' => false,
@@ -147,7 +147,7 @@ class SitemapDataGrid extends DataGrid
 
         return collect(explode('||', (string) $row->channel_hostnames))
             ->filter()
-            ->map(function ($triple) use ($row, $stem, $extension) {
+            ->map(function ($triple) use ($row, $stem, $extension): ?string {
                 [$channelId, $channelCode, $hostname] = array_pad(explode('::', $triple, 3), 3, null);
 
                 $hostname = $this->normalizeHostname($hostname);

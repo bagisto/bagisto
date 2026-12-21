@@ -12,8 +12,6 @@ class RegistrationNotification extends Mailable
 {
     /**
      * Create a new mailable instance.
-     *
-     * @return void
      */
     public function __construct(public Customer $customer) {}
 

@@ -130,7 +130,7 @@ function itemTaxAfterCollecting(): float
 // An Item Is Taxed Against The Address The Store Is Configured To Use
 // ============================================================================
 
-it('should tax a stockable item against the shipping address', function () {
+it('should tax a stockable item against the shipping address', function (): void {
     $this->setConfig('sales.taxes.calculation.based_on', 'shipping_address');
 
     cartBilledToIndiaShippedToUs('simple', taxCategoryCharging(['US' => 10, 'IN' => 20]));
@@ -138,7 +138,7 @@ it('should tax a stockable item against the shipping address', function () {
     expect(itemTaxAfterCollecting())->toBePrice(10.0);
 });
 
-it('should tax an item against the billing address when the store is set to bill', function () {
+it('should tax an item against the billing address when the store is set to bill', function (): void {
     $this->setConfig('sales.taxes.calculation.based_on', 'billing_address');
 
     cartBilledToIndiaShippedToUs('simple', taxCategoryCharging(['US' => 10, 'IN' => 20]));
@@ -146,7 +146,7 @@ it('should tax an item against the billing address when the store is set to bill
     expect(itemTaxAfterCollecting())->toBePrice(20.0);
 });
 
-it('should tax a non-stockable item against the billing address even when the store ships', function () {
+it('should tax a non-stockable item against the billing address even when the store ships', function (): void {
     $this->setConfig('sales.taxes.calculation.based_on', 'shipping_address');
 
     cartBilledToIndiaShippedToUs('virtual', taxCategoryCharging(['US' => 10, 'IN' => 20]));
@@ -158,7 +158,7 @@ it('should tax a non-stockable item against the billing address even when the st
 // A Shipping Tax Category That No Longer Exists
 // ============================================================================
 
-it('should collect totals when the configured shipping tax category never existed', function () {
+it('should collect totals when the configured shipping tax category never existed', function (): void {
     $taxCategory = taxCategoryCharging(['US' => 10, 'IN' => 20]);
 
     $this->setConfig([
@@ -173,7 +173,7 @@ it('should collect totals when the configured shipping tax category never existe
     expect(Cart::getCart()->selected_shipping_rate->tax_amount)->toBePrice(0.0);
 });
 
-it('should take the tax off the shipping rate once the configured category has been deleted', function () {
+it('should take the tax off the shipping rate once the configured category has been deleted', function (): void {
     $taxCategory = taxCategoryCharging(['US' => 10, 'IN' => 20]);
 
     $this->setConfig([
@@ -202,7 +202,7 @@ it('should take the tax off the shipping rate once the configured category has b
 // Shipping Is Taxed Against That Same Configured Address
 // ============================================================================
 
-it('should tax shipping against the shipping address', function () {
+it('should tax shipping against the shipping address', function (): void {
     $taxCategory = taxCategoryCharging(['US' => 10, 'IN' => 20]);
 
     $this->setConfig([
@@ -217,7 +217,7 @@ it('should tax shipping against the shipping address', function () {
     expect(Cart::getCart()->selected_shipping_rate->tax_amount)->toBePrice(5.0);
 });
 
-it('should tax shipping against the billing address when the store is set to bill', function () {
+it('should tax shipping against the billing address when the store is set to bill', function (): void {
     $taxCategory = taxCategoryCharging(['US' => 10, 'IN' => 20]);
 
     $this->setConfig([
@@ -236,13 +236,13 @@ it('should tax shipping against the billing address when the store is set to bil
 // The Tax Events, And When Shipping Tax Stays Quiet
 // ============================================================================
 
-it('should announce the items tax whether or not any item is taxed', function () {
+it('should announce the items tax whether or not any item is taxed', function (): void {
     cartBilledToIndiaShippedToUs('simple', taxCategoryCharging(['US' => 10]));
 
     $fired = [];
 
     foreach (['checkout.cart.calculate.items.tax.before', 'checkout.cart.calculate.items.tax.after'] as $name) {
-        Event::listen($name, function () use ($name, &$fired) {
+        Event::listen($name, function () use ($name, &$fired): void {
             $fired[] = $name;
         });
     }
@@ -255,7 +255,7 @@ it('should announce the items tax whether or not any item is taxed', function ()
     ]);
 });
 
-it('should announce the shipping tax when there is a rate and a category to tax it under', function () {
+it('should announce the shipping tax when there is a rate and a category to tax it under', function (): void {
     $taxCategory = taxCategoryCharging(['US' => 10]);
 
     $this->setConfig([
@@ -268,7 +268,7 @@ it('should announce the shipping tax when there is a rate and a category to tax 
     $fired = [];
 
     foreach (['checkout.cart.calculate.shipping.tax.before', 'checkout.cart.calculate.shipping.tax.after'] as $name) {
-        Event::listen($name, function () use ($name, &$fired) {
+        Event::listen($name, function () use ($name, &$fired): void {
             $fired[] = $name;
         });
     }
@@ -281,13 +281,13 @@ it('should announce the shipping tax when there is a rate and a category to tax 
     ]);
 });
 
-it('should announce the shipping tax step even where no category is configured to tax it under', function () {
+it('should announce the shipping tax step even where no category is configured to tax it under', function (): void {
     cartBilledToIndiaShippedToUs('simple', taxCategoryCharging(['US' => 10]));
 
     $fired = [];
 
     foreach (['checkout.cart.calculate.shipping.tax.before', 'checkout.cart.calculate.shipping.tax.after'] as $name) {
-        Event::listen($name, function () use ($name, &$fired) {
+        Event::listen($name, function () use ($name, &$fired): void {
             $fired[] = $name;
         });
     }

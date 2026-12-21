@@ -55,8 +55,6 @@ class Price extends AbstractIndexer
 
     /**
      * Create a new indexer instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerGroupRepository $customerGroupRepository,
@@ -77,7 +75,7 @@ class Price extends AbstractIndexer
 
         $this->productRepository
             ->with($this->reindexRelations)
-            ->chunkById($this->batchSize, function ($products) {
+            ->chunkById($this->batchSize, function ($products): void {
                 $this->reindexBatch($products->all());
             });
 
@@ -111,11 +109,11 @@ class Price extends AbstractIndexer
         $this->productRepository
             ->select('products.*')
             ->with($this->reindexRelations)
-            ->join('product_attribute_values as special_price_from_pav', function ($join) {
+            ->join('product_attribute_values as special_price_from_pav', function ($join): void {
                 $join->on('products.id', '=', 'special_price_from_pav.product_id')
                     ->where('special_price_from_pav.attribute_id', self::SPECIAL_PRICE_FROM_ATTRIBUTE_ID);
             })
-            ->join('product_attribute_values as special_price_to_pav', function ($join) {
+            ->join('product_attribute_values as special_price_to_pav', function ($join): void {
                 $join->on('products.id', '=', 'special_price_to_pav.product_id')
                     ->where('special_price_to_pav.attribute_id', self::SPECIAL_PRICE_TO_ATTRIBUTE_ID);
             })
@@ -126,7 +124,7 @@ class Price extends AbstractIndexer
                     ->orWhere('catalog_rule_product_prices.rule_date', Carbon::now()->subDays(1)->format('Y-m-d'));
             })
             ->groupBy('products.id')
-            ->chunkById($this->batchSize, function ($products) use (&$productIds) {
+            ->chunkById($this->batchSize, function ($products) use (&$productIds): void {
                 $this->reindexBatch($products->all());
 
                 $productIds = [...$productIds, ...$products->pluck('id')->all()];

@@ -23,8 +23,6 @@ class SystemConfig
 
     /**
      * Create a new class instance.
-     *
-     * @return void
      */
     public function __construct(protected CoreConfigRepository $coreConfigRepository) {}
 
@@ -223,8 +221,8 @@ class SystemConfig
     {
         return collect($configItem)
             ->sortBy('sort')
-            ->filter(fn ($value) => is_array($value) && isset($value['name']))
-            ->map(function ($subConfigItem) {
+            ->filter(fn ($value): bool => is_array($value) && isset($value['name']))
+            ->map(function ($subConfigItem): Item {
                 $configItemChildren = $this->processSubConfigItems($subConfigItem);
 
                 return new Item(

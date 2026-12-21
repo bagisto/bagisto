@@ -55,8 +55,6 @@ class RMAController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderItemRepository $orderItemRepository,
@@ -92,7 +90,7 @@ class RMAController extends Controller
     {
         $rma = $this->rmaRepository
             ->with(['item', 'order'])
-            ->whereHas('order', function ($query) {
+            ->whereHas('order', function ($query): void {
                 $query->where('customer_id', auth()->guard('customer')->id());
             })
             ->find($id);
@@ -174,7 +172,7 @@ class RMAController extends Controller
         ]);
 
         $rma = $orderItem
-            ? $this->orderItemRepository->withItemLock($orderItem->id, fn () => $this->createRequest($order, $data))
+            ? $this->orderItemRepository->withItemLock($orderItem->id, fn (): ?RMAContract => $this->createRequest($order, $data))
             : null;
 
         if (! $rma) {
@@ -239,7 +237,7 @@ class RMAController extends Controller
             ->findWhereIn('id', $orderItems->pluck('product_id')->filter()->unique()->all())
             ->keyBy('id');
 
-        return $orderItems->each(function ($orderItem) use ($products, $order) {
+        return $orderItems->each(function ($orderItem) use ($products, $order): void {
             $orderItem->base_image_url = product_image()->getProductBaseImage($products->get($orderItem->product_id))['small_image_url'] ?? null;
 
             $orderItem->formatted_price = core()->formatPrice($orderItem->price, $order->order_currency_code);

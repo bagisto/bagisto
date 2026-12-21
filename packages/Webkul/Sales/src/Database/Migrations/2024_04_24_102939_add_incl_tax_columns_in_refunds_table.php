@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('refunds', function (Blueprint $table) {
+        Schema::table('refunds', function (Blueprint $table): void {
             $table->decimal('shipping_tax_amount', 12, 4)->default(0)->after('base_discount_amount');
             $table->decimal('base_shipping_tax_amount', 12, 4)->default(0)->after('shipping_tax_amount');
 
@@ -35,7 +35,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('refunds', function (Blueprint $table) {
+        Schema::table('refunds', function (Blueprint $table): void {
             $table->dropColumn('shipping_tax_amount');
             $table->dropColumn('base_shipping_tax_amount');
 

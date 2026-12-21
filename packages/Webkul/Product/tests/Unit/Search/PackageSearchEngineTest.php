@@ -102,7 +102,7 @@ function searchWithEngine(string $code): void
     CacheGeneration::bump(CoreConfigRepository::class);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     app()->forgetScopedInstances();
 });
 
@@ -110,7 +110,7 @@ beforeEach(function () {
 // Choosing A Package Engine
 // ============================================================================
 
-it('should list a package engine among the engines the admin can choose', function () {
+it('should list a package engine among the engines the admin can choose', function (): void {
     registerAcmeSearchEngine();
 
     expect(app(SearchEngineOptions::class)->getEngineOptions())->toContain(
@@ -120,7 +120,7 @@ it('should list a package engine among the engines the admin can choose', functi
     );
 });
 
-it('should search with a package engine chosen as the store default', function () {
+it('should search with a package engine chosen as the store default', function (): void {
     ['engine' => $engine] = registerAcmeSearchEngine();
 
     searchWithEngine('acme');
@@ -134,7 +134,7 @@ it('should search with a package engine chosen as the store default', function (
         ->and($manager->engine())->toBe($engine);
 });
 
-it('should neither offer nor choose an engine that no entry under search_engines registers', function () {
+it('should neither offer nor choose an engine that no entry under search_engines registers', function (): void {
     config(['search_engines' => ['database' => config('search_engines.database')]]);
 
     searchWithEngine(SearchEngineEnum::ELASTIC->value);
@@ -143,7 +143,7 @@ it('should neither offer nor choose an engine that no entry under search_engines
         ->and(app(SearchEngineManager::class)->masterEngineCode())->toBe(SearchEngineEnum::DATABASE->value);
 });
 
-it('should fall back to the database for a stored engine no package registers anymore', function () {
+it('should fall back to the database for a stored engine no package registers anymore', function (): void {
     searchWithEngine('retired');
 
     $manager = app(SearchEngineManager::class);
@@ -156,7 +156,7 @@ it('should fall back to the database for a stored engine no package registers an
 // Indexing
 // ============================================================================
 
-it('should index with the indexer a package engine registers', function () {
+it('should index with the indexer a package engine registers', function (): void {
     ['indexer' => $indexer] = registerAcmeSearchEngine(['engine', 'indexer']);
 
     searchWithEngine('acme');
@@ -164,7 +164,7 @@ it('should index with the indexer a package engine registers', function () {
     expect(app(SearchEngineManager::class)->indexer())->toBe($indexer);
 });
 
-it('should index nothing for a package engine that registers no indexer', function () {
+it('should index nothing for a package engine that registers no indexer', function (): void {
     registerAcmeSearchEngine();
 
     searchWithEngine('acme');
@@ -176,7 +176,7 @@ it('should index nothing for a package engine that registers no indexer', functi
 // Connecting
 // ============================================================================
 
-it('should count a package engine as connectable only when it registers a connection', function () {
+it('should count a package engine as connectable only when it registers a connection', function (): void {
     registerAcmeSearchEngine();
 
     expect(app(SearchEngineAvailability::class)->isConnectable('acme'))->toBeFalse();
@@ -186,7 +186,7 @@ it('should count a package engine as connectable only when it registers a connec
     expect(app(SearchEngineAvailability::class)->isConnectable('acme'))->toBeTrue();
 });
 
-it('should apply a package engine recorded settings once, before it is first used', function () {
+it('should apply a package engine recorded settings once, before it is first used', function (): void {
     ['connection' => $connection] = registerAcmeSearchEngine(['engine', 'connection']);
 
     searchWithEngine('acme');

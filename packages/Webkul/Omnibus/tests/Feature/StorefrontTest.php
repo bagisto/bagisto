@@ -7,7 +7,7 @@ use Webkul\Product\Repositories\ProductRepository;
 
 use function Pest\Laravel\get;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->repository = app(OmnibusPriceRepository::class);
 
     $this->setOmnibusEnabled(true);
@@ -18,7 +18,7 @@ beforeEach(function () {
     Carbon::setTestNow($this->now);
 });
 
-afterEach(function () {
+afterEach(function (): void {
     Carbon::setTestNow();
 });
 
@@ -26,7 +26,7 @@ afterEach(function () {
 // Product Page Injection
 // ============================================================================
 
-it('should render the shop product page without error when Omnibus is enabled', function () {
+it('should render the shop product page without error when Omnibus is enabled', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->repository->create([

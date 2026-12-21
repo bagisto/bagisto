@@ -87,7 +87,7 @@ function razorpayApiStub(string $orderId, string $currency = 'INR'): object
     };
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setConfig([
         'sales.payment_methods.razorpay.active' => '1',
         'sales.payment_methods.razorpay.sandbox' => '1',
@@ -191,7 +191,7 @@ function razorpayWebhook(array $payment, array $order, ?string $body = null, str
 // Redirect
 // ============================================================================
 
-it('should redirect back when the Razorpay credentials are invalid', function () {
+it('should redirect back when the Razorpay credentials are invalid', function (): void {
     $this->setConfig([
         'sales.payment_methods.razorpay.test_client_id' => '',
         'sales.payment_methods.razorpay.test_client_secret' => '',
@@ -204,7 +204,7 @@ it('should redirect back when the Razorpay credentials are invalid', function ()
     $response->assertSessionHas('error');
 });
 
-it('should redirect back when the cart is not found', function () {
+it('should redirect back when the cart is not found', function (): void {
     Cart::shouldReceive('getCart')->andReturn(null);
 
     $response = $this->get(route('razorpay.payment.redirect'));
@@ -214,7 +214,7 @@ it('should redirect back when the cart is not found', function () {
     $response->assertSessionHas('error');
 });
 
-it('should create the Razorpay order and return the drop-in UI view', function () {
+it('should create the Razorpay order and return the drop-in UI view', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     $mockRazorpay = $this->mock(RazorpayPayment::class)->makePartial();
@@ -244,7 +244,7 @@ it('should create the Razorpay order and return the drop-in UI view', function (
     $response->assertViewHas('payment');
 });
 
-it('should send a guest who has to sign in back to checkout instead of creating a Razorpay order', function () {
+it('should send a guest who has to sign in back to checkout instead of creating a Razorpay order', function (): void {
     $this->setConfig('sales.checkout.shopping_cart.allow_guest_checkout', '0');
 
     $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
@@ -264,7 +264,7 @@ it('should send a guest who has to sign in back to checkout instead of creating 
 // Payment Callback
 // ============================================================================
 
-it('should process the Razorpay payment and create the order with an invoice', function () {
+it('should process the Razorpay payment and create the order with an invoice', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     $mockRazorpay = $this->mock(RazorpayPayment::class)->makePartial();
@@ -304,7 +304,7 @@ it('should process the Razorpay payment and create the order with an invoice', f
         ->and($orderTransaction->type)->toBe('razorpay');
 });
 
-it('should handle a payment failure gracefully', function () {
+it('should handle a payment failure gracefully', function (): void {
     $response = $this->get(route('razorpay.payment.success', [
         'razorpay_order_id' => 'order_fail_123',
         'error' => 'payment_failed',
@@ -315,7 +315,7 @@ it('should handle a payment failure gracefully', function () {
     $response->assertSessionHas('error');
 });
 
-it('should show the store\'s own payment error rather than text from the link', function () {
+it('should show the store\'s own payment error rather than text from the link', function (): void {
     $this->get(route('razorpay.payment.success', [
         'razorpay_order_id' => 'order_fail_123',
         'error' => ['description' => 'Your payment failed, call +1 555 0100 to complete it'],
@@ -324,7 +324,7 @@ it('should show the store\'s own payment error rather than text from the link', 
         ->assertSessionHas('error', trans('razorpay::app.response.something-went-wrong'));
 });
 
-it('should redirect to the cart when the signature verification fails', function () {
+it('should redirect to the cart when the signature verification fails', function (): void {
     $cart = CartModel::factory()->create([
         'base_grand_total' => 100.00,
     ]);
@@ -350,7 +350,7 @@ it('should redirect to the cart when the signature verification fails', function
 // Payment Verification
 // ============================================================================
 
-it('should refuse a payment that does not cover the cart total', function () {
+it('should refuse a payment that does not cover the cart total', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpaySuccess(razorpayPaymentFor($cart, ['amount' => 100]), razorpayOrderFor($cart))
@@ -360,7 +360,7 @@ it('should refuse a payment that does not cover the cart total', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should refuse a payment the gateway has not taken money for', function () {
+it('should refuse a payment the gateway has not taken money for', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpaySuccess(razorpayPaymentFor($cart, ['status' => 'failed']), razorpayOrderFor($cart))
@@ -370,7 +370,7 @@ it('should refuse a payment the gateway has not taken money for', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should refuse a payment belonging to another Razorpay order', function () {
+it('should refuse a payment belonging to another Razorpay order', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpaySuccess(razorpayPaymentFor($cart, ['order_id' => 'order_somebody_else']), razorpayOrderFor($cart))
@@ -380,7 +380,7 @@ it('should refuse a payment belonging to another Razorpay order', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should refuse a payment that already paid for an order', function () {
+it('should refuse a payment that already paid for an order', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpaySuccess(razorpayPaymentFor($cart), razorpayOrderFor($cart))->assertRedirect(route('shop.checkout.onepage.success'));
@@ -394,7 +394,7 @@ it('should refuse a payment that already paid for an order', function () {
     expect(Order::query()->where('cart_id', $replayCart->id)->exists())->toBeFalse();
 });
 
-it('should show the order a payment placed when its success url is opened again', function () {
+it('should show the order a payment placed when its success url is opened again', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpaySuccess(razorpayPaymentFor($cart), razorpayOrderFor($cart))->assertRedirect(route('shop.checkout.onepage.success'));
@@ -408,7 +408,7 @@ it('should show the order a payment placed when its success url is opened again'
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
 });
 
-it('should place the order at the cart total when the payment carries a convenience fee on top', function () {
+it('should place the order at the cart total when the payment carries a convenience fee on top', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     $amount = (int) round($cart->base_grand_total * 100);
@@ -422,7 +422,7 @@ it('should place the order at the cart total when the payment carries a convenie
         ->toBe((float) $order->base_grand_total);
 });
 
-it('should refuse a payment whose Razorpay order was made for a different cart total', function (int $difference) {
+it('should refuse a payment whose Razorpay order was made for a different cart total', function (int $difference): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     $orderAmount = (int) round($cart->base_grand_total * 100) + $difference;
@@ -440,7 +440,7 @@ it('should refuse a payment whose Razorpay order was made for a different cart t
     'cart shrunk since' => [1000],
 ]);
 
-it('should refuse a payment whose Razorpay order was made for another cart', function () {
+it('should refuse a payment whose Razorpay order was made for another cart', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpaySuccess(razorpayPaymentFor($cart), razorpayOrderFor($cart, ['cart_id' => $cart->id + 1000]))
@@ -454,7 +454,7 @@ it('should refuse a payment whose Razorpay order was made for another cart', fun
 // Webhook
 // ============================================================================
 
-it('should place the order from a signed order.paid webhook when the browser never returns', function () {
+it('should place the order from a signed order.paid webhook when the browser never returns', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     Cart::resetCart();
@@ -472,7 +472,7 @@ it('should place the order from a signed order.paid webhook when the browser nev
         ->and(CartModel::query()->find($cart->id)->is_active)->toBeFalsy();
 });
 
-it('should refuse a webhook that is not signed with the store webhook secret', function () {
+it('should refuse a webhook that is not signed with the store webhook secret', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpayWebhook(razorpayPaymentFor($cart), razorpayOrderFor($cart), secret: 'somebody_else')
@@ -482,7 +482,7 @@ it('should refuse a webhook that is not signed with the store webhook secret', f
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should ignore a webhook event other than order.paid', function () {
+it('should ignore a webhook event other than order.paid', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpayWebhook(razorpayPaymentFor($cart), razorpayOrderFor($cart), razorpayWebhookBody('payment.failed'))
@@ -492,7 +492,7 @@ it('should ignore a webhook event other than order.paid', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should place one order however many times the webhook is delivered', function () {
+it('should place one order however many times the webhook is delivered', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpayWebhook(razorpayPaymentFor($cart), razorpayOrderFor($cart))->assertJson(['status' => 'order_placed']);
@@ -503,7 +503,7 @@ it('should place one order however many times the webhook is delivered', functio
         ->and(OrderTransaction::query()->where('transaction_id', 'pay_test123')->count())->toBe(1);
 });
 
-it('should show the order the webhook placed when the browser returns after it', function () {
+it('should show the order the webhook placed when the browser returns after it', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpayWebhook(razorpayPaymentFor($cart), razorpayOrderFor($cart))->assertJson(['status' => 'order_placed']);
@@ -517,7 +517,7 @@ it('should show the order the webhook placed when the browser returns after it',
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
 });
 
-it('should not place a second order when the webhook arrives after the browser', function () {
+it('should not place a second order when the webhook arrives after the browser', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     razorpaySuccess(razorpayPaymentFor($cart), razorpayOrderFor($cart))->assertRedirect(route('shop.checkout.onepage.success'));
@@ -527,7 +527,7 @@ it('should not place a second order when the webhook arrives after the browser',
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
 });
 
-it('should place the order when the browser returns without its session', function () {
+it('should place the order when the browser returns without its session', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     Cart::resetCart();
@@ -540,7 +540,7 @@ it('should place the order when the browser returns without its session', functi
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeTrue();
 });
 
-it('should not place an order from a webhook whose Razorpay order no longer matches the cart total', function () {
+it('should not place an order from a webhook whose Razorpay order no longer matches the cart total', function (): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
 
     $orderAmount = (int) round($cart->base_grand_total * 100) + 1000;
@@ -559,7 +559,7 @@ it('should not place an order from a webhook whose Razorpay order no longer matc
 // Order Amount Rounding
 // ============================================================================
 
-it('should place the order when the payment matches the amount the Razorpay order was created for', function (float $price) {
+it('should place the order when the payment matches the amount the Razorpay order was created for', function (float $price): void {
     $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR'], [
         'price' => ['float_value' => $price],
     ]);

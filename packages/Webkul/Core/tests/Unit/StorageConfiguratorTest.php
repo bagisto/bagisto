@@ -18,7 +18,7 @@ function presetS3Disk(array $settings): void
 // Switching The Default Disk
 // ============================================================================
 
-it('should switch the default disk once every setting the chosen driver needs is present', function () {
+it('should switch the default disk once every setting the chosen driver needs is present', function (): void {
     config(['filesystems.default' => 'public']);
 
     $this->setConfig([
@@ -35,7 +35,7 @@ it('should switch the default disk once every setting the chosen driver needs is
         ->and(config('filesystems.disks.s3.bucket'))->toBe('bagisto');
 });
 
-it('should keep serving from the site when a remote disk is chosen without the credentials it needs', function () {
+it('should keep serving from the site when a remote disk is chosen without the credentials it needs', function (): void {
     config(['filesystems.default' => 'public']);
 
     presetS3Disk([
@@ -58,7 +58,7 @@ it('should keep serving from the site when a remote disk is chosen without the c
     expect(config('filesystems.default'))->toBe('public');
 });
 
-it('should keep serving from the site when R2 is chosen without a bucket', function () {
+it('should keep serving from the site when R2 is chosen without a bucket', function (): void {
     config(['filesystems.default' => 'public']);
 
     config(['filesystems.disks.r2' => ['driver' => 's3', 'throw' => false]]);
@@ -76,7 +76,7 @@ it('should keep serving from the site when R2 is chosen without a bucket', funct
     expect(config('filesystems.default'))->toBe('public');
 });
 
-it('should switch to a remote disk the environment has configured even when the admin left the form blank', function () {
+it('should switch to a remote disk the environment has configured even when the admin left the form blank', function (): void {
     config(['filesystems.default' => 'public']);
 
     presetS3Disk([
@@ -100,7 +100,7 @@ it('should switch to a remote disk the environment has configured even when the 
         ->and(config('filesystems.disks.s3.bucket'))->toBe('env-bucket');
 });
 
-it('should keep serving from the site when S3 has a bucket but no access keys', function () {
+it('should keep serving from the site when S3 has a bucket but no access keys', function (): void {
     config(['filesystems.default' => 'public']);
 
     presetS3Disk([
@@ -121,7 +121,7 @@ it('should keep serving from the site when S3 has a bucket but no access keys', 
 // The Disk The Environment Names
 // ============================================================================
 
-it('should leave a remote disk the environment names when it is missing settings and nothing is chosen', function () {
+it('should leave a remote disk the environment names when it is missing settings and nothing is chosen', function (): void {
     config(['filesystems.default' => 's3']);
 
     presetS3Disk([
@@ -138,7 +138,7 @@ it('should leave a remote disk the environment names when it is missing settings
     expect(config('filesystems.default'))->toBe('public');
 });
 
-it('should keep a complete remote disk the environment names when nothing is chosen', function () {
+it('should keep a complete remote disk the environment names when nothing is chosen', function (): void {
     config(['filesystems.default' => 's3']);
 
     presetS3Disk([
@@ -155,7 +155,7 @@ it('should keep a complete remote disk the environment names when nothing is cho
     expect(config('filesystems.default'))->toBe('s3');
 });
 
-it('should leave an incomplete remote disk the environment names when the chosen one is incomplete too', function () {
+it('should leave an incomplete remote disk the environment names when the chosen one is incomplete too', function (): void {
     config(['filesystems.default' => 's3']);
 
     presetS3Disk([
@@ -174,7 +174,7 @@ it('should leave an incomplete remote disk the environment names when the chosen
     expect(config('filesystems.default'))->toBe('public');
 });
 
-it('should leave a disk the store does not manage as the environment set it', function () {
+it('should leave a disk the store does not manage as the environment set it', function (): void {
     config(['filesystems.default' => 'local']);
 
     $this->setConfig('file_management.general.settings.default_driver', '');
@@ -188,7 +188,7 @@ it('should leave a disk the store does not manage as the environment set it', fu
 // Applying The Chosen Disk
 // ============================================================================
 
-it('should apply the chosen disk once storage is first resolved, not before', function () {
+it('should apply the chosen disk once storage is first resolved, not before', function (): void {
     $this->setConfig([
         'file_management.general.settings.default_driver' => 's3',
         'file_management.amazon_s3.settings.key' => 'key',

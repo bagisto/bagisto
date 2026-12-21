@@ -65,7 +65,7 @@ class Menu
                 $canShowGdpr = ! (bool) core()->getConfigData('general.gdpr.settings.enabled');
 
                 $this->configMenu = $configMenu
-                    ->reject(fn ($item) => ($item['key'] == 'account.wishlist' && $canShowWishlist) || ($item['key'] == 'account.gdpr_data_request' && $canShowGdpr))
+                    ->reject(fn ($item): bool => ($item['key'] == 'account.wishlist' && $canShowWishlist) || ($item['key'] == 'account.gdpr_data_request' && $canShowGdpr))
                     ->toArray();
                 break;
 
@@ -143,8 +143,8 @@ class Menu
     {
         return collect($menuItem)
             ->sortBy('sort')
-            ->filter(fn ($value) => is_array($value))
-            ->map(function ($subMenuItem) {
+            ->filter(fn ($value): bool => is_array($value))
+            ->map(function ($subMenuItem): MenuItem {
                 $subSubMenuItems = $this->processSubMenuItems($subMenuItem);
 
                 return new MenuItem(

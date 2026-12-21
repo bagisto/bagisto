@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('booking_product_event_tickets', function (Blueprint $table) {
+        Schema::create('booking_product_event_tickets', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('booking_product_id');
             $table->decimal('price', 12, 4)->default(0)->nullable();
@@ -31,10 +29,8 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('booking_product_event_tickets');
     }

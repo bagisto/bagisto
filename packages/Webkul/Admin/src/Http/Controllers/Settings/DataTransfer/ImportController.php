@@ -44,8 +44,6 @@ class ImportController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ImportRepository $importRepository,
@@ -313,7 +311,7 @@ class ImportController extends Controller
     {
         $import = $this->importRepository->findOrFail($id);
 
-        return $this->attempt(function () use ($import) {
+        return $this->attempt(function () use ($import): JsonResponse {
             $isValid = $this->importHelper
                 ->setImport($import)
                 ->validate();
@@ -335,7 +333,7 @@ class ImportController extends Controller
     {
         $import = $this->importRepository->findOrFail($id);
 
-        return $this->attempt(fn () => new JsonResponse(
+        return $this->attempt(fn (): JsonResponse => new JsonResponse(
             $this->importHelper->setImport($import)->validateChunk()
         ));
     }
@@ -350,7 +348,7 @@ class ImportController extends Controller
     {
         $import = $this->importRepository->findOrFail($id);
 
-        return $this->attempt(fn () => new JsonResponse([
+        return $this->attempt(fn (): JsonResponse => new JsonResponse([
             'total' => $this->importHelper->setImport($import)->queueValidation(),
         ]));
     }
@@ -363,7 +361,7 @@ class ImportController extends Controller
     {
         $import = $this->importRepository->findOrFail($id);
 
-        return $this->attempt(function () use ($import) {
+        return $this->attempt(function () use ($import): JsonResponse {
             $this->importHelper->setImport($import);
 
             $progress = $this->importHelper->queuedValidationProgress();
@@ -386,7 +384,7 @@ class ImportController extends Controller
     {
         $import = $this->importRepository->findOrFail($id);
 
-        return $this->attempt(fn () => new JsonResponse(
+        return $this->attempt(fn (): JsonResponse => new JsonResponse(
             $this->importHelper->setImport($import)->downloadImages()
         ));
     }
@@ -400,7 +398,7 @@ class ImportController extends Controller
     {
         $import = $this->importRepository->findOrFail($id);
 
-        return $this->attempt(fn () => new JsonResponse([
+        return $this->attempt(fn (): JsonResponse => new JsonResponse([
             'total' => $this->importHelper->setImport($import)->queueImageDownload(),
         ]));
     }
@@ -412,7 +410,7 @@ class ImportController extends Controller
     {
         $import = $this->importRepository->findOrFail($id);
 
-        return $this->attempt(fn () => new JsonResponse(
+        return $this->attempt(fn (): JsonResponse => new JsonResponse(
             $this->importHelper->setImport($import)->queuedImageProgress()
         ));
     }

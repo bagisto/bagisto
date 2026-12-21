@@ -14,8 +14,6 @@ class OrderSequencer extends Sequencer
 
     /**
      * Create order sequencer instance.
-     *
-     * @return void
      */
     public function __construct()
     {

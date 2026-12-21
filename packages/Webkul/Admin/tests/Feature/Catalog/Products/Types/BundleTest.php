@@ -12,7 +12,7 @@ use function Pest\Laravel\putJson;
 // Store
 // ============================================================================
 
-it('should store a bundle product and redirect to edit', function () {
+it('should store a bundle product and redirect to edit', function (): void {
     $this->loginAsAdmin();
 
     $sku = fake()->uuid();
@@ -35,7 +35,7 @@ it('should store a bundle product and redirect to edit', function () {
 // Edit
 // ============================================================================
 
-it('should return the edit page of a bundle product', function () {
+it('should return the edit page of a bundle product', function (): void {
     $this->loginAsAdmin();
 
     $product = $this->createBundleProduct();
@@ -50,7 +50,7 @@ it('should return the edit page of a bundle product', function () {
 // Product Flat — Via Real Store + Update Flow
 // ============================================================================
 
-it('should populate product_flat after store and update', function () {
+it('should populate product_flat after store and update', function (): void {
     $product = $this->storeAndUpdateBundleProduct();
 
     $flat = ProductFlat::query()->where('product_id', $product->id)->first();
@@ -72,7 +72,7 @@ it('should populate product_flat after store and update', function () {
 // Bundle Options — Via Real Store + Update Flow
 // ============================================================================
 
-it('should create bundle options with products after store and update', function () {
+it('should create bundle options with products after store and update', function (): void {
     $product = $this->storeAndUpdateBundleProduct();
 
     expect($product->bundle_options)->toHaveCount(1);
@@ -89,7 +89,7 @@ it('should create bundle options with products after store and update', function
     ]);
 });
 
-it('should update bundle option products', function () {
+it('should update bundle option products', function (): void {
     $product = $this->storeAndUpdateBundleProduct();
     $option = $product->bundle_options->first();
     $locale = app()->getLocale();
@@ -140,7 +140,7 @@ it('should update bundle option products', function () {
     }
 });
 
-it('should not create inventory for a bundle product', function () {
+it('should not create inventory for a bundle product', function (): void {
     $product = $this->storeAndUpdateBundleProduct();
 
     $this->assertDatabaseMissing('product_inventories', [
@@ -152,7 +152,7 @@ it('should not create inventory for a bundle product', function () {
 // Update Validation
 // ============================================================================
 
-it('should fail validation when required fields are missing on bundle product update', function () {
+it('should fail validation when required fields are missing on bundle product update', function (): void {
     $this->loginAsAdmin();
 
     $product = $this->createBundleProduct();
@@ -170,7 +170,7 @@ it('should fail validation when required fields are missing on bundle product up
 // Delete
 // ============================================================================
 
-it('should delete a bundle product and clean up all related tables', function () {
+it('should delete a bundle product and clean up all related tables', function (): void {
     $product = $this->storeAndUpdateBundleProduct();
     $productId = $product->id;
     $optionIds = $product->bundle_options->pluck('id')->toArray();

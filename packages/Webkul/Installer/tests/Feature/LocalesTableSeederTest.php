@@ -10,7 +10,7 @@ use Webkul\Installer\Database\Seeders\Core\LocalesTableSeeder;
 // Locale Readers
 // ============================================================================
 
-it('should hand the locales it seeds to the readers the same process already used', function () {
+it('should hand the locales it seeds to the readers the same process already used', function (): void {
     Storage::fake();
 
     $probe = app(LocaleRepository::class)->create(Locale::factory()->make(['code' => 'xx'])->only(['code', 'name', 'direction']));

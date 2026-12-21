@@ -30,7 +30,7 @@ function adminRepositoryCounting(array $counts): void
 // Index
 // ============================================================================
 
-it('should return the user index page', function () {
+it('should return the user index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.users.index'))
@@ -38,7 +38,7 @@ it('should return the user index page', function () {
         ->assertSeeText(trans('admin::app.settings.users.index.title'));
 });
 
-it('should deny guest access to the user index page', function () {
+it('should deny guest access to the user index page', function (): void {
     get(route('admin.settings.users.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -47,7 +47,7 @@ it('should deny guest access to the user index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created admin user', function () {
+it('should store a newly created admin user', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.users.store'), $data = [
@@ -72,7 +72,7 @@ it('should store a newly created admin user', function () {
     expect(Hash::check($password, Admin::query()->where('email', $data['email'])->value('password')))->toBeTrue();
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.users.store'))
@@ -82,7 +82,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrorFor('role_id');
 });
 
-it('should fail validation when password confirmation is missing on store', function () {
+it('should fail validation when password confirmation is missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.users.store'), [
@@ -92,7 +92,7 @@ it('should fail validation when password confirmation is missing on store', func
         ->assertJsonValidationErrorFor('password_confirmation');
 });
 
-it('should fail validation when the email belongs to another admin on store', function () {
+it('should fail validation when the email belongs to another admin on store', function (): void {
     $existing = Admin::factory()->create();
 
     $this->loginAsAdmin();
@@ -108,7 +108,7 @@ it('should fail validation when the email belongs to another admin on store', fu
         ->assertJsonValidationErrorFor('email');
 });
 
-it('should reject a tampered avatar on store', function () {
+it('should reject a tampered avatar on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.users.store'), [
@@ -129,7 +129,7 @@ it('should reject a tampered avatar on store', function () {
 // Edit
 // ============================================================================
 
-it('should return user details and roles for edit', function () {
+it('should return user details and roles for edit', function (): void {
     $admin = Admin::factory()->create();
 
     $this->loginAsAdmin();
@@ -138,10 +138,10 @@ it('should return user details and roles for edit', function () {
         ->assertOk()
         ->assertJsonPath('user.id', $admin->id)
         ->assertJsonPath('user.email', $admin->email)
-        ->assertJsonPath('roles.*.id', fn (array $ids) => in_array($admin->role_id, $ids));
+        ->assertJsonPath('roles.*.id', fn (array $ids): bool => in_array($admin->role_id, $ids));
 });
 
-it('should return 404 for an admin that does not exist on edit', function () {
+it('should return 404 for an admin that does not exist on edit', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.users.edit', 999999))
@@ -152,7 +152,7 @@ it('should return 404 for an admin that does not exist on edit', function () {
 // Update
 // ============================================================================
 
-it('should update an existing admin user', function () {
+it('should update an existing admin user', function (): void {
     $admin = Admin::factory()->create();
 
     $this->loginAsAdmin();
@@ -180,7 +180,7 @@ it('should update an existing admin user', function () {
     expect(Hash::check($password, $admin->fresh()->password))->toBeTrue();
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $admin = Admin::factory()->create();
 
     $this->loginAsAdmin();
@@ -196,7 +196,7 @@ it('should fail validation when required fields are missing on update', function
         ->assertJsonValidationErrorFor('password_confirmation');
 });
 
-it('should reject a tampered avatar on update', function () {
+it('should reject a tampered avatar on update', function (): void {
     $admin = Admin::factory()->create();
 
     $this->loginAsAdmin();
@@ -216,7 +216,7 @@ it('should reject a tampered avatar on update', function () {
         ->assertJsonValidationErrors(['image.0' => 'The Image field']);
 });
 
-it('should update a user without a new image', function () {
+it('should update a user without a new image', function (): void {
     $admin = Admin::factory()->create();
     $admin->update(['image' => 'avatar.jpg']);
     $admin->refresh();
@@ -240,7 +240,7 @@ it('should update a user without a new image', function () {
     ]);
 });
 
-it('should not deactivate the only active admin with all access', function () {
+it('should not deactivate the only active admin with all access', function (): void {
     $admin = $this->loginAsAdmin();
 
     adminRepositoryCounting(['countAdminsWithAllAccessAndActiveStatus' => 1]);
@@ -260,7 +260,7 @@ it('should not deactivate the only active admin with all access', function () {
     ]);
 });
 
-it('should not move the only admin with all access to another role', function () {
+it('should not move the only admin with all access to another role', function (): void {
     $admin = Admin::factory()->create();
 
     $narrowerRole = Role::factory()->create([
@@ -292,7 +292,7 @@ it('should not move the only admin with all access to another role', function ()
 // Delete
 // ============================================================================
 
-it('should delete another admin user', function () {
+it('should delete another admin user', function (): void {
     $admin = Admin::factory()->create();
 
     $this->loginAsAdmin();
@@ -304,7 +304,7 @@ it('should delete another admin user', function () {
     $this->assertDatabaseMissing('admins', ['id' => $admin->id]);
 });
 
-it('should not allow deleting yourself via the delete endpoint', function () {
+it('should not allow deleting yourself via the delete endpoint', function (): void {
     $admin = $this->loginAsAdmin();
 
     deleteJson(route('admin.settings.users.delete', $admin->id))
@@ -316,7 +316,7 @@ it('should not allow deleting yourself via the delete endpoint', function () {
     $this->assertAuthenticatedAs($admin, 'admin');
 });
 
-it('should not delete the last admin', function () {
+it('should not delete the last admin', function (): void {
     $admin = Admin::factory()->create();
 
     adminRepositoryCounting(['count' => 1]);
@@ -334,7 +334,7 @@ it('should not delete the last admin', function () {
 // Delete Self
 // ============================================================================
 
-it('should delete self with password confirmation', function () {
+it('should delete self with password confirmation', function (): void {
     $admin = Admin::factory()->create([
         'password' => Hash::make($password = fake()->password()),
     ]);
@@ -351,7 +351,7 @@ it('should delete self with password confirmation', function () {
     $this->assertDatabaseMissing('admins', ['id' => $admin->id]);
 });
 
-it('should not delete self when no other admin is left', function () {
+it('should not delete self when no other admin is left', function (): void {
     $admin = Admin::factory()->create([
         'password' => Hash::make($password = fake()->password()),
     ]);
@@ -369,7 +369,7 @@ it('should not delete self when no other admin is left', function () {
     $this->assertDatabaseHas('admins', ['id' => $admin->id]);
 });
 
-it('should not delete self with a wrong password', function () {
+it('should not delete self with a wrong password', function (): void {
     $admin = Admin::factory()->create([
         'password' => Hash::make(fake()->password()),
     ]);

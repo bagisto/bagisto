@@ -178,8 +178,6 @@ class Import
 
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ImportRepository $importRepository,
@@ -1027,7 +1025,7 @@ class Import
     {
         return count(array_filter(
             array_keys($errorItems),
-            fn ($rowNumber) => is_numeric($rowNumber)
+            fn ($rowNumber): bool => is_numeric($rowNumber)
         ));
     }
 

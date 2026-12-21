@@ -17,8 +17,6 @@ class OrderController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,
@@ -104,7 +102,7 @@ class OrderController extends Controller
     public function printInvoice($id)
     {
         $invoice = $this->invoiceRepository->where('id', $id)
-            ->whereHas('order', function ($query) {
+            ->whereHas('order', function ($query): void {
                 $query->where('customer_id', auth()->guard('customer')->id());
             })
             ->firstOrFail();

@@ -95,8 +95,8 @@ class ProductForm extends FormRequest
             'featured' => ['sometimes', 'required', 'in:0,1'],
             'rma_rule_id' => [
                 'nullable',
-                Rule::exists('rma_rules', 'id')->where(function ($query) use ($currentRmaRuleId) {
-                    $query->where(function ($q) use ($currentRmaRuleId) {
+                Rule::exists('rma_rules', 'id')->where(function ($query) use ($currentRmaRuleId): void {
+                    $query->where(function ($q) use ($currentRmaRuleId): void {
                         $q->where('status', 1);
 
                         if ($currentRmaRuleId) {
@@ -178,7 +178,7 @@ class ProductForm extends FormRequest
             }
 
             if ($attribute->is_unique) {
-                array_push($validations, function ($field, $value, $fail) use ($attribute) {
+                array_push($validations, function ($field, $value, $fail) use ($attribute): void {
                     if (
                         ! $this->productAttributeValueRepository->isValueUnique(
                             $this->id,
@@ -262,7 +262,7 @@ class ProductForm extends FormRequest
     protected function passedValidation(): void
     {
         $tinyMCEFields = $this->productEditableAttributes
-            ->filter(fn ($attribute) => $attribute->type === AttributeTypeEnum::TEXTAREA->value && $attribute->enable_wysiwyg)
+            ->filter(fn ($attribute): bool => $attribute->type === AttributeTypeEnum::TEXTAREA->value && $attribute->enable_wysiwyg)
             ->pluck('code')
             ->toArray();
 

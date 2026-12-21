@@ -12,7 +12,7 @@ use function Pest\Laravel\putJson;
 // Store
 // ============================================================================
 
-it('should store a grouped product and redirect to edit', function () {
+it('should store a grouped product and redirect to edit', function (): void {
     $this->loginAsAdmin();
 
     $sku = fake()->uuid();
@@ -35,7 +35,7 @@ it('should store a grouped product and redirect to edit', function () {
 // Edit
 // ============================================================================
 
-it('should return the edit page of a grouped product', function () {
+it('should return the edit page of a grouped product', function (): void {
     $this->loginAsAdmin();
 
     $product = $this->createGroupedProduct();
@@ -50,7 +50,7 @@ it('should return the edit page of a grouped product', function () {
 // Product Flat — Via Real Store + Update Flow
 // ============================================================================
 
-it('should populate product_flat after store and update', function () {
+it('should populate product_flat after store and update', function (): void {
     $product = $this->storeAndUpdateGroupedProduct();
 
     $flat = ProductFlat::query()->where('product_id', $product->id)->first();
@@ -72,7 +72,7 @@ it('should populate product_flat after store and update', function () {
 // Grouped Product Links — Via Real Store + Update Flow
 // ============================================================================
 
-it('should create grouped product links after store and update', function () {
+it('should create grouped product links after store and update', function (): void {
     $product = $this->storeAndUpdateGroupedProduct();
 
     expect($product->grouped_products)->toHaveCount(2);
@@ -86,7 +86,7 @@ it('should create grouped product links after store and update', function () {
     expect($secondLink->qty)->toBe(10);
 });
 
-it('should update grouped product link quantities', function () {
+it('should update grouped product link quantities', function (): void {
     $product = $this->storeAndUpdateGroupedProduct();
 
     $links = [];
@@ -122,7 +122,7 @@ it('should update grouped product link quantities', function () {
     }
 });
 
-it('should not create inventory for a grouped product', function () {
+it('should not create inventory for a grouped product', function (): void {
     $product = $this->storeAndUpdateGroupedProduct();
 
     $this->assertDatabaseMissing('product_inventories', [
@@ -134,7 +134,7 @@ it('should not create inventory for a grouped product', function () {
 // Update Validation
 // ============================================================================
 
-it('should fail validation when required fields are missing on grouped product update', function () {
+it('should fail validation when required fields are missing on grouped product update', function (): void {
     $this->loginAsAdmin();
 
     $product = $this->createGroupedProduct();
@@ -152,7 +152,7 @@ it('should fail validation when required fields are missing on grouped product u
 // Delete
 // ============================================================================
 
-it('should delete a grouped product and clean up all related tables', function () {
+it('should delete a grouped product and clean up all related tables', function (): void {
     $product = $this->storeAndUpdateGroupedProduct();
     $productId = $product->id;
 

@@ -71,7 +71,7 @@ class Notifier
      */
     protected function notifyAfterCommit(string $type, mixed $subject): void
     {
-        DB::afterCommit(function () use ($type, $subject) {
+        DB::afterCommit(function () use ($type, $subject): void {
             try {
                 $this->notify($type, $subject);
             } catch (Throwable $e) {

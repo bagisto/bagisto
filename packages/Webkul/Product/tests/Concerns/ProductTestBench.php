@@ -756,7 +756,7 @@ trait ProductTestBench
                 ->toArray();
 
             static::$attributeMap = array_map(
-                fn ($attr) => (object) $attr,
+                fn ($attr): object => (object) $attr,
                 static::$attributeMap
             );
         }

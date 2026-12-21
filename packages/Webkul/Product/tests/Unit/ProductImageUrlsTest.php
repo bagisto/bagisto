@@ -28,7 +28,7 @@ function productImageOnStoreDisk(Product $product, bool $stored = true): Product
     ]);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('s3');
 
     config(['filesystems.default' => 's3']);
@@ -38,7 +38,7 @@ beforeEach(function () {
 // Remote Disk
 // ============================================================================
 
-it('should serve the urls of a product image through the image cache when the store keeps its files on a remote disk', function () {
+it('should serve the urls of a product image through the image cache when the store keeps its files on a remote disk', function (): void {
     $product = $this->createSimpleProduct();
 
     $image = productImageOnStoreDisk($product);
@@ -52,7 +52,7 @@ it('should serve the urls of a product image through the image cache when the st
         ->and($urls['original_image_url'])->toBe(url('cache/original/'.$image->path));
 });
 
-it('should list only the product images whose files are on the remote disk', function () {
+it('should list only the product images whose files are on the remote disk', function (): void {
     $product = $this->createSimpleProduct();
 
     productImageOnStoreDisk($product, stored: false);
@@ -65,7 +65,7 @@ it('should list only the product images whose files are on the remote disk', fun
         ->and($images[0]['original_image_url'])->toBe(url('cache/original/'.$stored->path));
 });
 
-it('should read a cached product image from the remote disk', function () {
+it('should read a cached product image from the remote disk', function (): void {
     $product = $this->createSimpleProduct();
 
     $image = productImageOnStoreDisk($product);
@@ -75,7 +75,7 @@ it('should read a cached product image from the remote disk', function () {
     expect($response->headers->get('Content-Type'))->toStartWith('image/');
 });
 
-it('should keep the url of every product image template on the image cache', function () {
+it('should keep the url of every product image template on the image cache', function (): void {
     expect(image_urls('products/1/image.png', TemplateRegistry::PRODUCT_IMAGES))
         ->toHaveKeys(['small_image_url', 'medium_image_url', 'large_image_url', 'original_image_url'])
         ->each->toStartWith(url('cache/'));

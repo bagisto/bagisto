@@ -19,8 +19,6 @@ class CategoryController extends APIController
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected AttributeRepository $attributeRepository,
@@ -107,7 +105,7 @@ class CategoryController extends APIController
             ]);
 
         if ($search = request('search')) {
-            $query->where(function ($query) use ($search) {
+            $query->where(function ($query) use ($search): void {
                 $query->whereHas('translation', fn ($query) => $query->where('label', db_grammar()->caseInsensitiveLike(), "%{$search}%"))
                     ->orWhere('admin_name', db_grammar()->caseInsensitiveLike(), "%{$search}%");
             });

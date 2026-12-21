@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('refund_items', function (Blueprint $table) {
+        Schema::create('refund_items', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('parent_id')->unsigned()->nullable();
             $table->string('name')->nullable();
@@ -44,10 +42,8 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('refund_items');
     }

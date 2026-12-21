@@ -10,8 +10,6 @@ class PageController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected PageRepository $pageRepository,
@@ -27,7 +25,7 @@ class PageController extends Controller
     public function view($urlKey)
     {
         $page = $this->pageRepository
-            ->whereHas('channels', function ($query) {
+            ->whereHas('channels', function ($query): void {
                 $query->where('id', core()->getCurrentChannel()->id);
             })
             ->whereTranslation('url_key', $urlKey)->first();

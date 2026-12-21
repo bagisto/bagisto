@@ -36,8 +36,6 @@ abstract class AbstractReporting
 
     /**
      * Create a helper instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -54,7 +52,7 @@ abstract class AbstractReporting
     public function setChannel(?string $code = null): self
     {
         $this->channelIds = core()->getAllChannels()
-            ->filter(function ($channel) use ($code) {
+            ->filter(function ($channel) use ($code): bool {
                 return $code ? $channel->code == $code : true;
             })
             ->pluck('id')
@@ -294,7 +292,7 @@ abstract class AbstractReporting
         }
 
         $cases = array_map(
-            fn (array $interval) => "WHEN created_at >= '{$interval['from']}' THEN {$interval['filter']}",
+            fn (array $interval): string => "WHEN created_at >= '{$interval['from']}' THEN {$interval['filter']}",
             array_reverse($intervals)
         );
 

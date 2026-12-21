@@ -12,11 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('attribute_groups', function (Blueprint $table) {
+        Schema::table('attribute_groups', function (Blueprint $table): void {
             $table->renameColumn('name', 'admin_name');
         });
 
-        Schema::create('attribute_group_translations', function (Blueprint $table) {
+        Schema::create('attribute_group_translations', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('attribute_group_id')->unsigned();
             $table->string('locale');
@@ -36,7 +36,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('attribute_group_translations');
 
-        Schema::table('attribute_groups', function (Blueprint $table) {
+        Schema::table('attribute_groups', function (Blueprint $table): void {
             $table->renameColumn('admin_name', 'name');
         });
     }
@@ -48,7 +48,7 @@ return new class extends Migration
     {
         $locales = DB::table('locales')->pluck('code');
 
-        DB::table('attribute_groups')->orderBy('id')->chunkById(500, function ($groups) use ($locales) {
+        DB::table('attribute_groups')->orderBy('id')->chunkById(500, function ($groups) use ($locales): void {
             $rows = [];
 
             foreach ($groups as $group) {

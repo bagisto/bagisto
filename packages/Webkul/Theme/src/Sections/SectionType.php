@@ -206,7 +206,7 @@ abstract class SectionType
         $parents = $categories->pluck('parent_id', 'id');
 
         return $categories
-            ->map(function ($category) use ($names, $parents) {
+            ->map(function ($category) use ($names, $parents): array {
                 $path = [];
 
                 for ($id = $category->id; $id && isset($names[$id]); $id = $parents[$id] ?? null) {
@@ -231,7 +231,7 @@ abstract class SectionType
     protected function limitOptions(): array
     {
         return collect(product_toolbar()->getAvailableLimits())
-            ->map(fn ($limit) => ['value' => (string) $limit, 'label' => (string) $limit])
+            ->map(fn ($limit): array => ['value' => (string) $limit, 'label' => (string) $limit])
             ->all();
     }
 

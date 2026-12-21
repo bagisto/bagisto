@@ -57,7 +57,7 @@ function nextOtp(string $secret): string
     return $google2fa->oathTotp($secret, $google2fa->getTimestamp() + 1);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->admin = $this->loginAsAdmin();
 
     Mail::fake();
@@ -67,20 +67,20 @@ beforeEach(function () {
 // Setup
 // ============================================================================
 
-it('should hand an authenticated admin the 2FA setup', function () {
+it('should hand an authenticated admin the 2FA setup', function (): void {
     getJson(route('admin.two_factor.setup'))
         ->assertOk()
         ->assertJsonStructure(['qrCodeSvg', 'qrCodeUrl']);
 });
 
-it('should deny a guest the 2FA setup', function () {
+it('should deny a guest the 2FA setup', function (): void {
     auth('admin')->logout();
 
     getJson(route('admin.two_factor.setup'))
         ->assertUnauthorized();
 });
 
-it('should generate a secret for an admin setting up 2FA', function () {
+it('should generate a secret for an admin setting up 2FA', function (): void {
     expect($this->admin->two_factor_secret)->toBeNull();
 
     getJson(route('admin.two_factor.setup'))->assertOk();
@@ -88,7 +88,7 @@ it('should generate a secret for an admin setting up 2FA', function () {
     expect($this->admin->fresh()->two_factor_secret)->not->toBeNull();
 });
 
-it('should keep the secret an admin already has on setup', function () {
+it('should keep the secret an admin already has on setup', function (): void {
     $secret = twoFactorSecretFor($this->admin);
 
     getJson(route('admin.two_factor.setup'))->assertOk();
@@ -96,7 +96,7 @@ it('should keep the secret an admin already has on setup', function () {
     expect(decrypt($this->admin->fresh()->two_factor_secret))->toBe($secret);
 });
 
-it('should not expose the secret to a session that has not passed verification', function () {
+it('should not expose the secret to a session that has not passed verification', function (): void {
     enableTwoFactorFor($this->admin);
 
     getJson(route('admin.two_factor.setup'))
@@ -107,7 +107,7 @@ it('should not expose the secret to a session that has not passed verification',
 // Enable
 // ============================================================================
 
-it('should enable 2FA with a valid code and hand back the backup codes', function () {
+it('should enable 2FA with a valid code and hand back the backup codes', function (): void {
     $secret = twoFactorSecretFor($this->admin);
 
     post(route('admin.two_factor.enable'), [
@@ -127,7 +127,7 @@ it('should enable 2FA with a valid code and hand back the backup codes', functio
     Mail::assertQueued(BackupCodesNotification::class, fn ($mail) => $mail->hasTo($this->admin->email));
 });
 
-it('should not enable 2FA with an invalid code', function () {
+it('should not enable 2FA with an invalid code', function (): void {
     twoFactorSecretFor($this->admin);
 
     post(route('admin.two_factor.enable'), [
@@ -145,7 +145,7 @@ it('should not enable 2FA with an invalid code', function () {
     Mail::assertNothingOutgoing();
 });
 
-it('should require a six digit code to enable 2FA', function (array $payload) {
+it('should require a six digit code to enable 2FA', function (array $payload): void {
     twoFactorSecretFor($this->admin);
 
     post(route('admin.two_factor.enable'), $payload)
@@ -157,7 +157,7 @@ it('should require a six digit code to enable 2FA', function (array $payload) {
     'missing' => [[]],
 ]);
 
-it('should still enable 2FA when the backup codes email cannot be delivered', function () {
+it('should still enable 2FA when the backup codes email cannot be delivered', function (): void {
     Mail::shouldReceive('to->send')->andThrow(new Exception('Mail server error'));
 
     $secret = twoFactorSecretFor($this->admin);
@@ -175,7 +175,7 @@ it('should still enable 2FA when the backup codes email cannot be delivered', fu
 // Disable
 // ============================================================================
 
-it('should disable 2FA for a session that has passed verification', function () {
+it('should disable 2FA for a session that has passed verification', function (): void {
     enableTwoFactorFor($this->admin);
 
     $this->withSession(['two_factor_passed_for' => $this->admin->id])
@@ -191,14 +191,14 @@ it('should disable 2FA for a session that has passed verification', function () 
         ->and($this->admin->two_factor_verified_at)->toBeNull();
 });
 
-it('should send a guest to the login page rather than disable 2FA', function () {
+it('should send a guest to the login page rather than disable 2FA', function (): void {
     auth('admin')->logout();
 
     post(route('admin.two_factor.disable'))
         ->assertRedirect(route('admin.session.create'));
 });
 
-it('should not let a session that has not passed verification disable 2FA', function () {
+it('should not let a session that has not passed verification disable 2FA', function (): void {
     enableTwoFactorFor($this->admin);
 
     post(route('admin.two_factor.disable'))
@@ -214,7 +214,7 @@ it('should not let a session that has not passed verification disable 2FA', func
 // Login Verification
 // ============================================================================
 
-it('should verify the login with a valid TOTP code', function () {
+it('should verify the login with a valid TOTP code', function (): void {
     $secret = enableTwoFactorFor($this->admin);
 
     post(route('admin.two_factor.verify.store'), [
@@ -226,7 +226,7 @@ it('should verify the login with a valid TOTP code', function () {
     expect(session('two_factor_passed_for'))->toBe($this->admin->id);
 });
 
-it('should verify the login with a backup code and spend it', function () {
+it('should verify the login with a backup code and spend it', function (): void {
     enableTwoFactorFor($this->admin);
 
     post(route('admin.two_factor.verify.store'), [
@@ -242,7 +242,7 @@ it('should verify the login with a backup code and spend it', function () {
         ->and($remaining->contains(fn ($hash) => Hash::check('569097', $hash)))->toBeTrue();
 });
 
-it('should not verify the login with an invalid code', function () {
+it('should not verify the login with an invalid code', function (): void {
     enableTwoFactorFor($this->admin);
 
     post(route('admin.two_factor.verify.store'), [
@@ -254,7 +254,7 @@ it('should not verify the login with an invalid code', function () {
     expect(session('two_factor_passed_for'))->toBeNull();
 });
 
-it('should require a six digit code to verify the login', function (array $payload) {
+it('should require a six digit code to verify the login', function (array $payload): void {
     enableTwoFactorFor($this->admin);
 
     post(route('admin.two_factor.verify.store'), $payload)
@@ -266,7 +266,7 @@ it('should require a six digit code to verify the login', function (array $paylo
     'missing' => [[]],
 ]);
 
-it('should accept a backup code only once', function () {
+it('should accept a backup code only once', function (): void {
     enableTwoFactorFor($this->admin);
 
     post(route('admin.two_factor.verify.store'), [
@@ -287,7 +287,7 @@ it('should accept a backup code only once', function () {
 // End To End
 // ============================================================================
 
-it('should walk an admin through setup, enabling, verification and disabling', function () {
+it('should walk an admin through setup, enabling, verification and disabling', function (): void {
     getJson(route('admin.two_factor.setup'))
         ->assertOk()
         ->assertJsonStructure(['qrCodeSvg', 'qrCodeUrl']);
@@ -318,7 +318,7 @@ it('should walk an admin through setup, enabling, verification and disabling', f
     expect($this->admin->fresh()->two_factor_enabled)->toBeFalse();
 });
 
-it('should not accept a verification another admin passed in the same session', function () {
+it('should not accept a verification another admin passed in the same session', function (): void {
     enableTwoFactorFor($this->admin);
 
     $otherAdmin = Admin::factory()->create();
@@ -330,7 +330,7 @@ it('should not accept a verification another admin passed in the same session', 
     expect($this->admin->refresh()->two_factor_enabled)->toBeTrue();
 });
 
-it('should drop a passed verification when someone logs in again', function () {
+it('should drop a passed verification when someone logs in again', function (): void {
     enableTwoFactorFor($this->admin);
 
     $password = 'admin123';
@@ -346,7 +346,7 @@ it('should drop a passed verification when someone logs in again', function () {
     expect(session('two_factor_passed_for'))->toBeNull();
 });
 
-it('should refuse a code that has already been used', function () {
+it('should refuse a code that has already been used', function (): void {
     $secret = enableTwoFactorFor($this->admin);
 
     $code = currentOtp($secret);
@@ -366,37 +366,37 @@ it('should refuse a code that has already been used', function () {
 // Reaching The Verification Screen
 // ============================================================================
 
-it('should show the verification screen to an admin who still has to verify', function () {
+it('should show the verification screen to an admin who still has to verify', function (): void {
     enableTwoFactorFor($this->admin);
 
     get(route('admin.two_factor.verify.form'))->assertOk();
 });
 
-it('should send a guest away from the verification screen', function () {
+it('should send a guest away from the verification screen', function (): void {
     auth('admin')->logout();
 
     get(route('admin.two_factor.verify.form'))
         ->assertRedirect(route('admin.session.create'));
 });
 
-it('should send a guest away rather than fail on a posted code', function () {
+it('should send a guest away rather than fail on a posted code', function (): void {
     auth('admin')->logout();
 
     post(route('admin.two_factor.verify.store'), ['code' => '123456'])
         ->assertRedirect(route('admin.session.create'));
 });
 
-it('should send an admin with two factor authentication off away from the verification screen', function () {
+it('should send an admin with two factor authentication off away from the verification screen', function (): void {
     get(route('admin.two_factor.verify.form'))
         ->assertRedirect(route('admin.dashboard.index'));
 });
 
-it('should send an admin with two factor authentication off away from a posted code', function () {
+it('should send an admin with two factor authentication off away from a posted code', function (): void {
     post(route('admin.two_factor.verify.store'), ['code' => '123456'])
         ->assertRedirect(route('admin.dashboard.index'));
 });
 
-it('should send an admin who has already verified away from the verification screen', function () {
+it('should send an admin who has already verified away from the verification screen', function (): void {
     enableTwoFactorFor($this->admin);
 
     session()->put('two_factor_passed_for', $this->admin->id);

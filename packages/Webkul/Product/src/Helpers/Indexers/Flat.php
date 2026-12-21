@@ -66,8 +66,6 @@ class Flat extends AbstractIndexer
 
     /**
      * Create a new indexer instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,
@@ -95,7 +93,7 @@ class Flat extends AbstractIndexer
                 'variants.attribute_family',
                 'variants.attribute_values',
             ])
-            ->chunkById($this->batchSize, function ($products) {
+            ->chunkById($this->batchSize, function ($products): void {
                 $this->reindexBatch($products->all());
             });
     }
@@ -227,7 +225,7 @@ class Flat extends AbstractIndexer
      */
     public function refreshDerivedColumnsAfterCommit(array $productIds): void
     {
-        DB::afterCommit(function () use ($productIds) {
+        DB::afterCommit(function () use ($productIds): void {
             try {
                 $this->retryOnDeadlock(fn () => $this->refreshDerivedColumns($productIds));
             } catch (Throwable $e) {

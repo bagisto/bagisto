@@ -33,7 +33,7 @@ class SessionPurger
                 ->select(['id', 'payload'])
                 ->orderBy('id')
                 ->lazy()
-                ->filter(fn ($session) => $this->belongsTo($session->payload, $key, $userId))
+                ->filter(fn ($session): bool => $this->belongsTo($session->payload, $key, $userId))
                 ->pluck('id')
                 ->all();
 

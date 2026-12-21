@@ -25,7 +25,7 @@ function brokerRefusingToSend(string $name): void
 // A Mail Server That Cannot Be Reached
 // ============================================================================
 
-it('should not show the visitor what the mail server said when it cannot be reached', function () {
+it('should not show the visitor what the mail server said when it cannot be reached', function (): void {
     $customer = Customer::factory()->create();
 
     brokerRefusingToSend('customers');
@@ -43,7 +43,7 @@ it('should not show the visitor what the mail server said when it cannot be reac
 // Sending The Reset Link
 // ============================================================================
 
-it('should send the reset password link to the customer who asked for it', function () {
+it('should send the reset password link to the customer who asked for it', function (): void {
     Notification::fake();
 
     $customer = Customer::factory()->create();
@@ -56,7 +56,7 @@ it('should send the reset password link to the customer who asked for it', funct
     Notification::assertCount(1);
 });
 
-it('should send nothing for an email no customer has', function () {
+it('should send nothing for an email no customer has', function (): void {
     Notification::fake();
 
     post(route('shop.customers.forgot_password.store'), ['email' => 'nobody@example.com']);

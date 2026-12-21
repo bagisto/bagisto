@@ -38,7 +38,7 @@ class NotificationRepository extends Repository
     public function paginateFor(Model $reader, string $audience, array $types, bool $unreadOnly = false, int $perPage = 10): LengthAwarePaginator
     {
         return $this->visibleTo($reader, $audience, $types, $unreadOnly)
-            ->withExists(['reads as read' => fn (Builder $query) => $this->readBy($query, $reader)])
+            ->withExists(['reads as read' => fn (Builder $query): Builder => $this->readBy($query, $reader)])
             ->latest('id')
             ->paginate($perPage);
     }
@@ -56,7 +56,7 @@ class NotificationRepository extends Repository
             ->select('type', DB::raw('COUNT(*) as unread_count'))
             ->groupBy('type')
             ->pluck('unread_count', 'type')
-            ->map(fn ($count) => (int) $count)
+            ->map(fn ($count): int => (int) $count)
             ->all();
     }
 
@@ -130,7 +130,7 @@ class NotificationRepository extends Repository
                     ->where('notifiable_id', $reader->getKey())))
             ->when($unreadOnly, fn (Builder $query) => $query->whereDoesntHave(
                 'reads',
-                fn (Builder $reads) => $this->readBy($reads, $reader)
+                fn (Builder $reads): Builder => $this->readBy($reads, $reader)
             ));
     }
 

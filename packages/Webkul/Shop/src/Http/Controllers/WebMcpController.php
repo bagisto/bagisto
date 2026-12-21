@@ -12,8 +12,6 @@ class WebMcpController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,
@@ -63,7 +61,7 @@ class WebMcpController extends Controller
             'customer_id' => auth()->guard('customer')->user()->id,
         ];
 
-        $this->wishlistRepository->withCustomerLock($data['customer_id'], function () use ($data) {
+        $this->wishlistRepository->withCustomerLock($data['customer_id'], function () use ($data): void {
             if (! $this->wishlistRepository->findOneWhere($data)) {
                 Event::dispatch('customer.wishlist.create.before', $data['product_id']);
 

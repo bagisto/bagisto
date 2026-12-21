@@ -12,7 +12,7 @@ class DynamicMailServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->app['mail.manager']->extend('bagisto-dynamic-smtp', function () {
+        $this->app['mail.manager']->extend('bagisto-dynamic-smtp', function (): DynamicMailTransport {
             return new DynamicMailTransport;
         });
     }

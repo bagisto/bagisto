@@ -17,7 +17,7 @@ class SearchEngineOptions
     public function getEngineOptions(): array
     {
         return array_map(
-            fn (string $code) => $this->option($code),
+            fn (string $code): array => $this->option($code),
             app(SearchEngineRegistry::class)->codes(),
         );
     }
@@ -38,7 +38,7 @@ class SearchEngineOptions
      */
     public function getElasticAuthOptions(): array
     {
-        return array_map(fn (ElasticAuthEnum $auth) => [
+        return array_map(fn (ElasticAuthEnum $auth): array => [
             'title' => 'admin::app.configuration.index.search-engines.elastic.settings.auth-types.'.str_replace('_', '-', $auth->value),
             'value' => $auth->value,
         ], ElasticAuthEnum::cases());

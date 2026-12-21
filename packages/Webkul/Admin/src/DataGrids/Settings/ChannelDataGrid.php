@@ -16,7 +16,7 @@ class ChannelDataGrid extends DataGrid
     public function prepareQueryBuilder()
     {
         $queryBuilder = DB::table('channels')
-            ->leftJoin('channel_translations', function ($leftJoin) {
+            ->leftJoin('channel_translations', function ($leftJoin): void {
                 $leftJoin->on('channel_translations.channel_id', '=', 'channels.id')
                     ->where('channel_translations.locale', core()->getRequestedLocaleCode());
             })

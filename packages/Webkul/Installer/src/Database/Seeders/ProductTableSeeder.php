@@ -197,8 +197,8 @@ class ProductTableSeeder extends Seeder
     {
         $data = $this->loadJsonData();
 
-        return collect($this->locales)->mapWithKeys(function ($locale) use ($data) {
-            $products = collect($data['products'])->map(function ($product) use ($locale) {
+        return collect($this->locales)->mapWithKeys(function ($locale) use ($data): array {
+            $products = collect($data['products'])->map(function ($product) use ($locale): array {
                 return $this->buildSingleProductData($product, $locale);
             })->all();
 
@@ -257,7 +257,7 @@ class ProductTableSeeder extends Seeder
     protected function seedAttributeValues(array $localeProductsData): void
     {
         $attributes = DB::table('attributes')->get();
-        $nullColumns = collect($this->attributeTypeFields)->values()->mapWithKeys(fn ($f) => [$f => null])->all();
+        $nullColumns = collect($this->attributeTypeFields)->values()->mapWithKeys(fn ($f): array => [$f => null])->all();
 
         $seen = [];
         $rows = [];
@@ -316,7 +316,7 @@ class ProductTableSeeder extends Seeder
      */
     protected function seedProductChannels(): void
     {
-        $channels = DB::table('products')->get()->map(fn ($p) => [
+        $channels = DB::table('products')->get()->map(fn ($p): array => [
             'product_id' => $p->id,
             'channel_id' => 1,
         ])->all();
@@ -394,7 +394,7 @@ class ProductTableSeeder extends Seeder
                 'downloadable_links',
                 'product_downloadable_links',
                 withTimestamps: true,
-                transform: fn ($row) => $this->storeDownloadableFile($row, 'downloadable-links'),
+                transform: fn ($row): array => $this->storeDownloadableFile($row, 'downloadable-links'),
             );
 
             $this->insertTranslations($data['downloadable_links'], 'product_downloadable_link_translations', 'product_downloadable_link_id', [
@@ -407,7 +407,7 @@ class ProductTableSeeder extends Seeder
                 'downloadable_samples',
                 'product_downloadable_samples',
                 withTimestamps: true,
-                transform: fn ($row) => $this->storeDownloadableFile($row, 'downloadable-samples'),
+                transform: fn ($row): array => $this->storeDownloadableFile($row, 'downloadable-samples'),
             );
 
             $this->insertTranslations($data['downloadable_samples'], 'product_downloadable_sample_translations', 'product_downloadable_sample_id', [
@@ -428,7 +428,7 @@ class ProductTableSeeder extends Seeder
         }
 
         $bookingProducts = collect($data['booking_products'])
-            ->map(fn ($item) => [
+            ->map(fn ($item): array => [
                 'id' => $item['id'],
                 'product_id' => $item['product_id'],
                 'type' => $item['type'],
@@ -497,7 +497,7 @@ class ProductTableSeeder extends Seeder
         $data = $this->loadJsonData();
 
         $images = collect($data['images'])
-            ->map(fn ($item) => [
+            ->map(fn ($item): array => [
                 'id' => $item['id'],
                 'type' => $item['type'],
                 'path' => $this->storeProductImage($item['path'], $item['file']),
@@ -550,7 +550,7 @@ class ProductTableSeeder extends Seeder
         }
 
         $rows = collect($data['attribute_families'])
-            ->filter(fn ($item) => ! DB::table('attribute_families')->where('id', $item['id'])->exists())
+            ->filter(fn ($item): bool => ! DB::table('attribute_families')->where('id', $item['id'])->exists())
             ->map(function ($item) {
                 $row = Arr::except($item, ['translations']);
                 $row['name'] = data_get($item, "translations.{$this->defaultLocale}.name", $row['name'] ?? '');
@@ -575,7 +575,7 @@ class ProductTableSeeder extends Seeder
         }
 
         $attributes = collect($data['custom_attributes'])
-            ->filter(fn ($a) => ! DB::table('attributes')->where('id', $a['id'])->exists())
+            ->filter(fn ($a): bool => ! DB::table('attributes')->where('id', $a['id'])->exists())
             ->map(function ($a) {
                 $row = Arr::except($a, ['translations']);
                 $row['admin_name'] = data_get($a, "translations.{$this->defaultLocale}.admin_name", $row['admin_name'] ?? '');
@@ -637,7 +637,7 @@ class ProductTableSeeder extends Seeder
         }
 
         $groups = collect($data['attribute_groups'])
-            ->filter(fn ($item) => ! DB::table('attribute_groups')->where('id', $item['id'])->exists())
+            ->filter(fn ($item): bool => ! DB::table('attribute_groups')->where('id', $item['id'])->exists())
             ->values();
 
         if ($groups->isEmpty()) {
@@ -652,7 +652,7 @@ class ProductTableSeeder extends Seeder
             return $row;
         })->all());
 
-        DB::table('attribute_group_translations')->insert($groups->flatMap(fn ($item) => array_map(fn ($locale) => [
+        DB::table('attribute_group_translations')->insert($groups->flatMap(fn ($item): array => array_map(fn ($locale): array => [
             'attribute_group_id' => $item['id'],
             'locale' => $locale,
             'name' => data_get($item, "translations.{$locale}.name", data_get($item, 'translations.en.name', $item['name'] ?? '')),
@@ -671,7 +671,7 @@ class ProductTableSeeder extends Seeder
         $existing = DB::table('attribute_group_mappings')->get();
 
         $mappings = collect($data['attribute_group_mappings'])
-            ->filter(fn ($m) => ! $existing
+            ->filter(fn ($m): bool => ! $existing
                 ->where('attribute_id', $m['attribute_id'])
                 ->where('attribute_group_id', $m['attribute_group_id'])
                 ->count())
@@ -694,7 +694,7 @@ class ProductTableSeeder extends Seeder
         }
 
         $options = collect($data['custom_attribute_options'])
-            ->filter(fn ($o) => ! DB::table('attribute_options')->where('id', $o['id'])->exists())
+            ->filter(fn ($o): bool => ! DB::table('attribute_options')->where('id', $o['id'])->exists())
             ->map(function ($o) {
                 $row = Arr::except($o, ['translations']);
                 $row['admin_name'] = data_get($o, "translations.{$this->defaultLocale}.admin_name", $row['admin_name'] ?? '');
@@ -716,11 +716,11 @@ class ProductTableSeeder extends Seeder
 
         foreach ($this->locales as $locale) {
             $rows = collect($translations)
-                ->filter(fn ($t) => ! DB::table('attribute_option_translations')
+                ->filter(fn ($t): bool => ! DB::table('attribute_option_translations')
                     ->where('attribute_option_id', $t['attribute_option_id'])
                     ->where('locale', $locale)
                     ->exists())
-                ->map(fn ($t) => [
+                ->map(fn ($t): array => [
                     'attribute_option_id' => $t['attribute_option_id'],
                     'locale' => $locale,
                     'label' => data_get($t, "translations.$locale.label", data_get($t, 'translations.en.label', '')),
@@ -762,7 +762,7 @@ class ProductTableSeeder extends Seeder
         }
 
         $rows = collect($data[$jsonKey])
-            ->map(fn ($item) => array_merge($item, [
+            ->map(fn ($item): array => array_merge($item, [
                 'created_at' => $this->timestamp,
                 'updated_at' => $this->timestamp,
             ]))
@@ -814,7 +814,7 @@ class ProductTableSeeder extends Seeder
     protected function insertTranslations(array $items, string $table, string $foreignKey, array $fieldMap): void
     {
         foreach ($this->locales as $locale) {
-            $rows = collect($items)->map(function ($item) use ($locale, $foreignKey, $fieldMap) {
+            $rows = collect($items)->map(function ($item) use ($locale, $foreignKey, $fieldMap): array {
                 $row = [
                     $foreignKey => $item['id'],
                     'locale' => $locale,
@@ -843,7 +843,7 @@ class ProductTableSeeder extends Seeder
         }
 
         $rows = collect($data[$jsonKey])
-            ->filter(fn ($item) => ! DB::table($table)->where('id', $item['id'])->exists())
+            ->filter(fn ($item): bool => ! DB::table($table)->where('id', $item['id'])->exists())
             ->values()
             ->all();
 

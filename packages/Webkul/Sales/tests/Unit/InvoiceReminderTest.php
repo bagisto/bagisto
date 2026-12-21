@@ -23,7 +23,7 @@ function overdueInvoice(int $reminders = 0): Invoice
 // Sending The Reminder
 // ============================================================================
 
-it('should send the overdue reminder through the storefront listener', function () {
+it('should send the overdue reminder through the storefront listener', function (): void {
     Mail::fake();
 
     overdueInvoice()->sendInvoiceReminder();
@@ -31,7 +31,7 @@ it('should send the overdue reminder through the storefront listener', function 
     Mail::assertQueued(InvoiceOverdueReminder::class);
 });
 
-it('should record the reminder it sent and when the next one is due', function () {
+it('should record the reminder it sent and when the next one is due', function (): void {
     Mail::fake();
 
     $invoice = overdueInvoice();
@@ -42,7 +42,7 @@ it('should record the reminder it sent and when the next one is due', function (
         ->and($invoice->next_reminder_at)->not->toBeNull();
 });
 
-it('should stop reminding once the configured limit is reached', function () {
+it('should stop reminding once the configured limit is reached', function (): void {
     $this->setConfig(['sales.invoice_settings.invoice_reminders.reminders_limit' => 2]);
 
     Mail::fake();
@@ -52,7 +52,7 @@ it('should stop reminding once the configured limit is reached', function () {
     Mail::assertNotQueued(InvoiceOverdueReminder::class);
 });
 
-it('should keep reminding while it is under the limit', function () {
+it('should keep reminding while it is under the limit', function (): void {
     $this->setConfig(['sales.invoice_settings.invoice_reminders.reminders_limit' => 3]);
 
     Mail::fake();
@@ -66,7 +66,7 @@ it('should keep reminding while it is under the limit', function () {
 // Reminder Recipient
 // ============================================================================
 
-it('should send the overdue reminder to the customer who placed the order', function () {
+it('should send the overdue reminder to the customer who placed the order', function (): void {
     Mail::fake();
 
     $order = $this->createOrder();
@@ -77,14 +77,14 @@ it('should send the overdue reminder to the customer who placed the order', func
 
     Mail::assertQueued(
         InvoiceOverdueReminder::class,
-        fn (InvoiceOverdueReminder $mail) => $mail->invoice->is($invoice)
+        fn (InvoiceOverdueReminder $mail): bool => $mail->invoice->is($invoice)
             && $mail->hasTo($order->customer_email)
     );
 
     expect($invoice->refresh()->reminders)->toBe(1);
 });
 
-it('should not send the overdue reminder to the store sender address', function () {
+it('should not send the overdue reminder to the store sender address', function (): void {
     Mail::fake();
 
     $invoice = $this->invoiceOrder($this->createOrder(), state: Invoice::STATUS_OVERDUE);
@@ -93,7 +93,7 @@ it('should not send the overdue reminder to the store sender address', function 
 
     Mail::assertNotQueued(
         InvoiceOverdueReminder::class,
-        fn (InvoiceOverdueReminder $mail) => $mail->invoice->is($invoice)
+        fn (InvoiceOverdueReminder $mail): bool => $mail->invoice->is($invoice)
             && $mail->hasTo(core()->getSenderEmailDetails()['email'])
     );
 });

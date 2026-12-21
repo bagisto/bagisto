@@ -24,8 +24,6 @@ class StripeController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CartRepository $cartRepository,
@@ -273,7 +271,7 @@ class StripeController extends Controller
             return 'order_not_found';
         }
 
-        return Cache::lock('stripe.refund.'.$order->id, 30)->block(10, function () use ($order, $charge) {
+        return Cache::lock('stripe.refund.'.$order->id, 30)->block(10, function () use ($order, $charge): string {
             $order = $this->orderRepository->find($order->id);
 
             $refunded = $this->stripe->fromStripeAmount((int) $charge->amount_refunded, $charge->currency);
@@ -316,8 +314,8 @@ class StripeController extends Controller
     {
         $data = [
             'items' => $order->items
-                ->filter(fn ($item) => $item->qty_to_refund > 0)
-                ->mapWithKeys(fn ($item) => [$item->id => $item->qty_to_refund])
+                ->filter(fn ($item): bool => $item->qty_to_refund > 0)
+                ->mapWithKeys(fn ($item): array => [$item->id => $item->qty_to_refund])
                 ->all(),
             'shipping' => $order->baseRefundableShippingAmount(),
             'adjustment_refund' => 0,

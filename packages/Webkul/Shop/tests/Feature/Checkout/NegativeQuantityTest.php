@@ -10,7 +10,7 @@ use function Pest\Laravel\postJson;
 // Request Validation
 // ============================================================================
 
-it('should refuse to move a wishlist item to the cart with a negative quantity', function () {
+it('should refuse to move a wishlist item to the cart with a negative quantity', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = Customer::factory()->create();
@@ -34,7 +34,7 @@ it('should refuse to move a wishlist item to the cart with a negative quantity',
     $this->assertDatabaseMissing('cart_items', ['product_id' => $product->id]);
 });
 
-it('should refuse a negative quantity for a grouped or bundle option when adding to the cart', function () {
+it('should refuse a negative quantity for a grouped or bundle option when adding to the cart', function (): void {
     $product = $this->createSimpleProduct();
 
     postJson(route('shop.api.checkout.cart.store'), [
@@ -49,7 +49,7 @@ it('should refuse a negative quantity for a grouped or bundle option when adding
     $this->assertDatabaseMissing('cart_items', ['product_id' => $product->id]);
 });
 
-it('should refuse a negative quantity when moving cart items to the wishlist', function () {
+it('should refuse a negative quantity when moving cart items to the wishlist', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsCustomer();
@@ -70,7 +70,7 @@ it('should refuse a negative quantity when moving cart items to the wishlist', f
 // Cart
 // ============================================================================
 
-it('should never add less than one unit, even when a negative quantity reaches the cart', function () {
+it('should never add less than one unit, even when a negative quantity reaches the cart', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     $item = Cart::addProduct($product, [
@@ -82,7 +82,7 @@ it('should never add less than one unit, even when a negative quantity reaches t
         ->and((float) $item->base_total)->toBePrice(100);
 });
 
-it('should only add the positive quantities of a grouped product\'s own children to the cart', function () {
+it('should only add the positive quantities of a grouped product\'s own children to the cart', function (): void {
     $product = $this->createGroupedProduct();
 
     $children = $product->grouped_products()->pluck('associated_product_id');

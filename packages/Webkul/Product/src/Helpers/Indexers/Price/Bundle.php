@@ -155,7 +155,7 @@ class Bundle extends AbstractType
         $optionPrices = [];
 
         foreach ($this->product->bundle_options as $option) {
-            foreach ($option->bundle_option_products as $index => $bundleOptionProduct) {
+            foreach ($option->bundle_option_products as $bundleOptionProduct) {
                 $variant = $bundleOptionProduct->product;
 
                 if (! $variant->getTypeInstance()->isSaleable()) {
@@ -177,7 +177,7 @@ class Bundle extends AbstractType
 
         $maxPrice = 0;
 
-        foreach ($optionPrices as $key => $optionPrice) {
+        foreach ($optionPrices as $optionPrice) {
             $maxPrice += max($optionPrice);
         }
 

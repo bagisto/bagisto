@@ -18,8 +18,6 @@ class DataGridExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMap
 
     /**
      * Create a new instance.
-     *
-     * @return void
      */
     public function __construct(protected DataGrid $datagrid) {}
 

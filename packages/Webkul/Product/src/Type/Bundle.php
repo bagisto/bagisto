@@ -71,8 +71,6 @@ class Bundle extends AbstractType
 
     /**
      * Create a new product type instance.
-     *
-     * @return void
      */
     public function __construct(
         CustomerRepository $customerRepository,
@@ -373,7 +371,7 @@ class Bundle extends AbstractType
 
         return array_filter(
             $bundleOptions,
-            fn ($optionId) => in_array((int) $optionId, $ownIds, true),
+            fn ($optionId): bool => in_array((int) $optionId, $ownIds, true),
             ARRAY_FILTER_USE_KEY
         );
     }
@@ -583,7 +581,7 @@ class Bundle extends AbstractType
     {
         return [
             'bundle_options' => 'array',
-            'bundle_options' => function ($attribute, $value, $fail) {
+            'bundle_options' => function ($attribute, $value, $fail): void {
                 $associatedProductIds = collect($value)
                     ->pluck('products')
                     ->flatten(1)
@@ -592,7 +590,7 @@ class Bundle extends AbstractType
 
                 $products = $this->productRepository->findWhereIn('id', $associatedProductIds)
                     ->pluck('type')
-                    ->filter(fn ($type) => $type !== 'simple')
+                    ->filter(fn ($type): bool => $type !== 'simple')
                     ->count();
 
                 if ($products) {

@@ -25,8 +25,6 @@ class OnepageController extends APIController
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,
@@ -213,7 +211,7 @@ class OnepageController extends APIController
             ]);
         }
 
-        return Cache::lock('checkout.order.'.$cart->id, 30)->block(10, fn () => $this->placeOrderForCart($cart));
+        return Cache::lock('checkout.order.'.$cart->id, 30)->block(10, fn (): JsonResource => $this->placeOrderForCart($cart));
     }
 
     /**

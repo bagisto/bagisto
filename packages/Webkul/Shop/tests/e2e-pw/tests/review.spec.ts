@@ -2,7 +2,8 @@ import { largeImage, notAnImage } from "@shared/media-files";
 import { test } from "../setup";
 import { ProductCreatePage } from "../pages/admin/catalog/products/ProductCreatePage";
 import { ProductListPage } from "../pages/admin/catalog/products/ProductListPage";
-import { ReviewPage } from "../pages/shop/ReviewPage";
+import { AuthPage } from "../pages/shop/AuthPage";
+import { ReviewPage, type ReviewData } from "../pages/shop/ReviewPage";
 import { loginAsCustomer } from "../utils/customer";
 import { generateDescription, generateName, uniqueStamp } from "../utils/faker";
 
@@ -46,6 +47,32 @@ test.describe("product reviews", () => {
 
         await reviewPage.openProduct(productName);
         await reviewPage.expectReviewHidden(title);
+    });
+
+    test("should list a review in its author's account only and open its product from there", async ({
+        shopPage,
+    }) => {
+        const reviewPage = new ReviewPage(shopPage);
+        const review: ReviewData = {
+            title: `${generateName()} ${uniqueStamp()}`,
+            comment: generateDescription(),
+            rating: 4,
+        };
+
+        await loginAsCustomer(shopPage);
+        await reviewPage.openProduct(productName);
+        await reviewPage.submitReview(review);
+
+        await reviewPage.openAccountReviews();
+        await reviewPage.expectAccountReviewListed(review);
+
+        await reviewPage.openProductFromAccountReview(review.title);
+
+        await new AuthPage(shopPage).logout();
+        await loginAsCustomer(shopPage);
+
+        await reviewPage.openAccountReviews();
+        await reviewPage.expectNoAccountReviews();
     });
 
     test("should reject a review without a title, comment and rating", async ({

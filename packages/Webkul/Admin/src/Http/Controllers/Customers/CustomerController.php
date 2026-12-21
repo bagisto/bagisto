@@ -281,7 +281,7 @@ class CustomerController extends Controller
                 ->orderBy('created_at', 'desc');
         })->paginate(self::COUNT);
 
-        $customers->through(fn ($customer) => array_merge($customer->withoutRelations()->toArray(), [
+        $customers->through(fn ($customer): array => array_merge($customer->withoutRelations()->toArray(), [
             'channel_name' => $customer->channel?->name,
         ]));
 

@@ -241,8 +241,6 @@ class Importer extends AbstractImporter
 
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ImportBatchRepository $importBatchRepository,
@@ -280,7 +278,7 @@ class Importer extends AbstractImporter
 
         $this->attributes = $this->attributeRepository->all();
 
-        foreach ($this->attributes as $key => $attribute) {
+        foreach ($this->attributes as $attribute) {
             $this->validColumnNames[] = $attribute->code;
         }
     }
@@ -604,7 +602,7 @@ class Importer extends AbstractImporter
             }
 
             if ($attribute->is_unique) {
-                array_push($validations, function ($field, $value, $fail) use ($attribute, $rowData) {
+                array_push($validations, function ($field, $value, $fail) use ($attribute, $rowData): void {
                     $product = $this->skuStorage->get($rowData['sku']);
 
                     if (! $product) {
@@ -1421,8 +1419,6 @@ class Importer extends AbstractImporter
      */
     public function prepareAttributeValues(array $rowData, array &$attributeValues): void
     {
-        $data = [];
-
         $familyAttributes = $this->getProductTypeFamilyAttributes($rowData['type'], $rowData['attribute_family_code']);
 
         foreach ($rowData as $attributeCode => $value) {
@@ -1777,8 +1773,6 @@ class Importer extends AbstractImporter
      */
     public function prepareFlatData(array $rowData, array &$flatData): void
     {
-        $attributeFamily = $this->attributeFamilies->where('code', $rowData['attribute_family_code'])->first();
-
         $flatColumns = $this->getProductFlatColumns();
 
         $data = [];
@@ -2587,7 +2581,7 @@ class Importer extends AbstractImporter
 
             foreach ($localeOptions as $locale => $options) {
                 foreach ($options as $optionName => $option) {
-                    $queryBuilder->orWhere(function ($query) use ($product, $optionName, $locale) {
+                    $queryBuilder->orWhere(function ($query) use ($product, $optionName, $locale): void {
                         $query->where('product_bundle_options.product_id', $product['id'])
                             ->where('product_bundle_option_translations.label', $optionName)
                             ->where('product_bundle_option_translations.locale', $locale);

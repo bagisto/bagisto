@@ -76,7 +76,7 @@ function registerAcmeEngineWithConnection(array $testableSettings = []): SearchE
 // Testing A Connection
 // ============================================================================
 
-it('should test a package engine connection through only the settings its entry lets a test try', function () {
+it('should test a package engine connection through only the settings its entry lets a test try', function (): void {
     $connection = registerAcmeEngineWithConnection(['app_id']);
 
     $this->loginAsAdmin();
@@ -96,14 +96,14 @@ it('should test a package engine connection through only the settings its entry 
     expect($connection->probedWith)->toBe(['app_id' => 'ACME1']);
 });
 
-it('should refuse to test an engine no package registers', function () {
+it('should refuse to test an engine no package registers', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.search_engines.test_connection', 'unregistered'))
         ->assertNotFound();
 });
 
-it('should refuse to test an engine that has no connection, such as the database', function () {
+it('should refuse to test an engine that has no connection, such as the database', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.search_engines.test_connection', 'database'))
@@ -114,7 +114,7 @@ it('should refuse to test an engine that has no connection, such as the database
 // Connection Panel
 // ============================================================================
 
-it('should point a package engine connection panel at its own connection test', function () {
+it('should point a package engine connection panel at its own connection test', function (): void {
     registerAcmeEngineWithConnection();
 
     $child = new class
@@ -138,7 +138,7 @@ it('should point a package engine connection panel at its own connection test', 
 // Product Grid
 // ============================================================================
 
-it('should list admin products from the database when the admin searches with a package engine', function () {
+it('should list admin products from the database when the admin searches with a package engine', function (): void {
     registerAcmeEngineWithConnection();
 
     $this->setConfig([

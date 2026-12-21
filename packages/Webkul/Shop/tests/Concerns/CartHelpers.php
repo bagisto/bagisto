@@ -70,7 +70,7 @@ trait CartHelpers
 
         $qtys = $product->grouped_products
             ->pluck('associated_product_id')
-            ->mapWithKeys(fn ($id) => [$id => $qty])
+            ->mapWithKeys(fn ($id): array => [$id => $qty])
             ->toArray();
 
         return $this->addProductToCart($product->id, 1, ['qty' => $qtys]);

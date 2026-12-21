@@ -30,7 +30,7 @@ function makeFooterLinks(array $links): Section
     return $section;
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['responsecache.enabled' => false]);
 
     ResponseCache::clear();
@@ -42,7 +42,7 @@ beforeEach(function () {
 // Footer Links
 // ============================================================================
 
-it('should resolve a footer link recorded as a path against the site serving the request', function () {
+it('should resolve a footer link recorded as a path against the site serving the request', function (): void {
     makeFooterLinks([
         ['url' => 'page/about-us', 'title' => 'About Us'],
     ]);
@@ -52,7 +52,7 @@ it('should resolve a footer link recorded as a path against the site serving the
         ->assertSee('href="'.url('page/about-us').'"', false);
 });
 
-it('should leave a footer link to somewhere else exactly as it was entered', function (string $url) {
+it('should leave a footer link to somewhere else exactly as it was entered', function (string $url): void {
     makeFooterLinks([
         ['url' => $url, 'title' => 'Elsewhere'],
     ]);
@@ -69,7 +69,7 @@ it('should leave a footer link to somewhere else exactly as it was entered', fun
     'anchor' => '#top',
 ]);
 
-it('should render internal and external footer links side by side', function () {
+it('should render internal and external footer links side by side', function (): void {
     makeFooterLinks([
         ['url' => 'page/about-us', 'title' => 'About Us'],
         ['url' => 'https://facebook.com/bagisto', 'title' => 'Facebook'],
@@ -81,7 +81,7 @@ it('should render internal and external footer links side by side', function () 
         ->assertSee('href="https://facebook.com/bagisto"', false);
 });
 
-it('should still resolve a footer link recorded as a whole url before links became paths', function () {
+it('should still resolve a footer link recorded as a whole url before links became paths', function (): void {
     makeFooterLinks([
         ['url' => config('app.url').'/page/about-us', 'title' => 'About Us'],
     ]);

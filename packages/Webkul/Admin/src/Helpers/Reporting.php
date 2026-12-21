@@ -13,8 +13,6 @@ class Reporting
 {
     /**
      * Create a controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected Cart $cartReporting,
@@ -428,7 +426,7 @@ class Reporting
 
         $paymentMethods = $this->saleReporting->getTopPaymentMethods(5);
 
-        $paymentMethods->map(function ($paymentMethod) use ($totalOrders) {
+        $paymentMethods->map(function ($paymentMethod) use ($totalOrders): void {
             if (! $totalOrders['current']) {
                 $paymentMethod->progress = 0;
             } else {
@@ -506,7 +504,7 @@ class Reporting
 
         $coupons = $this->saleReporting->getTopCoupons(5);
 
-        $coupons->map(function ($coupon) use ($couponDiscount, $decorate) {
+        $coupons->map(function ($coupon) use ($couponDiscount, $decorate): void {
             $decorate($coupon);
 
             if (! $couponDiscount['current']) {
@@ -590,7 +588,7 @@ class Reporting
 
         $customers = $this->customerReporting->getCustomersWithMostSales(5);
 
-        $customers->map(function ($customer) use ($totalSales) {
+        $customers->map(function ($customer) use ($totalSales): void {
             if (! $totalSales['current']) {
                 $customer->progress = 0;
             } else {
@@ -635,7 +633,7 @@ class Reporting
 
         $customers = $this->customerReporting->getCustomersWithMostOrders(5);
 
-        $customers->map(function ($customer) use ($totalOrders) {
+        $customers->map(function ($customer) use ($totalOrders): void {
             if (! $totalOrders['current']) {
                 $customer->progress = 0;
             } else {
@@ -678,7 +676,7 @@ class Reporting
 
         $customers = $this->customerReporting->getCustomersWithMostReviews(5);
 
-        $customers->map(function ($customer) use ($totalReviews) {
+        $customers->map(function ($customer) use ($totalReviews): void {
             if (! $totalReviews['current']) {
                 $customer->progress = 0;
             } else {
@@ -718,7 +716,7 @@ class Reporting
 
         $groups = $this->customerReporting->getGroupsWithMostCustomers(5);
 
-        $groups->map(function ($group) use ($totalCustomers) {
+        $groups->map(function ($group) use ($totalCustomers): void {
             if (! $totalCustomers['current']) {
                 $group->progress = 0;
             } else {
@@ -922,7 +920,7 @@ class Reporting
 
         $products = $this->productReporting->getProductsWithMostReviews(5);
 
-        $products->map(function ($product) use ($totalReviews) {
+        $products->map(function ($product) use ($totalReviews): void {
             if (! $totalReviews['current']) {
                 $product->progress = 0;
             } else {

@@ -14,12 +14,12 @@ use function Pest\Laravel\postJson;
 // Forgot Password Page
 // ============================================================================
 
-it('should return the forgot password page', function () {
+it('should return the forgot password page', function (): void {
     get(route('admin.forget_password.create'))
         ->assertOk();
 });
 
-it('should redirect an authenticated admin away from the forgot password page', function () {
+it('should redirect an authenticated admin away from the forgot password page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.forget_password.create'))
@@ -30,7 +30,7 @@ it('should redirect an authenticated admin away from the forgot password page', 
 // Send Reset Link
 // ============================================================================
 
-it('should send the reset password link to the admin who asked for it', function () {
+it('should send the reset password link to the admin who asked for it', function (): void {
     Notification::fake();
 
     $admin = Admin::factory()->create();
@@ -50,7 +50,7 @@ it('should send the reset password link to the admin who asked for it', function
     Notification::assertCount(1);
 });
 
-it('should send nothing for an email no admin has', function () {
+it('should send nothing for an email no admin has', function (): void {
     Notification::fake();
 
     $email = fake()->unique()->safeEmail();
@@ -69,7 +69,7 @@ it('should send nothing for an email no admin has', function () {
     Notification::assertNothingSent();
 });
 
-it('should send nothing when the email is missing', function () {
+it('should send nothing when the email is missing', function (): void {
     Notification::fake();
 
     postJson(route('admin.forget_password.store'))
@@ -83,7 +83,7 @@ it('should send nothing when the email is missing', function () {
 // A Mail Server That Cannot Be Reached
 // ============================================================================
 
-it('should not show the admin what the mail server said when it cannot be reached', function () {
+it('should not show the admin what the mail server said when it cannot be reached', function (): void {
     $admin = Admin::factory()->create();
 
     $broker = Mockery::mock(PasswordBroker::class);

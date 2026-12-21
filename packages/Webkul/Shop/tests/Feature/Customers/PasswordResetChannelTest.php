@@ -24,7 +24,7 @@ function customerOnAnotherChannel(string $password): Customer
 // Password Reset Channel Scope
 // ============================================================================
 
-it('should not issue a reset link to a customer of another channel', function () {
+it('should not issue a reset link to a customer of another channel', function (): void {
     $customer = customerOnAnotherChannel('right-password-1');
 
     post(route('shop.customers.forgot_password.store'), [
@@ -34,7 +34,7 @@ it('should not issue a reset link to a customer of another channel', function ()
     expect(DB::table('customer_password_resets')->where('email', $customer->email)->exists())->toBeFalse();
 });
 
-it('should not reset the password of a customer of another channel', function () {
+it('should not reset the password of a customer of another channel', function (): void {
     $customer = customerOnAnotherChannel('right-password-1');
 
     $token = Password::broker('customers')->createToken($customer);
@@ -49,7 +49,7 @@ it('should not reset the password of a customer of another channel', function ()
     expect(Hash::check('right-password-1', $customer->fresh()->password))->toBeTrue();
 });
 
-it('should reset the password of a customer of the current channel and let them sign in', function () {
+it('should reset the password of a customer of the current channel and let them sign in', function (): void {
     $customer = Customer::factory()->create([
         'password' => Hash::make('right-password-1'),
         'status' => 1,

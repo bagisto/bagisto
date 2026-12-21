@@ -79,7 +79,7 @@ class CommandPalette
             $this->graft($index, $orphan->parent, $orphan, $roots);
         }
 
-        return array_map(fn (Item $item) => $item->toArray(), $roots);
+        return array_map(fn (Item $item): array => $item->toArray(), $roots);
     }
 
     /**

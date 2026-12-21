@@ -19,8 +19,6 @@ class Product extends AbstractReporting
 {
     /**
      * Create a helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,
@@ -178,7 +176,7 @@ class Product extends AbstractReporting
                 'product_inventories.inventory_source_id',
                 DB::raw('SUM(qty) as total_qty'),
             )
-            ->whereExists(function (Builder $query) {
+            ->whereExists(function (Builder $query): void {
                 $query->select(DB::raw(1))
                     ->from('product_channels')
                     ->whereColumn('product_channels.product_id', 'product_inventories.product_id')
@@ -196,11 +194,11 @@ class Product extends AbstractReporting
                 'attribute_values',
                 'images:id,product_id,path',
             ])
-            ->joinSub($productInventoryCountsQuery, 'product_inventory_counts', function (JoinClause $join) {
+            ->joinSub($productInventoryCountsQuery, 'product_inventory_counts', function (JoinClause $join): void {
                 $join->on('products.id', '=', 'product_inventory_counts.product_id');
             })
             ->join('inventory_sources', 'inventory_sources.id', '=', 'product_inventory_counts.inventory_source_id')
-            ->whereExists(function (Builder $query) {
+            ->whereExists(function (Builder $query): void {
                 $query->select(DB::raw(1))
                     ->from('product_flat')
                     ->join('channels', 'channels.code', '=', 'product_flat.channel')
@@ -251,7 +249,7 @@ class Product extends AbstractReporting
             ->limit($limit)
             ->get();
 
-        $items = $items->map(function ($item) {
+        $items = $items->map(function ($item): array {
             return [
                 'id' => $item->product_id,
                 'name' => $item->name,
@@ -296,7 +294,7 @@ class Product extends AbstractReporting
             ->limit($limit)
             ->get();
 
-        $items = $items->map(function ($item) {
+        $items = $items->map(function ($item): array {
             return [
                 'id' => $item->product_id,
                 'name' => $item->name,
@@ -335,7 +333,7 @@ class Product extends AbstractReporting
             ->limit($limit)
             ->get();
 
-        $products->map(function ($product) {
+        $products->map(function ($product): void {
             $product->product_name = $product->product->name;
         });
 

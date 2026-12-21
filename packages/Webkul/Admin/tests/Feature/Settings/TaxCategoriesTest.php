@@ -12,7 +12,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the tax category index page', function () {
+it('should return the tax category index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.taxes.categories.index'))
@@ -20,7 +20,7 @@ it('should return the tax category index page', function () {
         ->assertSeeText(trans('admin::app.settings.taxes.categories.index.title'));
 });
 
-it('should deny guest access to the tax category index page', function () {
+it('should deny guest access to the tax category index page', function (): void {
     get(route('admin.settings.taxes.categories.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -29,7 +29,7 @@ it('should deny guest access to the tax category index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created tax category', function () {
+it('should store a newly created tax category', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.taxes.categories.store'), $data = [
@@ -48,7 +48,7 @@ it('should store a newly created tax category', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.taxes.categories.store'))
@@ -63,7 +63,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return tax category details for edit', function () {
+it('should return tax category details for edit', function (): void {
     $taxCategory = TaxCategory::factory()->create();
 
     $this->loginAsAdmin();
@@ -76,7 +76,7 @@ it('should return tax category details for edit', function () {
 // Update
 // ============================================================================
 
-it('should update an existing tax category', function () {
+it('should update an existing tax category', function (): void {
     $taxCategory = TaxCategory::factory()->create();
 
     $this->loginAsAdmin();
@@ -99,7 +99,7 @@ it('should update an existing tax category', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $taxCategory = TaxCategory::factory()->create();
 
     $this->loginAsAdmin();
@@ -118,7 +118,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete a tax category', function () {
+it('should delete a tax category', function (): void {
     $taxCategory = TaxCategory::factory()->create();
 
     $this->loginAsAdmin();

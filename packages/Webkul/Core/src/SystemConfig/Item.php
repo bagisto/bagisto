@@ -35,7 +35,7 @@ class Item
      */
     public function getFields(): Collection
     {
-        return collect($this->fields)->map(function ($field) {
+        return collect($this->fields)->map(function ($field): ItemField {
             return new ItemField(
                 item_key: $this->key,
                 name: $field['name'],

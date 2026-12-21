@@ -22,10 +22,10 @@ function pdfHandlerUser(): object
 // HTML Preparation
 // ============================================================================
 
-it('should generate a PDF without raising a deprecation', function () {
+it('should generate a PDF without raising a deprecation', function (): void {
     $deprecations = [];
 
-    set_error_handler(function (int $level, string $message) use (&$deprecations) {
+    set_error_handler(function (int $level, string $message) use (&$deprecations): bool {
         $deprecations[] = $message;
 
         return true;
@@ -41,12 +41,12 @@ it('should generate a PDF without raising a deprecation', function () {
         ->and($pdf)->toStartWith('%PDF');
 });
 
-it('should turn every character outside ASCII into a numeric entity', function () {
+it('should turn every character outside ASCII into a numeric entity', function (): void {
     expect(pdfHandlerUser()->prepare('<p>Café – ₹ 100 日本</p>'))
         ->toBe('<p>Caf&#233; &#8211; &#8377; 100 &#26085;&#26412;</p>');
 });
 
-it('should leave plain ASCII markup as it is', function () {
+it('should leave plain ASCII markup as it is', function (): void {
     $html = '<p class="total">Total &amp; tax: $10.00</p>';
 
     expect(pdfHandlerUser()->prepare($html))->toBe($html);

@@ -54,7 +54,7 @@ class BundleOption
             $options[$option->id] = $data;
         }
 
-        usort($options, function ($a, $b) {
+        usort($options, function ($a, $b): int {
             if ($a['sort_order'] == $b['sort_order']) {
                 return 0;
             }
@@ -69,9 +69,8 @@ class BundleOption
      * Get formed data from bundle option
      *
      * @param  ProductBundleOption  $option
-     * @return array
      */
-    private function getOptionItemData($option)
+    private function getOptionItemData($option): array
     {
         return [
             'id' => $option->id,
@@ -87,13 +86,12 @@ class BundleOption
      * Get formed data from bundle option product
      *
      * @param  ProductBundleOption  $option
-     * @return array
      */
-    private function getOptionProducts($option)
+    private function getOptionProducts($option): array
     {
         $products = [];
 
-        foreach ($option->bundle_option_products as $index => $bundleOptionProduct) {
+        foreach ($option->bundle_option_products as $bundleOptionProduct) {
             if (! $bundleOptionProduct->product->getTypeInstance()->isSaleable()) {
                 continue;
             }
@@ -111,7 +109,7 @@ class BundleOption
             ];
         }
 
-        usort($products, function ($a, $b) {
+        usort($products, function ($a, $b): int {
             if ($a['sort_order'] == $b['sort_order']) {
                 return 0;
             }

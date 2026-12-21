@@ -72,7 +72,7 @@ function webkulReferences(string $path): array
 
     return array_values(array_unique(array_filter(
         $names,
-        fn (string $name) => str_starts_with($name, 'Webkul\\')
+        fn (string $name): bool => str_starts_with($name, 'Webkul\\')
     )));
 }
 
@@ -98,7 +98,7 @@ function coreMayReference(string $relative, string $class): bool
 // Core Package Boundary
 // ============================================================================
 
-it('should not let Core depend on a feature package', function () {
+it('should not let Core depend on a feature package', function (): void {
     $violations = [];
 
     foreach (coreRuntimeFiles() as $relative => $path) {
@@ -114,7 +114,7 @@ it('should not let Core depend on a feature package', function () {
     expect($violations)->toBe([], "Core must not depend on a feature package:\n  ".implode("\n  ", $violations));
 });
 
-it('should keep the pending list honest, with no entry left behind', function () {
+it('should keep the pending list honest, with no entry left behind', function (): void {
     $stale = [];
 
     foreach (CORE_BOUNDARY_PENDING as $relative => $classes) {

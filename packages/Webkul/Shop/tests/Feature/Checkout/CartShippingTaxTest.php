@@ -64,7 +64,7 @@ function cartWithTaxedFlatRateShipping(string $shippingPrices)
 // Shipping Tax Is Broken Out Of Or Added To The Rate
 // ============================================================================
 
-it('should add the tax on top of an excluding-tax shipping rate', function () {
+it('should add the tax on top of an excluding-tax shipping rate', function (): void {
     $rate = cartWithTaxedFlatRateShipping('excluding_tax');
 
     expect((float) $rate->price)->toBe(10.0)
@@ -72,7 +72,7 @@ it('should add the tax on top of an excluding-tax shipping rate', function () {
         ->and((float) $rate->price_incl_tax)->toBe(11.0);
 });
 
-it('should break the tax out of an including-tax shipping rate', function () {
+it('should break the tax out of an including-tax shipping rate', function (): void {
     $rate = cartWithTaxedFlatRateShipping('including_tax');
 
     expect((float) $rate->price_incl_tax)->toBe(10.0)
@@ -84,7 +84,7 @@ it('should break the tax out of an including-tax shipping rate', function () {
 // The Chosen Shipping Rate Reaches The Cart's Totals
 // ============================================================================
 
-it('should carry the chosen shipping rate into the cart totals', function () {
+it('should carry the chosen shipping rate into the cart totals', function (): void {
     cartWithTaxedFlatRateShipping('excluding_tax');
 
     $cart = Cart::getCart();
@@ -100,7 +100,7 @@ it('should carry the chosen shipping rate into the cart totals', function () {
 // A Custom Price Is What The Item Is Repriced To
 // ============================================================================
 
-it('should reprice an item to its custom price when the totals are collected', function () {
+it('should reprice an item to its custom price when the totals are collected', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     $this->loginAsCustomer();
@@ -124,7 +124,7 @@ it('should reprice an item to its custom price when the totals are collected', f
 // Shipping Tax Left Behind When Its Rate Stops Applying
 // ============================================================================
 
-it('should take the stale tax off the shipping rate when no rate applies but the category stays', function () {
+it('should take the stale tax off the shipping rate when no rate applies but the category stays', function (): void {
     cartWithTaxedFlatRateShipping('excluding_tax');
 
     expect((float) Cart::getCart()->selected_shipping_rate->tax_amount)->toBe(1.0);

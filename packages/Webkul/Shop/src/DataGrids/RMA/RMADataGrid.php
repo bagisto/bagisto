@@ -12,8 +12,6 @@ class RMADataGrid extends DataGrid
 {
     /**
      * Constructor for the class.
-     *
-     * @return void
      */
     public function __construct(
         protected RMARepository $rmaRepository,
@@ -86,7 +84,7 @@ class RMADataGrid extends DataGrid
             'searchable' => true,
             'sortable' => true,
             'filterable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<span class="text-sm text-blue-500"><a href="'.route('shop.customers.account.orders.view', ['id' => $row->order_id]).'">'.'#'.$row->increment_id.'</a></span>';
             },
         ]);
@@ -100,7 +98,7 @@ class RMADataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'filterable_options' => $this->rmaStatusRepository->all(['title as label', 'title as value'])->toArray(),
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 $color = $row->rma_status_color ?? '';
 
                 return '<p class="label-active" style="background:'.e($color).';">'.e($row->title).'</p>';
@@ -145,7 +143,7 @@ class RMADataGrid extends DataGrid
             'title' => trans('shop::app.rma.customer-rma-index.cancel'),
             'icon' => 'icon-cancel',
             'method' => 'POST',
-            'condition' => function ($row) {
+            'condition' => function ($row): bool {
                 return $this->rmaRepository->canCancelRma($row);
             },
             'url' => function ($row) {

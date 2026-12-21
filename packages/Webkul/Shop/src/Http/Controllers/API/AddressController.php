@@ -24,7 +24,7 @@ class AddressController extends APIController
      */
     public function allowedCountries(): JsonResource
     {
-        return new JsonResource($this->addressSettings->allowedCountries()->map(fn ($country) => [
+        return new JsonResource($this->addressSettings->allowedCountries()->map(fn ($country): array => [
             'id' => $country->id,
             'code' => $country->code,
             'name' => $country->name,

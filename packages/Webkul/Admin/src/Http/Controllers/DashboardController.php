@@ -24,8 +24,6 @@ class DashboardController extends Controller
 
     /**
      * Create a controller instance.
-     *
-     * @return void
      */
     public function __construct(protected Dashboard $dashboardHelper) {}
 

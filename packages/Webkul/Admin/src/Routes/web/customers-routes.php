@@ -14,11 +14,11 @@ use Webkul\Admin\Http\Controllers\Customers\ReviewController;
 /**
  * Customers routes.
  */
-Route::prefix('customers')->group(function () {
+Route::prefix('customers')->group(function (): void {
     /**
      * Customer management routes.
      */
-    Route::controller(CustomerController::class)->group(function () {
+    Route::controller(CustomerController::class)->group(function (): void {
         Route::get('', 'index')->name('admin.customers.customers.index');
 
         Route::get('view/{id}', 'show')->name('admin.customers.customers.view');
@@ -39,19 +39,19 @@ Route::prefix('customers')->group(function () {
 
         Route::post('{id}', 'destroy')->name('admin.customers.customers.delete');
 
-        Route::controller(WishlistController::class)->group(function () {
+        Route::controller(WishlistController::class)->group(function (): void {
             Route::get('{id}/wishlist-items', 'items')->name('admin.customers.customers.wishlist.items');
 
             Route::delete('{id}/wishlist-items', 'destroy')->name('admin.customers.customers.wishlist.items.delete');
         });
 
-        Route::controller(CompareController::class)->group(function () {
+        Route::controller(CompareController::class)->group(function (): void {
             Route::get('{id}/compare-items', 'items')->name('admin.customers.customers.compare.items');
 
             Route::delete('{id}/compare-items', 'destroy')->name('admin.customers.customers.compare.items.delete');
         });
 
-        Route::controller(CartController::class)->prefix('{id}/cart')->group(function () {
+        Route::controller(CartController::class)->prefix('{id}/cart')->group(function (): void {
             Route::post('create', 'store')->name('admin.customers.customers.cart.store');
 
             Route::get('items', 'items')->name('admin.customers.customers.cart.items');
@@ -61,7 +61,7 @@ Route::prefix('customers')->group(function () {
                 ->name('admin.customers.customers.cart.items.delete');
         });
 
-        Route::controller(OrderController::class)->group(function () {
+        Route::controller(OrderController::class)->group(function (): void {
             Route::get('{id}/recent-order-items', 'recentItems')->name('admin.customers.customers.orders.recent_items');
         });
     });
@@ -69,14 +69,14 @@ Route::prefix('customers')->group(function () {
     /**
      * Customer's addresses routes.
      */
-    Route::controller(AddressController::class)->group(function () {
-        Route::prefix('{id}/addresses')->group(function () {
+    Route::controller(AddressController::class)->group(function (): void {
+        Route::prefix('{id}/addresses')->group(function (): void {
             Route::get('', 'index')->name('admin.customers.customers.addresses.index');
 
             Route::post('create', 'store')->name('admin.customers.customers.addresses.store');
         });
 
-        Route::prefix('addresses')->group(function () {
+        Route::prefix('addresses')->group(function (): void {
             Route::put('edit/{id}', 'update')->name('admin.customers.customers.addresses.update');
 
             Route::post('default/{id}', 'makeDefault')->name('admin.customers.customers.addresses.set_default');
@@ -88,7 +88,7 @@ Route::prefix('customers')->group(function () {
     /**
      * Customer's reviews routes.
      */
-    Route::controller(ReviewController::class)->prefix('reviews')->group(function () {
+    Route::controller(ReviewController::class)->prefix('reviews')->group(function (): void {
         Route::get('', 'index')->name('admin.customers.customers.review.index');
 
         Route::get('edit/{id}', 'edit')->name('admin.customers.customers.review.edit');
@@ -105,7 +105,7 @@ Route::prefix('customers')->group(function () {
     /**
      * Customer groups routes.
      */
-    Route::controller(CustomerGroupController::class)->prefix('groups')->group(function () {
+    Route::controller(CustomerGroupController::class)->prefix('groups')->group(function (): void {
         Route::get('', 'index')->name('admin.customers.groups.index');
 
         Route::post('create', 'store')->name('admin.customers.groups.store');
@@ -115,7 +115,7 @@ Route::prefix('customers')->group(function () {
         Route::delete('delete/{id}', 'destroy')->name('admin.customers.groups.delete');
     });
 
-    Route::controller(GDPRController::class)->prefix('gdpr')->group(function () {
+    Route::controller(GDPRController::class)->prefix('gdpr')->group(function (): void {
         Route::get('', 'index')->name('admin.customers.gdpr.index');
 
         Route::get('edit/{id}', 'edit')->name('admin.customers.gdpr.edit');

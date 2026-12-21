@@ -128,21 +128,8 @@ export class ProductEditPage extends BasePage {
         );
     }
 
-    private taxCategoryOption(label: string) {
-        return this.taxCategoryField
-            .locator("div.max-h-60 > div")
-            .filter({ hasText: new RegExp(`^\\s*${label}\\s*$`) });
-    }
-
     private get downloadablePanel() {
         return this.page.locator("div.fixed").filter({ visible: true });
-    }
-
-    private panelHeaderAddButton(panelTitle: string) {
-        return this.page
-            .locator("div.box-shadow > div")
-            .filter({ has: this.page.locator(`p:text-is("${panelTitle}")`) })
-            .locator("div.secondary-button");
     }
 
     private get addDownloadableLinkButton() {
@@ -219,6 +206,23 @@ export class ProductEditPage extends BasePage {
         });
     }
 
+    private get variantSkuInputs() {
+        return this.page.locator('input[name^="variants["][name$="[sku]"]');
+    }
+
+    private taxCategoryOption(label: string) {
+        return this.taxCategoryField
+            .locator("div.max-h-60 > div")
+            .filter({ hasText: new RegExp(`^\\s*${label}\\s*$`) });
+    }
+
+    private panelHeaderAddButton(panelTitle: string) {
+        return this.page
+            .locator("div.box-shadow > div")
+            .filter({ has: this.page.locator(`p:text-is("${panelTitle}")`) })
+            .locator("div.secondary-button");
+    }
+
     private linkRow(title: string) {
         return this.page.getByText(title);
     }
@@ -275,6 +279,12 @@ export class ProductEditPage extends BasePage {
         const hint = await this.videoLimitHint.innerText();
 
         return Number(hint.match(/(?<!\d)(\d+) KB/)?.[1]);
+    }
+
+    async readUrlKey(): Promise<string> {
+        await expect(this.urlKeyInput).toHaveValue(/.+/);
+
+        return this.urlKeyInput.inputValue();
     }
 
     async attachVariantImage(sku: string, image: MediaFile): Promise<void> {
@@ -464,36 +474,6 @@ export class ProductEditPage extends BasePage {
         await this.saveProduct();
     }
 
-    async expectProductUpdated() {
-        await expect(this.updatedMessage).toBeVisible();
-    }
-
-    async expectProductCreated() {
-        await expect(
-            this.page.getByText("Product created successfully"),
-        ).toBeVisible();
-    }
-
-    async expectTaxCategoryAssigned(productName: string, label: string) {
-        await this.openProduct(productName);
-
-        await expect(this.taxCategoryTrigger).toContainText(label);
-    }
-
-    async expectPriceInEditForm(name: string, price: string): Promise<void> {
-        await this.openProduct(name);
-
-        await expect(this.priceInput).toHaveValue(
-            new RegExp(`^${price}(\\.0+)?$`),
-        );
-    }
-
-    async expectValidationError(message: string): Promise<void> {
-        await expect(
-            this.validationErrors.filter({ hasText: message }).first(),
-        ).toBeVisible();
-    }
-
     async fillDownloadableLink(
         title: string,
         filePath: string,
@@ -534,6 +514,36 @@ export class ProductEditPage extends BasePage {
         await this.linkPanelSaveButton.click();
     }
 
+    async expectProductUpdated() {
+        await expect(this.updatedMessage).toBeVisible();
+    }
+
+    async expectProductCreated() {
+        await expect(
+            this.page.getByText("Product created successfully"),
+        ).toBeVisible();
+    }
+
+    async expectTaxCategoryAssigned(productName: string, label: string) {
+        await this.openProduct(productName);
+
+        await expect(this.taxCategoryTrigger).toContainText(label);
+    }
+
+    async expectPriceInEditForm(name: string, price: string): Promise<void> {
+        await this.openProduct(name);
+
+        await expect(this.priceInput).toHaveValue(
+            new RegExp(`^${price}(\\.0+)?$`),
+        );
+    }
+
+    async expectValidationError(message: string): Promise<void> {
+        await expect(
+            this.validationErrors.filter({ hasText: message }).first(),
+        ).toBeVisible();
+    }
+
     async expectDownloadableLinkRefused(title: string): Promise<void> {
         await expect(this.linkPanelSaveButton).toBeVisible();
         await expect(this.linkPanelValidationError).toBeVisible();
@@ -542,6 +552,42 @@ export class ProductEditPage extends BasePage {
 
     async expectDownloadableLinkListed(title: string): Promise<void> {
         await expect(this.linkRow(title)).toBeVisible();
+    }
+
+    async expectVariantCombinations(
+        attributes: string[],
+        combinations: string[],
+    ): Promise<void> {
+        await expect(this.variantSkuInputs).toHaveCount(combinations.length);
+
+        const listed: string[] = [];
+
+        for (const sku of await this.variantSkuInputs.evaluateAll((inputs) =>
+            inputs.map((input) => (input as HTMLInputElement).value),
+        )) {
+            const options = await this.variantRow(sku)
+                .locator("span", { hasText: /^[^:]+: / })
+                .allInnerTexts();
+
+            listed.push(
+                attributes
+                    .map((attribute) =>
+                        options
+                            .find((option) =>
+                                option.trim().startsWith(`${attribute}: `),
+                            )
+                            ?.trim()
+                            .slice(attribute.length + 2),
+                    )
+                    .join(" / "),
+            );
+        }
+
+        const alphabetically = (a: string, b: string) => a.localeCompare(b);
+
+        expect(listed.sort(alphabetically)).toEqual(
+            [...combinations].sort(alphabetically),
+        );
     }
 
     async expectVariantListed(sku: string): Promise<void> {

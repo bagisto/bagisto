@@ -64,8 +64,6 @@ class Booking extends AbstractType
 
     /**
      * Create a new product type instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerRepository $customerRepository,
@@ -249,7 +247,7 @@ class Booking extends AbstractType
                 return trans('shop::app.products.booking.cart.integrity.event.expired');
             }
 
-            $filtered = Arr::where($data['booking']['qty'], function ($qty, $key) {
+            $filtered = Arr::where($data['booking']['qty'], function ($qty, $key): bool {
                 return (int) $qty > 0;
             });
 
@@ -313,9 +311,7 @@ class Booking extends AbstractType
             throw new InsufficientProductInventoryException(trans($messageKey));
         }
 
-        $products = $typeHelper->addAdditionalPrices($products);
-
-        return $products;
+        return $typeHelper->addAdditionalPrices($products);
     }
 
     /**
@@ -542,7 +538,7 @@ class Booking extends AbstractType
             $rates = array_filter([
                 (float) $slot->hourly_price,
                 (float) $slot->daily_price,
-            ], fn ($rate) => $rate > 0);
+            ], fn ($rate): bool => $rate > 0);
 
             if (! $rates) {
                 return null;
@@ -573,7 +569,7 @@ class Booking extends AbstractType
         return [
             'booking.type' => [
                 'required',
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     $bookingProduct = $this->getBookingProduct($this->product->id);
 
                     if (
@@ -586,7 +582,7 @@ class Booking extends AbstractType
             ],
 
             'booking.duration' => [
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     $booking = request('booking') ?? [];
 
                     if (! in_array($booking['type'] ?? null, ['default', 'appointment', 'table'], true)) {
@@ -598,7 +594,7 @@ class Booking extends AbstractType
             ],
 
             'booking.renting_type' => [
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     $booking = request('booking') ?? [];
 
                     if (($booking['type'] ?? null) !== 'rental') {

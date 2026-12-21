@@ -74,7 +74,7 @@ class FooterLinks extends SectionType
                         ],
                     ],
                 ],
-            ], fn ($value) => ! is_null($value)),
+            ], fn ($value): bool => ! is_null($value)),
         ];
     }
 
@@ -112,7 +112,7 @@ class FooterLinks extends SectionType
 
         return [
             'columns' => collect($this->storedColumns($options))
-                ->map(fn ($links) => ['links' => array_values((array) $links)])
+                ->map(fn ($links): array => ['links' => array_values((array) $links)])
                 ->values()
                 ->all(),
         ];
@@ -130,13 +130,13 @@ class FooterLinks extends SectionType
 
         return collect((array) $options['columns'])
             ->map(fn ($column) => collect((array) ($column['links'] ?? []))
-                ->filter(fn ($link) => $this->isFilledLink($link))
+                ->filter(fn ($link): bool => $this->isFilledLink($link))
                 ->values()
                 ->all())
             ->filter()
             ->values()
             ->when($this->maxColumns, fn ($columns) => $columns->take($this->maxColumns))
-            ->mapWithKeys(fn ($links, $index) => ['column_'.($index + 1) => $links])
+            ->mapWithKeys(fn ($links, $index): array => ['column_'.($index + 1) => $links])
             ->all();
     }
 
@@ -156,7 +156,7 @@ class FooterLinks extends SectionType
     {
         $columns = array_filter(
             $options,
-            fn ($key) => (bool) preg_match('/^column_\d+$/', (string) $key),
+            fn ($key): bool => (bool) preg_match('/^column_\d+$/', (string) $key),
             ARRAY_FILTER_USE_KEY
         );
 

@@ -81,7 +81,7 @@ class View
     {
         $ids = $attributes
             ->whereIn('type', ['select', 'multiselect', 'checkbox'])
-            ->flatMap(fn ($attribute) => explode(',', (string) $product->{$attribute->code}))
+            ->flatMap(fn ($attribute): array => explode(',', (string) $product->{$attribute->code}))
             ->filter()
             ->unique()
             ->values();

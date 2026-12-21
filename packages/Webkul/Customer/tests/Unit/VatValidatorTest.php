@@ -6,7 +6,7 @@ use Webkul\Customer\Rules\VatValidator;
 // Indian GSTIN
 // ============================================================================
 
-it('should accept a valid Indian GSTIN when the country comes from the form', function (string $gstin) {
+it('should accept a valid Indian GSTIN when the country comes from the form', function (string $gstin): void {
     expect((new VatValidator)->validate($gstin, 'IN'))->toBeTrue();
 })->with([
     'check character a digit' => '29AAGCB7383J1Z4',
@@ -15,11 +15,11 @@ it('should accept a valid Indian GSTIN when the country comes from the form', fu
     'entity code a letter' => '29AAGCB7383JAZ4',
 ]);
 
-it('should accept a valid Indian GSTIN prefixed with the country code', function () {
+it('should accept a valid Indian GSTIN prefixed with the country code', function (): void {
     expect((new VatValidator)->validate('IN29AAGCB7383J1Z4'))->toBeTrue();
 });
 
-it('should reject a malformed Indian GSTIN', function (string $gstin) {
+it('should reject a malformed Indian GSTIN', function (string $gstin): void {
     expect((new VatValidator)->validate($gstin, 'IN'))->toBeFalse();
 })->with([
     'too short' => '29AAGCB7383J1Z',
@@ -31,7 +31,7 @@ it('should reject a malformed Indian GSTIN', function (string $gstin) {
 // Numbers Starting With Another Country's Code
 // ============================================================================
 
-it('should accept a Mexican RFC whose first letters match another country code', function (string $rfc) {
+it('should accept a Mexican RFC whose first letters match another country code', function (string $rfc): void {
     expect((new VatValidator)->validate($rfc, 'MX'))->toBeTrue();
 })->with([
     'starts with SA' => 'SAHM800101AB1',
@@ -39,7 +39,7 @@ it('should accept a Mexican RFC whose first letters match another country code',
     'starts with DE, company' => 'DEM8001015H3',
 ]);
 
-it('should still reject a malformed number when the prefix and the form country both fail', function (string $number, string $country) {
+it('should still reject a malformed number when the prefix and the form country both fail', function (string $number, string $country): void {
     expect((new VatValidator)->validate($number, $country))->toBeFalse();
 })->with([
     'short Mexican RFC' => ['SAHM800101', 'MX'],
@@ -51,7 +51,7 @@ it('should still reject a malformed number when the prefix and the form country 
 // Patterns With Alternatives
 // ============================================================================
 
-it('should accept a number that matches any alternative of its country pattern', function (string $number) {
+it('should accept a number that matches any alternative of its country pattern', function (string $number): void {
     expect((new VatValidator)->validate($number))->toBeTrue();
 })->with([
     'Russian, 10 digits' => 'RU1234567890',
@@ -60,7 +60,7 @@ it('should accept a number that matches any alternative of its country pattern',
     'British, government department' => 'GBGD123',
 ]);
 
-it('should reject a number that only matches the start or the end of a pattern with alternatives', function (string $number, ?string $country) {
+it('should reject a number that only matches the start or the end of a pattern with alternatives', function (string $number, ?string $country): void {
     expect((new VatValidator)->validate($number, $country))->toBeFalse();
 })->with([
     'Russian number with trailing letters' => ['RU1234567890XYZ', null],
@@ -73,7 +73,7 @@ it('should reject a number that only matches the start or the end of a pattern w
 // French VAT Numbers
 // ============================================================================
 
-it('should accept a French VAT number whatever the mix of letters and digits in its key', function (string $vat) {
+it('should accept a French VAT number whatever the mix of letters and digits in its key', function (string $vat): void {
     expect((new VatValidator)->validate($vat, 'FR'))->toBeTrue();
 })->with([
     'numeric key' => 'FR40303265045',
@@ -83,7 +83,7 @@ it('should accept a French VAT number whatever the mix of letters and digits in 
     'without country prefix' => 'K7399859412',
 ]);
 
-it('should reject a malformed French VAT number', function (string $vat) {
+it('should reject a malformed French VAT number', function (string $vat): void {
     expect((new VatValidator)->validate($vat, 'FR'))->toBeFalse();
 })->with([
     'too short' => 'FRK739985941',
@@ -96,7 +96,7 @@ it('should reject a malformed French VAT number', function (string $vat) {
 // Mexican RFC With & Or Ñ
 // ============================================================================
 
-it('should accept a Mexican RFC that contains an ampersand or an Ñ', function (string $rfc) {
+it('should accept a Mexican RFC that contains an ampersand or an Ñ', function (string $rfc): void {
     expect((new VatValidator)->validate($rfc, 'MX'))->toBeTrue();
 })->with([
     'ampersand, company' => 'A&B850101AB1',
@@ -108,7 +108,7 @@ it('should accept a Mexican RFC that contains an ampersand or an Ñ', function (
     'stray invalid byte' => "A&B\xFF850101AB1",
 ]);
 
-it('should reject a malformed Mexican RFC that contains an ampersand or an Ñ', function (string $rfc) {
+it('should reject a malformed Mexican RFC that contains an ampersand or an Ñ', function (string $rfc): void {
     expect((new VatValidator)->validate($rfc, 'MX'))->toBeFalse();
 })->with([
     'short' => 'A&B850101',
@@ -116,7 +116,7 @@ it('should reject a malformed Mexican RFC that contains an ampersand or an Ñ', 
     'letter in the date' => 'A&B85O101AB1',
 ]);
 
-it('should reject another country number that contains an ampersand or an Ñ', function (string $number, string $country) {
+it('should reject another country number that contains an ampersand or an Ñ', function (string $number, string $country): void {
     expect((new VatValidator)->validate($number, $country))->toBeFalse();
 })->with([
     'German number with an ampersand' => ['DE123&456789', 'DE'],
@@ -127,7 +127,7 @@ it('should reject another country number that contains an ampersand or an Ñ', f
 // Norwegian VAT Numbers
 // ============================================================================
 
-it('should accept a Norwegian VAT number with or without the MVA suffix', function (string $vat) {
+it('should accept a Norwegian VAT number with or without the MVA suffix', function (string $vat): void {
     expect((new VatValidator)->validate($vat, 'NO'))->toBeTrue();
 })->with([
     'official format' => 'NO 995 525 828 MVA',
@@ -136,7 +136,7 @@ it('should accept a Norwegian VAT number with or without the MVA suffix', functi
     'country prefix, no suffix' => 'NO995525828',
 ]);
 
-it('should reject a malformed Norwegian VAT number', function (string $vat) {
+it('should reject a malformed Norwegian VAT number', function (string $vat): void {
     expect((new VatValidator)->validate($vat, 'NO'))->toBeFalse();
 })->with([
     'too short' => 'NO99552582MVA',
@@ -147,7 +147,7 @@ it('should reject a malformed Norwegian VAT number', function (string $vat) {
 // Swiss VAT Numbers
 // ============================================================================
 
-it('should accept a Swiss VAT number with or without the tax suffix', function (string $vat) {
+it('should accept a Swiss VAT number with or without the tax suffix', function (string $vat): void {
     expect((new VatValidator)->validate($vat, 'CH'))->toBeTrue();
 })->with([
     'German suffix' => 'CHE-107.787.577 MWST',
@@ -158,7 +158,7 @@ it('should accept a Swiss VAT number with or without the tax suffix', function (
     'no suffix' => 'CHE-107.787.577',
 ]);
 
-it('should reject a malformed Swiss VAT number', function (string $vat) {
+it('should reject a malformed Swiss VAT number', function (string $vat): void {
     expect((new VatValidator)->validate($vat, 'CH'))->toBeFalse();
 })->with([
     'too short' => 'CHE-107.787.57 MWST',
@@ -169,7 +169,7 @@ it('should reject a malformed Swiss VAT number', function (string $vat) {
 // Chinese Unified Social Credit Codes
 // ============================================================================
 
-it('should accept a Chinese unified social credit code that contains letters', function (string $uscc) {
+it('should accept a Chinese unified social credit code that contains letters', function (string $uscc): void {
     expect((new VatValidator)->validate($uscc, 'CN'))->toBeTrue();
 })->with([
     'check character a letter' => '91100000100003962T',
@@ -179,7 +179,7 @@ it('should accept a Chinese unified social credit code that contains letters', f
     'country prefix' => 'CN91100000100003962T',
 ]);
 
-it('should reject a malformed Chinese unified social credit code', function (string $uscc) {
+it('should reject a malformed Chinese unified social credit code', function (string $uscc): void {
     expect((new VatValidator)->validate($uscc, 'CN'))->toBeFalse();
 })->with([
     'too short' => '91100000100003962',
@@ -195,7 +195,7 @@ it('should reject a malformed Chinese unified social credit code', function (str
 // Japanese Invoice Registration Numbers
 // ============================================================================
 
-it('should accept a Japanese qualified invoice registration number', function (string $number) {
+it('should accept a Japanese qualified invoice registration number', function (string $number): void {
     expect((new VatValidator)->validate($number, 'JP'))->toBeTrue();
 })->with([
     'T and the corporate number' => 'T7000012050002',
@@ -205,7 +205,7 @@ it('should accept a Japanese qualified invoice registration number', function (s
     'corporate number alone' => '7000012050002',
 ]);
 
-it('should reject a malformed Japanese qualified invoice registration number', function (string $number) {
+it('should reject a malformed Japanese qualified invoice registration number', function (string $number): void {
     expect((new VatValidator)->validate($number, 'JP'))->toBeFalse();
 })->with([
     'too short' => 'T700001205000',
@@ -217,7 +217,7 @@ it('should reject a malformed Japanese qualified invoice registration number', f
 // Brazilian CNPJ
 // ============================================================================
 
-it('should accept a Brazilian CNPJ in the numeric or the alphanumeric format', function (string $cnpj) {
+it('should accept a Brazilian CNPJ in the numeric or the alphanumeric format', function (string $cnpj): void {
     expect((new VatValidator)->validate($cnpj, 'BR'))->toBeTrue();
 })->with([
     'numeric' => '11.222.333/0001-81',
@@ -226,7 +226,7 @@ it('should accept a Brazilian CNPJ in the numeric or the alphanumeric format', f
     'alphanumeric, country prefix' => 'BR12ABC34501DE35',
 ]);
 
-it('should reject a malformed Brazilian CNPJ', function (string $cnpj) {
+it('should reject a malformed Brazilian CNPJ', function (string $cnpj): void {
     expect((new VatValidator)->validate($cnpj, 'BR'))->toBeFalse();
 })->with([
     'too short' => '12.ABC.345/01DE-3',
@@ -238,7 +238,7 @@ it('should reject a malformed Brazilian CNPJ', function (string $cnpj) {
 // Montenegrin PIB
 // ============================================================================
 
-it('should accept a Montenegrin PIB as the VAT number', function (string $pib) {
+it('should accept a Montenegrin PIB as the VAT number', function (string $pib): void {
     expect((new VatValidator)->validate($pib, 'ME'))->toBeTrue();
 })->with([
     'PIB' => '02655284',
@@ -247,7 +247,7 @@ it('should accept a Montenegrin PIB as the VAT number', function (string $pib) {
     'personal number (JMBG)' => '0101990210013',
 ]);
 
-it('should reject a malformed Montenegrin PIB', function (string $pib) {
+it('should reject a malformed Montenegrin PIB', function (string $pib): void {
     expect((new VatValidator)->validate($pib, 'ME'))->toBeFalse();
 })->with([
     'seven digits' => '0265528',
@@ -259,7 +259,7 @@ it('should reject a malformed Montenegrin PIB', function (string $pib) {
 // Malaysian TIN
 // ============================================================================
 
-it('should accept a Malaysian TIN with its category code', function (string $tin) {
+it('should accept a Malaysian TIN with its category code', function (string $tin): void {
     expect((new VatValidator)->validate($tin, 'MY'))->toBeTrue();
 })->with([
     'company' => 'C20880050010',
@@ -272,7 +272,7 @@ it('should accept a Malaysian TIN with its category code', function (string $tin
     'NRIC number' => '900101145678',
 ]);
 
-it('should reject a malformed Malaysian TIN', function (string $tin) {
+it('should reject a malformed Malaysian TIN', function (string $tin): void {
     expect((new VatValidator)->validate($tin, 'MY'))->toBeFalse();
 })->with([
     'unknown category code' => 'X20880050010',
@@ -285,7 +285,7 @@ it('should reject a malformed Malaysian TIN', function (string $tin) {
 // Turkish tax numbers
 // ============================================================================
 
-it('should accept a Turkish VKN and an individual taxpayer\'s identity number', function (string $number) {
+it('should accept a Turkish VKN and an individual taxpayer\'s identity number', function (string $number): void {
     expect((new VatValidator)->validate($number, 'TR'))->toBeTrue();
 })->with([
     'VKN' => '4540536920',
@@ -293,7 +293,7 @@ it('should accept a Turkish VKN and an individual taxpayer\'s identity number', 
     'country prefix' => 'TR10000000146',
 ]);
 
-it('should reject a malformed Turkish tax number', function (string $number) {
+it('should reject a malformed Turkish tax number', function (string $number): void {
     expect((new VatValidator)->validate($number, 'TR'))->toBeFalse();
 })->with([
     'nine digits' => '454053692',

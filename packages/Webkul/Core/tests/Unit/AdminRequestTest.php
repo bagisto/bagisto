@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 // Admin Requests
 // ============================================================================
 
-it('should take a request for the admin panel by the leading segment of its path', function (string $uri, bool $isAdmin) {
+it('should take a request for the admin panel by the leading segment of its path', function (string $uri, bool $isAdmin): void {
     config(['app.admin_url' => 'admin']);
 
     expect(is_admin_request(Request::create($uri)))->toBe($isAdmin);
@@ -21,14 +21,14 @@ it('should take a request for the admin panel by the leading segment of its path
     'path that only begins with the admin url letters' => ['/administrator', false],
 ]);
 
-it('should read the admin url without its slashes', function () {
+it('should read the admin url without its slashes', function (): void {
     config(['app.admin_url' => '/backend/']);
 
     expect(is_admin_request(Request::create('/backend/dashboard')))->toBeTrue()
         ->and(is_admin_request(Request::create('/admin/dashboard')))->toBeFalse();
 });
 
-it('should take no request for the admin panel when no admin url is set', function (?string $adminUrl) {
+it('should take no request for the admin panel when no admin url is set', function (?string $adminUrl): void {
     config(['app.admin_url' => $adminUrl]);
 
     expect(is_admin_request(Request::create('/')))->toBeFalse();
@@ -42,7 +42,7 @@ it('should take no request for the admin panel when no admin url is set', functi
 // Maintenance Mode
 // ============================================================================
 
-it('should let the admin url and every path under it through maintenance, as down writes them into the down file', function (?string $adminUrl, array $adminPaths) {
+it('should let the admin url and every path under it through maintenance, as down writes them into the down file', function (?string $adminUrl, array $adminPaths): void {
     config(['app.admin_url' => $adminUrl]);
 
     $laravelPaths = (new PreventRequestsDuringMaintenance(app()))->getExcludedPaths();

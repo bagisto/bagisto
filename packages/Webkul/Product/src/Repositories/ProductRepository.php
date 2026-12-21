@@ -27,8 +27,6 @@ class ProductRepository extends Repository
 
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerRepository $customerRepository,
@@ -69,9 +67,7 @@ class ProductRepository extends Repository
     {
         $typeInstance = app(config('product_types.'.$data['type'].'.class'));
 
-        $product = $typeInstance->create($data);
-
-        return $product;
+        return $typeInstance->create($data);
     }
 
     /**
@@ -129,9 +125,7 @@ class ProductRepository extends Repository
         }
 
         return DB::transaction(function () use ($product) {
-            $copiedProduct = $product->getTypeInstance()->copy();
-
-            return $copiedProduct;
+            return $product->getTypeInstance()->copy();
         });
     }
 
@@ -281,7 +275,7 @@ class ProductRepository extends Repository
             $qb = $query
                 ->select('products.*')
                 ->leftJoin('products as variants', DB::raw('COALESCE('.$prefix.'variants.parent_id, '.$prefix.'variants.id)'), '=', 'products.id')
-                ->leftJoin('product_price_indices', function ($join) {
+                ->leftJoin('product_price_indices', function ($join): void {
                     $customerGroup = $this->customerRepository->getCurrentGroup();
 
                     $join->on('products.id', '=', 'product_price_indices.product_id')
@@ -370,12 +364,10 @@ class ProductRepository extends Repository
 
         $items = $indices['total'] ? $query->get() : [];
 
-        $results = new LengthAwarePaginator($items, $indices['total'], $limit, $currentPage, [
+        return new LengthAwarePaginator($items, $indices['total'], $limit, $currentPage, [
             'path' => request()->url(),
             'query' => $params,
         ]);
-
-        return $results;
     }
 
     /**
@@ -435,10 +427,10 @@ class ProductRepository extends Repository
 
         $bundleAndGroupedIds = $this->scopeQuery(function ($query) use ($productIds) {
             return $query
-                ->whereHas('bundle_options.bundle_option_products', function ($optionProducts) use ($productIds) {
+                ->whereHas('bundle_options.bundle_option_products', function ($optionProducts) use ($productIds): void {
                     $optionProducts->whereIn($optionProducts->qualifyColumn('product_id'), $productIds);
                 })
-                ->orWhereHas('grouped_products', function ($groupedProducts) use ($productIds) {
+                ->orWhereHas('grouped_products', function ($groupedProducts) use ($productIds): void {
                     $groupedProducts->whereIn($groupedProducts->qualifyColumn('associated_product_id'), $productIds);
                 });
         })->all(['id'])->pluck('id');
@@ -535,7 +527,7 @@ class ProductRepository extends Repository
             $range = explode(',', $params[$priceAttribute->code]);
             $alias = $priceAttribute->code.'_price_range_values';
 
-            $qb->leftJoin('product_attribute_values as '.$alias, function ($join) use ($alias, $priceAttribute) {
+            $qb->leftJoin('product_attribute_values as '.$alias, function ($join) use ($alias, $priceAttribute): void {
                 $join->on('products.id', '=', $alias.'.product_id')
                     ->where($alias.'.attribute_id', $priceAttribute->id);
             })->whereBetween($alias.'.float_value', [
@@ -566,7 +558,7 @@ class ProductRepository extends Repository
             if ($attribute->code == 'name') {
                 $synonyms = $this->searchSynonymRepository->getSynonymsByQuery(urldecode($params['name']));
 
-                $qb->where(function ($subQuery) use ($alias, $synonyms) {
+                $qb->where(function ($subQuery) use ($alias, $synonyms): void {
                     foreach ($synonyms as $synonym) {
                         $subQuery->orWhere($alias.'.text_value', db_grammar()->caseInsensitiveLike(), '%'.$synonym.'%');
                     }
@@ -597,23 +589,23 @@ class ProductRepository extends Repository
             'status',
             'visible_individually',
             'url_key',
-        ])->filter(function ($attribute) {
+        ])->filter(function ($attribute): bool {
             return $attribute->type !== AttributeTypeEnum::PRICE->value;
         });
 
         if ($attributes->isNotEmpty()) {
-            $qb->where(function ($filterQuery) use ($qb, $params, $attributes, $prefix) {
+            $qb->where(function ($filterQuery) use ($qb, $params, $attributes, $prefix): void {
                 $aliases = [
                     'products' => 'product_attribute_values',
                     'variants' => 'variant_attribute_values',
                 ];
 
                 foreach ($aliases as $table => $tableAlias) {
-                    $filterQuery->orWhere(function ($subFilterQuery) use ($qb, $params, $attributes, $prefix, $table, $tableAlias) {
+                    $filterQuery->orWhere(function ($subFilterQuery) use ($qb, $params, $attributes, $prefix, $table, $tableAlias): void {
                         foreach ($attributes as $attribute) {
                             $alias = $attribute->code.'_'.$tableAlias;
 
-                            $qb->leftJoin('product_attribute_values as '.$alias, function ($join) use ($table, $alias, $attribute) {
+                            $qb->leftJoin('product_attribute_values as '.$alias, function ($join) use ($table, $alias, $attribute): void {
                                 $join->on($table.'.id', '=', $alias.'.product_id');
 
                                 $join->where($alias.'.attribute_id', $attribute->id);
@@ -625,7 +617,7 @@ class ProductRepository extends Repository
                             ])) {
                                 $paramValues = explode(',', $params[$attribute->code]);
 
-                                $subFilterQuery->where(function ($query) use ($paramValues, $alias, $attribute, $prefix) {
+                                $subFilterQuery->where(function ($query) use ($paramValues, $alias, $attribute, $prefix): void {
                                     foreach ($paramValues as $value) {
                                         $query->orWhereRaw(db_grammar()->findInSet('?', "{$prefix}{$alias}.{$attribute->column_name}"), [$value]);
                                     }
@@ -658,7 +650,7 @@ class ProductRepository extends Repository
                 } else {
                     $alias = 'sort_product_attribute_values';
 
-                    $qb->leftJoin('product_attribute_values as '.$alias, function ($join) use ($alias, $attribute) {
+                    $qb->leftJoin('product_attribute_values as '.$alias, function ($join) use ($alias, $attribute): void {
                         $join->on('products.id', '=', $alias.'.product_id')
                             ->where($alias.'.attribute_id', $attribute->id);
 

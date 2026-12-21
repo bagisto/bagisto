@@ -50,7 +50,7 @@ function orderForEventTicket(BookingProductEventTicket $ticket): Order
 // Event Tickets
 // ============================================================================
 
-it('should book every order while the ticket still has places', function () {
+it('should book every order while the ticket still has places', function (): void {
     $ticket = eventTicketWithPlaces(2);
 
     app(BookingRepository::class)->create(['order' => orderForEventTicket($ticket)]);
@@ -60,7 +60,7 @@ it('should book every order while the ticket still has places', function () {
     expect(Booking::query()->where('booking_product_event_ticket_id', $ticket->id)->count())->toBe(2);
 });
 
-it('should refuse the second order for the last place even though checkout let both through', function () {
+it('should refuse the second order for the last place even though checkout let both through', function (): void {
     $ticket = eventTicketWithPlaces(1);
 
     $first = orderForEventTicket($ticket);

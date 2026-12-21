@@ -7,7 +7,7 @@ use Webkul\Product\Services\Search\Engines\ElasticSearchEngine;
 // Finding By Slug
 // ============================================================================
 
-it('should find a product by its exact url key, not by a copy whose key contains it', function () {
+it('should find a product by its exact url key, not by a copy whose key contains it', function (): void {
     $original = $this->createSimpleProduct();
 
     $copy = $this->createSimpleProduct([
@@ -19,7 +19,7 @@ it('should find a product by its exact url key, not by a copy whose key contains
 
     ElasticSearch::shouldReceive('search')
         ->once()
-        ->withArgs(fn (array $params) => $params['body']['query'] === [
+        ->withArgs(fn (array $params): bool => $params['body']['query'] === [
             'term' => ['url_key.keyword' => $original->url_key],
         ])
         ->andReturn([
@@ -34,7 +34,7 @@ it('should find a product by its exact url key, not by a copy whose key contains
         ->not->toBe($copy->id);
 });
 
-it('should find no product when no url key matches exactly', function () {
+it('should find no product when no url key matches exactly', function (): void {
     ElasticSearch::shouldReceive('search')
         ->once()
         ->andReturn([

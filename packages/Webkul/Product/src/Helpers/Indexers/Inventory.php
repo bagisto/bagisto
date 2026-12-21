@@ -38,8 +38,6 @@ class Inventory extends AbstractIndexer
 
     /**
      * Create a new indexer instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ChannelRepository $channelRepository,
@@ -89,7 +87,7 @@ class Inventory extends AbstractIndexer
                 'inventory_indices',
             ])
             ->whereIn('type', ['simple', 'virtual'])
-            ->chunkById($this->batchSize, function ($products) {
+            ->chunkById($this->batchSize, function ($products): void {
                 $this->reindexBatch($products->all());
             });
     }

@@ -16,8 +16,6 @@ class CatalogRuleProduct
 {
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected AttributeRepository $attributeRepository,
@@ -124,7 +122,7 @@ class CatalogRuleProduct
             $query = $query->addSelect('products.*');
 
             if ($product) {
-                $query->where(function ($query) use ($product) {
+                $query->where(function ($query) use ($product): void {
                     $query->where('products.id', $product->id)
                         ->orWhere('products.parent_id', $product->id);
                 });
@@ -182,7 +180,7 @@ class CatalogRuleProduct
      */
     public function getCatalogRuleProducts($product = null)
     {
-        $ruleProducts = $this->catalogRuleProductRepository->scopeQuery(function ($query) use ($product) {
+        return $this->catalogRuleProductRepository->scopeQuery(function ($query) use ($product) {
             $query = $query->distinct()
                 ->select('catalog_rule_products.*')
                 ->leftJoin('products', 'catalog_rule_products.product_id', '=', 'products.id')
@@ -210,8 +208,6 @@ class CatalogRuleProduct
 
             return $query;
         })->get();
-
-        return $ruleProducts;
     }
 
     /**
@@ -229,7 +225,7 @@ class CatalogRuleProduct
             return $query;
         }
 
-        $query->leftJoin('product_attribute_values as '.'pav_'.$attribute->code, function ($qb) use ($attribute) {
+        $query->leftJoin('product_attribute_values as '.'pav_'.$attribute->code, function ($qb) use ($attribute): void {
             $qb->where('pav_'.$attribute->code.'.channel', $attribute->value_per_channel ? core()->getDefaultChannelCode() : null)
                 ->where('pav_'.$attribute->code.'.locale', $attribute->value_per_locale ? app()->getLocale() : null);
 

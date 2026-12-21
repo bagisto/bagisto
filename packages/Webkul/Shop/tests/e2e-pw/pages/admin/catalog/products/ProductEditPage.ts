@@ -3,6 +3,9 @@ import { BasePage } from "../../../BasePage";
 import { ProductListPage } from "./ProductListPage";
 import { escapeRegExp } from "@shared/regex";
 
+export type LinkedProductList =
+    "Related Products" | "Up-Sell Products" | "Cross-Sell Products";
+
 export class ProductEditPage extends BasePage {
     constructor(page: Page) {
         super(page);
@@ -14,6 +17,51 @@ export class ProductEditPage extends BasePage {
 
     private get skuInput() {
         return this.page.locator('input[name="sku"]');
+    }
+
+    private get productSearchInput() {
+        return this.page.getByPlaceholder("Search by name");
+    }
+
+    private get addSelectedProductButton() {
+        return this.page.getByText("Add Selected Product", { exact: true });
+    }
+
+    private get groupPriceForm() {
+        return this.page.locator("form").filter({
+            has: this.page.locator('select[name="customer_group_id"]'),
+        });
+    }
+
+    private get addGroupPriceLink() {
+        return this.page
+            .locator("p.cursor-pointer")
+            .filter({ hasText: /^\s*Add New\s*$/ });
+    }
+
+    private exactText(text: string) {
+        return this.page.locator("p", {
+            hasText: new RegExp(`^\\s*${escapeRegExp(text)}\\s*$`),
+        });
+    }
+
+    private linkSection(list: LinkedProductList) {
+        return this.page
+            .locator("div.box-shadow")
+            .filter({ has: this.exactText(list) });
+    }
+
+    private linkButton(list: LinkedProductList) {
+        return this.linkSection(list)
+            .locator("div.secondary-button")
+            .filter({ hasText: /^\s*Add Product\s*$/ });
+    }
+
+    private searchedProduct(productName: string) {
+        return this.page
+            .locator("div.border-b")
+            .filter({ has: this.exactText(productName) })
+            .locator('label[for^="searched-product"]');
     }
 
     private advancedSelectField(code: string) {
@@ -102,6 +150,44 @@ export class ProductEditPage extends BasePage {
         }
 
         await expect(input).toBeChecked({ checked: enabled });
+    }
+
+    async linkProduct(
+        list: LinkedProductList,
+        productName: string,
+    ): Promise<void> {
+        await this.linkButton(list).click();
+        await this.productSearchInput.fill(productName);
+        await this.productSearchInput.press("Tab");
+        await this.searchedProduct(productName).click();
+        await this.addSelectedProductButton.click();
+
+        await expect(
+            this.linkSection(list).locator(this.exactText(productName)),
+        ).toBeVisible();
+    }
+
+    async addFixedGroupPrice(group: string, price: number): Promise<void> {
+        await this.addGroupPriceLink.click();
+        await this.groupPriceForm
+            .locator('select[name="customer_group_id"]')
+            .selectOption({ label: group });
+        await this.groupPriceForm.locator('input[name="qty"]').fill("1");
+        await this.groupPriceForm
+            .locator('select[name="value_type"]')
+            .selectOption("fixed");
+        await this.groupPriceForm
+            .locator('input[name="value"]')
+            .fill(price.toString());
+        await this.groupPriceForm
+            .getByRole("button", { name: "Save", exact: true })
+            .click();
+
+        await expect(
+            this.page.locator(
+                'input[name$="[value]"][name^="customer_group_prices"]',
+            ),
+        ).toHaveValue(price.toString());
     }
 
     async save(): Promise<void> {

@@ -79,7 +79,7 @@ function taxedCartWithCoupon(float $price, string $productPrices, string $applyT
 // Cart Display
 // ============================================================================
 
-it('should display the cart with its totals', function (bool $signedIn) {
+it('should display the cart with its totals', function (bool $signedIn): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     if ($signedIn) {
@@ -98,7 +98,7 @@ it('should display the cart with its totals', function (bool $signedIn) {
         ->and((float) $response->json('data.grand_total'))->toBePrice(200);
 })->with('shoppers');
 
-it('should answer with no cart when nothing has been added yet', function () {
+it('should answer with no cart when nothing has been added yet', function (): void {
     getJson(route('shop.api.checkout.cart.index'))
         ->assertOk()
         ->assertJsonPath('data', null);
@@ -108,13 +108,13 @@ it('should answer with no cart when nothing has been added yet', function () {
 // Add To Cart
 // ============================================================================
 
-it('should fail validation when product id is not provided on add to cart', function () {
+it('should fail validation when product id is not provided on add to cart', function (): void {
     postJson(route('shop.api.checkout.cart.store'), ['quantity' => 1])
         ->assertUnprocessable()
         ->assertJsonValidationErrorFor('product_id');
 });
 
-it('should add a simple product to the cart', function (bool $signedIn) {
+it('should add a simple product to the cart', function (bool $signedIn): void {
     $product = $this->createSimpleProduct();
 
     if ($signedIn) {
@@ -131,7 +131,7 @@ it('should add a simple product to the cart', function (bool $signedIn) {
     $this->assertCartHasProduct($product->id);
 })->with('shoppers');
 
-it('should add a virtual product to the cart', function (bool $signedIn) {
+it('should add a virtual product to the cart', function (bool $signedIn): void {
     $product = $this->createVirtualProduct();
 
     if ($signedIn) {
@@ -144,7 +144,7 @@ it('should add a virtual product to the cart', function (bool $signedIn) {
         ->assertJsonPath('data.have_stockable_items', false);
 })->with('shoppers');
 
-it('should merge a product added twice into a single cart line', function () {
+it('should merge a product added twice into a single cart line', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id, 1)->assertOk();
@@ -157,7 +157,7 @@ it('should merge a product added twice into a single cart line', function () {
     $this->assertCartHasProduct($product->id, 3);
 });
 
-it('should refuse to add an inactive product to the cart', function () {
+it('should refuse to add an inactive product to the cart', function (): void {
     $product = $this->createSimpleProduct([
         'status' => ['boolean_value' => false, 'channel' => core()->getCurrentChannelCode()],
     ]);
@@ -169,7 +169,7 @@ it('should refuse to add an inactive product to the cart', function () {
     $this->assertDatabaseMissing('cart_items', ['product_id' => $product->id]);
 });
 
-it('should refuse to add more of a product than is in stock', function () {
+it('should refuse to add more of a product than is in stock', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(), 2);
 
     $this->addProductToCart($product->id, 5)
@@ -179,7 +179,7 @@ it('should refuse to add more of a product than is in stock', function () {
     $this->assertDatabaseMissing('cart_items', ['product_id' => $product->id]);
 });
 
-it('should start an isolated buy now cart and mirror the item into the basket', function () {
+it('should start an isolated buy now cart and mirror the item into the basket', function (): void {
     $first = $this->createSimpleProduct();
 
     $second = $this->createSimpleProduct();
@@ -214,7 +214,7 @@ it('should start an isolated buy now cart and mirror the item into the basket', 
         ->assertJsonPath('data.items_count', 2);
 });
 
-it('should hand the basket back when a buy now add fails', function () {
+it('should hand the basket back when a buy now add fails', function (): void {
     $basketProduct = $this->createSimpleProduct();
 
     $outOfStock = $this->setProductStock($this->createSimpleProduct(), 0);
@@ -235,7 +235,7 @@ it('should hand the basket back when a buy now add fails', function () {
         ->assertJsonPath('data.items_count', 1);
 });
 
-it('should keep every buy now cart independent of the others', function () {
+it('should keep every buy now cart independent of the others', function (): void {
     $first = $this->createSimpleProduct();
 
     $second = $this->createSimpleProduct();
@@ -270,7 +270,7 @@ it('should keep every buy now cart independent of the others', function () {
 // Buy Now Runs On Its Own Cart
 // ============================================================================
 
-it('should place a buy now order on its own cart and leave the basket', function () {
+it('should place a buy now order on its own cart and leave the basket', function (): void {
     $first = $this->createSimpleProduct();
 
     $second = $this->createSimpleProduct();
@@ -311,7 +311,7 @@ it('should place a buy now order on its own cart and leave the basket', function
     $this->assertDatabaseHas('cart', ['id' => $basketCartId, 'is_active' => 1]);
 });
 
-it('should remove only the ordered variant from the basket when a configurable buy now is completed', function () {
+it('should remove only the ordered variant from the basket when a configurable buy now is completed', function (): void {
     $product = $this->createConfigurableProduct([1000, 1200]);
 
     $basketVariant = $product->variants->first();
@@ -348,7 +348,7 @@ it('should remove only the ordered variant from the basket when a configurable b
     $this->assertDatabaseMissing('cart_items', ['cart_id' => $basketCartId, 'product_id' => $buyNowVariant->id]);
 });
 
-it('should not place a second order when a completed buy now checkout is replayed', function () {
+it('should not place a second order when a completed buy now checkout is replayed', function (): void {
     $this->addProductToCart($this->createSimpleProduct()->id);
 
     $buyNowCartId = $this->addProductToCart($this->createSimpleProduct()->id, 1, ['is_buy_now' => 1])->json('data.id');
@@ -376,7 +376,7 @@ it('should not place a second order when a completed buy now checkout is replaye
     expect(Order::query()->where('cart_id', $buyNowCartId)->count())->toBe(1);
 });
 
-it('should send a completed buy now back to its order instead of reopening the checkout', function () {
+it('should send a completed buy now back to its order instead of reopening the checkout', function (): void {
     $this->setConfig('sales.checkout.shopping_cart.cart_page', 1);
 
     $this->loginAsCustomer();
@@ -411,7 +411,7 @@ it('should send a completed buy now back to its order instead of reopening the c
         ->assertRedirect(route('shop.checkout.onepage.success'));
 });
 
-it('should show the buy now cart on the checkout summary while the basket stays its own', function () {
+it('should show the buy now cart on the checkout summary while the basket stays its own', function (): void {
     $first = $this->createSimpleProduct();
 
     $second = $this->createSimpleProduct();
@@ -437,7 +437,7 @@ it('should show the buy now cart on the checkout summary while the basket stays 
     $this->assertDatabaseHas('cart', ['id' => $basketCartId, 'is_active' => 1]);
 });
 
-it('should drop a coupon the merged cart no longer qualifies for', function () {
+it('should drop a coupon the merged cart no longer qualifies for', function (): void {
     $first = $this->createSimpleProduct(['price' => ['float_value' => 500]]);
 
     $second = $this->createSimpleProduct(['price' => ['float_value' => 500]]);
@@ -474,7 +474,7 @@ it('should drop a coupon the merged cart no longer qualifies for', function () {
     $this->assertCartDiscount($response, 0);
 });
 
-it('should keep the buy now in the sign in redirect when guest checkout is off', function () {
+it('should keep the buy now in the sign in redirect when guest checkout is off', function (): void {
     $this->setConfig('sales.checkout.shopping_cart.cart_page', 1);
 
     $this->setConfig('sales.checkout.shopping_cart.allow_guest_checkout', 0);
@@ -490,7 +490,7 @@ it('should keep the buy now in the sign in redirect when guest checkout is off',
         ->assertSessionHas('shop.url.intended', route('shop.checkout.onepage.index', ['buy_now' => $token]));
 });
 
-it('should carry the basket and the buy now cart to a guest who signs in', function () {
+it('should carry the basket and the buy now cart to a guest who signs in', function (): void {
     $customer = Customer::factory()->create(['password' => Hash::make('secret-password')]);
 
     $first = $this->createSimpleProduct();
@@ -548,7 +548,7 @@ it('should carry the basket and the buy now cart to a guest who signs in', funct
     ]);
 });
 
-it('should keep an unfinished buy now in the basket across a logout and a login', function () {
+it('should keep an unfinished buy now in the basket across a logout and a login', function (): void {
     $customer = Customer::factory()->create(['password' => Hash::make('secret-password')]);
 
     $login = fn () => post(route('shop.customer.session.create'), [
@@ -586,7 +586,7 @@ it('should keep an unfinished buy now in the basket across a logout and a login'
 // Update Quantities
 // ============================================================================
 
-it('should update the quantity of a cart item', function (bool $signedIn) {
+it('should update the quantity of a cart item', function (bool $signedIn): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     if ($signedIn) {
@@ -605,7 +605,7 @@ it('should update the quantity of a cart item', function (bool $signedIn) {
     $this->assertDatabaseHas('cart_items', ['id' => $cartItemId, 'quantity' => 3]);
 })->with('shoppers');
 
-it('should remove the cart item when its quantity is set to zero', function () {
+it('should remove the cart item when its quantity is set to zero', function (): void {
     $product = $this->createSimpleProduct();
 
     $cartItemId = $this->addProductToCart($product->id)->json('data.items.0.id');
@@ -617,7 +617,7 @@ it('should remove the cart item when its quantity is set to zero', function () {
     $this->assertDatabaseMissing('cart_items', ['id' => $cartItemId]);
 });
 
-it('should refuse a quantity beyond the stock and keep the current one', function () {
+it('should refuse a quantity beyond the stock and keep the current one', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(), 3);
 
     $cartItemId = $this->addProductToCart($product->id)->json('data.items.0.id');
@@ -629,7 +629,7 @@ it('should refuse a quantity beyond the stock and keep the current one', functio
     $this->assertDatabaseHas('cart_items', ['id' => $cartItemId, 'quantity' => 1]);
 });
 
-it('should ignore a quantity update aimed at an item of another cart', function () {
+it('should ignore a quantity update aimed at an item of another cart', function (): void {
     $product = $this->createSimpleProduct();
 
     $otherCart = Cart::factory()->create();
@@ -654,7 +654,7 @@ it('should ignore a quantity update aimed at an item of another cart', function 
 // Remove Items
 // ============================================================================
 
-it('should fail validation when the cart item id is missing or unknown on remove', function (?int $cartItemId) {
+it('should fail validation when the cart item id is missing or unknown on remove', function (?int $cartItemId): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id);
@@ -667,7 +667,7 @@ it('should fail validation when the cart item id is missing or unknown on remove
     'unknown id' => [999999999],
 ]);
 
-it('should remove a product from the cart', function (bool $signedIn) {
+it('should remove a product from the cart', function (bool $signedIn): void {
     $product = $this->createSimpleProduct();
 
     if ($signedIn) {
@@ -683,7 +683,7 @@ it('should remove a product from the cart', function (bool $signedIn) {
     $this->assertDatabaseMissing('cart_items', ['id' => $cartItemId]);
 })->with('shoppers');
 
-it('should take the cart away with the last item removed from it', function () {
+it('should take the cart away with the last item removed from it', function (): void {
     $product = $this->createSimpleProduct();
 
     $cartItemId = $this->addProductToCart($product->id)->json('data.items.0.id');
@@ -699,7 +699,7 @@ it('should take the cart away with the last item removed from it', function () {
     $this->assertDatabaseMissing('cart', ['id' => $cartId]);
 });
 
-it('should remove only the chosen product when the cart holds two', function () {
+it('should remove only the chosen product when the cart holds two', function (): void {
     $kept = $this->createSimpleProduct();
 
     $removed = $this->createSimpleProduct();
@@ -719,7 +719,7 @@ it('should remove only the chosen product when the cart holds two', function () 
     $this->assertCartHasProduct($kept->id);
 });
 
-it('should remove the selected products from the cart', function (bool $signedIn) {
+it('should remove the selected products from the cart', function (bool $signedIn): void {
     $first = $this->createSimpleProduct();
 
     $second = $this->createSimpleProduct();
@@ -743,7 +743,7 @@ it('should remove the selected products from the cart', function (bool $signedIn
     }
 })->with('shoppers');
 
-it('should reject a selection that names the same item twice', function () {
+it('should reject a selection that names the same item twice', function (): void {
     $product = $this->createSimpleProduct();
 
     $itemId = $this->addProductToCart($product->id)->json('data.items.0.id');
@@ -755,7 +755,7 @@ it('should reject a selection that names the same item twice', function () {
     $this->assertDatabaseHas('cart_items', ['id' => $itemId]);
 });
 
-it('should reject a selection that names no item to remove', function (mixed $ids) {
+it('should reject a selection that names no item to remove', function (mixed $ids): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id);
@@ -773,7 +773,7 @@ it('should reject a selection that names no item to remove', function (mixed $id
 // Move To Wishlist
 // ============================================================================
 
-it('should move a cart item to the wishlist of the customer', function () {
+it('should move a cart item to the wishlist of the customer', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = $this->loginAsCustomer();
@@ -795,7 +795,7 @@ it('should move a cart item to the wishlist of the customer', function () {
     $this->assertDatabaseMissing('cart_items', ['id' => $cartItemId]);
 });
 
-it('should take the cart away with the last item moved out of it', function () {
+it('should take the cart away with the last item moved out of it', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsCustomer();
@@ -814,7 +814,7 @@ it('should take the cart away with the last item moved out of it', function () {
     $this->assertDatabaseMissing('cart', ['id' => $cartId]);
 });
 
-it('should keep the cart and its other items when one of several is moved out', function () {
+it('should keep the cart and its other items when one of several is moved out', function (): void {
     $staying = $this->createSimpleProduct();
 
     $moving = $this->createSimpleProduct();
@@ -837,7 +837,7 @@ it('should keep the cart and its other items when one of several is moved out', 
     expect(CartItem::query()->where('cart_id', $cartId)->count())->toBe(1);
 });
 
-it('should leave a guest cart item in the cart, as a guest has no wishlist to move it to', function () {
+it('should leave a guest cart item in the cart, as a guest has no wishlist to move it to', function (): void {
     $product = $this->createSimpleProduct();
 
     $cartItemId = $this->addProductToCart($product->id)->json('data.items.0.id');
@@ -856,7 +856,7 @@ it('should leave a guest cart item in the cart, as a guest has no wishlist to mo
 // Coupons
 // ============================================================================
 
-it('should refuse a coupon code that does not exist', function () {
+it('should refuse a coupon code that does not exist', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id);
@@ -867,7 +867,7 @@ it('should refuse a coupon code that does not exist', function () {
         ->assertJsonPath('data.coupon_code', null);
 });
 
-it('should refuse a coupon that is already applied to the cart', function () {
+it('should refuse a coupon that is already applied to the cart', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 500]]);
 
     $this->createCouponCartRule('ONCE', ['action_type' => 'by_fixed', 'discount_amount' => 50]);
@@ -881,7 +881,7 @@ it('should refuse a coupon that is already applied to the cart', function () {
         ->assertJsonPath('message', trans('shop::app.checkout.coupon.already-applied'));
 });
 
-it('should remove an applied coupon and its discount from the cart', function () {
+it('should remove an applied coupon and its discount from the cart', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 500]]);
 
     $this->createCouponCartRule('DROPME', ['action_type' => 'by_fixed', 'discount_amount' => 50]);
@@ -900,7 +900,7 @@ it('should remove an applied coupon and its discount from the cart', function ()
     $this->assertCartGrandTotal(500);
 });
 
-it('should refuse a coupon that exists while its cart rule is switched off', function () {
+it('should refuse a coupon that exists while its cart rule is switched off', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 500]]);
 
     $this->createCouponCartRule('SWITCHED-OFF', ['status' => 0]);
@@ -917,7 +917,7 @@ it('should refuse a coupon that exists while its cart rule is switched off', fun
 // Cart Merge On Login
 // ============================================================================
 
-it('should hand the guest cart to the customer who signs in without a cart of their own', function () {
+it('should hand the guest cart to the customer who signs in without a cart of their own', function (): void {
     $product = $this->createSimpleProduct();
 
     $cartId = $this->addProductToCart($product->id)->json('data.id');
@@ -939,7 +939,7 @@ it('should hand the guest cart to the customer who signs in without a cart of th
     $this->assertCartHasProduct($product->id);
 });
 
-it('should merge the guest cart into the cart the customer already has', function () {
+it('should merge the guest cart into the cart the customer already has', function (): void {
     $ownProduct = $this->createSimpleProduct();
 
     $guestProduct = $this->createSimpleProduct();
@@ -985,7 +985,7 @@ it('should merge the guest cart into the cart the customer already has', functio
 // Cross Sells And Shipping Estimate
 // ============================================================================
 
-it('should offer the cross-sell products of the items in the cart', function () {
+it('should offer the cross-sell products of the items in the cart', function (): void {
     $product = $this->createSimpleProduct();
 
     $crossSell = $this->createSimpleProduct();
@@ -1000,13 +1000,13 @@ it('should offer the cross-sell products of the items in the cart', function () 
         ->assertJsonPath('data.0.id', $crossSell->id);
 });
 
-it('should offer nothing to cross-sell without a cart', function () {
+it('should offer nothing to cross-sell without a cart', function (): void {
     getJson(route('shop.api.checkout.cart.cross_sell.index'))
         ->assertOk()
         ->assertJsonCount(0, 'data');
 });
 
-it('should estimate the shipping methods for a destination and apply the chosen one', function () {
+it('should estimate the shipping methods for a destination and apply the chosen one', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id);
@@ -1025,7 +1025,7 @@ it('should estimate the shipping methods for a destination and apply the chosen 
     expect($methods)->toContain('free_free');
 });
 
-it('should keep the shipping it quoted on the estimate instead of dropping it on the next collect', function () {
+it('should keep the shipping it quoted on the estimate instead of dropping it on the next collect', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id);
@@ -1051,7 +1051,7 @@ it('should keep the shipping it quoted on the estimate instead of dropping it on
         ->assertJsonPath('data.grand_total', $estimate->json('data.cart.grand_total'));
 });
 
-it('should fail validation when the shipping estimate has no destination', function () {
+it('should fail validation when the shipping estimate has no destination', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id);
@@ -1067,7 +1067,7 @@ it('should fail validation when the shipping estimate has no destination', funct
 // Tax
 // ============================================================================
 
-it('should add the tax of the default destination to a product in the cart', function () {
+it('should add the tax of the default destination to a product in the cart', function (): void {
     $this->setConfig('sales.taxes.default_destination_calculation.country', 'US');
 
     $product = taxedProduct(1000, 10, 'US');
@@ -1079,7 +1079,7 @@ it('should add the tax of the default destination to a product in the cart', fun
         ->and((float) $response->json('data.grand_total'))->toBePrice(1100);
 });
 
-it('should calculate tax on the discounted price when tax is applied after the discount', function () {
+it('should calculate tax on the discounted price when tax is applied after the discount', function (): void {
     $response = taxedCartWithCoupon(1000, 'excluding_tax', 'after_discount');
 
     $this->assertCartDiscount($response, 100);
@@ -1088,7 +1088,7 @@ it('should calculate tax on the discounted price when tax is applied after the d
         ->and((float) $response->json('data.grand_total'))->toBePrice(990);
 });
 
-it('should calculate tax on the full price when tax is applied before the discount', function () {
+it('should calculate tax on the full price when tax is applied before the discount', function (): void {
     $response = taxedCartWithCoupon(1000, 'excluding_tax', 'before_discount');
 
     $this->assertCartDiscount($response, 100);
@@ -1097,7 +1097,7 @@ it('should calculate tax on the full price when tax is applied before the discou
         ->and((float) $response->json('data.grand_total'))->toBePrice(1000);
 });
 
-it('should keep the tax inside an inclusive price whichever way the discount is applied', function () {
+it('should keep the tax inside an inclusive price whichever way the discount is applied', function (): void {
     $response = taxedCartWithCoupon(1100, 'including_tax', 'after_discount');
 
     $subTotalInclTax = (float) $response->json('data.sub_total_incl_tax');
@@ -1113,7 +1113,7 @@ it('should keep the tax inside an inclusive price whichever way the discount is 
 // Requests Take Turns
 // ============================================================================
 
-it('should make the requests that change a cart wait their turn within one browser session', function (string $route) {
+it('should make the requests that change a cart wait their turn within one browser session', function (string $route): void {
     expect(Route::getRoutes()->getByName($route)->locksFor())->not->toBeNull();
 })->with([
     'shop.api.checkout.cart.store',
@@ -1132,6 +1132,6 @@ it('should make the requests that change a cart wait their turn within one brows
     'shop.customers.account.orders.reorder',
 ]);
 
-it('should leave placing the order to the lock on its cart, which answers a repeated submission with the order', function () {
+it('should leave placing the order to the lock on its cart, which answers a repeated submission with the order', function (): void {
     expect(Route::getRoutes()->getByName('shop.checkout.onepage.orders.store')->locksFor())->toBeNull();
 });

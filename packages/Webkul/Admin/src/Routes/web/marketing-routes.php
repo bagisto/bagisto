@@ -16,15 +16,15 @@ use Webkul\Admin\Http\Controllers\Marketing\SearchSEO\URLRewriteController;
 /**
  * Marketing routes.
  */
-Route::prefix('marketing')->group(function () {
+Route::prefix('marketing')->group(function (): void {
     /**
      * Promotions routes.
      */
-    Route::prefix('promotions')->group(function () {
+    Route::prefix('promotions')->group(function (): void {
         /**
          * Cart rules routes.
          */
-        Route::controller(CartRuleController::class)->prefix('cart-rules')->group(function () {
+        Route::controller(CartRuleController::class)->prefix('cart-rules')->group(function (): void {
             Route::get('', 'index')->name('admin.marketing.promotions.cart_rules.index');
 
             Route::get('create', 'create')->name('admin.marketing.promotions.cart_rules.create');
@@ -43,7 +43,7 @@ Route::prefix('marketing')->group(function () {
         /**
          * Cart rule coupons routes.
          */
-        Route::controller(CartRuleCouponController::class)->prefix('cart-rules/coupons')->group(function () {
+        Route::controller(CartRuleCouponController::class)->prefix('cart-rules/coupons')->group(function (): void {
             Route::post('mass-delete', 'massDestroy')->name('admin.marketing.promotions.cart_rules.coupons.mass_delete');
 
             Route::get('{id}', 'index')->name('admin.marketing.promotions.cart_rules.coupons.index');
@@ -56,7 +56,7 @@ Route::prefix('marketing')->group(function () {
         /**
          * Catalog rules routes.
          */
-        Route::controller(CatalogRuleController::class)->prefix('catalog-rules')->group(function () {
+        Route::controller(CatalogRuleController::class)->prefix('catalog-rules')->group(function (): void {
             Route::get('', 'index')->name('admin.marketing.promotions.catalog_rules.index');
 
             Route::get('create', 'create')->name('admin.marketing.promotions.catalog_rules.create');
@@ -74,11 +74,11 @@ Route::prefix('marketing')->group(function () {
     /**
      * Communication routes.
      */
-    Route::prefix('communications')->group(function () {
+    Route::prefix('communications')->group(function (): void {
         /**
          * Emails templates routes.
          */
-        Route::controller(TemplateController::class)->prefix('email-templates')->group(function () {
+        Route::controller(TemplateController::class)->prefix('email-templates')->group(function (): void {
             Route::get('', 'index')->name('admin.marketing.communications.email_templates.index');
 
             Route::get('create', 'create')->name('admin.marketing.communications.email_templates.create');
@@ -95,7 +95,7 @@ Route::prefix('marketing')->group(function () {
         /**
          * Events routes.
          */
-        Route::controller(EventController::class)->prefix('events')->group(function () {
+        Route::controller(EventController::class)->prefix('events')->group(function (): void {
             Route::get('', 'index')->name('admin.marketing.communications.events.index');
 
             Route::post('create', 'store')->name('admin.marketing.communications.events.store');
@@ -110,7 +110,7 @@ Route::prefix('marketing')->group(function () {
         /**
          * Campaigns routes.
          */
-        Route::controller(CampaignController::class)->prefix('campaigns')->group(function () {
+        Route::controller(CampaignController::class)->prefix('campaigns')->group(function (): void {
             Route::get('', 'index')->name('admin.marketing.communications.campaigns.index');
 
             Route::get('create', 'create')->name('admin.marketing.communications.campaigns.create');
@@ -127,7 +127,7 @@ Route::prefix('marketing')->group(function () {
         /**
          * subscribers routes.
          */
-        Route::controller(SubscriptionController::class)->prefix('subscribers')->group(function () {
+        Route::controller(SubscriptionController::class)->prefix('subscribers')->group(function (): void {
             Route::get('', 'index')->name('admin.marketing.communications.subscribers.index');
 
             Route::get('edit/{id}', 'edit')->name('admin.marketing.communications.subscribers.edit');
@@ -141,11 +141,11 @@ Route::prefix('marketing')->group(function () {
     /**
      * Search and SEO routes.
      */
-    Route::prefix('search-seo')->group(function () {
+    Route::prefix('search-seo')->group(function (): void {
         /**
          * URL Rewrite routes.
          */
-        Route::controller(URLRewriteController::class)->prefix('url-rewrites')->group(function () {
+        Route::controller(URLRewriteController::class)->prefix('url-rewrites')->group(function (): void {
             Route::get('', 'index')->name('admin.marketing.search_seo.url_rewrites.index');
 
             Route::post('create', 'store')->name('admin.marketing.search_seo.url_rewrites.store');
@@ -160,7 +160,7 @@ Route::prefix('marketing')->group(function () {
         /**
          * Search Terms routes.
          */
-        Route::controller(SearchTermController::class)->prefix('search-terms')->group(function () {
+        Route::controller(SearchTermController::class)->prefix('search-terms')->group(function (): void {
             Route::get('', 'index')->name('admin.marketing.search_seo.search_terms.index');
 
             Route::post('create', 'store')->name('admin.marketing.search_seo.search_terms.store');
@@ -175,7 +175,7 @@ Route::prefix('marketing')->group(function () {
         /**
          * Search Synonyms routes.
          */
-        Route::controller(SearchSynonymController::class)->prefix('search-synonyms')->group(function () {
+        Route::controller(SearchSynonymController::class)->prefix('search-synonyms')->group(function (): void {
             Route::get('', 'index')->name('admin.marketing.search_seo.search_synonyms.index');
 
             Route::post('create', 'store')->name('admin.marketing.search_seo.search_synonyms.store');
@@ -190,7 +190,7 @@ Route::prefix('marketing')->group(function () {
         /**
          * Sitemaps routes.
          */
-        Route::controller(SitemapController::class)->prefix('sitemaps')->group(function () {
+        Route::controller(SitemapController::class)->prefix('sitemaps')->group(function (): void {
             Route::get('', 'index')->name('admin.marketing.search_seo.sitemaps.index');
 
             Route::post('create', 'store')->name('admin.marketing.search_seo.sitemaps.store');

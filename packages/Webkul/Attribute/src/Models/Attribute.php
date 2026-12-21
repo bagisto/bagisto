@@ -162,9 +162,7 @@ class Attribute extends TranslatableModel implements AttributeContract
             $validations[] = $this->validation.': true';
         }
 
-        $validations = '{ '.implode(', ', array_filter($validations)).' }';
-
-        return $validations;
+        return '{ '.implode(', ', array_filter($validations)).' }';
     }
 
     /**

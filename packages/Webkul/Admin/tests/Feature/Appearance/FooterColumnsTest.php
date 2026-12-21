@@ -45,10 +45,10 @@ function footerWith(array $options, ?Channel $channel = null): Section
  */
 function footerColumn(string ...$titles): array
 {
-    return array_map(fn ($title) => ['title' => $title, 'url' => '/'.strtolower($title)], $titles);
+    return array_map(fn ($title): array => ['title' => $title, 'url' => '/'.strtolower($title)], $titles);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['responsecache.enabled' => false]);
 });
 
@@ -56,7 +56,7 @@ beforeEach(function () {
 // Schema
 // ============================================================================
 
-it('should let the operator add columns rather than fixing how many there are', function () {
+it('should let the operator add columns rather than fixing how many there are', function (): void {
     $schema = app(SectionSchema::class)->for(SectionTypeEnum::FOOTER_LINKS->value);
 
     expect($schema)->toHaveCount(1)
@@ -70,7 +70,7 @@ it('should let the operator add columns rather than fixing how many there are', 
 // Empty Columns
 // ============================================================================
 
-it('should leave out a column the operator added and left empty', function () {
+it('should leave out a column the operator added and left empty', function (): void {
     $section = footerWith([]);
 
     $this->loginAsAdmin();
@@ -93,7 +93,7 @@ it('should leave out a column the operator added and left empty', function () {
     ]);
 });
 
-it('should not let an empty column take one of the columns a theme footer lays out', function () {
+it('should not let an empty column take one of the columns a theme footer lays out', function (): void {
     config(['themes.shop.narrow' => array_merge(config('themes.shop.default'), [
         'customize' => ['sections' => [NarrowFooterLinks::class]],
     ])]);
@@ -106,7 +106,7 @@ it('should not let an empty column take one of the columns a theme footer lays o
         'options' => [
             'columns' => [
                 ['links' => []],
-                ...array_map(fn ($number) => ['links' => footerColumn('Link '.$number)], range(1, 3)),
+                ...array_map(fn ($number): array => ['links' => footerColumn('Link '.$number)], range(1, 3)),
             ],
         ],
     ])->assertOk();
@@ -117,7 +117,7 @@ it('should not let an empty column take one of the columns a theme footer lays o
         ->and($draft['column_3'][0]['title'])->toBe('Link 3');
 });
 
-it('should not draw an empty column a footer was already saved with', function () {
+it('should not draw an empty column a footer was already saved with', function (): void {
     footerWith([
         'column_1' => footerColumn('Only Column Link'),
         'column_2' => [],
@@ -136,7 +136,7 @@ it('should not draw an empty column a footer was already saved with', function (
 // Editor
 // ============================================================================
 
-it('should hand the editor a saved two column footer as a list of columns', function () {
+it('should hand the editor a saved two column footer as a list of columns', function (): void {
     $section = footerWith([
         'column_1' => footerColumn('About', 'Careers'),
         'column_2' => footerColumn('Help'),
@@ -151,7 +151,7 @@ it('should hand the editor a saved two column footer as a list of columns', func
         ->assertJsonPath('options.columns.1.links.0.title', 'Help');
 });
 
-it('should read stored columns in their numbered order, past nine', function () {
+it('should read stored columns in their numbered order, past nine', function (): void {
     $options = [];
 
     foreach ([10, 2, 1] as $number) {
@@ -167,7 +167,7 @@ it('should read stored columns in their numbered order, past nine', function () 
 // Storefront Columns
 // ============================================================================
 
-it('should store edited columns as the numbered keys the storefront reads', function () {
+it('should store edited columns as the numbered keys the storefront reads', function (): void {
     $section = footerWith([]);
 
     $this->loginAsAdmin();
@@ -189,7 +189,7 @@ it('should store edited columns as the numbered keys the storefront reads', func
         ->and($draft['column_4'][0]['title'])->toBe('Four');
 });
 
-it('should render every configured footer column on the storefront', function () {
+it('should render every configured footer column on the storefront', function (): void {
     footerWith([
         'column_1' => footerColumn('First Column Link'),
         'column_2' => footerColumn('Second Column Link'),
@@ -207,7 +207,7 @@ it('should render every configured footer column on the storefront', function ()
         ]);
 });
 
-it('should publish an edited column count as the columns the storefront renders', function () {
+it('should publish an edited column count as the columns the storefront renders', function (): void {
     $section = footerWith([
         'column_1' => footerColumn('Old Link'),
     ]);
@@ -236,7 +236,7 @@ it('should publish an edited column count as the columns the storefront renders'
 // Theme Limits
 // ============================================================================
 
-it('should hold a theme footer to the number of columns it lays out', function () {
+it('should hold a theme footer to the number of columns it lays out', function (): void {
     config(['themes.shop.narrow' => array_merge(config('themes.shop.default'), [
         'customize' => ['sections' => [NarrowFooterLinks::class]],
     ])]);
@@ -251,7 +251,7 @@ it('should hold a theme footer to the number of columns it lays out', function (
 
     postJson(route('admin.appearance.sections.draft', $section->id), [
         'options' => [
-            'columns' => array_map(fn ($number) => ['links' => footerColumn('Link '.$number)], range(1, 5)),
+            'columns' => array_map(fn ($number): array => ['links' => footerColumn('Link '.$number)], range(1, 5)),
         ],
     ])->assertOk();
 
@@ -263,7 +263,7 @@ it('should hold a theme footer to the number of columns it lays out', function (
 // Stored Shape
 // ============================================================================
 
-it('should keep a footer posted in the stored shape as it was sent', function () {
+it('should keep a footer posted in the stored shape as it was sent', function (): void {
     $section = footerWith([]);
 
     $this->loginAsAdmin();
@@ -282,7 +282,7 @@ it('should keep a footer posted in the stored shape as it was sent', function ()
 // Editor
 // ============================================================================
 
-it('should hand the editor an empty footer as no columns yet', function () {
+it('should hand the editor an empty footer as no columns yet', function (): void {
     $section = footerWith([]);
 
     $this->loginAsAdmin();

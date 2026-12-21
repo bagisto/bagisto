@@ -48,7 +48,7 @@ class ElasticConnection implements SearchEngineConnection
     {
         $settings = array_merge($this->settings(), array_filter(
             $overrides,
-            fn ($value) => $value !== null,
+            fn ($value): bool => $value !== null,
         ));
 
         if (empty($settings)) {
@@ -188,7 +188,7 @@ class ElasticConnection implements SearchEngineConnection
             return DB::table('core_config')
                 ->where('code', 'like', $prefix.'%')
                 ->pluck('value', 'code')
-                ->mapWithKeys(fn ($value, $code) => [str_replace($prefix, '', $code) => $value])
+                ->mapWithKeys(fn ($value, $code): array => [str_replace($prefix, '', $code) => $value])
                 ->all();
         } catch (\Throwable) {
             return [];

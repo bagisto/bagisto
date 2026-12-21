@@ -19,8 +19,6 @@ class OrderRepository extends Repository
 {
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderItemRepository $orderItemRepository,

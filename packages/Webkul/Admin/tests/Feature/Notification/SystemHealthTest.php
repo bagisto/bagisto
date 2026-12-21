@@ -26,8 +26,8 @@ use function Pest\Laravel\get;
 use function Pest\Laravel\travel;
 
 dataset('worker polls', [
-    'a queue:work loop' => [fn () => new Looping('database', 'default')],
-    'a queue:listen fetch from an empty queue' => [fn () => new JobPopping('database', 'default')],
+    'a queue:work loop' => [fn (): Looping => new Looping('database', 'default')],
+    'a queue:listen fetch from an empty queue' => [fn (): JobPopping => new JobPopping('database', 'default')],
 ]);
 
 /**
@@ -50,7 +50,7 @@ function inspectAfterLongSilence(): void
     app(SystemHealth::class)->inspect();
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Notification::query()->where('type', 'like', 'system.%')->delete();
 
     config(['queue.default' => 'database']);
@@ -62,7 +62,7 @@ beforeEach(function () {
 // Queue Worker
 // ============================================================================
 
-it('should report a queue worker that has stayed silent past its limit', function () {
+it('should report a queue worker that has stayed silent past its limit', function (): void {
     inspectAfterLongSilence();
 
     $problems = systemProblems('system.queue_worker_stopped');
@@ -72,7 +72,7 @@ it('should report a queue worker that has stayed silent past its limit', functio
         ->and($problems->first()->data)->toMatchArray(['connection' => 'database', 'resolved_at' => null]);
 });
 
-it('should give a worker that never beat its full limit before reporting it', function () {
+it('should give a worker that never beat its full limit before reporting it', function (): void {
     app(SystemHealth::class)->inspect();
 
     travel(QueueWorkerCheck::SILENCE_LIMIT - 60)->seconds();
@@ -82,7 +82,7 @@ it('should give a worker that never beat its full limit before reporting it', fu
     expect(systemProblems('system.queue_worker_stopped'))->toBeEmpty();
 });
 
-it('should not expect a worker while the queue runs jobs in sync', function () {
+it('should not expect a worker while the queue runs jobs in sync', function (): void {
     config(['queue.default' => 'sync']);
 
     inspectAfterLongSilence();
@@ -90,7 +90,7 @@ it('should not expect a worker while the queue runs jobs in sync', function () {
     expect(systemProblems('system.queue_worker_stopped'))->toBeEmpty();
 });
 
-it('should stay quiet while the worker keeps beating', function () {
+it('should stay quiet while the worker keeps beating', function (): void {
     app(SystemHealth::class)->inspect();
 
     travel(QueueWorkerCheck::SILENCE_LIMIT + 60)->seconds();
@@ -102,7 +102,7 @@ it('should stay quiet while the worker keeps beating', function () {
     expect(systemProblems('system.queue_worker_stopped'))->toBeEmpty();
 });
 
-it('should report a standing problem only once', function () {
+it('should report a standing problem only once', function (): void {
     inspectAfterLongSilence();
 
     travel(1)->hours();
@@ -112,7 +112,7 @@ it('should report a standing problem only once', function () {
     expect(systemProblems('system.queue_worker_stopped'))->toHaveCount(1);
 });
 
-it('should resolve the problem once the worker beats again, and report it anew when it returns', function () {
+it('should resolve the problem once the worker beats again, and report it anew when it returns', function (): void {
     inspectAfterLongSilence();
 
     app(Heartbeat::class)->beat(QueueWorkerCheck::HEARTBEAT);
@@ -131,7 +131,7 @@ it('should resolve the problem once the worker beats again, and report it anew w
         ->and($problems->last()->data['resolved_at'])->toBeNull();
 });
 
-it('should beat whenever a worker polls the queue', function (object $event) {
+it('should beat whenever a worker polls the queue', function (object $event): void {
     app(Heartbeat::class)->silence(QueueWorkerCheck::HEARTBEAT);
 
     travel(2)->minutes();
@@ -147,7 +147,7 @@ it('should beat whenever a worker polls the queue', function (object $event) {
 // Failed Jobs
 // ============================================================================
 
-it('should report failed jobs with their count, and resolve once they are cleared', function () {
+it('should report failed jobs with their count, and resolve once they are cleared', function (): void {
     app('queue.failer')->flush();
 
     app('queue.failer')->log('database', 'default', json_encode(['uuid' => (string) Str::uuid()]), new RuntimeException('Failed.'));
@@ -169,7 +169,7 @@ it('should report failed jobs with their count, and resolve once they are cleare
 // Scheduler
 // ============================================================================
 
-it('should report a scheduler that has stayed silent past its limit', function () {
+it('should report a scheduler that has stayed silent past its limit', function (): void {
     config(['queue.default' => 'sync']);
 
     travel(SchedulerCheck::SILENCE_LIMIT + 60)->seconds();
@@ -179,9 +179,9 @@ it('should report a scheduler that has stayed silent past its limit', function (
     expect(systemProblems('system.scheduler_stopped'))->toHaveCount(1);
 });
 
-it('should schedule the scheduler heartbeat every minute', function () {
+it('should schedule the scheduler heartbeat every minute', function (): void {
     $event = collect(app(Schedule::class)->events())
-        ->first(fn ($event) => $event->description === 'admin:system-health:scheduler-heartbeat');
+        ->first(fn ($event): bool => $event->description === 'admin:system-health:scheduler-heartbeat');
 
     expect($event)->not->toBeNull()
         ->and($event->expression)->toBe('* * * * *');
@@ -191,7 +191,7 @@ it('should schedule the scheduler heartbeat every minute', function () {
 // Mail Configuration
 // ============================================================================
 
-it('should report mail left without an SMTP host', function () {
+it('should report mail left without an SMTP host', function (): void {
     config(['mail.default' => 'bagisto-dynamic-smtp']);
 
     $this->setConfig('emails.configure.smtp.host', '');
@@ -201,7 +201,7 @@ it('should report mail left without an SMTP host', function () {
     expect(systemProblems('system.mail_not_configured'))->toHaveCount(1);
 });
 
-it('should report the Brevo driver left without an API key', function () {
+it('should report the Brevo driver left without an API key', function (): void {
     config(['mail.default' => 'bagisto-dynamic-smtp']);
 
     $this->setConfig([
@@ -214,12 +214,12 @@ it('should report the Brevo driver left without an API key', function () {
     expect(systemProblems('system.mail_not_configured'))->toHaveCount(1);
 });
 
-it('should report a loopback SMTP host only on a production store', function (string $environment, int $expected) {
+it('should report a loopback SMTP host only on a production store', function (string $environment, int $expected): void {
     config(['mail.default' => 'bagisto-dynamic-smtp']);
 
     $this->setConfig('emails.configure.smtp.host', '127.0.0.1');
 
-    app()->detectEnvironment(fn () => $environment);
+    app()->detectEnvironment(fn (): string => $environment);
 
     app(SystemHealth::class)->inspect();
 
@@ -229,7 +229,7 @@ it('should report a loopback SMTP host only on a production store', function (st
     'local' => ['local', 0],
 ]);
 
-it('should accept a real SMTP host, and leave another mailer alone', function () {
+it('should accept a real SMTP host, and leave another mailer alone', function (): void {
     config(['mail.default' => 'bagisto-dynamic-smtp']);
 
     $this->setConfig('emails.configure.smtp.host', 'smtp.example.com');
@@ -249,10 +249,10 @@ it('should accept a real SMTP host, and leave another mailer alone', function ()
 // Debug Mode
 // ============================================================================
 
-it('should report debug mode only on a production store', function (string $environment, int $expected) {
+it('should report debug mode only on a production store', function (string $environment, int $expected): void {
     config(['app.debug' => true]);
 
-    app()->detectEnvironment(fn () => $environment);
+    app()->detectEnvironment(fn (): string => $environment);
 
     app(SystemHealth::class)->inspect();
 
@@ -266,7 +266,7 @@ it('should report debug mode only on a production store', function (string $envi
 // Application URL
 // ============================================================================
 
-it('should report an APP_URL whose host is not the one the store was reached on', function () {
+it('should report an APP_URL whose host is not the one the store was reached on', function (): void {
     $this->loginAsAdmin();
 
     $dashboard = route('admin.dashboard.index');
@@ -283,7 +283,7 @@ it('should report an APP_URL whose host is not the one the store was reached on'
     ]);
 });
 
-it('should accept an APP_URL that matches the address the store was reached on', function () {
+it('should accept an APP_URL that matches the address the store was reached on', function (): void {
     $this->loginAsAdmin();
 
     config(['app.url' => url('/')]);
@@ -293,7 +293,7 @@ it('should accept an APP_URL that matches the address the store was reached on',
     expect(systemProblems('system.app_url_mismatch'))->toBeEmpty();
 });
 
-it('should never judge APP_URL outside a request', function () {
+it('should never judge APP_URL outside a request', function (): void {
     config(['app.url' => 'http://old-domain.example']);
 
     app(SystemHealth::class)->inspect();
@@ -305,7 +305,7 @@ it('should never judge APP_URL outside a request', function () {
 // Search Engine
 // ============================================================================
 
-it('should report a search engine by what its server answers', function (string $status, int $expected) {
+it('should report a search engine by what its server answers', function (string $status, int $expected): void {
     $availability = Mockery::mock(SearchEngineAvailability::class);
 
     $availability->shouldReceive('isConnectable')->andReturn(true);
@@ -323,7 +323,7 @@ it('should report a search engine by what its server answers', function (string 
     'available' => [SearchEngineStatusEnum::AVAILABLE->value, 0],
 ]);
 
-it('should not probe a search engine that has no server behind it', function () {
+it('should not probe a search engine that has no server behind it', function (): void {
     app(SystemHealth::class)->inspect();
 
     expect(systemProblems('system.search_unreachable'))->toBeEmpty();
@@ -333,7 +333,7 @@ it('should not probe a search engine that has no server behind it', function () 
 // Remote Storage
 // ============================================================================
 
-it('should report a remote disk that is chosen but not in effect', function () {
+it('should report a remote disk that is chosen but not in effect', function (): void {
     $this->setConfig(SupportedFilesystemEnum::CONFIG_KEY, SupportedFilesystemEnum::S3->value);
 
     config(['filesystems.default' => SupportedFilesystemEnum::LOCAL->value]);
@@ -343,7 +343,7 @@ it('should report a remote disk that is chosen but not in effect', function () {
     expect(systemProblems('system.storage_unreachable'))->toHaveCount(1);
 });
 
-it('should accept a remote disk that is in effect, and local storage', function () {
+it('should accept a remote disk that is in effect, and local storage', function (): void {
     $this->setConfig(SupportedFilesystemEnum::CONFIG_KEY, SupportedFilesystemEnum::S3->value);
 
     config(['filesystems.default' => SupportedFilesystemEnum::S3->value]);
@@ -361,20 +361,20 @@ it('should accept a remote disk that is in effect, and local storage', function 
 // Broadcasting
 // ============================================================================
 
-it('should report a Reverb server that does not answer', function () {
+it('should report a Reverb server that does not answer', function (): void {
     config([
         'broadcasting.default' => 'reverb',
         'broadcasting.connections.reverb.options' => ['host' => 'reverb.example', 'port' => 8080, 'scheme' => 'http'],
     ]);
 
-    Http::fake(fn () => throw new ConnectionException('Connection refused.'));
+    Http::fake(fn (): never => throw new ConnectionException('Connection refused.'));
 
     app(SystemHealth::class)->inspect();
 
     expect(systemProblems('system.broadcast_unreachable'))->toHaveCount(1);
 });
 
-it('should count any reply from Reverb as reachable, and ignore other broadcasters', function () {
+it('should count any reply from Reverb as reachable, and ignore other broadcasters', function (): void {
     config([
         'broadcasting.default' => 'reverb',
         'broadcasting.connections.reverb.options' => ['host' => 'reverb.example', 'port' => 8080, 'scheme' => 'http'],
@@ -386,7 +386,7 @@ it('should count any reply from Reverb as reachable, and ignore other broadcaste
 
     config(['broadcasting.default' => 'log']);
 
-    Http::fake(fn () => throw new ConnectionException('Connection refused.'));
+    Http::fake(fn (): never => throw new ConnectionException('Connection refused.'));
 
     app(SystemHealth::class)->inspect();
 
@@ -397,7 +397,7 @@ it('should count any reply from Reverb as reachable, and ignore other broadcaste
 // Exchange Rates
 // ============================================================================
 
-it('should report scheduled exchange rates that have not updated in time', function () {
+it('should report scheduled exchange rates that have not updated in time', function (): void {
     Currency::factory()->count(2)->create();
 
     $this->setConfig('general.exchange_rates.schedule.enabled', 1);
@@ -411,7 +411,7 @@ it('should report scheduled exchange rates that have not updated in time', funct
     expect(systemProblems('system.exchange_rates_stale'))->toHaveCount(1);
 });
 
-it('should stay quiet while exchange rate updates keep succeeding', function () {
+it('should stay quiet while exchange rate updates keep succeeding', function (): void {
     Currency::factory()->count(2)->create();
 
     $this->setConfig('general.exchange_rates.schedule.enabled', 1);
@@ -427,7 +427,7 @@ it('should stay quiet while exchange rate updates keep succeeding', function () 
     expect(systemProblems('system.exchange_rates_stale'))->toBeEmpty();
 });
 
-it('should not expect exchange rate updates while their schedule is off', function () {
+it('should not expect exchange rate updates while their schedule is off', function (): void {
     Currency::factory()->count(2)->create();
 
     $this->setConfig('general.exchange_rates.schedule.enabled', 0);
@@ -445,7 +445,7 @@ it('should not expect exchange rate updates while their schedule is off', functi
 // Product Index
 // ============================================================================
 
-it('should report a product left without a price index past the grace period', function () {
+it('should report a product left without a price index past the grace period', function (): void {
     $product = $this->createSimpleProduct();
 
     $product->price_indices()->delete();
@@ -465,7 +465,7 @@ it('should report a product left without a price index past the grace period', f
 // Presentation
 // ============================================================================
 
-it('should read as a problem while it stands and as resolved afterwards', function () {
+it('should read as a problem while it stands and as resolved afterwards', function (): void {
     $type = app(TypeRegistry::class)->instance('system.queue_worker_stopped');
 
     $standing = ['connection' => 'database', 'resolved_at' => null];
@@ -480,7 +480,7 @@ it('should read as a problem while it stands and as resolved afterwards', functi
         ->and($type->tone($resolved))->toBe('green');
 });
 
-it('should list system problems under their own group for an admin who may configure the store', function () {
+it('should list system problems under their own group for an admin who may configure the store', function (): void {
     $this->loginAsAdmin();
 
     inspectAfterLongSilence();
@@ -492,7 +492,7 @@ it('should list system problems under their own group for an admin who may confi
     expect($titles)->toContain(trans('admin::app.notifications.types.queue-worker-stopped.title'));
 });
 
-it('should link only a problem that has a screen to fix it on', function () {
+it('should link only a problem that has a screen to fix it on', function (): void {
     $this->loginAsAdmin();
 
     $linked = notifier()->notify('system.mail_not_configured')->first();
@@ -515,7 +515,7 @@ it('should link only a problem that has a screen to fix it on', function () {
 // Health Page
 // ============================================================================
 
-it('should report each check as healthy, failing, unconfirmed or idle', function () {
+it('should report each check as healthy, failing, unconfirmed or idle', function (): void {
     $states = fn () => collect(app(SystemHealth::class)->report())->pluck('state', 'name');
 
     expect($states()['queue-worker'])->toBe('unconfirmed')
@@ -535,7 +535,7 @@ it('should report each check as healthy, failing, unconfirmed or idle', function
     expect($states()['queue-worker'])->toBe('idle');
 });
 
-it('should give a failing check the words and the screen to fix it with', function () {
+it('should give a failing check the words and the screen to fix it with', function (): void {
     config(['mail.default' => 'bagisto-dynamic-smtp']);
 
     $this->setConfig('emails.configure.smtp.host', '');
@@ -549,7 +549,7 @@ it('should give a failing check the words and the screen to fix it with', functi
     ]);
 });
 
-it('should raise no notification by reporting', function () {
+it('should raise no notification by reporting', function (): void {
     travel(QueueWorkerCheck::SILENCE_LIMIT + 60)->seconds();
 
     app(SystemHealth::class)->report();
@@ -557,7 +557,7 @@ it('should raise no notification by reporting', function () {
     expect(systemProblems('system.queue_worker_stopped'))->toBeEmpty();
 });
 
-it('should count the checks needing attention for the account menu, and show none while all is well', function () {
+it('should count the checks needing attention for the account menu, and show none while all is well', function (): void {
     $this->loginAsAdmin();
 
     $counter = '<!-- Problems Counter -->';
@@ -577,7 +577,7 @@ it('should count the checks needing attention for the account menu, and show non
     get(route('admin.dashboard.index'))->assertOk()->assertSee($counter, false);
 });
 
-it('should score the share of checks in use that work, and name the worst state among them', function () {
+it('should score the share of checks in use that work, and name the worst state among them', function (): void {
     $systemHealth = app(SystemHealth::class);
 
     $tally = $systemHealth->tally([
@@ -594,7 +594,7 @@ it('should score the share of checks in use that work, and name the worst state 
         ->and($systemHealth->overall($systemHealth->tally([['state' => 'idle']])))->toBe('healthy');
 });
 
-it('should show the health page with every check and its state', function () {
+it('should show the health page with every check and its state', function (): void {
     $this->loginAsAdmin();
 
     config(['queue.default' => 'sync']);
@@ -606,7 +606,7 @@ it('should show the health page with every check and its state', function () {
         ->assertSeeText(trans('admin::app.configuration.index.about.system-health.states.idle'));
 });
 
-it('should link the health page from the account menu only for an admin who may configure the store', function () {
+it('should link the health page from the account menu only for an admin who may configure the store', function (): void {
     $link = route('admin.configuration.index', ['slug' => 'about', 'slug2' => 'system_health']);
 
     $this->loginAsAdmin();
@@ -622,7 +622,7 @@ it('should link the health page from the account menu only for an admin who may 
 // Trigger
 // ============================================================================
 
-it('should inspect on an admin request, at most once per interval', function () {
+it('should inspect on an admin request, at most once per interval', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.dashboard.index'))->assertOk();
@@ -637,7 +637,7 @@ it('should inspect on an admin request, at most once per interval', function () 
         ->and(Cache::has(SystemHealth::INSPECTED_KEY))->toBeTrue();
 });
 
-it('should leave a problem unread for the admin whose request found it', function () {
+it('should leave a problem unread for the admin whose request found it', function (): void {
     $admin = $this->loginAsAdmin();
 
     get(route('admin.dashboard.index'))->assertOk();
@@ -651,7 +651,7 @@ it('should leave a problem unread for the admin whose request found it', functio
     expect($problem->reads()->where('reader_id', $admin->id)->exists())->toBeFalse();
 });
 
-it('should not inspect for a visitor who is not signed in', function () {
+it('should not inspect for a visitor who is not signed in', function (): void {
     get(route('admin.dashboard.index'));
 
     expect(Cache::has(SystemHealth::INSPECTED_KEY))->toBeFalse();
