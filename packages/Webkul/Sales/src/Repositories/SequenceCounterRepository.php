@@ -23,7 +23,7 @@ class SequenceCounterRepository extends Repository
      */
     public function reserve(string $code, int $floor): int
     {
-        return DB::transaction(function () use ($code, $floor) {
+        return DB::transaction(function () use ($code, $floor): int {
             $this->getModel()->newQuery()->upsert(
                 [['code' => $code, 'last_number' => $floor]],
                 ['code'],

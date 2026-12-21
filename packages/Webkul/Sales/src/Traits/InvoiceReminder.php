@@ -10,20 +10,16 @@ trait InvoiceReminder
 {
     /**
      * Wether the core config have maximum limit of reminders.
-     *
-     * @return bool
      */
-    private function hasOverdueRemindersLimit()
+    private function hasOverdueRemindersLimit(): bool
     {
         return (bool) $this->getOverdueRemindersLimit();
     }
 
     /**
      * Get maximum limit of reminders from the core config.
-     *
-     * @return int
      */
-    private function getOverdueRemindersLimit()
+    private function getOverdueRemindersLimit(): int
     {
         return (int) core()->getConfigData('sales.invoice_settings.invoice_reminders.reminders_limit');
     }

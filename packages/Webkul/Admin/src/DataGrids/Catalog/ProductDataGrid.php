@@ -327,7 +327,7 @@ class ProductDataGrid extends DataGrid
 
         $channelCodes = (array) request()->input('filters.channel') ?: $channels->pluck('code')->toArray();
 
-        $indexNames = collect($channelCodes)->map(function ($channelCode) use ($channels) {
+        $indexNames = collect($channelCodes)->map(function ($channelCode) use ($channels): string {
             $localeCode = $channels->firstWhere('code', $channelCode)?->resolveLocaleCode(app()->getLocale()) ?? app()->getLocale();
 
             return ElasticSearchEngine::formatIndexName($channelCode, $localeCode);

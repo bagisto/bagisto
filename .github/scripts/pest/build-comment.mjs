@@ -249,11 +249,10 @@ function lineRanges(lines) {
 }
 
 function coverageSection(job) {
-
     if (!job) {
         return [
             "### Coverage",
-            `Coverage was not measured, because the coverage job (${env.COVERAGE_JOB ?? "PHP 8.5 with MySQL 8.4"}) did not report it.`,
+            `Coverage was not measured, because the coverage job (${env.COVERAGE_JOB ?? "PHP 8.5 with MySQL 9.7"}) did not report it.`,
             "",
         ];
     }

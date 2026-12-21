@@ -115,7 +115,7 @@ class Booking
                 ? $this->convert24To12Hours($slots)
                 : [];
 
-            $filteredSlots = array_values(array_filter($convertedSlots, function ($slot) use ($minDuration) {
+            $filteredSlots = array_values(array_filter($convertedSlots, function ($slot) use ($minDuration): bool {
                 if (
                     empty($slot['from'])
                     || empty($slot['to'])
@@ -234,7 +234,7 @@ class Booking
 
         $slots = $typeHelper->getSlotsByDate($bookingProduct, $cartItem['additional']['booking']['date']);
 
-        $slotExists = collect($slots)->contains(function ($slot) use ($cartItem) {
+        $slotExists = collect($slots)->contains(function ($slot) use ($cartItem): bool {
             return $slot['timestamp'] == $cartItem['additional']['booking']['slot'];
         });
 
@@ -662,7 +662,7 @@ class Booking
      */
     private function convert24To12Hours(array $slots): array
     {
-        return array_map(function ($slot) {
+        return array_map(function ($slot): array {
             return [
                 'from' => Carbon::createFromTimeString($slot['from'])->format('h:i a'),
                 'to' => Carbon::createFromTimeString($slot['to'])->format('h:i a'),

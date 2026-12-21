@@ -754,7 +754,7 @@ class Cart
             return false;
         }
 
-        $moved = $this->wishlistRepository->withCustomerLock($this->cart->customer_id, function () use ($itemId, $quantity) {
+        $moved = $this->wishlistRepository->withCustomerLock($this->cart->customer_id, function () use ($itemId, $quantity): bool {
             $cartItem = $this->cart->items()->find($itemId);
 
             if (! $cartItem) {

@@ -78,7 +78,7 @@ class ReasonDataGrid extends DataGrid
                     'value' => 0,
                 ],
             ],
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 if ($row->status) {
                     return '<p class="label-active">'.trans('admin::app.sales.rma.reasons.index.datagrid.enabled').'</p>';
                 }

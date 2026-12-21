@@ -8,10 +8,8 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
         Schema::table('shipments', function (Blueprint $table): void {
             $table->decimal('total_weight', 12, 4)->nullable()->change();
@@ -24,10 +22,8 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::table('shipment_items', function (Blueprint $table): void {
             $table->integer('weight')->nullable()->change();

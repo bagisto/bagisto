@@ -44,7 +44,7 @@ class Dashboard
     {
         $orders = $this->saleReporting->getTodayOrders();
 
-        $orders = $orders->map(function ($order) {
+        $orders = $orders->map(function ($order): array {
             return [
                 'id' => $order->id,
                 'increment_id' => $order->increment_id,
@@ -79,7 +79,7 @@ class Dashboard
     {
         $products = $this->productReporting->getStockThresholdProducts(5);
 
-        $products = $products->map(function ($product) {
+        $products = $products->map(function ($product): array {
             return [
                 'id' => $product->id,
                 'sku' => $product->sku,

@@ -101,7 +101,7 @@ class Acl
         return collect($aclItem)
             ->sortBy('sort')
             ->filter(fn ($value): bool => is_array($value) && isset($value['key']))
-            ->map(function ($subAclItem) {
+            ->map(function ($subAclItem): AclItem {
                 $subSubAclItems = $this->processSubAclItems($subAclItem);
 
                 return new AclItem(

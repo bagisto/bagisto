@@ -125,7 +125,7 @@ class ReviewDataGrid extends DataGrid
             'searchable' => true,
             'filterable' => true,
             'filterable_type' => 'dropdown',
-            'filterable_options' => array_map(function ($value) {
+            'filterable_options' => array_map(function ($value): array {
                 return [
                     'label' => $value,
                     'value' => (string) $value,

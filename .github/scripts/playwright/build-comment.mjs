@@ -236,6 +236,20 @@ function testKey(test) {
     return [test.file, ...(test.describe ?? []), test.title].join(" › ");
 }
 
+function countTests(summaries, statuses) {
+    const keys = new Set();
+
+    for (const summary of summaries) {
+        for (const test of summary.tests) {
+            if (statuses.includes(test.status)) {
+                keys.add(`${summary.project}|${testKey(test)}`);
+            }
+        }
+    }
+
+    return keys.size;
+}
+
 function baseTests(project) {
     const path = env.BASE_LISTS_DIR ? join(env.BASE_LISTS_DIR, `${project}.json`) : "";
 
@@ -371,16 +385,15 @@ function resultsComment(summaries) {
         cells: databases.map(({ code }) => cellFor(summaries, project, code)),
     }));
 
-    const all = cells.flatMap((row) => row.cells.map((cell) => cell.counts));
-    const executed = all.reduce((sum, counts) => sum + counts.passed + counts.failed, 0);
-    const failed = all.reduce((sum, counts) => sum + counts.failed, 0);
-    const skipped = all.reduce((sum, counts) => sum + counts.skipped, 0);
-    const incomplete = all.some((counts) => counts.missing);
+    const failures = failedTests(summaries);
+    const executed = countTests(summaries, ["passed", "flaky", "failed"]);
+    const skipped = countTests(summaries, ["skipped"]);
+    const incomplete = cells.some((row) => row.cells.some((cell) => cell.counts.missing));
 
     let title = `All ${plural(executed, "Test")} Passed`;
 
-    if (failed) {
-        title = `${number(failed)} of ${plural(executed, "Test")} Failed`;
+    if (failures.length) {
+        title = `${number(failures.length)} of ${plural(executed, "Test")} Failed`;
     } else if (incomplete) {
         title = `Incomplete Run · ${plural(executed, "Test")} Passed`;
     }
@@ -394,7 +407,7 @@ function resultsComment(summaries) {
         "",
     ];
 
-    lines.push(...failureSections(failedTests(summaries)));
+    lines.push(...failureSections(failures));
 
     const errors = serverErrorSection(summaries);
 
@@ -416,7 +429,7 @@ function resultsComment(summaries) {
     lines.push(...details(summaries));
 
     lines.push(
-        failed
+        failures.length
             ? `📦 Reports, screenshots, videos and traces for the failed tests are available in the [run artifacts](${runUrl}#artifacts).`
             : `📦 Logs for every shard are available in the [workflow run](${runUrl}).`,
     );

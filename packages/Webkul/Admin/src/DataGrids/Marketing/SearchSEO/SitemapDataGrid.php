@@ -147,7 +147,7 @@ class SitemapDataGrid extends DataGrid
 
         return collect(explode('||', (string) $row->channel_hostnames))
             ->filter()
-            ->map(function ($triple) use ($row, $stem, $extension) {
+            ->map(function ($triple) use ($row, $stem, $extension): ?string {
                 [$channelId, $channelCode, $hostname] = array_pad(explode('::', $triple, 3), 3, null);
 
                 $hostname = $this->normalizeHostname($hostname);

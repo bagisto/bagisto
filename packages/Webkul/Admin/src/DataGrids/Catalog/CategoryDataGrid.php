@@ -124,7 +124,7 @@ class CategoryDataGrid extends DataGrid
                 ],
             ],
             'sortable' => true,
-            'closure' => function ($value) {
+            'closure' => function ($value): string {
                 if ($value->status) {
                     return '<span class="badge badge-md badge-success">'.trans('admin::app.catalog.categories.index.datagrid.active').'</span>';
                 }

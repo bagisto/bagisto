@@ -68,7 +68,7 @@ class OrderItemResource extends JsonResource
             return null;
         }
 
-        $allowedProductTypes = once(function () {
+        $allowedProductTypes = once(function (): array {
             $config = core()->getConfigData('sales.rma.setting.select_allowed_product_type');
 
             return $config ? array_map('trim', explode(',', $config)) : [];

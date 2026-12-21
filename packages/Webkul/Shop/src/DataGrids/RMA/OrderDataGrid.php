@@ -90,7 +90,7 @@ class OrderDataGrid extends DataGrid
             'searchable' => true,
             'sortable' => true,
             'filterable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<span class="text-sm text-blue-500"><a href="'.route('shop.customers.account.orders.view', ['id' => $row->increment_id]).'">'.'#'.$row->increment_id.'</a></span>';
             },
         ]);
@@ -160,7 +160,7 @@ class OrderDataGrid extends DataGrid
             'searchable' => true,
             'sortable' => true,
             'filterable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<span class="text-sm">'.e(core()->formatPrice($row->grand_total, $row->order_currency_code)).'</span>';
             },
         ]);
@@ -177,7 +177,7 @@ class OrderDataGrid extends DataGrid
                 ->map(fn ($type): array => ['label' => trans($type['title']), 'value' => $type['title']])
                 ->values()
                 ->toArray(),
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<span class="text-sm">'.trans('shop::app.customers.account.orders.pay-by', ['method' => '']).$row->method_title.'</span>';
             },
         ]);
@@ -190,7 +190,7 @@ class OrderDataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'filterable_type' => 'date_range',
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<span class="text-sm">'.$row->created_at.'</span>';
             },
         ]);

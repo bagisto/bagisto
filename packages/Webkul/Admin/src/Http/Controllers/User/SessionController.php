@@ -196,7 +196,7 @@ class SessionController extends Controller
      */
     private function findFirstAccessibleChildPermission($allPermissions, $parentKey)
     {
-        $children = $allPermissions->filter(function ($item) use ($parentKey) {
+        $children = $allPermissions->filter(function ($item) use ($parentKey): bool {
             return str_starts_with($item['key'], $parentKey.'.')
                 && substr_count($item['key'], '.') === substr_count($parentKey, '.') + 1
                 && bouncer()->hasPermission($item['key']);
@@ -226,9 +226,8 @@ class SessionController extends Controller
      *
      * @param  Collection  $allPermissions
      * @param  string  $route
-     * @return bool
      */
-    private function hasAllRequiredPermissionsForRoute($allPermissions, $route)
+    private function hasAllRequiredPermissionsForRoute($allPermissions, $route): bool
     {
         $requiredPermissions = $allPermissions->where('route', $route);
 

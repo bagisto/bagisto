@@ -52,7 +52,7 @@ abstract class AbstractReporting
     public function setChannel(?string $code = null): self
     {
         $this->channelIds = core()->getAllChannels()
-            ->filter(function ($channel) use ($code) {
+            ->filter(function ($channel) use ($code): bool {
                 return $code ? $channel->code == $code : true;
             })
             ->pluck('id')

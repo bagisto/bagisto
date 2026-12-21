@@ -311,7 +311,7 @@ class ImportController extends Controller
     {
         $import = $this->importRepository->findOrFail($id);
 
-        return $this->attempt(function () use ($import) {
+        return $this->attempt(function () use ($import): JsonResponse {
             $isValid = $this->importHelper
                 ->setImport($import)
                 ->validate();
@@ -361,7 +361,7 @@ class ImportController extends Controller
     {
         $import = $this->importRepository->findOrFail($id);
 
-        return $this->attempt(function () use ($import) {
+        return $this->attempt(function () use ($import): JsonResponse {
             $this->importHelper->setImport($import);
 
             $progress = $this->importHelper->queuedValidationProgress();
