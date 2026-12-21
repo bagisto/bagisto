@@ -25,7 +25,7 @@ class ReportingExport implements FromCollection
     {
         $rows[] = Arr::pluck($this->records['columns'], 'label');
 
-        foreach ($this->records['records'] as $key => $record) {
+        foreach ($this->records['records'] as $record) {
             $data = [];
 
             foreach ($this->records['columns'] as $column) {

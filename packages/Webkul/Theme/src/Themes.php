@@ -13,7 +13,7 @@ class Themes
      *
      * @var Theme|null
      */
-    protected $activeTheme = null;
+    protected $activeTheme;
 
     /**
      * The themes of the panel the request is for.

@@ -278,7 +278,7 @@ class Importer extends AbstractImporter
 
         $this->attributes = $this->attributeRepository->all();
 
-        foreach ($this->attributes as $key => $attribute) {
+        foreach ($this->attributes as $attribute) {
             $this->validColumnNames[] = $attribute->code;
         }
     }
@@ -1419,8 +1419,6 @@ class Importer extends AbstractImporter
      */
     public function prepareAttributeValues(array $rowData, array &$attributeValues): void
     {
-        $data = [];
-
         $familyAttributes = $this->getProductTypeFamilyAttributes($rowData['type'], $rowData['attribute_family_code']);
 
         foreach ($rowData as $attributeCode => $value) {
@@ -1775,8 +1773,6 @@ class Importer extends AbstractImporter
      */
     public function prepareFlatData(array $rowData, array &$flatData): void
     {
-        $attributeFamily = $this->attributeFamilies->where('code', $rowData['attribute_family_code'])->first();
-
         $flatColumns = $this->getProductFlatColumns();
 
         $data = [];

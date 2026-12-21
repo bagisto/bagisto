@@ -131,7 +131,7 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
     {
         $modules = [];
 
-        foreach (Concord::getModules() as $moduleId => $module) {
+        foreach (Concord::getModules() as $module) {
             $models = $this->getModels($module->getNamespaceRoot());
 
             $views = $this->getTemplates($module->getNamespaceRoot());
@@ -233,7 +233,7 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
     {
         $tables = [];
 
-        foreach (Concord::getModelBindings() as $contract => $model) {
+        foreach (Concord::getModelBindings() as $model) {
             if (strpos($model, $classNamespace.'\\') !== false) {
                 $tables[] = app($model)->getTable();
             }

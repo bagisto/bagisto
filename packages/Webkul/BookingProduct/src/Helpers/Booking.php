@@ -96,7 +96,7 @@ class Booking
             return [];
         }
 
-        $availableDays = $this->getAvailableWeekDays($bookingProduct);
+        $availableDays = $this->getAvailableWeekDays();
 
         $slotRelation = $bookingProduct->appointment_slot ?? $bookingProduct->table_slot;
 
@@ -346,7 +346,7 @@ class Booking
         $slots = [];
 
         if ($bookingProduct->type == 'default') {
-            [$availableFrom, $availableTo, $timeDurations] = $this->getDefaultSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate);
+            [$availableFrom, $availableTo, $timeDurations] = $this->getDefaultSlotDetails($bookingProductSlot, $requestedDate);
 
             if (! count($timeDurations)) {
                 return [];
@@ -652,7 +652,7 @@ class Booking
     /**
      * Returns the available week days.
      */
-    private function getAvailableWeekDays(BookingProduct $bookingProduct)
+    private function getAvailableWeekDays()
     {
         return $this->daysOfWeek;
     }
@@ -691,7 +691,7 @@ class Booking
     /**
      * Get default slot details.
      */
-    private function getDefaultSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate): array
+    private function getDefaultSlotDetails($bookingProductSlot, $requestedDate): array
     {
         $availableFrom = $bookingProductSlot->available_from
             ? Carbon::parse($bookingProductSlot->available_from)->startOfDay()
@@ -714,7 +714,7 @@ class Booking
     private function getSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate): array
     {
         if ($bookingProduct->type == 'default') {
-            return $this->getDefaultSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate);
+            return $this->getDefaultSlotDetails($bookingProductSlot, $requestedDate);
         }
 
         $availableFrom = ! $bookingProduct->available_every_week && $bookingProduct->available_from
