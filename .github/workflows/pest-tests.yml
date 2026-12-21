@@ -175,7 +175,7 @@ jobs:
 
     services:
       database:
-        image: mysql:8.4
+        image: mysql:9.7
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: bagisto
@@ -222,7 +222,7 @@ jobs:
         env:
           PHP: "8.5"
           DB: mysql
-          DB_LABEL: MySQL 8.4
+          DB_LABEL: MySQL 9.7
           ROLE: coverage
           CLOVER_FILE: ${{ runner.temp }}/clover.xml
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -276,7 +276,7 @@ jobs:
           OUTPUT_DIR: ${{ github.event_name == 'pull_request' && 'results-comment' || '' }}
           PHP_VERSIONS: "8.4,8.5"
           DATABASES: "MySQL 8.0,MySQL 8.4,MySQL 9.7,MariaDB 10.11,MariaDB 11.8,MariaDB 12.3,PostgreSQL 10,PostgreSQL 14,PostgreSQL 18"
-          COVERAGE_JOB: PHP 8.5 with MySQL 8.4
+          COVERAGE_JOB: PHP 8.5 with MySQL 9.7
           RUN_NUMBER: ${{ github.run_number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
