@@ -11,8 +11,6 @@ class URLRewrite
 
     /**
      * Create a new listener instance.
-     *
-     * @return void
      */
     public function __construct(protected URLRewriteRepository $urlRewriteRepository) {}
 

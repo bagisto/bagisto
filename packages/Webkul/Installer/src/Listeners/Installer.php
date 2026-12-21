@@ -22,8 +22,6 @@ class Installer
 
     /**
      * Create a new listener instance.
-     *
-     * @return void
      */
     public function __construct(
         protected AdminRepository $adminRepository,

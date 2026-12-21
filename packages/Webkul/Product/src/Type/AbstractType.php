@@ -150,8 +150,6 @@ abstract class AbstractType
 
     /**
      * Create a new product type instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerRepository $customerRepository,

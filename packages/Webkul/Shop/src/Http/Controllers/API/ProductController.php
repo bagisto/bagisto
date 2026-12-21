@@ -15,8 +15,6 @@ class ProductController extends APIController
 {
     /**
      * Create a controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CategoryRepository $categoryRepository,

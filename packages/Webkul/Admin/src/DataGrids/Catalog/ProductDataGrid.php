@@ -32,8 +32,6 @@ class ProductDataGrid extends DataGrid
 
     /**
      * Create a new datagrid instance.
-     *
-     * @return void
      */
     public function __construct(
         protected AttributeFamilyRepository $attributeFamilyRepository,

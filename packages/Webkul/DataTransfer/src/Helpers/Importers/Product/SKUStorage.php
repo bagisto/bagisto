@@ -30,8 +30,6 @@ class SKUStorage
 
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(protected ProductRepository $productRepository) {}
 

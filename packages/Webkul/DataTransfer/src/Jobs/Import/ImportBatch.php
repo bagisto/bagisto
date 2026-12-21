@@ -19,7 +19,6 @@ class ImportBatch implements ShouldQueue
      * Create a new job instance.
      *
      * @param  mixed  $importBatch
-     * @return void
      */
     public function __construct(protected $importBatch) {}
 

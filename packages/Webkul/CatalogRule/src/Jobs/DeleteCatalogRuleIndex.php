@@ -20,7 +20,6 @@ class DeleteCatalogRuleIndex implements ShouldQueue
      * Create a new job instance.
      *
      * @param  array  $productIds
-     * @return void
      */
     public function __construct(protected $productIds) {}
 

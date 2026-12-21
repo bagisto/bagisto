@@ -62,8 +62,6 @@ class Cart
 
     /**
      * Create a new class instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CartRepository $cartRepository,

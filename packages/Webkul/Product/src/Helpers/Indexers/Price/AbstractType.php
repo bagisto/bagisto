@@ -35,8 +35,6 @@ abstract class AbstractType
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerRepository $customerRepository,

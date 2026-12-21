@@ -31,8 +31,6 @@ class Themes
 
     /**
      * Create a new themes instance.
-     *
-     * @return void
      */
     public function __construct()
     {

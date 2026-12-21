@@ -55,8 +55,6 @@ class Price extends AbstractIndexer
 
     /**
      * Create a new indexer instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerGroupRepository $customerGroupRepository,

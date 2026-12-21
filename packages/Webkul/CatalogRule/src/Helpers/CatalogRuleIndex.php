@@ -12,8 +12,6 @@ class CatalogRuleIndex
 {
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CatalogRuleRepository $catalogRuleRepository,

@@ -19,8 +19,6 @@ class UserDataGrid extends DataGrid
 
     /**
      * Constructor for the class.
-     *
-     * @return void
      */
     public function __construct(protected RoleRepository $roleRepository) {}
 

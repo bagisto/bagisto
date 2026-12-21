@@ -15,7 +15,6 @@ class ReportingExport implements FromCollection
      * Create a new instance.
      *
      * @param mixed records
-     * @return void
      */
     public function __construct(protected $records = []) {}
 
