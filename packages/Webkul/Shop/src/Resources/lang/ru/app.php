@@ -1456,35 +1456,35 @@ return [
 
         'orders' => [
             'created' => [
-                'greeting' => 'Спасибо за ваш заказ #:order_id, размещенный :created_at',
+                'greeting' => 'Спасибо за ваш заказ :order_id, размещенный :created_at',
                 'subject' => 'Подтверждение нового заказа',
                 'summary' => 'Сводка заказа',
                 'title' => 'Подтверждение заказа!',
             ],
 
             'invoiced' => [
-                'greeting' => 'Ваш счет #:invoice_id для заказа #:order_id, созданный :created_at',
+                'greeting' => 'Ваш счет #:invoice_id для заказа :order_id, созданный :created_at',
                 'subject' => 'Подтверждение нового счета',
                 'summary' => 'Сводка счета',
                 'title' => 'Подтверждение счета!',
             ],
 
             'shipped' => [
-                'greeting' => 'Ваш заказ #:order_id, размещенный :created_at, отправлен',
+                'greeting' => 'Ваш заказ :order_id, размещенный :created_at, отправлен',
                 'subject' => 'Подтверждение новой отправки',
                 'summary' => 'Сводка отправки',
                 'title' => 'Заказ отправлен!',
             ],
 
             'refunded' => [
-                'greeting' => 'Инициирован возврат средств для заказа #:order_id, размещенный :created_at',
+                'greeting' => 'Инициирован возврат средств для заказа :order_id, размещенный :created_at',
                 'subject' => 'Подтверждение нового возврата',
                 'summary' => 'Сводка возврата',
                 'title' => 'Заказ возвращен!',
             ],
 
             'canceled' => [
-                'greeting' => 'Ваш заказ #:order_id, размещенный :created_at, был отменен',
+                'greeting' => 'Ваш заказ :order_id, размещенный :created_at, был отменен',
                 'subject' => 'Подтверждение отмены заказа',
                 'summary' => 'Сводка заказа',
                 'title' => 'Заказ отменен!',
@@ -1492,7 +1492,7 @@ return [
 
             'commented' => [
                 'subject' => 'Добавлен новый комментарий',
-                'title' => 'К заказу #:order_id, размещенному :created_at, добавлен новый комментарий',
+                'title' => 'К заказу :order_id, размещенному :created_at, добавлен новый комментарий',
             ],
 
             'billing-address' => 'Адрес оплаты',
@@ -1824,7 +1824,7 @@ return [
             'rma-disabled' => 'RMA отключено для этого продукта',
             'reopen-not-allowed' => 'Повторное открытие этого запроса RMA не разрешено.',
             'send-message' => ':name успешно отправлен(а).',
-            'update-success' => ':name успешно обновлен(а).',
+            'update-success' => 'Статус успешно обновлен.',
         ],
     ],
 

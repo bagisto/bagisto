@@ -1824,7 +1824,7 @@ return [
             'rma-disabled' => 'La RMA està desactivada per aquest producte',
             'reopen-not-allowed' => 'No es permet reobrir aquesta sol·licitud RMA.',
             'send-message' => ':name enviat correctament.',
-            'update-success' => ':name actualitzat correctament.',
+            'update-success' => 'Estat actualitzat correctament.',
         ],
     ],
 

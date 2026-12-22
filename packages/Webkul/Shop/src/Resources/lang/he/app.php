@@ -372,7 +372,7 @@ return [
                 'orderId' => 'מספר הזמנה',
                 'payment-error' => 'לא בוצע תשלום עבור ההורדה הזו.',
                 'pending' => 'ממתין ל',
-                'records-found' => 'נמצאו :record_count רשומות',
+                'records-found' => 'רשומות נמצאו',
                 'remaining-downloads' => 'הורדות נותרו',
                 'status' => 'סטטוס',
                 'title' => 'כותרת',
@@ -1824,7 +1824,7 @@ return [
             'rma-disabled' => 'RMA מנוטרל עבור מוצר זה',
             'reopen-not-allowed' => 'פתיחה מחדש של בקשת RMA זו אינה מותרת.',
             'send-message' => ':name נשלח בהצלחה.',
-            'update-success' => ':name עודכן בהצלחה.',
+            'update-success' => 'מצב עודכן בהצלחה.',
         ],
     ],
 
