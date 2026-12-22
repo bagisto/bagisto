@@ -78,7 +78,7 @@ class ElasticConnection implements SearchEngineConnection
 
             config([
                 "elasticsearch.connections.{$name}.{$key}" => $setting === 'hosts'
-                    ? array_map('trim', explode(',', $settings[$setting]))
+                    ? array_map(trim(...), explode(',', $settings[$setting]))
                     : $settings[$setting],
             ]);
         }

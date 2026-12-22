@@ -694,8 +694,8 @@ class Booking extends AbstractType
             return true;
         }
 
-        [$fromHours, $fromMinutes] = array_pad(array_map('intval', explode(':', $entry['from'])), 2, 0);
-        [$toHours, $toMinutes] = array_pad(array_map('intval', explode(':', $entry['to'])), 2, 0);
+        [$fromHours, $fromMinutes] = array_pad(array_map(intval(...), explode(':', $entry['from'])), 2, 0);
+        [$toHours, $toMinutes] = array_pad(array_map(intval(...), explode(':', $entry['to'])), 2, 0);
 
         $from = $fromHours * 60 + $fromMinutes;
         $to = $toHours * 60 + $toMinutes;

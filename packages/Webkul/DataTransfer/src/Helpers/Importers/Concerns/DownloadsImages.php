@@ -300,7 +300,7 @@ trait DownloadsImages
 
         $urls = [];
 
-        foreach (array_map('trim', explode(',', $rowData['images'])) as $image) {
+        foreach (array_map(trim(...), explode(',', $rowData['images'])) as $image) {
             if ($this->isRemoteImage($image)) {
                 $urls[] = $image;
             }

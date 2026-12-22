@@ -59,7 +59,7 @@ class PayGlocal extends Payment
     public function getAcceptedCurrencies(): array
     {
         return array_values(array_filter(array_map(
-            'trim',
+            trim(...),
             explode(',', (string) $this->getConfigData('accepted_currencies'))
         )));
     }
@@ -71,7 +71,7 @@ class PayGlocal extends Payment
     {
         return in_array(
             strtoupper($currency),
-            array_map('strtoupper', $this->getAcceptedCurrencies()),
+            array_map(strtoupper(...), $this->getAcceptedCurrencies()),
             true
         );
     }

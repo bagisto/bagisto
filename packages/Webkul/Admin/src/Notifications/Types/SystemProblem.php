@@ -60,7 +60,7 @@ abstract class SystemProblem extends AbstractType
             return null;
         }
 
-        return trans("admin::app.notifications.types.{$this->name()}.message", array_filter($data, 'is_scalar'));
+        return trans("admin::app.notifications.types.{$this->name()}.message", array_filter($data, is_scalar(...)));
     }
 
     /**

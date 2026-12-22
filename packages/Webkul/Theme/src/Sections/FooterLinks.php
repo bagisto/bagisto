@@ -160,7 +160,7 @@ class FooterLinks extends SectionType
             ARRAY_FILTER_USE_KEY
         );
 
-        uksort($columns, 'strnatcmp');
+        uksort($columns, strnatcmp(...));
 
         return $columns;
     }
