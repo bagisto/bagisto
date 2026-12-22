@@ -20,7 +20,7 @@ class FakeStripeHttpClient implements ClientInterface
     /**
      * Record the request and answer it from the canned responses, or with Stripe's not found error.
      */
-    public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
+    public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
     {
         $path = parse_url($absUrl, PHP_URL_PATH);
 
