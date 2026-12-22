@@ -384,7 +384,7 @@ trait ProductTestBench
                 'price' => fake()->randomFloat(2, 10, 500),
                 'weight' => fake()->numberBetween(1, 50),
                 'status' => 1,
-                'inventories' => [1 => rand(10, 200)],
+                'inventories' => [1 => random_int(10, 200)],
             ];
         }
 

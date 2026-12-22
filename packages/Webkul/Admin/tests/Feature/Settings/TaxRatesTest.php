@@ -48,7 +48,7 @@ it('should store a newly created tax rate', function (): void {
         'identifier' => strtolower(fake()->unique()->word()),
         'country' => fake()->countryCode(),
         'state' => fake()->state(),
-        'tax_rate' => rand(1, 50),
+        'tax_rate' => random_int(1, 50),
     ])
         ->assertRedirect(route('admin.settings.taxes.rates.index'));
 
