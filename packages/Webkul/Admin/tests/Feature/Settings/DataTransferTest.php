@@ -29,7 +29,7 @@ function createImport(array $attributes = []): Import
 /**
  * The import fixture's bundle row as a products CSV, every option product at the given quantity.
  */
-function bundleImportCsv(int $quantity): string
+function bundleImportCsv(int $quantity, array $overrides = []): string
 {
     $fixture = fopen(base_path('packages/Webkul/Admin/tests/e2e-pw/data/data-transfer/products.csv'), 'r');
 
@@ -49,6 +49,8 @@ function bundleImportCsv(int $quantity): string
     $product['url_key'] = 'bundle-option-quantity-'.$quantity;
     $product['images'] = '';
     $product['bundle_options'] = preg_replace('/qty=\d+/', 'qty='.$quantity, $product['bundle_options']);
+
+    $product = array_merge($product, $overrides);
 
     $csv = fopen('php://temp', 'r+');
 
@@ -419,23 +421,7 @@ it('should validate an xls import whose sheet reports columns past the header', 
 it('should read a CSV row longer than 4096 bytes as a single row', function (): void {
     $import = createImport(['file_path' => 'imports/long-row.csv']);
 
-    [$header, $row] = array_map(
-        fn (string $line): array => str_getcsv($line, escape: '\\'),
-        explode("\n", trim(bundleImportCsv(1)))
-    );
-
-    $product = array_combine($header, $row);
-
-    $product['description'] = str_repeat('a', 5000);
-
-    $csv = fopen('php://temp', 'r+');
-
-    fputcsv($csv, $header, escape: '\\');
-    fputcsv($csv, array_values($product), escape: '\\');
-
-    rewind($csv);
-
-    Storage::disk('private')->put($import->file_path, stream_get_contents($csv));
+    Storage::disk('private')->put($import->file_path, bundleImportCsv(1, ['description' => str_repeat('a', 5000)]));
 
     $this->loginAsAdmin();
 
