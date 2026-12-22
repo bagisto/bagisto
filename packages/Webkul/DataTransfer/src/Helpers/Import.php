@@ -310,9 +310,7 @@ class Import
          * Count the source's data rows once, on the first window, so the screen
          * has a denominator. A cheap forward parse — no validation.
          */
-        if (! isset($state['total'])) {
-            $state['total'] = $this->countSourceRows();
-        }
+        $state['total'] ??= $this->countSourceRows();
 
         $total = (int) $state['total'];
 

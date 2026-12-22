@@ -533,9 +533,7 @@ class Core
      */
     public function currency($amount = 0)
     {
-        if (is_null($amount)) {
-            $amount = 0;
-        }
+        $amount ??= 0;
 
         return $this->formatPrice($this->convertPrice($amount));
     }
@@ -545,9 +543,7 @@ class Core
      */
     public function formatPrice(?float $price, ?string $currencyCode = null): string
     {
-        if (is_null($price)) {
-            $price = 0;
-        }
+        $price ??= 0;
 
         $currency = $currencyCode
             ? $this->getAllCurrencies()->where('code', $currencyCode)->first()
@@ -561,9 +557,7 @@ class Core
      */
     public function formatBasePrice(?float $price): string
     {
-        if (is_null($price)) {
-            $price = 0;
-        }
+        $price ??= 0;
 
         $currency = $this->getBaseCurrency();
 
@@ -639,9 +633,7 @@ class Core
     {
         $channel = $this->getCurrentChannel();
 
-        if (is_null($date)) {
-            $date = Carbon::now();
-        }
+        $date ??= Carbon::now();
 
         if (is_string($date)) {
             $date = Carbon::parse($date);

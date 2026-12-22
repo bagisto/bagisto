@@ -48,9 +48,7 @@ class CartTax
                 continue;
             }
 
-            if (! isset($taxCategories[$taxCategoryId])) {
-                $taxCategories[$taxCategoryId] = $this->taxCategoryRepository->find($taxCategoryId);
-            }
+            $taxCategories[$taxCategoryId] ??= $this->taxCategoryRepository->find($taxCategoryId);
 
             if (! $taxCategories[$taxCategoryId]) {
                 $this->untaxItem($item);
@@ -383,9 +381,7 @@ class CartTax
             ]);
         }
 
-        if ($address === null) {
-            $address = Tax::getDefaultAddress();
-        }
+        $address ??= Tax::getDefaultAddress();
 
         return $address;
     }

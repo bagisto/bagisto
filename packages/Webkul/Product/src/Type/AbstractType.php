@@ -205,9 +205,7 @@ abstract class AbstractType
 
         $product->channels()->sync($data['channels']);
 
-        if (! isset($data['categories'])) {
-            $data['categories'] = [];
-        }
+        $data['categories'] ??= [];
 
         $product->categories()->sync($data['categories']);
 
@@ -950,9 +948,7 @@ abstract class AbstractType
      */
     public function getCustomerGroupPrice($product, $qty)
     {
-        if (is_null($qty)) {
-            $qty = 1;
-        }
+        $qty ??= 1;
 
         $customerGroup = $this->customerRepository->getCurrentGroup();
 
