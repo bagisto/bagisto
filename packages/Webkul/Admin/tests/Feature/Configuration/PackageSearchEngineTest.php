@@ -127,7 +127,7 @@ it('should point a package engine connection panel at its own connection test', 
 
     $html = Blade::render(
         "@include('admin::configuration.custom-views.search-engine-connection')\n@stack('scripts')",
-        compact('child')
+        ['child' => $child]
     );
 
     expect($html)->toContain(route('admin.configuration.search_engines.test_connection', 'acme'))
