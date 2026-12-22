@@ -119,9 +119,9 @@ class CustomFieldController extends Controller
             'status',
         );
 
-        $data['status'] = $data['status'] ?? 0;
+        $data['status'] ??= 0;
 
-        $data['is_required'] = $data['is_required'] ?? 0;
+        $data['is_required'] ??= 0;
 
         Event::dispatch('sales.rma.custom-field.update.before', $id);
 
