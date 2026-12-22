@@ -167,7 +167,7 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
         $models = [];
 
         foreach ($this->models as $model => $count) {
-            if (strpos($model, $classNamespace.'\\') !== false) {
+            if (str_contains($model, $classNamespace.'\\')) {
                 $models[] = $model.' ('.$count.')';
             }
         }
@@ -188,13 +188,13 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
         $views = [];
 
         foreach ($this->views as $view) {
-            if (strpos($view, $classNamespace) !== false) {
+            if (str_contains($view, $classNamespace)) {
                 $views[] = $view;
-            } elseif (strpos($view, 'resources/themes/'.$viewNamespace.'/') !== false) {
+            } elseif (str_contains($view, 'resources/themes/'.$viewNamespace.'/')) {
                 $views[] = $view;
-            } elseif (strpos($view, 'resources/admin-themes/'.$viewNamespace.'/') !== false) {
+            } elseif (str_contains($view, 'resources/admin-themes/'.$viewNamespace.'/')) {
                 $views[] = $view;
-            } elseif (strpos($view, 'resources/vendor/views/'.$viewNamespace.'/') !== false) {
+            } elseif (str_contains($view, 'resources/vendor/views/'.$viewNamespace.'/')) {
                 $views[] = $view;
             }
         }
@@ -234,7 +234,7 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
         $tables = [];
 
         foreach (Concord::getModelBindings() as $model) {
-            if (strpos($model, $classNamespace.'\\') !== false) {
+            if (str_contains($model, $classNamespace.'\\')) {
                 $tables[] = app($model)->getTable();
             }
         }

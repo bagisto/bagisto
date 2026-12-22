@@ -119,7 +119,7 @@ class CSV extends AbstractSource
             foreach ($parsed as $element) {
                 if (
                     $element
-                    && strpos($element, "'") !== false
+                    && str_contains($element, "'")
                 ) {
                     $this->foundWrongQuoteFlag = true;
 

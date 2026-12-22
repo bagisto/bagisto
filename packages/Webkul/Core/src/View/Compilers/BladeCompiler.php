@@ -18,7 +18,7 @@ class BladeCompiler extends BaseBladeCompiler
 
         if (
             config('view.tracer')
-            && strpos($this->getPath(), 'tracer/style.blade.php') === false
+            && ! str_contains($this->getPath(), 'tracer/style.blade.php')
         ) {
             $finalPath = str_replace('/Providers/..', '', str_replace(base_path(), '', $this->getPath()));
 
@@ -33,7 +33,7 @@ class BladeCompiler extends BaseBladeCompiler
                 1
             );
 
-            if (strpos($contents, 'data-blade-path=') === false) {
+            if (! str_contains($contents, 'data-blade-path=')) {
                 $contents = '<span data-blade-path="'.$escapedPath.'">'.$contents.'</span>';
             }
         }
