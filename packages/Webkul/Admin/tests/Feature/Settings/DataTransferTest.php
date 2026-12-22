@@ -416,6 +416,36 @@ it('should validate an xls import whose sheet reports columns past the header', 
         ->assertJsonPath('is_valid', true);
 });
 
+it('should read a CSV row longer than 4096 bytes as a single row', function (): void {
+    $import = createImport(['file_path' => 'imports/long-row.csv']);
+
+    [$header, $row] = array_map(
+        fn (string $line): array => str_getcsv($line, escape: '\\'),
+        explode("\n", trim(bundleImportCsv(1)))
+    );
+
+    $product = array_combine($header, $row);
+
+    $product['description'] = str_repeat('a', 5000);
+
+    $csv = fopen('php://temp', 'r+');
+
+    fputcsv($csv, $header, escape: '\\');
+    fputcsv($csv, array_values($product), escape: '\\');
+
+    rewind($csv);
+
+    Storage::disk('private')->put($import->file_path, stream_get_contents($csv));
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
+        ->assertOk()
+        ->assertJsonPath('is_valid', true)
+        ->assertJsonPath('import.processed_rows_count', 1)
+        ->assertJsonPath('import.invalid_rows_count', 0);
+});
+
 it('should only accept a bundle row whose option quantities are at least 1', function (int $quantity, bool $isValid): void {
     $import = createImport(['file_path' => 'imports/bundle-option-quantity.csv']);
 

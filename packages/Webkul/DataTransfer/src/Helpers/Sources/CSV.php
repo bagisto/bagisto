@@ -20,7 +20,7 @@ class CSV extends AbstractSource
             throw new \RuntimeException("Unable to read the file: '{$this->filePath}'");
         }
 
-        $columnNames = fgetcsv($this->reader, 4096, $this->delimiter);
+        $columnNames = fgetcsv($this->reader, null, $this->delimiter);
 
         /**
          * An empty file has no header row to read, which `fgetcsv` reports by returning false.
@@ -39,7 +39,7 @@ class CSV extends AbstractSource
      */
     protected function getNextRow(): array
     {
-        $parsed = fgetcsv($this->reader, 4096, $this->delimiter);
+        $parsed = fgetcsv($this->reader, null, $this->delimiter);
 
         if (is_array($parsed) && count($parsed) != $this->totalColumns) {
             foreach ($parsed as $element) {
