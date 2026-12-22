@@ -105,8 +105,6 @@ class Bouncer
 
     /**
      * Check authorization.
-     *
-     * @return null
      */
     public function checkIfAuthorized()
     {
