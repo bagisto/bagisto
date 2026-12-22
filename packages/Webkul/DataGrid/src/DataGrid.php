@@ -683,7 +683,7 @@ abstract class DataGrid
         $paginator = $this->paginator->toArray();
 
         return [
-            'id' => Crypt::encryptString(get_called_class()),
+            'id' => Crypt::encryptString(static::class),
             'columns' => $this->formatColumns(),
             'actions' => $this->formatActions(),
             'mass_actions' => $this->formatMassActions(),
