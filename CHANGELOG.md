@@ -4,9 +4,11 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
-- #11677 [enhancement] - The test suite reuses the loaded configuration across tests, so each test boots faster.
+- The reports and the dashboard now compare a date range with the whole period before it, so a single-day report no longer always shows a 100% change.
 
-- #11701 [fixed] - A CSV import now reads a row longer than 4096 bytes as one row, so a product with a long unquoted description no longer fails validation.
+- A CSV import now reads a row longer than 4096 bytes as one row, so a product with a long unquoted description no longer fails validation.
+
+- #11677 [enhancement] - The test suite reuses the loaded configuration across tests, so each test boots faster.
 
 - #11700 [fixed] - Messages, emails and labels in several languages no longer show raw placeholders such as `:name` or `:total` instead of the value.
 
