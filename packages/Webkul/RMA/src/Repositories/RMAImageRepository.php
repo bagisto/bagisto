@@ -31,17 +31,15 @@ class RMAImageRepository extends Repository
     {
         $previousImageIds = $rma->images()->pluck('id');
 
-        if (! empty($requestImages)) {
-            foreach ($requestImages as $imageId => $image) {
-                $file = 'images.'.$imageId;
-                $dir = 'rmas/'.$rma->id.'/images';
+        foreach ($requestImages as $imageId => $image) {
+            $file = 'images.'.$imageId;
+            $dir = 'rmas/'.$rma->id.'/images';
 
-                if (request()->hasFile($file)) {
-                    $this->create([
-                        'path' => request()->file($file)->store($dir, 'private'),
-                        'rma_id' => $rma->id,
-                    ]);
-                }
+            if (request()->hasFile($file)) {
+                $this->create([
+                    'path' => request()->file($file)->store($dir, 'private'),
+                    'rma_id' => $rma->id,
+                ]);
             }
         }
 
