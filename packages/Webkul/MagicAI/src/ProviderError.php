@@ -10,7 +10,7 @@ class ProviderError
     /**
      * The keys a provider returns its own message under, most specific first.
      */
-    private const MESSAGE_KEYS = ['error.message', 'message', 'error'];
+    private const array MESSAGE_KEYS = ['error.message', 'message', 'error'];
 
     /**
      * The message the provider gave for a failed request, falling back to the exception's own.

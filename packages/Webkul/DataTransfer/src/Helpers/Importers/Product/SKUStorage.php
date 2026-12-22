@@ -11,7 +11,7 @@ class SKUStorage
     /**
      * Delimiter for SKU information
      */
-    private const DELIMITER = '|';
+    private const string DELIMITER = '|';
 
     /**
      * Items contains SKU as key and product information as value
