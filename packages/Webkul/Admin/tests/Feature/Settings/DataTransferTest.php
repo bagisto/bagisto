@@ -29,7 +29,7 @@ function createImport(array $attributes = []): Import
 /**
  * The import fixture's bundle row as a products CSV, every option product at the given quantity.
  */
-function bundleImportCsv(int $quantity): string
+function bundleImportCsv(int $quantity, array $overrides = []): string
 {
     $fixture = fopen(base_path('packages/Webkul/Admin/tests/e2e-pw/data/data-transfer/products.csv'), 'r');
 
@@ -49,6 +49,8 @@ function bundleImportCsv(int $quantity): string
     $product['url_key'] = 'bundle-option-quantity-'.$quantity;
     $product['images'] = '';
     $product['bundle_options'] = preg_replace('/qty=\d+/', 'qty='.$quantity, $product['bundle_options']);
+
+    $product = array_merge($product, $overrides);
 
     $csv = fopen('php://temp', 'r+');
 
@@ -414,6 +416,20 @@ it('should validate an xls import whose sheet reports columns past the header', 
     getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
         ->assertOk()
         ->assertJsonPath('is_valid', true);
+});
+
+it('should read a CSV row longer than 4096 bytes as a single row', function (): void {
+    $import = createImport(['file_path' => 'imports/long-row.csv']);
+
+    Storage::disk('private')->put($import->file_path, bundleImportCsv(1, ['description' => str_repeat('a', 5000)]));
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
+        ->assertOk()
+        ->assertJsonPath('is_valid', true)
+        ->assertJsonPath('import.processed_rows_count', 1)
+        ->assertJsonPath('import.invalid_rows_count', 0);
 });
 
 it('should only accept a bundle row whose option quantities are at least 1', function (int $quantity, bool $isValid): void {
