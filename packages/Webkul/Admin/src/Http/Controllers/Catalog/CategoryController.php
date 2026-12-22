@@ -275,7 +275,7 @@ class CategoryController extends Controller
      * @param  Category  $category
      * @return bool
      */
-    private function isCategoryDeletable($category)
+    private function isCategoryDeletable($category): bool
     {
         if ($category->id === 1) {
             return false;
