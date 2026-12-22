@@ -25,7 +25,7 @@ class OrderItemResource extends JsonResource
     {
         return [
             'product_id' => $this->product_id,
-            'product_type' => get_class($this->product),
+            'product_type' => $this->product::class,
             'sku' => $this->sku,
             'type' => $this->type,
             'name' => $this->name,

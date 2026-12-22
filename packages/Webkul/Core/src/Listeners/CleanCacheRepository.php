@@ -26,7 +26,7 @@ class CleanCacheRepository extends BaseCleanCacheRepository
 
             $this->action = $event->getAction();
 
-            $className = get_class($this->repository);
+            $className = $this->repository::class;
 
             if (config("repository.cache.repositories.{$className}.clean.on.{$this->action}", config("repository.cache.clean.on.{$this->action}", true))) {
                 CacheGeneration::bump($className);

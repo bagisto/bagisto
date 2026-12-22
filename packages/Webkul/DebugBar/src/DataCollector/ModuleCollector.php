@@ -35,7 +35,7 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
         $events->listen('eloquent.*', function ($event, $models): void {
             if (Str::contains($event, 'eloquent.retrieved')) {
                 foreach (array_filter($models) as $model) {
-                    $class = get_class($model);
+                    $class = $model::class;
                     $this->models[$class] = ($this->models[$class] ?? 0) + 1;
                     $this->count++;
                 }
