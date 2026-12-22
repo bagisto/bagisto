@@ -101,7 +101,7 @@ class SitemapDataGrid extends DataGrid
             'index' => 'url',
             'label' => trans('admin::app.marketing.search-seo.sitemaps.index.datagrid.link-for-google'),
             'type' => 'string',
-            'closure' => fn ($row) => $this->buildChannelUrls($row),
+            'closure' => $this->buildChannelUrls(...),
         ]);
     }
 
