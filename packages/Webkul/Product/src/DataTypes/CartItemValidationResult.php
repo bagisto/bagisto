@@ -4,15 +4,9 @@ namespace Webkul\Product\DataTypes;
 
 class CartItemValidationResult
 {
-    /**
-     * @var bool
-     */
-    private $cartIsInvalid = false;
+    private bool $cartIsInvalid = false;
 
-    /**
-     * @var bool
-     */
-    private $itemIsInactive = false;
+    private bool $itemIsInactive = false;
 
     /**
      * Function to check if cart is invalid

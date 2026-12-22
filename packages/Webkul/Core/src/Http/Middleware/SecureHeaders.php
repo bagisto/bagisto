@@ -15,10 +15,8 @@ class SecureHeaders
 
     /**
      * Unwanted header list.
-     *
-     * @var array
      */
-    private $unwantedHeaderList = [];
+    private array $unwantedHeaderList = [];
 
     /**
      * Handle an incoming request.
