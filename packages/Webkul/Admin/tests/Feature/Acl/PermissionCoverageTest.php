@@ -30,7 +30,7 @@ function permissionWithAncestors(string $permission): array
 {
     $segments = explode('.', $permission);
 
-    return array_map(fn ($depth): string => implode('.', array_slice($segments, 0, $depth)), range(1, count($segments)));
+    return array_map(fn (int $depth): string => implode('.', array_slice($segments, 0, $depth)), range(1, count($segments)));
 }
 
 /**

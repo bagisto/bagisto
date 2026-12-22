@@ -47,7 +47,7 @@ class FakeStripeHttpClient implements ClientInterface
     {
         return array_values(array_filter(
             $this->requests,
-            fn ($request): bool => $request['method'] === $method && $request['path'] === $path
+            fn (array $request): bool => $request['method'] === $method && $request['path'] === $path
         ));
     }
 }
