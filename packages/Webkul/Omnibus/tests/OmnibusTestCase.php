@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Webkul\Omnibus\Tests;
 
 use Webkul\Omnibus\Tests\Concerns\OmnibusEnablement;
