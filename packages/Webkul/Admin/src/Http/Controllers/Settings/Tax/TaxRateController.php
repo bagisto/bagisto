@@ -127,7 +127,7 @@ class TaxRateController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.settings.taxes.rates.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([

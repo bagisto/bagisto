@@ -141,7 +141,7 @@ class PageController extends Controller
             Event::dispatch('cms.page.delete.after', $id);
 
             return new JsonResponse(['message' => trans('admin::app.cms.delete-success')]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse(['message' => trans('admin::app.cms.no-resource')]);
         }
     }

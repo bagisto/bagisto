@@ -303,7 +303,7 @@ class CartController extends Controller
                 'data' => new CartResource(Cart::getCart()),
                 'message' => trans('admin::app.sales.orders.create.coupon-not-found'),
             ]))->response()->setStatusCode(Response::HTTP_NOT_FOUND);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return (new JsonResource([
                 'data' => new CartResource(Cart::getCart()),
                 'message' => trans('admin::app.sales.orders.create.coupon-error'),

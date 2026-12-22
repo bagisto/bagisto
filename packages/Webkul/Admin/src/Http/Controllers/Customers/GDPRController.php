@@ -82,7 +82,7 @@ class GDPRController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.customers.gdpr.index.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([

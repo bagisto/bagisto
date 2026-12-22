@@ -114,7 +114,7 @@ class CustomerGroupController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.customers.groups.index.edit.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([

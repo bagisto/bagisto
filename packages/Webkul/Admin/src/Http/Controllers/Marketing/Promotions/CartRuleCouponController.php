@@ -72,7 +72,7 @@ class CartRuleCouponController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.promotions.cart-rules-coupons.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.promotions.cart-rules-coupons.cart-rule-not-defined-error'),
             ], 400);

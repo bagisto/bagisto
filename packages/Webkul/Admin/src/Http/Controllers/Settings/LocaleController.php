@@ -118,7 +118,7 @@ class LocaleController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.settings.locales.index.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return response()->json([
                 'message' => trans('admin::app.settings.locales.index.delete-failed'),
             ], 500);

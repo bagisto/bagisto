@@ -101,7 +101,7 @@ class StatusController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rma-status.index.datagrid.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rma-status.index.datagrid.reason-error'),
             ], 500);
@@ -149,7 +149,7 @@ class StatusController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rma-status.index.datagrid.mass-delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rma-status.index.datagrid.reason-error'),
             ], 500);

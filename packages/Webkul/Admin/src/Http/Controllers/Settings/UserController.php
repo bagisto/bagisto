@@ -185,7 +185,7 @@ class UserController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.settings.users.delete-success'),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([

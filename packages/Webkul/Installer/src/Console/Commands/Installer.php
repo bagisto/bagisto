@@ -158,7 +158,7 @@ class Installer extends Command
             $this->askForApplicationDetails();
 
             $this->askForDatabaseDetails();
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $this->error('Error in updating `.env` file, please create it manually and then run `php artisan migrate` again.');
         }
     }

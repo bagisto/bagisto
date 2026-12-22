@@ -94,7 +94,7 @@ class TwoFactorAuthentication
     {
         try {
             $window = $this->google2fa->verifyKeyNewer($decryptedSecret, $requestedCode, $lastUsedWindow);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return null;
         }
 

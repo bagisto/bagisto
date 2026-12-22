@@ -140,7 +140,7 @@ class TemplateController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.communications.templates.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([

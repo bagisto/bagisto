@@ -161,7 +161,7 @@ class CustomFieldController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.custom-field.index.datagrid.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([
@@ -208,7 +208,7 @@ class CustomFieldController extends Controller
 
                 Event::dispatch('sales.rma.custom-field.delete.after', $rmaCustomFieldId);
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.attributes.delete-failed'),
             ], 500);
