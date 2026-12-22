@@ -147,8 +147,6 @@ class Toolbar
 
     /**
      * Returns default mode.
-     *
-     * @return int
      */
     public function getDefaultMode(): string
     {

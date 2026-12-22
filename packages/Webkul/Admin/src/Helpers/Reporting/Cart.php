@@ -194,7 +194,6 @@ class Cart extends AbstractReporting
      *
      * @param  Carbon  $startDate
      * @param  Carbon  $endDate
-     * @return array
      */
     public function getTotalUniqueCartsUsers($startDate, $endDate): int
     {
