@@ -95,7 +95,7 @@ trait OrderTestBench
      */
     public function invoiceOrder(Order $order, array $itemQuantities = [], ?string $state = null, ?string $orderState = null): Invoice
     {
-        if (! $itemQuantities) {
+        if ($itemQuantities === []) {
             $itemQuantities = $order->items()
                 ->get()
                 ->mapWithKeys(fn (OrderItem $item): array => [$item->id => $item->qty_to_invoice])
@@ -117,7 +117,7 @@ trait OrderTestBench
     {
         $inventorySourceId ??= $this->defaultInventorySourceId();
 
-        if (! $itemQuantities) {
+        if ($itemQuantities === []) {
             $itemQuantities = $order->items()
                 ->get()
                 ->mapWithKeys(fn (OrderItem $item): array => [$item->id => $item->qty_to_ship])
