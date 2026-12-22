@@ -13,7 +13,7 @@ it('should keep a deleted product media when the deletion is rolled back', funct
     Storage::put("products/{$product->id}/front.webp", 'front');
 
     try {
-        DB::transaction(function () use ($product): void {
+        DB::transaction(function () use ($product): never {
             $product->delete();
 
             throw new RuntimeException('The save failed after the product was deleted.');
