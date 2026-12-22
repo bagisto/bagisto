@@ -79,7 +79,14 @@ abstract class AbstractReporting
      */
     public function setEndDate(?Carbon $endDate = null): self
     {
-        $this->endDate = ($endDate && $endDate->endOfDay() <= now()) ? $endDate->endOfDay() : now();
+        $this->endDate = now();
+
+        if (
+            $endDate
+            && $endDate->endOfDay() <= now()
+        ) {
+            $this->endDate = $endDate->endOfDay();
+        }
 
         $this->setLastEndDate();
 
@@ -88,8 +95,6 @@ abstract class AbstractReporting
 
     /**
      * Get the start date.
-     *
-     * @return \Carbon\Carbon
      */
     public function getStartDate(): Carbon
     {
@@ -98,8 +103,6 @@ abstract class AbstractReporting
 
     /**
      * Get the end date.
-     *
-     * @return \Carbon\Carbon
      */
     public function getEndDate(): Carbon
     {
@@ -108,8 +111,6 @@ abstract class AbstractReporting
 
     /**
      * Get the last start date.
-     *
-     * @return \Carbon\Carbon
      */
     public function getLastStartDate(): Carbon
     {
@@ -118,8 +119,6 @@ abstract class AbstractReporting
 
     /**
      * Get the last end date.
-     *
-     * @return \Carbon\Carbon
      */
     public function getLastEndDate(): Carbon
     {

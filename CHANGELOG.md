@@ -2,6 +2,10 @@
 
 This changelog consists of the bug & security fixes and new features being included in the releases listed below.
 
+## Unreleased
+
+- The reports and the dashboard now compare a date range with the whole period before it, so a single-day report no longer always shows a 100% change.
+
 ## **v2.5.3 (21st of December 2026)** - *Release*
 
 - The graph of the sold quantities now counts the sold units, like the total above it, instead of the order lines.
