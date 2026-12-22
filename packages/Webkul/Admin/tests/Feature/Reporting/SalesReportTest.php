@@ -6,6 +6,7 @@ use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartItem;
 use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
+use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\RefundRepository;
 
 use function Pest\Laravel\get;
@@ -237,6 +238,75 @@ it('should return top payment methods stats', function (): void {
         ->assertJsonPath('statistics.0.total', 2)
         ->assertJsonPath('statistics.1.method', 'moneytransfer')
         ->assertJsonPath('statistics.1.total', 1);
+});
+
+// ============================================================================
+// Previous period
+// ============================================================================
+
+it('counts the previous day when the sales report covers a single day', function (): void {
+    $channel = Channel::factory()->create();
+
+    $currentDay = Carbon::parse('2026-01-15')->startOfDay();
+    $previousDay = $currentDay->copy()->subDay();
+
+    $previousOrder = $this->createOrder(['channel_id' => $channel->id]);
+    $currentOrder = $this->createOrder(['channel_id' => $channel->id]);
+
+    Order::query()->whereKey($previousOrder->id)->update([
+        'created_at' => $previousDay->copy()->setTime(12, 0)->format('Y-m-d H:i:s'),
+    ]);
+
+    Order::query()->whereKey($currentOrder->id)->update([
+        'created_at' => $currentDay->copy()->setTime(12, 0)->format('Y-m-d H:i:s'),
+    ]);
+
+    $this->loginAsAdmin();
+
+    get(route('admin.reporting.sales.stats', [
+        'type' => 'total-orders',
+        'channel' => $channel->code,
+        'start' => $currentDay->toDateString(),
+        'end' => $currentDay->toDateString(),
+    ]))
+        ->assertOk()
+        ->assertJsonPath('statistics.orders.previous', 1)
+        ->assertJsonPath('statistics.orders.current', 1)
+        ->assertJsonPath('date_range.previous', $previousDay->translatedFormat('d M Y').' - '.$previousDay->translatedFormat('d M Y'))
+        ->assertJsonPath('date_range.current', $currentDay->translatedFormat('d M Y').' - '.$currentDay->translatedFormat('d M Y'));
+});
+
+it('counts every day of the previous period for a closed sales report range', function (): void {
+    $channel = Channel::factory()->create();
+
+    $start = Carbon::parse('2026-01-08')->startOfDay();
+    $end = Carbon::parse('2026-01-14')->startOfDay();
+    $firstPreviousDay = $start->copy()->subDays(7);
+
+    $previousOrder = $this->createOrder(['channel_id' => $channel->id]);
+    $currentOrder = $this->createOrder(['channel_id' => $channel->id]);
+
+    Order::query()->whereKey($previousOrder->id)->update([
+        'created_at' => $firstPreviousDay->copy()->setTime(12, 0)->format('Y-m-d H:i:s'),
+    ]);
+
+    Order::query()->whereKey($currentOrder->id)->update([
+        'created_at' => $start->copy()->setTime(12, 0)->format('Y-m-d H:i:s'),
+    ]);
+
+    $this->loginAsAdmin();
+
+    get(route('admin.reporting.sales.stats', [
+        'type' => 'total-orders',
+        'channel' => $channel->code,
+        'start' => $start->toDateString(),
+        'end' => $end->toDateString(),
+    ]))
+        ->assertOk()
+        ->assertJsonPath('statistics.orders.previous', 1)
+        ->assertJsonPath('statistics.orders.current', 1)
+        ->assertJsonPath('date_range.previous', $firstPreviousDay->translatedFormat('d M Y').' - '.$start->copy()->subDay()->translatedFormat('d M Y'))
+        ->assertJsonPath('date_range.current', $start->translatedFormat('d M Y').' - '.$end->translatedFormat('d M Y'));
 });
 
 // ============================================================================

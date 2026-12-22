@@ -300,7 +300,7 @@ abstract class AbstractReporting
     }
 
     /**
-     * Sets the start date for the last period.
+     * Sets the previous period to start the same number of calendar days earlier.
      */
     private function setLastStartDate(): void
     {
@@ -312,14 +312,16 @@ abstract class AbstractReporting
             $this->setEndDate(request()->date('end'));
         }
 
-        $this->lastStartDate = $this->startDate->clone()->subDays((int) abs($this->startDate->diffInDays($this->endDate)));
+        $days = (int) abs($this->startDate->clone()->startOfDay()->diffInDays($this->endDate->clone()->startOfDay())) + 1;
+
+        $this->lastStartDate = $this->startDate->clone()->subDays($days);
     }
 
     /**
-     * Sets the end date for the last period.
+     * Sets the previous period to end the day before the current one starts.
      */
     private function setLastEndDate(): void
     {
-        $this->lastEndDate = $this->startDate->clone();
+        $this->lastEndDate = $this->startDate->clone()->subDay()->endOfDay();
     }
 }
