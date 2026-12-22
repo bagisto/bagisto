@@ -6,6 +6,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - The reports and the dashboard now compare a date range with the whole period before it, so a single-day report no longer always shows a 100% change.
 
+- A CSV import now reads a row longer than 4096 bytes as one row, so a product with a long unquoted description no longer fails validation.
+
 ## **v2.5.3 (21st of December 2026)** - *Release*
 
 - The graph of the sold quantities now counts the sold units, like the total above it, instead of the order lines.
