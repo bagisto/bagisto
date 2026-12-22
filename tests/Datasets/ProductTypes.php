@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Every product type the storefront can sell, keyed by the type code.
  */

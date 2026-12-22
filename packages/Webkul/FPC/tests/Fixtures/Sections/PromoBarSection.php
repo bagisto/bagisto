@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Webkul\FPC\Tests\Fixtures\Sections;
 
 use Webkul\Theme\Sections\SectionType;

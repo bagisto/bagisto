@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * A special price of 800 on a product priced at 1000, with the days from today its window
  * opens and closes and the price the shopper is charged as a result.
