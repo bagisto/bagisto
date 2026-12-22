@@ -57,9 +57,7 @@ class EnvValidatorServiceProvider extends ServiceProvider
     /**
      * Generate a friendly error message.
      *
-     * @param  string  $cause
      * @param  string  $subject
-     * @return string
      */
     private function getErrorMessage(string $cause, $subject): string
     {

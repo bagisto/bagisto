@@ -273,7 +273,6 @@ class CategoryController extends Controller
      * then it is not deletable.
      *
      * @param  Category  $category
-     * @return bool
      */
     private function isCategoryDeletable($category): bool
     {
