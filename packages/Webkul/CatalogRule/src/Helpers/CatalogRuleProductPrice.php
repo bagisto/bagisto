@@ -105,8 +105,8 @@ class CatalogRuleProductPrice
     /**
      * Calculates product price based on rule
      *
-     * @param  array  $rule
-     * @param  Product|null  $productData
+     * @param  object  $rule
+     * @param  array|null  $productData
      * @return float
      */
     public function calculate($rule, $productData = null)

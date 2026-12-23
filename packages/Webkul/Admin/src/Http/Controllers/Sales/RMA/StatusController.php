@@ -118,7 +118,7 @@ class StatusController extends Controller
 
             $rmaStatus = $this->rmaStatusRepository->update([
                 'status' => request()->input('value'),
-            ], $rmaStatusId, ['status']);
+            ], $rmaStatusId);
 
             Event::dispatch('sales.rma.rma-status.update.after', $rmaStatus);
         }

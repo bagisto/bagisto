@@ -14,7 +14,7 @@ class Price extends AbstractIndexer
     /**
      * The channels prices are indexed for.
      *
-     * @var array
+     * @var \Illuminate\Support\Collection|array
      */
     protected $channels;
 

@@ -82,10 +82,10 @@ class Booking extends AbstractType
      * Update the product type specific data.
      *
      * @param  int  $id
-     * @param  string  $attribute
+     * @param  array  $attribute
      * @return Product
      */
-    public function update(array $data, $id, $attribute = 'id')
+    public function update(array $data, $id, $attribute = [])
     {
         $product = parent::update($data, $id, $attribute);
 
@@ -116,19 +116,13 @@ class Booking extends AbstractType
     }
 
     /**
-     * Returns additional views.
+     * Get the booking settings of the product.
      *
      * @return mixed
      */
     public function getBookingProduct(int $productId)
     {
-        $bookingProducts = [];
-
-        if (isset($bookingProducts[$productId])) {
-            return $bookingProducts[$productId];
-        }
-
-        return $bookingProducts[$productId] = $this->bookingProductRepository->findOneByField('product_id', $productId);
+        return $this->bookingProductRepository->findOneByField('product_id', $productId);
     }
 
     /**

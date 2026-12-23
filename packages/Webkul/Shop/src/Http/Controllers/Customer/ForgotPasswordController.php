@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
+use Symfony\Component\Mime\Exception\RfcComplianceException;
 use Webkul\Shop\Http\Controllers\Controller;
 use Webkul\Shop\Http\Requests\Customer\ForgotPasswordRequest;
 
@@ -52,7 +53,7 @@ class ForgotPasswordController extends Controller
             session()->flash('success', trans('shop::app.customers.forgot-password.reset-link-sent'));
 
             return redirect()->route('shop.customers.forgot_password.create');
-        } catch (\Swift_RfcComplianceException $e) {
+        } catch (RfcComplianceException) {
             session()->flash('success', trans('shop::app.customers.forgot-password.reset-link-sent'));
 
             return redirect()->route('shop.customers.forgot_password.create');

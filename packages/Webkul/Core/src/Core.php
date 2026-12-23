@@ -49,7 +49,7 @@ class Core
     /**
      * Currency.
      *
-     * @var Currency
+     * @var Contracts\Currency
      */
     protected $currentCurrency;
 

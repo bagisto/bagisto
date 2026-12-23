@@ -4,6 +4,7 @@ namespace Webkul\Core\Eloquent;
 
 use Prettus\Repository\Contracts\CacheableInterface;
 use Prettus\Repository\Eloquent\BaseRepository;
+use Prettus\Repository\Exceptions\RepositoryException;
 use Prettus\Repository\Traits\CacheableRepository;
 use Webkul\Core\Helpers\CacheGeneration;
 
@@ -63,7 +64,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
 
         $cacheOnly = $this->cacheOnly ?? config("repository.cache.repositories.{$className}.allowed.only", config('repository.cache.allowed.only', null));
 
-        $cacheExcept = $this->cacheExcept ?? config("repository.cache.repositories.{$className}.allowed.except", config('repository.cache.allowed.only', null));
+        $cacheExcept = $this->cacheExcept ?? config("repository.cache.repositories.{$className}.allowed.except", config('repository.cache.allowed.except', null));
 
         if (is_array($cacheOnly)) {
             return in_array($method, $cacheOnly);

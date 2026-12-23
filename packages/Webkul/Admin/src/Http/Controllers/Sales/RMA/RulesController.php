@@ -130,7 +130,7 @@ class RulesController extends Controller
 
             $rmaRule = $this->rmaRulesRepository->update([
                 'status' => request()->input('value'),
-            ], $rmaRuleId, ['status']);
+            ], $rmaRuleId);
 
             Event::dispatch('sales.rma.rules.update.after', $rmaRule);
         }

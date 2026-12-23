@@ -2056,8 +2056,6 @@ class Importer extends AbstractImporter
             parse_str(str_replace(',', '&', $option), $attributes);
 
             if (! isset($bundleOptions[$rowData['sku']][$rowData['locale']][$attributes['name']])) {
-                $productSortOrder = 0;
-
                 $bundleOptions[$rowData['sku']][$rowData['locale']][$attributes['name']]['attributes'] = [
                     'type' => $attributes['type'],
                     'is_required' => $attributes['required'],
@@ -2065,10 +2063,12 @@ class Importer extends AbstractImporter
                 ];
             }
 
+            $optionSkus = $bundleOptions[$rowData['sku']][$rowData['locale']][$attributes['name']]['skus'] ?? [];
+
             $bundleOptions[$rowData['sku']][$rowData['locale']][$attributes['name']]['skus'][$attributes['sku']] = [
                 'qty' => $attributes['qty'],
                 'is_default' => $attributes['default'],
-                'sort_order' => $productSortOrder++,
+                'sort_order' => count($optionSkus),
             ];
         }
     }

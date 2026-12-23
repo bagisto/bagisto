@@ -1,18 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Call to static method disable\(\) on an unknown class Barryvdh\\Debugbar\\Facades\\Debugbar\.$#'
-			identifier: class.notFound
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Call to static method enable\(\) on an unknown class Barryvdh\\Debugbar\\Facades\\Debugbar\.$#'
-			identifier: class.notFound
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
 			message: '#^Anonymous function never returns array so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
@@ -31,27 +19,9 @@ parameters:
 			path: packages/Webkul/Admin/src/CommandPalette/Providers/NavigationProvider.php
 
 		-
-			message: '#^Method Carbon\\Carbon\:\:subMonth\(\) invoked with 1 parameter, 0 required\.$#'
-			identifier: arguments.count
-			count: 6
-			path: packages/Webkul/Admin/src/Enums/Components/DateRangeOptionEnum.php
-
-		-
-			message: '#^Method Carbon\\Carbon\:\:subSecond\(\) invoked with 1 parameter, 0 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: packages/Webkul/Admin/src/Enums/Components/DateRangeOptionEnum.php
-
-		-
-			message: '#^Cannot call method map\(\) on array\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: packages/Webkul/Admin/src/Helpers/Dashboard.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
-			count: 1
+			count: 2
 			path: packages/Webkul/Admin/src/Helpers/Dashboard.php
 
 		-
@@ -103,24 +73,6 @@ parameters:
 			path: packages/Webkul/Admin/src/Http/Controllers/Appearance/ThemeController.php
 
 		-
-			message: '#^Result of \|\| is always true\.$#'
-			identifier: booleanOr.alwaysTrue
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Catalog/CategoryController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between true and true will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Catalog/CategoryController.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Catalog/CategoryController.php
-
-		-
 			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -155,30 +107,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Admin/src/Http/Controllers/Sales/OrderController.php
-
-		-
-			message: '#^Method Prettus\\Repository\\Eloquent\\BaseRepository\:\:update\(\) invoked with 3 parameters, 2 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/CustomFieldController.php
-
-		-
-			message: '#^Method Prettus\\Repository\\Eloquent\\BaseRepository\:\:update\(\) invoked with 3 parameters, 2 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/ReasonController.php
-
-		-
-			message: '#^Method Prettus\\Repository\\Eloquent\\BaseRepository\:\:update\(\) invoked with 3 parameters, 2 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/RulesController.php
-
-		-
-			message: '#^Method Prettus\\Repository\\Eloquent\\BaseRepository\:\:update\(\) invoked with 3 parameters, 2 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Sales/RMA/StatusController.php
 
 		-
 			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
@@ -355,12 +283,6 @@ parameters:
 			path: packages/Webkul/BookingProduct/src/Providers/EventServiceProvider.php
 
 		-
-			message: '#^Method Prettus\\Repository\\Eloquent\\BaseRepository\:\:update\(\) invoked with 3 parameters, 2 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Repositories/BookingProductRepository.php
-
-		-
 			message: '#^Method Webkul\\CMS\\Repositories\\PageRepository\:\:findByUrlKey\(\) should return Webkul\\CMS\\Contracts\\Page but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -383,30 +305,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/CatalogRule/src/Database/Factories/CatalogRuleFactory.php
-
-		-
-			message: '#^Cannot access property \$action_type on array\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: packages/Webkul/CatalogRule/src/Helpers/CatalogRuleProductPrice.php
-
-		-
-			message: '#^Cannot access property \$discount_amount on array\.$#'
-			identifier: property.nonObject
-			count: 4
-			path: packages/Webkul/CatalogRule/src/Helpers/CatalogRuleProductPrice.php
-
-		-
-			message: '#^Cannot access property \$price on array\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: packages/Webkul/CatalogRule/src/Helpers/CatalogRuleProductPrice.php
-
-		-
-			message: '#^Parameter \#2 \$productData of method Webkul\\CatalogRule\\Helpers\\CatalogRuleProductPrice\:\:calculate\(\) expects Webkul\\Product\\Contracts\\Product\|null, array\<string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: packages/Webkul/CatalogRule/src/Helpers/CatalogRuleProductPrice.php
 
 		-
 			message: '#^PHPDoc type array of property Webkul\\CatalogRule\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
@@ -541,12 +439,6 @@ parameters:
 			path: packages/Webkul/Core/src/Core.php
 
 		-
-			message: '#^Property Webkul\\Core\\Core\:\:\$currentCurrency \(Webkul\\Core\\Models\\Currency\) does not accept Webkul\\Core\\Contracts\\Currency\.$#'
-			identifier: assign.propertyType
-			count: 2
-			path: packages/Webkul/Core/src/Core.php
-
-		-
 			message: '#^PHPDoc type array of property Webkul\\Core\\Database\\Factories\\LocaleFactory\:\:\$states is not covariant with PHPDoc type Illuminate\\Support\\Collection of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$states\.$#'
 			identifier: property.phpDocType
 			count: 1
@@ -556,12 +448,6 @@ parameters:
 			message: '#^Call to function is_null\(\) with mixed will always evaluate to false\.$#'
 			identifier: function.impossibleType
 			count: 2
-			path: packages/Webkul/Core/src/Eloquent/Repository.php
-
-		-
-			message: '#^PHPDoc tag @throws with type Webkul\\Core\\Eloquent\\RepositoryException is not subtype of Throwable$#'
-			identifier: throws.notThrowable
-			count: 1
 			path: packages/Webkul/Core/src/Eloquent/Repository.php
 
 		-
@@ -709,18 +595,6 @@ parameters:
 			path: packages/Webkul/DataGrid/src/DataGrid.php
 
 		-
-			message: '#^Method Carbon\\Carbon\:\:subMonth\(\) invoked with 1 parameter, 0 required\.$#'
-			identifier: arguments.count
-			count: 6
-			path: packages/Webkul/DataGrid/src/Enums/DateRangeOptionEnum.php
-
-		-
-			message: '#^Method Carbon\\Carbon\:\:subSecond\(\) invoked with 1 parameter, 0 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: packages/Webkul/DataGrid/src/Enums/DateRangeOptionEnum.php
-
-		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
 			count: 1
@@ -769,12 +643,6 @@ parameters:
 			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
 
 		-
-			message: '#^Variable \$productSortOrder might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
-
-		-
 			message: '#^Variable \$qty on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.variable
 			count: 1
@@ -797,18 +665,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: packages/Webkul/DataTransfer/src/Helpers/Importers/TaxRate/Storage.php
-
-		-
-			message: '#^Variable \$rowData might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: packages/Webkul/DataTransfer/src/Helpers/Sources/XLS.php
-
-		-
-			message: '#^Variable \$rowData might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: packages/Webkul/DataTransfer/src/Helpers/Sources/XLSX.php
 
 		-
 			message: '#^Method Webkul\\EUWithdrawal\\Repositories\\WithdrawalRepository\:\:findForOrder\(\) should return Webkul\\EUWithdrawal\\Models\\Withdrawal\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
@@ -979,24 +835,6 @@ parameters:
 			path: packages/Webkul/Paypal/src/Helpers/Ipn.php
 
 		-
-			message: '#^Cannot access property \$cart_currency_code on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: packages/Webkul/Paypal/src/Http/Controllers/SmartButtonController.php
-
-		-
-			message: '#^Cannot access property \$items on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: packages/Webkul/Paypal/src/Http/Controllers/SmartButtonController.php
-
-		-
-			message: '#^Parameter \#1 \$cart of method Webkul\\Paypal\\Http\\Controllers\\SmartButtonController\:\:getLineItems\(\) expects string, Webkul\\Checkout\\Contracts\\Cart\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: packages/Webkul/Paypal/src/Http/Controllers/SmartButtonController.php
-
-		-
 			message: '#^Parameter \#1 \$order of method Webkul\\Paypal\\Http\\Controllers\\SmartButtonController\:\:prepareInvoiceData\(\) expects Webkul\\Sales\\Models\\Order, Webkul\\Sales\\Contracts\\Order given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1043,18 +881,6 @@ parameters:
 			identifier: expr.resultUnused
 			count: 1
 			path: packages/Webkul/Product/src/Helpers/Indexers/Flat.php
-
-		-
-			message: '#^Property Webkul\\Product\\Helpers\\Indexers\\Price\:\:\$channels \(array\) does not accept Illuminate\\Support\\Collection\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: packages/Webkul/Product/src/Helpers/Indexers/Price.php
-
-		-
-			message: '#^Variable \$percentage might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: packages/Webkul/Product/src/Helpers/Review.php
 
 		-
 			message: '#^Property ''url'' does not exist in model\.$#'
@@ -1123,40 +949,10 @@ parameters:
 			path: packages/Webkul/Product/src/Type/AbstractType.php
 
 		-
-			message: '#^Method Webkul\\Product\\Type\\AbstractType\:\:getInventoryIndex\(\) should return Webkul\\Product\\Contracts\\ProductInventoryIndex but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: packages/Webkul/Product/src/Type/AbstractType.php
-
-		-
-			message: '#^Method Webkul\\Product\\Type\\AbstractType\:\:getPriceIndex\(\) should return Webkul\\Product\\Contracts\\ProductPriceIndex but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: packages/Webkul/Product/src/Type/AbstractType.php
-
-		-
-			message: '#^Property Webkul\\Product\\Type\\AbstractType\:\:\$product \(Webkul\\Product\\Models\\Product\) does not accept Webkul\\Product\\Contracts\\Product\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: packages/Webkul/Product/src/Type/AbstractType.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>tax_category_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: packages/Webkul/Product/src/Type/AbstractType.php
-
-		-
-			message: '#^Offset int on array\{\} in isset\(\) does not exist\.$#'
-			identifier: isset.offset
-			count: 1
-			path: packages/Webkul/Product/src/Type/Booking.php
-
-		-
-			message: '#^Parameter \#1 \$bookingProduct of method Webkul\\Product\\Type\\Booking\:\:copyBookingSlots\(\) expects Webkul\\BookingProduct\\Models\\BookingProduct, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: packages/Webkul/Product/src/Type/Booking.php
 
 		-
 			message: '#^Parameter \#2 \$copiedBookingProduct of method Webkul\\Product\\Type\\Booking\:\:copyBookingSlots\(\) expects Webkul\\BookingProduct\\Models\\BookingProduct, Illuminate\\Database\\Eloquent\\Model\|false given\.$#'
@@ -1171,18 +967,6 @@ parameters:
 			path: packages/Webkul/Product/src/Type/Booking.php
 
 		-
-			message: '#^Parameter \#3 \$attribute \(string\) of method Webkul\\Product\\Type\\Booking\:\:update\(\) should be compatible with parameter \$attributes \(array\) of method Webkul\\Product\\Type\\AbstractType\:\:update\(\)$#'
-			identifier: method.childParameterType
-			count: 1
-			path: packages/Webkul/Product/src/Type/Booking.php
-
-		-
-			message: '#^Parameter \#3 \$attributes of method Webkul\\Product\\Type\\AbstractType\:\:update\(\) expects array, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: packages/Webkul/Product/src/Type/Booking.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -1193,12 +977,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Product/src/Type/Downloadable.php
-
-		-
-			message: '#^Variable \$result might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: packages/Webkul/Rule/src/Helpers/Validator.php
 
 		-
 			message: '#^PHPDoc type array of property Webkul\\Sales\\Database\\Factories\\InvoiceFactory\:\:\$states is not covariant with PHPDoc type Illuminate\\Support\\Collection of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$states\.$#'
@@ -1247,12 +1025,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: packages/Webkul/Sales/src/Repositories/OrderItemRepository.php
-
-		-
-			message: '#^Method Webkul\\Sales\\Repositories\\DownloadableLinkPurchasedRepository\:\:saveLinks\(\) invoked with 2 parameters, 1 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: packages/Webkul/Sales/src/Repositories/OrderRepository.php
 
 		-
 			message: '#^Method Webkul\\Sales\\Repositories\\OrderRepository\:\:createOrderIfNotThenRetry\(\) should return Webkul\\Sales\\Contracts\\Order but returns Illuminate\\Database\\Eloquent\\Model\.$#'
@@ -1319,12 +1091,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Shop/src/Http/Controllers/Customer/CustomerController.php
-
-		-
-			message: '#^Caught class Swift_RfcComplianceException not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: packages/Webkul/Shop/src/Http/Controllers/Customer/ForgotPasswordController.php
 
 		-
 			message: '#^Parameter \#1 \$user of class Illuminate\\Auth\\Events\\PasswordReset constructor expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Contracts\\Auth\\CanResetPassword given\.$#'
@@ -1471,22 +1237,10 @@ parameters:
 			path: packages/Webkul/Shop/src/Listeners/Customer.php
 
 		-
-			message: '#^Method Webkul\\Shop\\Mail\\Order\\InvoicedNotification\:\:generatePdf\(\) invoked with 2 parameters, 1 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: packages/Webkul/Shop/src/Mail/Order/InvoicedNotification.php
-
-		-
 			message: '#^PHPDoc type array of property Webkul\\Shop\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
 			identifier: property.phpDocType
 			count: 1
 			path: packages/Webkul/Shop/src/Providers/EventServiceProvider.php
-
-		-
-			message: '#^Method Laravel\\Socialite\\Contracts\\Provider\:\:redirect\(\) invoked with 1 parameter, 0 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: packages/Webkul/SocialLogin/src/Http/Controllers/LoginController.php
 
 		-
 			message: '#^Parameter \#1 \$user of method Illuminate\\Auth\\SessionGuard\:\:login\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Webkul\\Customer\\Contracts\\Customer given\.$#'
@@ -1523,12 +1277,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: packages/Webkul/Theme/src/Themes.php
-
-		-
-			message: '#^Property Webkul\\Theme\\ViewRenderEventManager\:\:\$params \(array\) does not accept null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: packages/Webkul/Theme/src/ViewRenderEventManager.php
 
 		-
 			message: '#^Access to property \$status on an unknown class App\\Models\\User\.$#'

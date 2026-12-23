@@ -43,7 +43,7 @@ class LoginController extends Controller
         $this->abortUnlessEnabled($provider);
 
         try {
-            return Socialite::driver($provider)->redirect('shop.customers.account.profile.index');
+            return Socialite::driver($provider)->redirect();
         } catch (\Exception $e) {
             session()->flash('error', $e->getMessage());
 

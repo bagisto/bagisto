@@ -182,7 +182,7 @@ class SmartButtonController extends Controller
     /**
      * Return cart items.
      *
-     * @param  string  $cart
+     * @param  \Webkul\Checkout\Contracts\Cart  $cart
      * @return array
      */
     protected function getLineItems($cart)

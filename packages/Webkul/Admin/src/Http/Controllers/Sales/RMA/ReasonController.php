@@ -150,7 +150,7 @@ class ReasonController extends Controller
 
             $rmaReason = $this->rmaReasonRepository->update([
                 'status' => request()->input('value'),
-            ], $rmaReasonId, ['status']);
+            ], $rmaReasonId);
 
             Event::dispatch('sales.rma.reason.update.after', $rmaReason);
         }

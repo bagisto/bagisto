@@ -81,7 +81,7 @@ class OrderRepository extends Repository
 
                 $this->orderItemRepository->manageCustomizableOptions($orderItem);
 
-                $this->downloadableLinkPurchasedRepository->saveLinks($orderItem, 'available');
+                $this->downloadableLinkPurchasedRepository->saveLinks($orderItem);
 
                 Event::dispatch('checkout.order.orderitem.save.after', $orderItem);
             }

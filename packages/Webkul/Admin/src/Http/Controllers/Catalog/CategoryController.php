@@ -193,8 +193,6 @@ class CategoryController extends Controller
      */
     public function massDestroy(MassDestroyRequest $massDestroyRequest): JsonResponse
     {
-        $suppressFlash = true;
-
         $categoryIds = $massDestroyRequest->input('indices');
 
         foreach ($categoryIds as $categoryId) {
@@ -202,13 +200,9 @@ class CategoryController extends Controller
 
             if (isset($category)) {
                 if (! $this->isCategoryDeletable($category)) {
-                    $suppressFlash = false;
-
                     return new JsonResponse(['message' => trans('admin::app.catalog.categories.delete-category-root')], 400);
                 } else {
                     try {
-                        $suppressFlash = true;
-
                         Event::dispatch('catalog.category.delete.before', $categoryId);
 
                         $this->categoryRepository->delete($categoryId);
@@ -223,16 +217,9 @@ class CategoryController extends Controller
             }
         }
 
-        if (
-            count($categoryIds) !== 1
-            || $suppressFlash === true
-        ) {
-            return new JsonResponse([
-                'message' => trans('admin::app.catalog.categories.delete-success'),
-            ]);
-        }
-
-        return redirect()->route('admin.catalog.categories.index');
+        return new JsonResponse([
+            'message' => trans('admin::app.catalog.categories.delete-success'),
+        ]);
     }
 
     /**

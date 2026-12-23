@@ -79,7 +79,7 @@ class BookingProductRepository extends Repository
             $data['slots'] = $this->skipOverLappingSlots($data['slots']);
         }
 
-        $bookingProduct = parent::update($data, $id, $attribute);
+        $bookingProduct = parent::update($data, $id);
 
         foreach ($this->typeRepositories as $type => $repository) {
             if ($type == $data['type']) {

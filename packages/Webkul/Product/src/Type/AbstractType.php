@@ -60,7 +60,7 @@ abstract class AbstractType
     /**
      * Product instance.
      *
-     * @var Product
+     * @var \Webkul\Product\Contracts\Product
      */
     protected $product;
 

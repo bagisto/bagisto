@@ -108,7 +108,7 @@ class Sale extends AbstractReporting
     /**
      * Retrieves orders
      *
-     * @return array
+     * @return Collection
      */
     public function getTodayOrders()
     {
