@@ -218,7 +218,7 @@ class ProductRepository extends Repository
     {
         $product = $this->findBySlug($slug);
 
-        if (! $product) {
+        if (! $product instanceof Product) {
             throw (new ModelNotFoundException)->setModel(
                 $this->model::class, $slug
             );

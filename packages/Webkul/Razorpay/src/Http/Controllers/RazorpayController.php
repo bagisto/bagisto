@@ -134,7 +134,7 @@ class RazorpayController extends Controller
             $order = null;
         }
 
-        if (! $order) {
+        if (! $order instanceof OrderContract) {
             session()->flash('error', trans('razorpay::app.response.something-went-wrong'));
 
             return redirect()->route('shop.checkout.cart.index');
@@ -182,7 +182,7 @@ class RazorpayController extends Controller
         }
 
         try {
-            $status = $this->placeOrder($razorpayOrderId, $razorpayPaymentId) ? 'order_placed' : 'order_not_placed';
+            $status = $this->placeOrder($razorpayOrderId, $razorpayPaymentId) instanceof OrderContract ? 'order_placed' : 'order_not_placed';
         } catch (\Throwable $e) {
             report($e);
 

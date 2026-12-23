@@ -327,7 +327,7 @@ class ImageCacheController extends Controller
             $failure = $checkFailure;
         }
 
-        if ($failure) {
+        if ($failure instanceof FilesystemOperationFailed) {
             report(new UnreadableImage(Storage::getDefaultDriver(), $path, $failure));
         }
     }

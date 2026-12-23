@@ -79,7 +79,7 @@ class Cart
      */
     public function initCart(?CustomerContract $customer = null): void
     {
-        if (! $customer) {
+        if (! $customer instanceof CustomerContract) {
             $customer = auth()->guard()->user();
         }
 
@@ -100,7 +100,7 @@ class Cart
      */
     public function refreshCart(): void
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return;
         }
 
@@ -202,7 +202,7 @@ class Cart
      */
     public function deActivateCart(): void
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return;
         }
 
@@ -235,7 +235,7 @@ class Cart
         try {
             $this->addProduct($product, $data);
         } catch (\Throwable $e) {
-            if ($this->cart) {
+            if ($this->cart instanceof Contracts\Cart) {
                 $this->removeCart($this->cart);
             }
 
@@ -319,7 +319,7 @@ class Cart
             return;
         }
 
-        if (! $basket = $this->buyNowBasket($buyNowCart)) {
+        if (! ($basket = $this->buyNowBasket($buyNowCart)) instanceof Contracts\Cart) {
             return;
         }
 
@@ -357,7 +357,7 @@ class Cart
     {
         $this->adoptBuyNowCarts($customer);
 
-        if (! $guestCart = $this->sessionCart()) {
+        if (! ($guestCart = $this->sessionCart()) instanceof Contracts\Cart) {
             return;
         }
 
@@ -388,7 +388,7 @@ class Cart
 
         Event::dispatch('checkout.cart.add.before', $product->id);
 
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             $this->createCart([]);
         }
 
@@ -416,7 +416,7 @@ class Cart
 
         $this->collectTotals();
 
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             throw new \Exception(trans('shop::app.checkout.cart.index.empty-product'));
         }
 
@@ -430,7 +430,7 @@ class Cart
      */
     public function removeItem(int $itemId): bool
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return false;
         }
 
@@ -462,14 +462,14 @@ class Cart
      */
     public function updateItems(array $data): bool
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             throw new \Exception(trans('shop::app.checkout.cart.index.empty-product'));
         }
 
         foreach ($data['qty'] ?? [] as $itemId => $quantity) {
             $item = $this->updatableCartItem($itemId);
 
-            if (! $item) {
+            if (! $item instanceof Contracts\CartItem) {
                 continue;
             }
 
@@ -508,7 +508,7 @@ class Cart
      */
     public function getItemByProduct(array $data, ?array $parentData = null): ?Contracts\CartItem
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return null;
         }
 
@@ -537,7 +537,7 @@ class Cart
      */
     public function customerAddressId(array $params): ?int
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return null;
         }
 
@@ -549,7 +549,7 @@ class Cart
      */
     public function saveAddresses(array $params): void
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return;
         }
 
@@ -565,7 +565,7 @@ class Cart
      */
     public function updateOrCreateBillingAddress(array $params): CartAddressContract
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             throw new \Exception(trans('shop::app.checkout.cart.index.empty-product'));
         }
 
@@ -577,7 +577,7 @@ class Cart
      */
     public function updateOrCreateShippingAddress(array $params): ?CartAddressContract
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             throw new \Exception(trans('shop::app.checkout.cart.index.empty-product'));
         }
 
@@ -589,7 +589,7 @@ class Cart
      */
     public function setCustomerPersonnelDetails(): void
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return;
         }
 
@@ -605,7 +605,7 @@ class Cart
      */
     public function saveShippingMethod(string $shippingMethodCode): bool
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return false;
         }
 
@@ -624,7 +624,7 @@ class Cart
      */
     public function resetShippingMethod(): bool
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return false;
         }
 
@@ -641,7 +641,7 @@ class Cart
      */
     public function savePaymentMethod(array $params): bool|Contracts\CartPayment
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return false;
         }
 
@@ -676,7 +676,7 @@ class Cart
      */
     public function saveOrderNote(?string $note): bool
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return false;
         }
 
@@ -692,7 +692,7 @@ class Cart
      */
     public function setCouponCode(?string $code): self
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return $this;
         }
 
@@ -763,7 +763,7 @@ class Cart
 
             $existingWishlistItem = $this->matchingWishlistItem($cartItem);
 
-            $event = $existingWishlistItem
+            $event = $existingWishlistItem instanceof WishlistContract
                 ? 'customer.wishlist.update'
                 : 'customer.wishlist.create';
 
@@ -807,7 +807,7 @@ class Cart
      */
     public function getErrors(): array
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return $this->cartNotFoundError();
         }
 
@@ -833,7 +833,7 @@ class Cart
         }
 
         return ! core()->getConfigData('sales.checkout.shopping_cart.allow_guest_checkout')
-            || ! $this->cart
+            || ! $this->cart instanceof Contracts\Cart
             || $this->cart->hasDownloadableItems()
             || ! $this->cart->hasGuestCheckoutItems();
     }
@@ -843,7 +843,7 @@ class Cart
      */
     public function getOrderAmount(): float
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return 0.0;
         }
 
@@ -877,7 +877,7 @@ class Cart
      */
     public function isItemsHaveSufficientQuantity(): bool
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return false;
         }
 
@@ -907,7 +907,7 @@ class Cart
             $this->refreshCart();
         }
 
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return $this;
         }
 
@@ -919,7 +919,7 @@ class Cart
 
         $this->refreshCart();
 
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return $this;
         }
 
@@ -945,7 +945,7 @@ class Cart
      */
     public function validateItems(): bool
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return false;
         }
 
@@ -997,7 +997,7 @@ class Cart
      */
     public function calculateItemsTax(): void
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return;
         }
 
@@ -1013,7 +1013,7 @@ class Cart
      */
     public function calculateShippingTax(): void
     {
-        if (! $this->cart) {
+        if (! $this->cart instanceof Contracts\Cart) {
             return;
         }
 
@@ -1154,7 +1154,7 @@ class Cart
     protected function ownsBuyNowCart(?Contracts\Cart $cart): bool
     {
         if (
-            ! $cart
+            ! $cart instanceof Contracts\Cart
             || ! $cart->is_buy_now
         ) {
             return false;
@@ -1346,7 +1346,7 @@ class Cart
                     $cartProduct['parent_id'] = $parentCartItem->id;
                 }
 
-                if (! $cartItem) {
+                if (! $cartItem instanceof Contracts\CartItem) {
                     $cartItem = $this->cartItemRepository->create(array_merge($cartProduct, ['cart_id' => $this->cart->id]));
                 } else {
                     if (
@@ -1378,7 +1378,7 @@ class Cart
         int $quantity
     ): WishlistContract {
         return DB::transaction(function () use ($cartItem, $existingWishlistItem, $quantity) {
-            if ($existingWishlistItem) {
+            if ($existingWishlistItem instanceof WishlistContract) {
                 $existingAdditional = is_array($existingWishlistItem->additional) ? $existingWishlistItem->additional : [];
 
                 $this->wishlistRepository->update([

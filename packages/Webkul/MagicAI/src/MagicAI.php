@@ -4,6 +4,7 @@ namespace Webkul\MagicAI;
 
 use Laravel\Ai\Files\LocalImage;
 use Laravel\Ai\Image;
+use Webkul\MagicAI\Enums\Contracts\AiModelContract;
 
 use function Laravel\Ai\agent;
 
@@ -123,7 +124,7 @@ class MagicAI
 
         if (
             $model
-            && AiProvider::resolveModel($model)
+            && AiProvider::resolveModel($model) instanceof AiModelContract
         ) {
             return $model;
         }
@@ -149,7 +150,7 @@ class MagicAI
 
         $modelEnum = AiProvider::resolveModel($model);
 
-        if (! $modelEnum) {
+        if (! $modelEnum instanceof AiModelContract) {
             throw new \RuntimeException("AI model [{$model}] is not one of the models Magic AI offers.");
         }
 

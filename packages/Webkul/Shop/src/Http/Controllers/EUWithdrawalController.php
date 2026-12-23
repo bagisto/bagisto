@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
+use Webkul\EUWithdrawal\Models\Withdrawal;
 use Webkul\EUWithdrawal\Repositories\WithdrawalRepository;
 use Webkul\EUWithdrawal\Services\WithdrawalService;
 use Webkul\Sales\Contracts\Order as OrderContract;
@@ -99,7 +100,7 @@ class EUWithdrawalController extends Controller
     {
         $order = $this->loadGuestOrderOrAbort($orderId);
 
-        if ($existing = $this->withdrawals->findForOrder($order->id)) {
+        if (($existing = $this->withdrawals->findForOrder($order->id)) instanceof Withdrawal) {
             return redirect(
                 URL::temporarySignedRoute(
                     'shop.eu_withdrawal.guest.confirmation',

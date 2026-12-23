@@ -330,7 +330,7 @@ abstract class AbstractImporter
      */
     public function importData(?ImportBatchContract $importBatch = null): bool
     {
-        if ($importBatch) {
+        if ($importBatch instanceof ImportBatchContract) {
             $this->importBatch($importBatch);
 
             return true;

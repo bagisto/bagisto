@@ -149,7 +149,7 @@ class ProductDataGridExport implements FromCollection, ShouldAutoSize, WithHeadi
      */
     protected function ensurePreloaded(): void
     {
-        if ($this->products !== null) {
+        if ($this->products instanceof Collection) {
             return;
         }
 

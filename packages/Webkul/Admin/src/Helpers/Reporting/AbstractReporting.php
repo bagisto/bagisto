@@ -66,7 +66,7 @@ abstract class AbstractReporting
      */
     public function setStartDate(?Carbon $startDate = null): self
     {
-        $this->startDate = $startDate ? $startDate->startOfDay() : now()->subDays(30)->startOfDay();
+        $this->startDate = $startDate instanceof Carbon ? $startDate->startOfDay() : now()->subDays(30)->startOfDay();
 
         $this->setLastStartDate();
 
@@ -82,7 +82,7 @@ abstract class AbstractReporting
         $this->endDate = now();
 
         if (
-            $endDate
+            $endDate instanceof Carbon
             && $endDate->endOfDay() <= now()
         ) {
             $this->endDate = $endDate->endOfDay();
