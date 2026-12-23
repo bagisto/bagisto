@@ -247,7 +247,6 @@ class Sale extends AbstractReporting
      *
      * @param  Carbon  $startDate
      * @param  Carbon  $endDate
-     * @return array
      */
     public function getAverageSales($startDate, $endDate): ?float
     {
@@ -316,7 +315,6 @@ class Sale extends AbstractReporting
      *
      * @param  Carbon  $startDate
      * @param  Carbon  $endDate
-     * @return array
      */
     public function getRefunds($startDate, $endDate): float
     {
@@ -385,7 +383,6 @@ class Sale extends AbstractReporting
      *
      * @param  Carbon  $startDate
      * @param  Carbon  $endDate
-     * @return array
      */
     public function getTaxCollected($startDate, $endDate): float
     {
@@ -667,7 +664,6 @@ class Sale extends AbstractReporting
      *
      * @param  Carbon  $startDate
      * @param  Carbon  $endDate
-     * @return array
      */
     public function getTotalUniqueOrdersUsers($startDate, $endDate): int
     {
