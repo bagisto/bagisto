@@ -460,7 +460,7 @@ class Importer extends AbstractImporter
             $associatedSkus = explode(',', $rowData['associated_skus'] ?? '');
 
             foreach ($associatedSkus as $row) {
-                [$sku, $qty] = explode('=', $row);
+                [$sku, $qty] = array_pad(explode('=', $row), 2, null);
 
                 $optionsData['associated_skus'][] = [
                     'sku' => $sku ?? '',
@@ -1488,7 +1488,7 @@ class Importer extends AbstractImporter
         $inventorySources = explode(',', $rowData['inventories'] ?? '');
 
         foreach ($inventorySources as $inventorySource) {
-            [$inventorySource, $qty] = explode('=', $inventorySource ?? '');
+            [$inventorySource, $qty] = explode('=', $inventorySource);
 
             $inventories[$rowData['sku']][] = [
                 'source' => $inventorySource,
@@ -2478,7 +2478,7 @@ class Importer extends AbstractImporter
     {
         $tickets = [];
 
-        $localeCode = core()->getCurrentLocale()?->code ?? config('app.fallback_locale');
+        $localeCode = core()->getCurrentLocale()->code ?? config('app.fallback_locale');
 
         foreach ($ticketsRaw as $raw) {
             $ref = $raw['ticket'] ?? count($tickets);

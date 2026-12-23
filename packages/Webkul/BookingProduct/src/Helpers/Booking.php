@@ -100,7 +100,7 @@ class Booking
 
         $slotRelation = $bookingProduct->appointment_slot ?? $bookingProduct->table_slot;
 
-        $minDuration = $slotRelation?->duration ?? 0;
+        $minDuration = $slotRelation->duration ?? 0;
 
         foreach ($this->daysOfWeek as $index => $isOpen) {
             $slots = [];
@@ -277,7 +277,7 @@ class Booking
             'available_every_week' => $forceDateRange ? false : (bool) $bookingProduct->available_every_week,
             'available_from' => $bookingProduct->available_from?->format('Y-m-d'),
             'available_to' => $bookingProduct->available_to?->format('Y-m-d'),
-            'prevent_scheduling_before' => (int) ($bookingProduct->table_slot?->prevent_scheduling_before ?? 0),
+            'prevent_scheduling_before' => (int) ($bookingProduct->table_slot->prevent_scheduling_before ?? 0),
             'disabled_dates' => $this->getDisabledDates($bookingProduct),
         ];
     }
@@ -525,7 +525,7 @@ class Booking
 
         if (
             $bookingProduct->type === 'rental'
-            && ($bookingProduct->rental_slot?->renting_type ?? 'daily') === 'daily'
+            && ($bookingProduct->rental_slot->renting_type ?? 'daily') === 'daily'
         ) {
             return [];
         }
@@ -758,7 +758,7 @@ class Booking
         $attributes[] = [
             'attribute_name' => trans('shop::app.products.booking.cart.event-ticket'),
             'option_id' => 0,
-            'option_label' => $ticket?->name ?? '',
+            'option_label' => $ticket->name ?? '',
         ];
 
         return $attributes;
@@ -901,7 +901,7 @@ class Booking
             ],
         ];
 
-        if (! empty($bookingProduct?->location)) {
+        if (! empty($bookingProduct->location)) {
             $attributes[] = [
                 'attribute_name' => trans('shop::app.products.booking.cart.booking-location'),
                 'option_id' => 0,

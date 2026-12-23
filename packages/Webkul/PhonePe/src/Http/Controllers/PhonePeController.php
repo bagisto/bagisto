@@ -154,9 +154,9 @@ class PhonePeController extends Controller
                     $data = (new OrderResource($cart))->jsonSerialize();
 
                     $data['payment']['additional'] = [
-                        'phonePe_merchant_order_id' => $merchantOrderId ?? '',
+                        'phonePe_merchant_order_id' => $merchantOrderId,
                         'phonePe_token' => $response['data']['token'] ?? '',
-                        'phonePe_status' => $state ?? '',
+                        'phonePe_status' => $state,
                     ];
 
                     $order = $this->orderRepository->create($data);

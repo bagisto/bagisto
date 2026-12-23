@@ -87,7 +87,7 @@ class ReviewController extends APIController
             'product_id' => $id,
         ]);
 
-        $data['name'] = auth()->guard('customer')->user()?->name ?? request()->input('name');
+        $data['name'] = auth()->guard('customer')->user()->name ?? request()->input('name');
         $data['customer_id'] = auth()->guard('customer')->id() ?? null;
 
         Event::dispatch('customer.review.create.before', $id);

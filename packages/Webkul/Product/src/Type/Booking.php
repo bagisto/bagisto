@@ -271,7 +271,7 @@ class Booking extends AbstractType
 
                     $ticket = $bookingProduct->event_tickets()->find($product['additional']['booking']['ticket_id']);
 
-                    $ticketName = $ticket?->name ?? '';
+                    $ticketName = $ticket->name ?? '';
 
                     $available = $typeHelper->getAvailableTicketQuantity($product);
 

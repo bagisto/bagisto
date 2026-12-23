@@ -708,8 +708,8 @@ class Sale extends AbstractReporting
 
             $stats[] = [
                 'label' => $interval['start'],
-                'total' => $total?->total ?? 0,
-                'count' => $total?->count ?? 0,
+                'total' => $total->total ?? 0,
+                'count' => $total->count ?? 0,
             ];
         }
 

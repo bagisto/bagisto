@@ -1,22 +1,10 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Anonymous function never returns array so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: packages/Webkul/Admin/src/CommandPalette/Providers/ConfigurationProvider.php
-
-		-
 			message: '#^Cannot call method getChildren\(\) on class\-string\|object\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: packages/Webkul/Admin/src/CommandPalette/Providers/ConfigurationProvider.php
-
-		-
-			message: '#^Anonymous function never returns array so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: packages/Webkul/Admin/src/CommandPalette/Providers/NavigationProvider.php
 
 		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
@@ -29,42 +17,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: packages/Webkul/Admin/src/Helpers/Dashboard.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Admin/src/Helpers/Reporting/Customer.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: packages/Webkul/Admin/src/Helpers/Reporting/Product.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Admin/src/Helpers/Reporting/Sale.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Admin/src/Helpers/Reporting/Sale.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>draft_options" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Appearance/SectionController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>options" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Appearance/SectionController.php
 
 		-
 			message: '#^Parameter \#2 \$model of class Prettus\\Repository\\Events\\RepositoryEntityUpdated constructor expects Illuminate\\Database\\Eloquent\\Model\|null, Webkul\\Core\\Contracts\\Channel given\.$#'
@@ -83,12 +35,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Admin/src/Http/Controllers/Customers/CustomerController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Marketing/Promotions/CartRuleController.php
 
 		-
 			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, Webkul\\Notification\\Contracts\\Notification\|null given\.$#'
@@ -121,46 +67,10 @@ parameters:
 			path: packages/Webkul/Admin/src/Http/Controllers/User/ResetPasswordController.php
 
 		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Resources/OrderItemResource.php
-
-		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Resources/WishlistItemResource.php
-
-		-
 			message: '#^Parameter \$view of class Illuminate\\Mail\\Mailables\\Content constructor expects view\-string\|null, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Admin/src/Mail/Order/CommentedNotification.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>first_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Admin/src/Notifications/Types/GDPRRequested.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>last_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Admin/src/Notifications/Types/GDPRRequested.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>customer_first_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Admin/src/Notifications/Types/ReturnRequested.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>customer_last_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Admin/src/Notifications/Types/ReturnRequested.php
 
 		-
 			message: '#^PHPDoc type array of property Webkul\\Admin\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
@@ -189,36 +99,6 @@ parameters:
 		-
 			message: '#^Cannot access property \$product on array\|Webkul\\Checkout\\Contracts\\CartItem\.$#'
 			identifier: property.nonObject
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>duration" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>location" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>prevent_scheduling_before" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>renting_type" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
 
@@ -295,12 +175,6 @@ parameters:
 			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
-
-		-
 			message: '#^Access to property \$id on an unknown class App\\Models\\User\.$#'
 			identifier: class.notFound
 			count: 2
@@ -319,24 +193,6 @@ parameters:
 			path: packages/Webkul/Checkout/src/Cart.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Checkout/src/Cart.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>first_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Checkout/src/Cart.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>last_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Checkout/src/Cart.php
-
-		-
 			message: '#^Match expression does not handle remaining value\: mixed$#'
 			identifier: match.unhandled
 			count: 1
@@ -347,24 +203,6 @@ parameters:
 			identifier: property.phpDocType
 			count: 1
 			path: packages/Webkul/Core/src/Database/Factories/LocaleFactory.php
-
-		-
-			message: '#^Call to function is_null\(\) with mixed will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: packages/Webkul/Core/src/Eloquent/Repository.php
-
-		-
-			message: '#^Property Webkul\\Core\\Eloquent\\Repository\:\:\$cacheExcept \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: packages/Webkul/Core/src/Eloquent/Repository.php
-
-		-
-			message: '#^Property Webkul\\Core\\Eloquent\\Repository\:\:\$cacheOnly \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: packages/Webkul/Core/src/Eloquent/Repository.php
 
 		-
 			message: '#^Negated boolean expression is always false\.$#'
@@ -419,24 +257,6 @@ parameters:
 			identifier: method.childReturnType
 			count: 1
 			path: packages/Webkul/Core/src/Repositories/LocaleRepository.php
-
-		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 2
-			path: packages/Webkul/Core/src/SystemConfig.php
-
-		-
-			message: '#^Property Webkul\\Core\\SystemConfig\\Item\:\:\$name on left side of \?\? is not nullable nor uninitialized\.$#'
-			identifier: nullCoalesce.initializedProperty
-			count: 1
-			path: packages/Webkul/Core/src/SystemConfig/Item.php
-
-		-
-			message: '#^Property Webkul\\Core\\SystemConfig\\ItemField\:\:\$title on left side of \?\? is not nullable nor uninitialized\.$#'
-			identifier: nullCoalesce.initializedProperty
-			count: 1
-			path: packages/Webkul/Core/src/SystemConfig/ItemField.php
 
 		-
 			message: '#^PHPDoc type array of property Webkul\\Customer\\Database\\Factories\\CustomerFactory\:\:\$states is not covariant with PHPDoc type Illuminate\\Support\\Collection of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$states\.$#'
@@ -511,32 +331,8 @@ parameters:
 			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>code" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
-
-		-
-			message: '#^Variable \$inventorySource on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
-
-		-
 			message: '#^Variable \$optionsData in empty\(\) always exists and is not falsy\.$#'
 			identifier: empty.variable
-			count: 1
-			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
-
-		-
-			message: '#^Variable \$qty on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
-
-		-
-			message: '#^Variable \$sku on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
 			count: 1
 			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
 
@@ -557,12 +353,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: packages/Webkul/EUWithdrawal/src/Repositories/WithdrawalRepository.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>categories" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/FPC/src/Listeners/Product.php
 
 		-
 			message: '#^PHPDoc type array of property Webkul\\FPC\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
@@ -643,12 +433,6 @@ parameters:
 			path: packages/Webkul/MagicAI/src/Enums/Models/XAiModel.php
 
 		-
-			message: '#^Variable \$currentURLKey on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: packages/Webkul/Marketing/src/Listeners/Product.php
-
-		-
 			message: '#^PHPDoc type array of property Webkul\\Marketing\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
 			identifier: property.phpDocType
 			count: 1
@@ -685,46 +469,10 @@ parameters:
 			path: packages/Webkul/Omnibus/src/PriceProviders/DefaultOmnibusPriceProvider.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>decimal" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/PayGlocal/src/Payment/PayGlocal.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>decimal" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Paypal/src/Helpers/Ipn.php
-
-		-
 			message: '#^Parameter \#1 \$order of method Webkul\\Paypal\\Http\\Controllers\\SmartButtonController\:\:prepareInvoiceData\(\) expects Webkul\\Sales\\Models\\Order, Webkul\\Sales\\Contracts\\Order given\.$#'
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Paypal/src/Http/Controllers/SmartButtonController.php
-
-		-
-			message: '#^Variable \$merchantOrderId on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: packages/Webkul/PhonePe/src/Http/Controllers/PhonePeController.php
-
-		-
-			message: '#^Variable \$state on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: packages/Webkul/PhonePe/src/Http/Controllers/PhonePeController.php
-
-		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 1
-			path: packages/Webkul/PhonePe/src/Payment/PhonePe.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>\(Expression\)" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Product/src/Helpers/Indexers/ElasticSearch.php
 
 		-
 			message: '#^Using nullsafe property access on non\-nullable type mixed\. Use \-\> instead\.$#'
@@ -787,20 +535,8 @@ parameters:
 			path: packages/Webkul/Product/src/Type/AbstractType.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>tax_category_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Product/src/Type/AbstractType.php
-
-		-
 			message: '#^Parameter \#2 \$copiedBookingProduct of method Webkul\\Product\\Type\\Booking\:\:copyBookingSlots\(\) expects Webkul\\BookingProduct\\Models\\BookingProduct, Illuminate\\Database\\Eloquent\\Model\|false given\.$#'
 			identifier: argument.type
-			count: 1
-			path: packages/Webkul/Product/src/Type/Booking.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: packages/Webkul/Product/src/Type/Booking.php
 
@@ -841,28 +577,10 @@ parameters:
 			path: packages/Webkul/Sales/src/Repositories/InvoiceRepository.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>qty_ordered" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: packages/Webkul/Sales/src/Repositories/OrderItemRepository.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>qty_shipped" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Sales/src/Repositories/OrderItemRepository.php
-
-		-
 			message: '#^Method Webkul\\Sales\\Repositories\\OrderRepository\:\:createOrderIfNotThenRetry\(\) should return Webkul\\Sales\\Contracts\\Order but returns Illuminate\\Database\\Eloquent\\Model\.$#'
 			identifier: return.type
 			count: 1
 			path: packages/Webkul/Sales/src/Repositories/OrderRepository.php
-
-		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 1
-			path: packages/Webkul/Sales/src/Repositories/RefundRepository.php
 
 		-
 			message: '#^Method Webkul\\Sales\\Repositories\\ShipmentRepository\:\:create\(\) should return Webkul\\Sales\\Contracts\\Shipment but returns Illuminate\\Database\\Eloquent\\Model\.$#'
@@ -871,28 +589,10 @@ parameters:
 			path: packages/Webkul/Sales/src/Repositories/ShipmentRepository.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>base_tax_amount" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Sales/src/Transformers/OrderResource.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>tax_amount" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Sales/src/Transformers/OrderResource.php
-
-		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
 			count: 1
 			path: packages/Webkul/Shop/src/Http/Controllers/API/CartController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Shop/src/Http/Controllers/API/ReviewController.php
 
 		-
 			message: '#^Access to property \$id on an unknown class App\\Models\\User\.$#'
@@ -953,12 +653,6 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: packages/Webkul/Shop/src/Http/Middleware/AuthenticateCustomer.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>discount_amount" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Shop/src/Http/Resources/CartResource.php
 
 		-
 			message: '#^Parameter \#1 \$product of method Webkul\\Product\\Helpers\\Review\:\:getAverageRating\(\) expects Webkul\\Product\\Contracts\\Product, \$this\(Webkul\\Shop\\Http\\Resources\\ProductCardResource\) given\.$#'
@@ -1037,18 +731,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Stripe/src/Http/Controllers/StripeController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>decimal" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Stripe/src/Payment/Stripe.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: packages/Webkul/Theme/src/Themes.php
 
 		-
 			message: '#^Access to property \$status on an unknown class App\\Models\\User\.$#'

@@ -383,7 +383,7 @@ class CategoryRepository extends Repository
 
             if ($parentId) {
                 $branch[] = $locale
-                    ? ($category->translate($locale)?->name ?? $category->name)
+                    ? ($category->translate($locale)->name ?? $category->name)
                     : $category->name;
 
                 $paths[$category->id] = implode($this->model::PATH_SEPARATOR, $branch);

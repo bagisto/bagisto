@@ -222,7 +222,7 @@ class Stripe extends Payment
     {
         $currency = core()->getAllCurrencies()->firstWhere('code', strtoupper($currencyCode));
 
-        return $amount / (10 ** ($currency?->decimal ?? 2));
+        return $amount / (10 ** ($currency->decimal ?? 2));
     }
 
     /**

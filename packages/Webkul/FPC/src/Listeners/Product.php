@@ -95,7 +95,7 @@ class Product
     {
         $urls = [];
 
-        foreach ($product?->categories ?? [] as $category) {
+        foreach ($product->categories ?? [] as $category) {
             foreach (core()->getAllLocales() as $locale) {
                 if ($translation = $category->translate($locale->code)) {
                     $urls[] = '/'.$translation->slug;

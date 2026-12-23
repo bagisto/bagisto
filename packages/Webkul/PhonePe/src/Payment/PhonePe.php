@@ -178,7 +178,7 @@ class PhonePe extends Payment
         );
 
         $data = $response->json() ?? [];
-        $data['token'] = $this->getAccessToken() ?? null;
+        $data['token'] = $this->getAccessToken();
 
         return [
             'data' => $data,

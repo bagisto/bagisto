@@ -125,7 +125,7 @@ class OrderItemRepository extends Repository
                 if (! empty($item->qty_ordered)) {
                     $qty = $item->qty_ordered;
                 } else {
-                    $qty = $item?->parent?->qty_ordered ?? 1;
+                    $qty = $item?->parent->qty_ordered ?? 1;
                 }
 
                 if (
@@ -206,11 +206,11 @@ class OrderItemRepository extends Repository
 
         $qtyShipped = ! empty($orderItem->qty_shipped)
             ? $orderItem->qty_shipped
-            : ($orderItem->parent?->qty_shipped ?? 0);
+            : ($orderItem->parent->qty_shipped ?? 0);
 
         $qtyOrdered = ! empty($orderItem->qty_ordered)
             ? $orderItem->qty_ordered
-            : ($orderItem->parent?->qty_ordered ?? 0);
+            : ($orderItem->parent->qty_ordered ?? 0);
 
         $qty = ($orderedInventory->qty + $qtyShipped) - $qtyOrdered;
 

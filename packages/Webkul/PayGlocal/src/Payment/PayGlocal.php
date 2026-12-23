@@ -364,7 +364,7 @@ class PayGlocal extends Payment
             }
         }
 
-        return core()->getBaseCurrency()?->decimal ?? 2;
+        return core()->getBaseCurrency()->decimal ?? 2;
     }
 
     /**

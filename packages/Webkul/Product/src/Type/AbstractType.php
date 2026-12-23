@@ -667,7 +667,7 @@ abstract class AbstractType
      */
     public function getTaxCategory()
     {
-        $taxCategoryId = $this->product->parent?->tax_category_id ?? $this->product->tax_category_id;
+        $taxCategoryId = $this->product->parent->tax_category_id ?? $this->product->tax_category_id;
 
         return core()->getTaxCategoryById($taxCategoryId);
     }

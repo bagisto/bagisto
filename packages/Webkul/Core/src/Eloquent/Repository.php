@@ -15,14 +15,14 @@ abstract class Repository extends BaseRepository implements CacheableInterface
     /**
      * Cache only enabled.
      *
-     * @var array
+     * @var array|null
      */
     protected $cacheOnly;
 
     /**
      * Cache except enabled.
      *
-     * @var array
+     * @var array|null
      */
     protected $cacheExcept;
 
