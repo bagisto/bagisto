@@ -139,7 +139,7 @@ class Customer extends Authenticatable implements CustomerContract
     public function image_url()
     {
         if (! $this->image) {
-            return;
+            return null;
         }
 
         return Storage::url($this->image);

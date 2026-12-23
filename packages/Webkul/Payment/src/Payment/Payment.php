@@ -82,7 +82,7 @@ abstract class Payment
     /**
      * Abstract method to get the redirect URL.
      *
-     * @return string The redirect URL.
+     * @return string|null The redirect URL, or null for a method that takes the order without redirecting.
      */
     abstract public function getRedirectUrl();
 

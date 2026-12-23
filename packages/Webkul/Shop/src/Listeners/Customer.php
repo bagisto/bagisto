@@ -23,10 +23,6 @@ class Customer extends Base
     {
         if (core()->getConfigData('customer.settings.email.verification')) {
             try {
-                if (! core()->getConfigData('customer.settings.email.verification')) {
-                    return;
-                }
-
                 Mail::queue(new EmailVerificationNotification($customer));
             } catch (\Exception $e) {
                 \Log::info('EmailVerificationNotification Error');

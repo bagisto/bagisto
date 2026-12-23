@@ -42,7 +42,7 @@ class PageController extends Controller
                 return redirect()->to($urlRewrite->target_path, $urlRewrite->redirect_type);
             }
 
-            abort_if(! $page && ! $urlRewrite, 404);
+            abort(404);
         }
 
         return view('shop::cms.page')->with('page', $page);

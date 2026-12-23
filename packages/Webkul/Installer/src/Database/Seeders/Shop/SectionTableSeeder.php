@@ -588,11 +588,13 @@ class SectionTableSeeder extends Seeder
         }
 
         if (! $default) {
-            return;
+            return null;
         }
 
         if (file_exists(base_path(self::BASE_PATH.$default))) {
             return Storage::putFile($targetPath, new File(base_path(self::BASE_PATH.$default)));
         }
+
+        return null;
     }
 }

@@ -16,9 +16,12 @@ class CashOnDelivery extends Payment
     /**
      * Get redirect url.
      *
-     * @return string
+     * @return null
      */
-    public function getRedirectUrl() {}
+    public function getRedirectUrl()
+    {
+        return null;
+    }
 
     /**
      * Is available.

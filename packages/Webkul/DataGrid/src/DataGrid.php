@@ -449,7 +449,7 @@ abstract class DataGrid
     /**
      * Process requested filters.
      *
-     * @return Builder
+     * @return void
      */
     protected function processRequestedFilters(array $requestedFilters)
     {
@@ -487,7 +487,7 @@ abstract class DataGrid
     /**
      * Process requested sorting.
      *
-     * @return Builder
+     * @return void
      */
     protected function processRequestedSorting($requestedSort)
     {

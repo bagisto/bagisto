@@ -229,10 +229,7 @@ class OrderItemRepository extends Repository
     {
         if (
             ! $orderItem->product->getTypeInstance()->isCustomizable()
-            || (
-                $orderItem->product->getTypeInstance()->isCustomizable()
-                && empty($orderItem->additional['formatted_customizable_options'])
-            )
+            || empty($orderItem->additional['formatted_customizable_options'])
         ) {
             return;
         }

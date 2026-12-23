@@ -193,18 +193,6 @@ parameters:
 			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
 
 		-
-			message: '#^Comparison operation "\<\=" between Carbon\\Carbon and Carbon\\Carbon is always true\.$#'
-			identifier: smallerOrEqual.alwaysTrue
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
-
-		-
-			message: '#^Comparison operation "\>\=" between Carbon\\Carbon and Carbon\\Carbon is always true\.$#'
-			identifier: greaterOrEqual.alwaysTrue
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>duration" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -271,18 +259,6 @@ parameters:
 			path: packages/Webkul/CatalogRule/src/Providers/EventServiceProvider.php
 
 		-
-			message: '#^Method Webkul\\Category\\Models\\Category\:\:getBannerUrlAttribute\(\) should return string but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: packages/Webkul/Category/src/Models/Category.php
-
-		-
-			message: '#^Method Webkul\\Category\\Models\\Category\:\:getLogoUrlAttribute\(\) should return string but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: packages/Webkul/Category/src/Models/Category.php
-
-		-
 			message: '#^Access to undefined constant Illuminate\\Database\\Eloquent\\Model\:\:PATH_SEPARATOR\.$#'
 			identifier: classConstant.notFound
 			count: 1
@@ -295,13 +271,7 @@ parameters:
 			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
 
 		-
-			message: '#^Method Webkul\\Category\\Repositories\\CategoryRepository\:\:findBySlug\(\) should return Webkul\\Category\\Contracts\\Category but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
-
-		-
-			message: '#^Method Webkul\\Category\\Repositories\\CategoryRepository\:\:findBySlug\(\) should return Webkul\\Category\\Contracts\\Category but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			message: '#^Method Webkul\\Category\\Repositories\\CategoryRepository\:\:findBySlug\(\) should return Webkul\\Category\\Contracts\\Category\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
 			identifier: return.type
 			count: 1
 			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
@@ -367,26 +337,8 @@ parameters:
 			path: packages/Webkul/Checkout/src/Cart.php
 
 		-
-			message: '#^Method Webkul\\Core\\Console\\Commands\\DownCommand\:\:handle\(\) should return int but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: packages/Webkul/Core/src/Console/Commands/DownCommand.php
-
-		-
-			message: '#^Method Webkul\\Core\\Console\\Commands\\UpCommand\:\:handle\(\) should return int but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: packages/Webkul/Core/src/Console/Commands/UpCommand.php
-
-		-
 			message: '#^Match expression does not handle remaining value\: mixed$#'
 			identifier: match.unhandled
-			count: 1
-			path: packages/Webkul/Core/src/Core.php
-
-		-
-			message: '#^Method Webkul\\Core\\Core\:\:getTaxCategoryById\(\) should return object but empty return statement found\.$#'
-			identifier: return.empty
 			count: 1
 			path: packages/Webkul/Core/src/Core.php
 
@@ -493,12 +445,6 @@ parameters:
 			path: packages/Webkul/Customer/src/Database/Factories/CustomerFactory.php
 
 		-
-			message: '#^Method Webkul\\Customer\\Models\\Customer\:\:image_url\(\) should return string\|null but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: packages/Webkul/Customer/src/Models/Customer.php
-
-		-
 			message: '#^Parameter \#1 \$view of method Illuminate\\Notifications\\Messages\\MailMessage\:\:view\(\) expects array\<view\-string\>\|view\-string, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -533,18 +479,6 @@ parameters:
 			identifier: method.nonObject
 			count: 1
 			path: packages/Webkul/Customer/src/Repositories/CustomerRepository.php
-
-		-
-			message: '#^Method Webkul\\DataGrid\\DataGrid\:\:processRequestedFilters\(\) should return Illuminate\\Database\\Query\\Builder but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: packages/Webkul/DataGrid/src/DataGrid.php
-
-		-
-			message: '#^Method Webkul\\DataGrid\\DataGrid\:\:processRequestedSorting\(\) should return Illuminate\\Database\\Query\\Builder but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: packages/Webkul/DataGrid/src/DataGrid.php
 
 		-
 			message: '#^Ternary operator condition is always true\.$#'
@@ -641,18 +575,6 @@ parameters:
 			identifier: method.void
 			count: 2
 			path: packages/Webkul/Installer/src/Console/Commands/Installer.php
-
-		-
-			message: '#^Method Webkul\\Installer\\Database\\Seeders\\Shop\\SectionTableSeeder\:\:storeFileIfExists\(\) should return string\|false\|null but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: packages/Webkul/Installer/src/Database/Seeders/Shop/SectionTableSeeder.php
-
-		-
-			message: '#^Method Webkul\\Installer\\Database\\Seeders\\Shop\\SectionTableSeeder\:\:storeFileIfExists\(\) should return string\|false\|null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: packages/Webkul/Installer/src/Database/Seeders/Shop/SectionTableSeeder.php
 
 		-
 			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\AnthropicModel\:\:defaultTextModel\(\) never returns null so it can be removed from the return type\.$#'
@@ -769,18 +691,6 @@ parameters:
 			path: packages/Webkul/PayGlocal/src/Payment/PayGlocal.php
 
 		-
-			message: '#^Method Webkul\\Payment\\Payment\\CashOnDelivery\:\:getRedirectUrl\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: packages/Webkul/Payment/src/Payment/CashOnDelivery.php
-
-		-
-			message: '#^Method Webkul\\Payment\\Payment\\MoneyTransfer\:\:getRedirectUrl\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: packages/Webkul/Payment/src/Payment/MoneyTransfer.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>decimal" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -791,12 +701,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Paypal/src/Http/Controllers/SmartButtonController.php
-
-		-
-			message: '#^Method Webkul\\Paypal\\Payment\\SmartButton\:\:getRedirectUrl\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: packages/Webkul/Paypal/src/Payment/SmartButton.php
 
 		-
 			message: '#^Variable \$merchantOrderId on left side of \?\? always exists and is not nullable\.$#'
@@ -851,12 +755,6 @@ parameters:
 			identifier: rules.modelAppends
 			count: 1
 			path: packages/Webkul/Product/src/Models/ProductVideo.php
-
-		-
-			message: '#^Method Webkul\\Product\\ProductImage\:\:getProductBaseImage\(\) should return array\|null but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: packages/Webkul/Product/src/ProductImage.php
 
 		-
 			message: '#^PHPDoc type array of property Webkul\\Product\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
@@ -943,12 +841,6 @@ parameters:
 			path: packages/Webkul/Sales/src/Repositories/InvoiceRepository.php
 
 		-
-			message: '#^Left side of && is always true\.$#'
-			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: packages/Webkul/Sales/src/Repositories/OrderItemRepository.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>qty_ordered" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
@@ -991,12 +883,6 @@ parameters:
 			path: packages/Webkul/Sales/src/Transformers/OrderResource.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: packages/Webkul/Shipping/src/Shipping.php
-
-		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
 			count: 1
@@ -1025,24 +911,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Shop/src/Http/Controllers/HomeController.php
-
-		-
-			message: '#^Call to function abort_if\(\) with true and 404 will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: packages/Webkul/Shop/src/Http/Controllers/PageController.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 2
-			path: packages/Webkul/Shop/src/Http/Controllers/PageController.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: packages/Webkul/Shop/src/Http/Controllers/PageController.php
 
 		-
 			message: '#^Using nullsafe property access on non\-nullable type mixed\. Use \-\> instead\.$#'
@@ -1147,12 +1015,6 @@ parameters:
 			path: packages/Webkul/Shop/src/Http/Resources/ProductResource.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: packages/Webkul/Shop/src/Listeners/Customer.php
-
-		-
 			message: '#^PHPDoc type array of property Webkul\\Shop\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
 			identifier: property.phpDocType
 			count: 1
@@ -1183,12 +1045,6 @@ parameters:
 			path: packages/Webkul/Stripe/src/Payment/Stripe.php
 
 		-
-			message: '#^Method Webkul\\Theme\\ThemeViewFinder\:\:setPaths\(\) should return \$this\(Webkul\\Theme\\ThemeViewFinder\) but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: packages/Webkul/Theme/src/ThemeViewFinder.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -1209,11 +1065,5 @@ parameters:
 		-
 			message: '#^Access to property \$two_factor_secret on an unknown class App\\Models\\User\.$#'
 			identifier: class.notFound
-			count: 1
-			path: packages/Webkul/User/src/Http/Middleware/Bouncer.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between mixed~''all'' and ''all'' will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: packages/Webkul/User/src/Http/Middleware/Bouncer.php

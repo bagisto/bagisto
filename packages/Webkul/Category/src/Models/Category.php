@@ -139,12 +139,12 @@ class Category extends TranslatableModel implements CategoryContract
     /**
      * Get image url for the category image.
      *
-     * @return string
+     * @return string|null
      */
     public function getLogoUrlAttribute()
     {
         if (! $this->logo_path) {
-            return;
+            return null;
         }
 
         return Storage::url($this->logo_path);
@@ -153,12 +153,12 @@ class Category extends TranslatableModel implements CategoryContract
     /**
      * Get banner url attribute.
      *
-     * @return string
+     * @return string|null
      */
     public function getBannerUrlAttribute()
     {
         if (! $this->banner_path) {
-            return;
+            return null;
         }
 
         return Storage::url($this->banner_path);

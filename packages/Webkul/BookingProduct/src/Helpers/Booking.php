@@ -443,10 +443,8 @@ class Booking
                     && $from <= $availableTo
                     && $availableTo >= $to
                     && $to >= $startDayTime
-                    && $startDayTime <= $from
                     && $from <= $endDayTime
                     && $endDayTime >= $to
-                    && $to >= $startDayTime
                 ) {
                     $qty = $timeDuration['qty'] ?? 1;
 

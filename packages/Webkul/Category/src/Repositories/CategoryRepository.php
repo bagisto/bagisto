@@ -146,13 +146,11 @@ class CategoryRepository extends Repository
      * Retrieve category from slug.
      *
      * @param  string  $slug
-     * @return Category
+     * @return Category|null
      */
     public function findBySlug($slug)
     {
-        if ($category = $this->model->whereTranslation('slug', $slug)->first()) {
-            return $category;
-        }
+        return $this->model->whereTranslation('slug', $slug)->first();
     }
 
     /**

@@ -16,9 +16,12 @@ class MoneyTransfer extends Payment
     /**
      * Get redirect url.
      *
-     * @return string
+     * @return null
      */
-    public function getRedirectUrl() {}
+    public function getRedirectUrl()
+    {
+        return null;
+    }
 
     /**
      * Returns payment method additional information.
