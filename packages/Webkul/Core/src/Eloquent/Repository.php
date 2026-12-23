@@ -39,7 +39,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
      */
     public function allowedClean()
     {
-        if (! isset($this->cleanEnabled)) {
+        if ($this->cleanEnabled === null) {
             return config('repository.cache.clean.enabled', true);
         }
 
