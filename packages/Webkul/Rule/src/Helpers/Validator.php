@@ -310,7 +310,7 @@ class Validator
      */
     private static function validateArrayValues(array $attributeValue, string $conditionValue): bool
     {
-        if (in_array($conditionValue, $attributeValue, true) === true) {
+        if (in_array($conditionValue, $attributeValue, true)) {
             return true;
         }
 
