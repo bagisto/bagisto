@@ -320,9 +320,7 @@ class Order extends Model implements OrderContract
             ->orWhere('state', Invoice::STATUS_PENDING_PAYMENT)
             ->first();
 
-        return $pendingInvoice
-            ? true
-            : false;
+        return (bool) $pendingInvoice;
     }
 
     /**
