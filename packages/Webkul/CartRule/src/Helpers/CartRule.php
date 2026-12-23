@@ -275,12 +275,12 @@ class CartRule
     /**
      * Apply shipping discount rules to the selected shipping rate.
      *
-     * @return self|void
+     * @return self|null
      */
     public function processShippingDiscount()
     {
         if (! $selectedShipping = $this->cart->selected_shipping_rate) {
-            return;
+            return null;
         }
 
         $selectedShipping->discount_amount = 0;

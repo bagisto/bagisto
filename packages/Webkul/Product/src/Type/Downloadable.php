@@ -209,6 +209,8 @@ class Downloadable extends AbstractType
         if (! isset($options2['links'])) {
             return false;
         }
+
+        return null;
     }
 
     /**
