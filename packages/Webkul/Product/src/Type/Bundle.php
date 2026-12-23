@@ -586,7 +586,6 @@ class Bundle extends AbstractType
     public function getTypeValidationRules()
     {
         return [
-            'bundle_options' => 'array',
             'bundle_options' => function ($attribute, $value, $fail): void {
                 $associatedProductIds = collect($value)
                     ->pluck('products')
