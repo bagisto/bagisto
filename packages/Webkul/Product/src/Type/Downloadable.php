@@ -111,11 +111,7 @@ class Downloadable extends AbstractType
             return false;
         }
 
-        if ($this->product->downloadable_links()->count()) {
-            return true;
-        }
-
-        return false;
+        return (bool) $this->product->downloadable_links()->count();
     }
 
     /**

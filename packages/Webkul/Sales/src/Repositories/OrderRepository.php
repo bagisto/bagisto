@@ -229,14 +229,8 @@ class OrderRepository extends Repository
             return $totalQtyOrdered === $totalQtyShipped + $totalQtyRefunded;
         }
 
-        if (
-            $order->status === Order::STATUS_COMPLETED
-            && $totalQtyOrdered != $totalQtyRefunded
-        ) {
-            return true;
-        }
-
-        return false;
+        return $order->status === Order::STATUS_COMPLETED
+            && $totalQtyOrdered != $totalQtyRefunded;
     }
 
     /**

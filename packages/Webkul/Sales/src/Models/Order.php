@@ -406,11 +406,7 @@ class Order extends Model implements OrderContract
             }
         }
 
-        if ($this->baseRefundableAmount() > 0) {
-            return true;
-        }
-
-        return false;
+        return $this->baseRefundableAmount() > 0;
     }
 
     /**

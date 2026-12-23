@@ -193,13 +193,7 @@ class DownloadableLinkPurchasedRepository extends Repository
      */
     private function isValidDownloadableProduct($orderItem): bool
     {
-        if (
-            stristr($orderItem->type, 'downloadable') !== false
-            && isset($orderItem->additional['links'])
-        ) {
-            return true;
-        }
-
-        return false;
+        return stristr($orderItem->type, 'downloadable') !== false
+            && isset($orderItem->additional['links']);
     }
 }
