@@ -167,7 +167,7 @@ class Item
     /**
      * Format options.
      */
-    private function formatOptions($options)
+    private function formatOptions($options): array|string
     {
         return is_array($options) ? $options : (is_string($options) ? $options : []);
     }

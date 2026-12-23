@@ -57,11 +57,9 @@ class EnvValidatorServiceProvider extends ServiceProvider
     /**
      * Generate a friendly error message.
      *
-     * @param  string  $cause
      * @param  string  $subject
-     * @return string
      */
-    private function getErrorMessage($cause, $subject)
+    private function getErrorMessage(string $cause, $subject): string
     {
         return sprintf(
             'Failed to parse dotenv file due to %s. Failed at [%s].',

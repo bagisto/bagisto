@@ -426,7 +426,7 @@ trait DownloadsImages
 
         $port = $parts['port'] ?? (strtolower($parts['scheme']) === 'https' ? 443 : 80);
 
-        return array_map(fn ($address): string => $parts['host'].':'.$port.':'.$address, $addresses);
+        return array_map(fn (string $address): string => $parts['host'].':'.$port.':'.$address, $addresses);
     }
 
     /**

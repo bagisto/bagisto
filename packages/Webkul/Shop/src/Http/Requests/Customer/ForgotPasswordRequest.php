@@ -9,10 +9,8 @@ class ForgotPasswordRequest extends FormRequest
 {
     /**
      * Define your rules.
-     *
-     * @var array
      */
-    private $rules = [
+    private array $rules = [
         'email' => 'required|email',
     ];
 

@@ -711,7 +711,7 @@ class Booking
     /**
      * Get slot details based on booking type.
      */
-    private function getSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate): array
+    private function getSlotDetails(object $bookingProduct, object $bookingProductSlot, object $requestedDate): array
     {
         if ($bookingProduct->type == 'default') {
             return $this->getDefaultSlotDetails($bookingProductSlot, $requestedDate);
