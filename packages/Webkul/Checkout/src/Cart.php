@@ -1037,7 +1037,7 @@ class Cart
         foreach ($wishlistItems as $candidate) {
             $options = is_array($candidate->additional) ? $candidate->additional : [];
 
-            if (! $options) {
+            if ($options === []) {
                 $options = ['product_id' => $candidate->product_id];
             }
 

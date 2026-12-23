@@ -135,7 +135,7 @@ class PayGlocalController extends Controller
         try {
             $claims = $this->verifiedClaims();
 
-            if (! $claims) {
+            if ($claims === []) {
                 return response()->json(['status' => 'transaction_not_found'], 200);
             }
 

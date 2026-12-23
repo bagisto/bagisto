@@ -187,7 +187,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
         $this->applyCriteria();
         $this->applyScope();
 
-        if ($where) {
+        if ($where !== []) {
             $this->applyConditions($where);
         }
 

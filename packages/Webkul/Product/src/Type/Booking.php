@@ -530,7 +530,7 @@ class Booking extends AbstractType
                 (float) $slot->daily_price,
             ], fn (float $rate): bool => $rate > 0);
 
-            if (! $rates) {
+            if ($rates === []) {
                 return null;
             }
 

@@ -286,7 +286,7 @@ abstract class AbstractReporting
      */
     protected function getIntervalGroupColumn(array $intervals): string
     {
-        if (! $intervals) {
+        if ($intervals === []) {
             return '0';
         }
 
