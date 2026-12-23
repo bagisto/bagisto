@@ -121,8 +121,6 @@ class DatabaseManager
 
     /**
      * Generate fake product data.
-     *
-     * @return void|string
      */
     public function seedSampleProducts($parameters): bool
     {

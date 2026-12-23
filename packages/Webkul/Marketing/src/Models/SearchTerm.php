@@ -22,7 +22,7 @@ class SearchTerm extends Model implements SearchTermContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'term',
@@ -37,7 +37,7 @@ class SearchTerm extends Model implements SearchTermContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'display_in_suggested_terms' => 'boolean',

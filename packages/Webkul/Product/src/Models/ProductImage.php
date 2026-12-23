@@ -26,7 +26,7 @@ class ProductImage extends TranslatableModel implements ProductImageContract
     /**
      * Fillable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'type',
@@ -38,14 +38,14 @@ class ProductImage extends TranslatableModel implements ProductImageContract
     /**
      * Eager loading.
      *
-     * @var array
+     * @var list<string>
      */
     protected $with = ['translations'];
 
     /**
      * The accessors to append to the model's array form.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = ['url', 'file_name'];
 
@@ -53,7 +53,7 @@ class ProductImage extends TranslatableModel implements ProductImageContract
      * The attributes hidden from the model's array form. The translated `alt_text` is
      * still exposed, only the raw translation rows are kept out.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = ['translations'];
 

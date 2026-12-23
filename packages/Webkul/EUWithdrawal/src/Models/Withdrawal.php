@@ -39,7 +39,7 @@ class Withdrawal extends Model implements WithdrawalContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var string[]
+     * @var list<string>
      */
     protected $fillable = [
         'uuid',

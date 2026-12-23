@@ -5,7 +5,7 @@ namespace Webkul\Customer\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\hasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -36,7 +36,7 @@ class Customer extends Authenticatable implements CustomerContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'subscribed_to_news_letter' => 'boolean',
@@ -65,7 +65,7 @@ class Customer extends Authenticatable implements CustomerContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'first_name',
@@ -88,7 +88,7 @@ class Customer extends Authenticatable implements CustomerContract
     /**
      * The attributes that should be hidden for serialization.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = [
         'password',
@@ -99,7 +99,7 @@ class Customer extends Authenticatable implements CustomerContract
     /**
      * The accessors to append to the model's array form.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = ['image_url'];
 
@@ -191,7 +191,7 @@ class Customer extends Authenticatable implements CustomerContract
     /**
      * Customer's relation with invoice .
      *
-     * @return hasManyThrough
+     * @return HasManyThrough
      */
     public function invoices()
     {

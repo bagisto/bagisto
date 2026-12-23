@@ -19,7 +19,7 @@ abstract class Address extends Model implements AddressContract
     /**
      * Guarded.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [
         'id',
@@ -30,7 +30,7 @@ abstract class Address extends Model implements AddressContract
     /**
      * Castable.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'use_for_shipping' => 'boolean',

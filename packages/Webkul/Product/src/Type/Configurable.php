@@ -403,7 +403,7 @@ class Configurable extends AbstractType
      *
      * @param  array  $options1
      * @param  array  $options2
-     * @return bool
+     * @return bool|null
      */
     public function compareOptions($options1, $options2)
     {
@@ -488,8 +488,6 @@ class Configurable extends AbstractType
 
     /**
      * Validate cart item product price.
-     *
-     * @param  \Webkul\Product\Type\CartItem  $item
      */
     public function validateCartItem(CartItemModel $item): CartItemValidationResult
     {
@@ -581,7 +579,7 @@ class Configurable extends AbstractType
     /**
      * Returns price indexer class for a specific product type.
      *
-     * @return string
+     * @return ConfigurableIndexer
      */
     public function getPriceIndexer()
     {

@@ -37,7 +37,7 @@ class CashOnDelivery extends Payment
     /**
      * Get payment method image.
      *
-     * @return array
+     * @return string
      */
     public function getImage()
     {

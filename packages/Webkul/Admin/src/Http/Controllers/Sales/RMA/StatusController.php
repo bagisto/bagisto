@@ -86,8 +86,6 @@ class StatusController extends Controller
 
     /**
      * Remove the specified resource from storage.
-     *
-     * @param  string  $id
      */
     public function destroy(int $id): JsonResponse
     {

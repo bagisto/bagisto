@@ -4,9 +4,9 @@ namespace Webkul\Admin\Http\Controllers\Settings;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\RolesDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\User\Repositories\AdminRepository;
@@ -25,7 +25,7 @@ class RoleController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -49,7 +49,7 @@ class RoleController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store()
     {
@@ -108,7 +108,7 @@ class RoleController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function update(int $id)
     {

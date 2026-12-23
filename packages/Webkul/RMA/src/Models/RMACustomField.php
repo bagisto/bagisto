@@ -18,7 +18,7 @@ class RMACustomField extends Model implements RMACustomFieldContracts
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'status',
@@ -33,7 +33,7 @@ class RMACustomField extends Model implements RMACustomFieldContracts
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'status' => 'boolean',

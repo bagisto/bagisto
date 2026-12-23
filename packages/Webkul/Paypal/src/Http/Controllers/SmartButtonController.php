@@ -51,7 +51,7 @@ class SmartButtonController extends Controller
     /**
      * Capturing paypal order after approval.
      *
-     * @return Response
+     * @return Response|JsonResponse
      */
     public function captureOrder()
     {
@@ -257,7 +257,7 @@ class SmartButtonController extends Controller
     /**
      * Saving order once captured and all formalities done.
      *
-     * @return Response
+     * @return JsonResponse
      */
     protected function saveOrder()
     {

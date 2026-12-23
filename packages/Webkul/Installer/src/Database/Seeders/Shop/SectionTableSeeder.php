@@ -579,7 +579,7 @@ class SectionTableSeeder extends Seeder
     /**
      * Store image in storage.
      *
-     * @return void
+     * @return string|false|null
      */
     public function storeFileIfExists($targetPath, $file, $default = null)
     {

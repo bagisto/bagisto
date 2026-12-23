@@ -46,7 +46,7 @@ class Category extends TranslatableModel implements CategoryContract
     /**
      * Fillable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'position',
@@ -59,7 +59,7 @@ class Category extends TranslatableModel implements CategoryContract
     /**
      * Attribute casting.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'status' => 'boolean',
@@ -70,14 +70,14 @@ class Category extends TranslatableModel implements CategoryContract
     /**
      * Eager loading.
      *
-     * @var array
+     * @var list<string>
      */
     protected $with = ['translations'];
 
     /**
      * Appends.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = ['logo_url', 'banner_url', 'url'];
 

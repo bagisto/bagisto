@@ -571,7 +571,7 @@ class Bundle extends AbstractType
     /**
      * Returns price indexer class for a specific product type
      *
-     * @return string
+     * @return BundleIndexer
      */
     public function getPriceIndexer()
     {

@@ -104,7 +104,7 @@ abstract class Paypal extends Payment
     /**
      * Returns payment method image
      *
-     * @return array
+     * @return string
      */
     public function getImage()
     {

@@ -21,7 +21,7 @@ class OrderItem extends Model implements OrderItemContract
     /**
      * Define the guarded property.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [
         'id',
@@ -34,7 +34,7 @@ class OrderItem extends Model implements OrderItemContract
     /**
      * Casts the additional column to the model.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'additional' => 'array',

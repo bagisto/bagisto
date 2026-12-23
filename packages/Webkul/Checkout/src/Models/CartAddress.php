@@ -33,7 +33,7 @@ class CartAddress extends Address implements CartAddressContract
     public const ADDRESS_TYPE_BILLING = 'cart_billing';
 
     /**
-     * @var array default values
+     * @var array<string, mixed> default values
      */
     protected $attributes = [
         'address_type' => self::ADDRESS_TYPE_BILLING,

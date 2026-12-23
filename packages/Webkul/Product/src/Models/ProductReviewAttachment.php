@@ -24,7 +24,7 @@ class ProductReviewAttachment extends Model implements ProductReviewAttachmentCo
     /**
      * Define fillable property
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'path',
@@ -36,7 +36,7 @@ class ProductReviewAttachment extends Model implements ProductReviewAttachmentCo
     /**
      * The accessors to append to the model's array form.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = ['url'];
 

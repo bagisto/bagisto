@@ -23,7 +23,7 @@ class Template extends Model implements TemplateContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',

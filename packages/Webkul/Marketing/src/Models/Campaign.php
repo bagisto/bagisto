@@ -24,7 +24,7 @@ class Campaign extends Model implements CampaignContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -40,7 +40,7 @@ class Campaign extends Model implements CampaignContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'status' => 'boolean',

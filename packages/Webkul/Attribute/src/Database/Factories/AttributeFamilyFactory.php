@@ -10,7 +10,7 @@ class AttributeFamilyFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<AttributeFamily>
      */
     protected $model = AttributeFamily::class;
 

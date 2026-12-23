@@ -2,8 +2,8 @@
 
 namespace Webkul\Product\Helpers;
 
-use Product\Product\Contracts\ProductBundleOption;
 use Webkul\Product\Contracts\Product;
+use Webkul\Product\Contracts\ProductBundleOption;
 
 class BundleOption
 {

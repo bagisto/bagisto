@@ -4,10 +4,10 @@ namespace Webkul\Shop\Http\Controllers\Customer;
 
 use Illuminate\Foundation\Auth\ThrottlesLogins;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Webkul\Shop\Http\Controllers\Controller;
 use Webkul\Shop\Http\Requests\Customer\LoginRequest;
 
@@ -50,7 +50,7 @@ class SessionController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return Response
+     * @return Response|RedirectResponse
      */
     public function store(LoginRequest $loginRequest)
     {
@@ -113,7 +113,7 @@ class SessionController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function destroy()
     {

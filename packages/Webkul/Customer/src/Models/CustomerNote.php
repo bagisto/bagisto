@@ -16,7 +16,7 @@ class CustomerNote extends Model implements CustomerNoteContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'customer_notified' => 'boolean',

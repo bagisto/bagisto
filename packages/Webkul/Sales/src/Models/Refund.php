@@ -18,7 +18,7 @@ class Refund extends Model implements RefundContract
     /**
      * Define the guarded property to the model.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [
         'id',

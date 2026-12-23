@@ -20,7 +20,7 @@ class SavedFilter extends Model implements SavedFilterContract
     /**
      * Fillable property for the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'user_id',
@@ -32,7 +32,7 @@ class SavedFilter extends Model implements SavedFilterContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'applied' => 'json',

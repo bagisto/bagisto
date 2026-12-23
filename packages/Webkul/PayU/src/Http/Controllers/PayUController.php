@@ -80,7 +80,7 @@ class PayUController extends Controller
     /**
      * Handle payment success callback.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function success()
     {
@@ -124,7 +124,7 @@ class PayUController extends Controller
     /**
      * Handle payment failure callback.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function failure()
     {
@@ -136,7 +136,7 @@ class PayUController extends Controller
     /**
      * Handle payment cancel callback.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function cancel()
     {

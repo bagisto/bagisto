@@ -77,7 +77,7 @@ class Controller extends BaseController
     /**
      * Validate if the requested type is valid.
      *
-     * @return void
+     * @return bool
      */
     protected function validateRequestedType()
     {

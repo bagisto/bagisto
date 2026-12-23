@@ -2,8 +2,11 @@
 
 namespace Webkul\Shop\Http\Controllers\Customer\Account;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Core\Traits\PDFHandler;
 use Webkul\Sales\Repositories\InvoiceRepository;
@@ -26,7 +29,7 @@ class OrderController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -58,7 +61,7 @@ class OrderController extends Controller
     /**
      * Reorder action for the specified resource.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function reorder(int $id)
     {
@@ -119,7 +122,7 @@ class OrderController extends Controller
      * Cancel action for the specified resource.
      *
      * @param  int  $id
-     * @return Response
+     * @return RedirectResponse
      */
     public function cancel($id)
     {

@@ -15,14 +15,14 @@ class InventorySource extends Model implements InventorySourceContract
     /**
      * The attributes that aren't mass assignable.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = ['_token'];
 
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'priority' => 'integer',

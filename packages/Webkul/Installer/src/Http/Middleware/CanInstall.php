@@ -13,7 +13,7 @@ class CanInstall
     /**
      * Handles Requests for Installer middleware.
      *
-     * @return void
+     * @return mixed
      */
     public function handle(Request $request, Closure $next)
     {

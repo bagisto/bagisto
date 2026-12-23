@@ -3,8 +3,8 @@
 namespace Webkul\Admin\Http\Controllers\Marketing\Promotions;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Marketing\Promotions\CartRuleCouponDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
@@ -20,7 +20,7 @@ class CartRuleCouponController extends Controller
     /**
      * Index.
      *
-     * @return Response
+     * @return JsonResponse|BinaryFileResponse
      */
     public function index(int $id)
     {

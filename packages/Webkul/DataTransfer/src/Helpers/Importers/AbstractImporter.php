@@ -9,7 +9,7 @@ use Webkul\DataTransfer\Contracts\ImportBatch as ImportBatchContract;
 use Webkul\DataTransfer\Helpers\Error;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\Concerns\ValidatesInChunks;
-use Webkul\DataTransfer\Helpers\Source;
+use Webkul\DataTransfer\Helpers\Sources\AbstractSource;
 use Webkul\DataTransfer\Jobs\Import\Completed as CompletedJob;
 use Webkul\DataTransfer\Jobs\Import\ImportBatch as ImportBatchJob;
 use Webkul\DataTransfer\Jobs\Import\IndexBatch as IndexBatchJob;
@@ -97,7 +97,7 @@ abstract class AbstractImporter
     /**
      * Source instance.
      *
-     * @var Source
+     * @var AbstractSource
      */
     protected $source;
 
@@ -169,7 +169,7 @@ abstract class AbstractImporter
     /**
      * Import instance.
      *
-     * @param  Source  $source
+     * @param  AbstractSource  $source
      */
     public function setSource($source)
     {
@@ -195,7 +195,7 @@ abstract class AbstractImporter
     /**
      * Import instance.
      *
-     * @return Source
+     * @return AbstractSource
      */
     public function getSource()
     {

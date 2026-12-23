@@ -11,7 +11,7 @@ class RefundItem extends Model implements RefundItemContract
     /**
      * Guarded attributes.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [
         'id',
@@ -22,7 +22,7 @@ class RefundItem extends Model implements RefundItemContract
     /**
      * Cast the additional field to the array.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'additional' => 'array',

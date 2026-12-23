@@ -19,7 +19,7 @@ class CartRule extends Model implements CartRuleContract
     /**
      * Add fillable property to the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -49,7 +49,7 @@ class CartRule extends Model implements CartRuleContract
     /**
      * Cast the conditions to the array.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'conditions' => 'array',

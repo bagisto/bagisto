@@ -386,7 +386,7 @@ class Booking extends AbstractType
     /**
      * Returns price indexer class for a specific product type.
      *
-     * @return string
+     * @return BookingIndexer
      */
     public function getPriceIndexer()
     {

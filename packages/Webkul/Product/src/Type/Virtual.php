@@ -178,7 +178,7 @@ class Virtual extends AbstractType
     /**
      * Returns price indexer class for a specific product type.
      *
-     * @return string
+     * @return VirtualIndexer
      */
     public function getPriceIndexer()
     {

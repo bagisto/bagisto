@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\DataGrids;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\DataGrid\DataGrid;
 
@@ -25,7 +26,7 @@ class DownloadableProductDataGrid extends DataGrid
     /**
      * Prepare query builder.
      *
-     * @return void
+     * @return Builder
      */
     public function prepareQueryBuilder()
     {

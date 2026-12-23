@@ -91,14 +91,14 @@ class Section extends TranslatableModel implements SectionContract
     /**
      * With the translations given attributes.
      *
-     * @var array
+     * @var list<string>
      */
     protected $with = ['translations'];
 
     /**
      * Cast options field to array.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'draft_status' => 'boolean',
@@ -110,7 +110,7 @@ class Section extends TranslatableModel implements SectionContract
     /**
      * Add fillable properties.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'type',

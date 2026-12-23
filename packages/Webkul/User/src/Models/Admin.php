@@ -20,7 +20,7 @@ class Admin extends Authenticatable implements AdminContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -40,7 +40,7 @@ class Admin extends Authenticatable implements AdminContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'two_factor_backup_codes' => 'array',
@@ -52,7 +52,7 @@ class Admin extends Authenticatable implements AdminContract
     /**
      * The attributes that should be hidden for arrays.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = [
         'password',

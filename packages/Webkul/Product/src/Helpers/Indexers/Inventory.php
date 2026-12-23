@@ -2,6 +2,7 @@
 
 namespace Webkul\Product\Helpers\Indexers;
 
+use Illuminate\Database\Eloquent\Collection;
 use Webkul\Core\Contracts\Channel;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Product\Contracts\Product;
@@ -51,7 +52,7 @@ class Inventory extends AbstractIndexer
      * Set current product
      *
      * @param  Product  $product
-     * @return Inventory\Product
+     * @return self
      */
     public function setProduct($product)
     {
@@ -64,7 +65,7 @@ class Inventory extends AbstractIndexer
      * Set channel
      *
      * @param  Channel  $channel
-     * @return Inventory\Product
+     * @return self
      */
     public function setChannel($channel)
     {
@@ -190,7 +191,7 @@ class Inventory extends AbstractIndexer
     /**
      * Returns all channels
      *
-     * @return Collection
+     * @return Collection|array
      */
     public function getChannels()
     {

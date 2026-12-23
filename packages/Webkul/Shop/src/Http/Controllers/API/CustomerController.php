@@ -34,7 +34,7 @@ class CustomerController extends APIController
     /**
      * Login Customer
      *
-     * @return JsonResponse
+     * @return JsonResponse|\Symfony\Component\HttpFoundation\Response
      */
     public function login(LoginRequest $request)
     {

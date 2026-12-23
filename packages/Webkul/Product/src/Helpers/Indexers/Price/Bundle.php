@@ -205,7 +205,7 @@ class Bundle extends AbstractType
      *
      * @param  ProductBundleOption  $option
      * @param  bool  $minPrice
-     * @return float
+     * @return array
      */
     public function getOptionProductsPrices($option, $minPrice = true)
     {

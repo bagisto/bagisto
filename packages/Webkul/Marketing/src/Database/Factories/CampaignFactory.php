@@ -12,7 +12,7 @@ class CampaignFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<Campaign>
      */
     protected $model = Campaign::class;
 

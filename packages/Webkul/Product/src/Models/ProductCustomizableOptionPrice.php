@@ -17,7 +17,7 @@ class ProductCustomizableOptionPrice extends Model implements ProductCustomizabl
     /**
      * Fillable property of the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'is_default',

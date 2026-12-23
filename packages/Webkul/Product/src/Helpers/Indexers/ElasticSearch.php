@@ -355,7 +355,7 @@ class ElasticSearch extends AbstractIndexer
     /**
      * Returns attributes to index.
      *
-     * @return Collection
+     * @return Collection|array
      */
     public function getAttributes()
     {
@@ -414,7 +414,7 @@ class ElasticSearch extends AbstractIndexer
     /**
      * Returns all channels.
      *
-     * @return Collection
+     * @return Collection|array
      */
     public function getChannels()
     {
@@ -428,7 +428,7 @@ class ElasticSearch extends AbstractIndexer
     /**
      * Returns all customer groups.
      *
-     * @return Collection
+     * @return Collection|array
      */
     public function getCustomerGroups()
     {

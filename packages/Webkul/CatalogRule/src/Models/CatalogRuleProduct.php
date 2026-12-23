@@ -28,7 +28,7 @@ class CatalogRuleProduct extends Model implements CatalogRuleProductContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'end_other_rules' => 'boolean',

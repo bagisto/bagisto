@@ -24,7 +24,7 @@ class AttributeGroup extends TranslatableModel implements AttributeGroupContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'code',
@@ -37,7 +37,7 @@ class AttributeGroup extends TranslatableModel implements AttributeGroupContract
     /**
      * The relations to eager load on every query.
      *
-     * @var array
+     * @var list<string>
      */
     protected $with = ['translations'];
 

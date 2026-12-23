@@ -16,7 +16,7 @@ class TaxRate extends Model implements TaxRateContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var string
      */
     protected $table = 'tax_rates';
 
@@ -34,7 +34,7 @@ class TaxRate extends Model implements TaxRateContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'is_zip' => 'boolean',

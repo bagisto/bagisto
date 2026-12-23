@@ -27,7 +27,7 @@ class SectionTranslation extends Model implements SectionTranslationContract
     /**
      * Castable.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'options' => 'array',
@@ -37,7 +37,7 @@ class SectionTranslation extends Model implements SectionTranslationContract
     /**
      * Add fillable properties
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',

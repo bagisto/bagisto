@@ -10,7 +10,7 @@ class ProductCustomerGroupPriceFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<ProductCustomerGroupPrice>
      */
     protected $model = ProductCustomerGroupPrice::class;
 

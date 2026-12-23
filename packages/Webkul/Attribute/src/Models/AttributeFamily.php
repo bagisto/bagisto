@@ -30,7 +30,7 @@ class AttributeFamily extends Model implements AttributeFamilyContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'code',

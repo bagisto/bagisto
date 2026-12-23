@@ -25,7 +25,7 @@ class Wishlist extends Model implements WishlistContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'additional' => 'array',
@@ -35,7 +35,7 @@ class Wishlist extends Model implements WishlistContract
     /**
      * The attributes that aren't mass assignable.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [
         'id',
@@ -66,7 +66,7 @@ class Wishlist extends Model implements WishlistContract
     /**
      * The Customer that belong to the wishlist.
      *
-     * @return HasOne
+     * @return BelongsTo
      */
     public function customer()
     {
@@ -76,7 +76,7 @@ class Wishlist extends Model implements WishlistContract
     /**
      * Create a new factory instance for the model
      *
-     * @return Factory
+     * @return CustomerWishlistFactory
      */
     protected static function newFactory()
     {

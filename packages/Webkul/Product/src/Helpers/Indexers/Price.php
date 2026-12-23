@@ -215,7 +215,7 @@ class Price extends AbstractIndexer
     /**
      * Get every channel.
      *
-     * @return Collection
+     * @return \Illuminate\Support\Collection|array
      */
     public function getChannels()
     {
@@ -229,7 +229,7 @@ class Price extends AbstractIndexer
     /**
      * Get every customer group.
      *
-     * @return Collection
+     * @return Collection|array
      */
     public function getCustomerGroups()
     {

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Contracts\Attribute;
-use Webkul\Attribute\Contracts\Group;
+use Webkul\Attribute\Contracts\AttributeGroup;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Models\CartItem;
@@ -448,7 +448,7 @@ abstract class AbstractType
     /**
      * Retrieve product attributes.
      *
-     * @param  Group  $group
+     * @param  AttributeGroup  $group
      * @param  bool  $skipSuperAttribute
      * @return Collection
      */
@@ -796,7 +796,7 @@ abstract class AbstractType
     /**
      * Get product base image.
      *
-     * @param  \Webkul\Customer\Contracts\CartItem|\Webkul\Checkout\Contracts\CartItem  $item
+     * @param  \Webkul\Checkout\Contracts\CartItem  $item
      * @return array
      */
     public function getBaseImage($item)

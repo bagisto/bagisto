@@ -4,6 +4,7 @@ namespace Webkul\Shop\Http\Controllers\Customer;
 
 use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
@@ -27,7 +28,7 @@ class ForgotPasswordController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return void
+     * @return RedirectResponse
      */
     public function store(ForgotPasswordRequest $request)
     {

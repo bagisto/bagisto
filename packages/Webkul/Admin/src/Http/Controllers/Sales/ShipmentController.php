@@ -2,10 +2,12 @@
 
 namespace Webkul\Admin\Http\Controllers\Sales;
 
-use Illuminate\Http\Response;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Sales\OrderShipmentDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Product\Contracts\Product;
@@ -28,7 +30,7 @@ class ShipmentController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -42,7 +44,7 @@ class ShipmentController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return View
+     * @return View|RedirectResponse
      */
     public function create(int $orderId)
     {
@@ -64,7 +66,7 @@ class ShipmentController extends Controller
      * Store a shipment for the order, holding its row so a second submission waits and is then checked
      * against what the first left.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store(int $orderId)
     {
@@ -75,7 +77,7 @@ class ShipmentController extends Controller
      * Checks if requested quantity available or not.
      *
      * @param  array  $data
-     * @return bool
+     * @return bool|null
      */
     public function isInventoryValidate(&$data)
     {
@@ -140,7 +142,7 @@ class ShipmentController extends Controller
     /**
      * Validate and create the shipment for an order whose row the caller holds.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     protected function storeShipment(OrderContract $order)
     {

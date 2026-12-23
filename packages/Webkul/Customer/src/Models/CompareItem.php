@@ -17,7 +17,7 @@ class CompareItem extends Model implements CompareItemContract
     /**
      * Guarded
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [];
 

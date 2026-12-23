@@ -18,7 +18,7 @@ class Sitemap extends Model implements SitemapContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'additional',
@@ -30,7 +30,7 @@ class Sitemap extends Model implements SitemapContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'additional' => 'json',

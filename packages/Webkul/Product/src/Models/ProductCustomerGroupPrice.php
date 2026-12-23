@@ -16,7 +16,7 @@ class ProductCustomerGroupPrice extends Model implements ProductCustomerGroupPri
     /**
      * Add fillable property to the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'qty',

@@ -8,8 +8,6 @@ class Cart
 {
     /**
      * Create a new listener instance.
-     *
-     * @param  \Webkul\CartRule\Repositories\CartRule  $cartRuleHelper
      */
     public function __construct(protected CartRule $cartRuleHelper) {}
 

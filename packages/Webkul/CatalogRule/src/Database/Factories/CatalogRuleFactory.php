@@ -11,7 +11,7 @@ class CatalogRuleFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<CatalogRule>
      */
     protected $model = CatalogRule::class;
 

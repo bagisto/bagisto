@@ -19,7 +19,7 @@ class CatalogRule extends Model implements CatalogRuleContract
     /**
      * Add fillable property to the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -38,7 +38,7 @@ class CatalogRule extends Model implements CatalogRuleContract
     /**
      * Cast the conditions to the array.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'conditions' => 'array',

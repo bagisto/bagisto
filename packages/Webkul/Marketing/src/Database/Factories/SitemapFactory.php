@@ -10,7 +10,7 @@ class SitemapFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<Sitemap>
      */
     protected $model = Sitemap::class;
 

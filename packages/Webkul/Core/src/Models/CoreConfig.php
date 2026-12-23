@@ -15,14 +15,14 @@ class CoreConfig extends Model implements CoreConfigContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var string
      */
     protected $table = 'core_config';
 
     /**
      * Fillable for mass assignment
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'code',
@@ -34,7 +34,7 @@ class CoreConfig extends Model implements CoreConfigContract
     /**
      * Hidden properties
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = ['token'];
 

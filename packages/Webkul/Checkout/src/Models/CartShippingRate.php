@@ -15,7 +15,7 @@ class CartShippingRate extends Model implements CartShippingRateContract
     /**
      * Fillable property of the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'carrier',
@@ -38,7 +38,7 @@ class CartShippingRate extends Model implements CartShippingRateContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'is_calculate_tax' => 'boolean',

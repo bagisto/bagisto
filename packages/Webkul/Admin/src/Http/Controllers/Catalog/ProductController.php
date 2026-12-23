@@ -3,10 +3,13 @@
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Admin\DataGrids\Catalog\ProductDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\InventoryRequest;
@@ -49,7 +52,7 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -145,7 +148,7 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function update(ProductForm $request, int $id)
     {
@@ -163,7 +166,7 @@ class ProductController extends Controller
     /**
      * Update inventories.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function updateInventories(InventoryRequest $inventoryRequest, int $id)
     {
@@ -184,7 +187,7 @@ class ProductController extends Controller
     /**
      * Uploads downloadable file.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function uploadLink(int $id)
     {
@@ -196,7 +199,7 @@ class ProductController extends Controller
     /**
      * Copy a given Product.
      *
-     * @return Response
+     * @return RedirectResponse|JsonResponse
      */
     public function copy(int $id)
     {
@@ -220,7 +223,7 @@ class ProductController extends Controller
     /**
      * Uploads downloadable sample file.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function uploadSample(int $id)
     {
@@ -308,7 +311,7 @@ class ProductController extends Controller
     /**
      * To be manually invoked when data is seeded into products.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function sync()
     {
@@ -320,7 +323,7 @@ class ProductController extends Controller
     /**
      * Result of search product.
      *
-     * @return JsonResponse
+     * @return JsonResponse|AnonymousResourceCollection
      */
     public function search()
     {
@@ -361,7 +364,7 @@ class ProductController extends Controller
      *
      * @param  int  $productId
      * @param  int  $attributeId
-     * @return Response
+     * @return StreamedResponse
      */
     public function download($productId, $attributeId)
     {

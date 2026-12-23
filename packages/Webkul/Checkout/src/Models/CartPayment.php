@@ -22,7 +22,7 @@ class CartPayment extends Model implements CartPaymentContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'method',

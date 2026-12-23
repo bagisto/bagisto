@@ -4,6 +4,7 @@ namespace Webkul\Installer\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\EnvironmentManager;
@@ -23,7 +24,7 @@ class InstallerController extends Controller
     /**
      * Display the installer welcome page.
      *
-     * @return View
+     * @return View|RedirectResponse
      */
     public function index()
     {

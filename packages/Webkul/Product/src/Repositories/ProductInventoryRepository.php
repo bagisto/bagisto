@@ -3,6 +3,7 @@
 namespace Webkul\Product\Repositories;
 
 use Webkul\Core\Eloquent\Repository;
+use Webkul\Product\Contracts\Product;
 use Webkul\Product\Contracts\ProductInventory;
 
 class ProductInventoryRepository extends Repository
@@ -18,7 +19,7 @@ class ProductInventoryRepository extends Repository
     /**
      * Save the quantity a product holds in each inventory source.
      *
-     * @param  Webkul\Product\Contracts\Product  $product
+     * @param  Product  $product
      * @return void
      */
     public function saveInventories(array $data, $product)

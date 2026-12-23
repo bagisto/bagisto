@@ -22,7 +22,7 @@ class OrderTransaction extends Model implements OrderTransactionContract
     /**
      * The attributes that aren't mass assignable.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [
         'id',

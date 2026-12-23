@@ -3,8 +3,9 @@
 namespace Webkul\Admin\Http\Controllers\Sales;
 
 use Carbon\Carbon;
-use Illuminate\Http\Response;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Sales\BookingDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\BookingProduct\Repositories\BookingRepository;
@@ -19,7 +20,7 @@ class BookingController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -33,7 +34,7 @@ class BookingController extends Controller
     /**
      * Returns a listing of the resource.
      *
-     * @return Response
+     * @return JsonResponse|BinaryFileResponse
      */
     public function get()
     {

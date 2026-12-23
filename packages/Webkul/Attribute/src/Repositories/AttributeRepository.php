@@ -159,7 +159,7 @@ class AttributeRepository extends Repository
     /**
      * Get filter attributes.
      *
-     * @return array
+     * @return Collection
      */
     public function getFilterableAttributes()
     {

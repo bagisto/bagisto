@@ -10,7 +10,7 @@ class CurrencyExchangeRateFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<CurrencyExchangeRate>
      */
     protected $model = CurrencyExchangeRate::class;
 

@@ -3,6 +3,7 @@
 namespace Webkul\Category\Repositories;
 
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -35,7 +36,7 @@ class CategoryRepository extends Repository
     /**
      * Get categories.
      *
-     * @return void
+     * @return LengthAwarePaginator
      */
     public function getAll(array $params = [])
     {

@@ -11,7 +11,7 @@ class CustomerAddressFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<CustomerAddress>
      */
     protected $model = CustomerAddress::class;
 

@@ -10,7 +10,7 @@ class LocaleFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<Locale>
      */
     protected $model = Locale::class;
 

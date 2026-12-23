@@ -33,7 +33,7 @@ class OrderAddress extends Address implements OrderAddressContract
     public const ADDRESS_TYPE_BILLING = 'order_billing';
 
     /**
-     * @var array default values
+     * @var array<string, mixed> default values
      */
     protected $attributes = [
         'address_type' => self::ADDRESS_TYPE_BILLING,

@@ -175,8 +175,6 @@ class Core
 
     /**
      * Returns default channel models.
-     *
-     * @return Contracts\Channel
      */
     public function getDefaultChannel(): ?Channel
     {

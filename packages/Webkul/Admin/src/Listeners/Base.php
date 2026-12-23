@@ -3,14 +3,18 @@
 namespace Webkul\Admin\Listeners;
 
 use Illuminate\Support\Facades\Mail;
+use Webkul\Sales\Contracts\Invoice;
+use Webkul\Sales\Contracts\Order;
 use Webkul\Sales\Contracts\OrderComment;
+use Webkul\Sales\Contracts\Refund;
+use Webkul\Sales\Contracts\Shipment;
 
 class Base
 {
     /**
      * Get the locale of the customer if somehow item name changes then the english locale will pe provided.
      *
-     * @param object \Webkul\Sales\Contracts\Order|\Webkul\Sales\Contracts\Invoice|\Webkul\Sales\Contracts\Refund|\Webkul\Sales\Contracts\Shipment|\Webkul\Sales\Contracts\OrderComment
+     * @param  Order|Invoice|Refund|Shipment|OrderComment  $object
      * @return string
      */
     protected function getLocale($object)

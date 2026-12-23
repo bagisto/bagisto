@@ -29,6 +29,5 @@ parameters:
         # Eloquent magic (attributes, relations, __call scopes) read through Concord contracts and proxies.
         - "#Access to an undefined property#"
         - "#Call to an undefined method#"
-        - "#has invalid type#"
         # Package facades are resolved at runtime, where Larastan cannot see them.
         - "#Call to an undefined static method Webkul\\\\.+::#"

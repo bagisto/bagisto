@@ -4,6 +4,7 @@ namespace Webkul\SocialLogin\Http\Controllers;
 
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Event;
@@ -35,7 +36,7 @@ class LoginController extends Controller
      * Redirects to the social provider.
      *
      * @param  string  $provider
-     * @return Response
+     * @return Response|\Symfony\Component\HttpFoundation\RedirectResponse|RedirectResponse
      */
     public function redirectToProvider($provider)
     {
@@ -54,7 +55,7 @@ class LoginController extends Controller
      * Sign in the customer the provider identifies, unless their email belongs to another account or they are inactive.
      *
      * @param  string  $provider
-     * @return Response
+     * @return RedirectResponse
      */
     public function handleProviderCallback($provider)
     {

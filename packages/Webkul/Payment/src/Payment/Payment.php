@@ -89,7 +89,7 @@ abstract class Payment
     /**
      * Set cart.
      *
-     * @var void
+     * @return void
      */
     public function setCart()
     {
@@ -113,9 +113,9 @@ abstract class Payment
     }
 
     /**
-     * Return paypal redirect url.
+     * Get the items in the cart.
      *
-     * @var Collection
+     * @return Collection
      */
     public function getCartItems()
     {

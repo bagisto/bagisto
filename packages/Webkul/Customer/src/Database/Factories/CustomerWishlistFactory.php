@@ -10,7 +10,7 @@ class CustomerWishlistFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<Wishlist>
      */
     protected $model = Wishlist::class;
 

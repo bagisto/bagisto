@@ -16,7 +16,7 @@ class Currency extends Model implements CurrencyContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'code',
@@ -31,7 +31,7 @@ class Currency extends Model implements CurrencyContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'decimal' => 'integer',

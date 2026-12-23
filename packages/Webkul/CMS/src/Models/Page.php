@@ -4,6 +4,7 @@ namespace Webkul\CMS\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Webkul\CMS\Contracts\Page as PageContract;
 use Webkul\CMS\Database\Factories\PageFactory;
 use Webkul\Core\Eloquent\TranslatableModel;
@@ -30,7 +31,7 @@ class Page extends TranslatableModel implements PageContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = ['layout'];
 
@@ -52,14 +53,14 @@ class Page extends TranslatableModel implements PageContract
     /**
      * With the translations given attributes
      *
-     * @var array
+     * @var list<string>
      */
     protected $with = ['translations'];
 
     /**
      * Get the channels.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany;
+     * @return BelongsToMany
      */
     public function channels()
     {
