@@ -255,7 +255,7 @@ class Installer extends Command
                 default : $this->getEnvVariable('DB_PREFIX', ''),
                 hint    : 'or press enter to continue',
                 validate: function (string $value): ?string {
-                    if (strlen($value) > 0) {
+                    if ($value !== '') {
                         if (strlen($value) > 4) {
                             return 'The database prefix must be at most 4 characters long.';
                         }
