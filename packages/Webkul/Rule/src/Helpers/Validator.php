@@ -36,7 +36,7 @@ class Validator
 
             if (
                 $entity instanceof CheckoutContract
-                && strpos($condition['attribute'], 'cart|') === false
+                && ! str_contains($condition['attribute'], 'cart|')
             ) {
                 continue;
             }
@@ -189,7 +189,7 @@ class Validator
                     if (is_array($attributeValue)) {
                         $result = self::validateArrayValues($attributeValue, $condition['value']);
                     } else {
-                        $result = strpos($attributeValue, $condition['value']) !== false;
+                        $result = str_contains($attributeValue, $condition['value']);
                     }
                 }
 

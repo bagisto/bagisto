@@ -427,7 +427,7 @@ class Order extends Model implements OrderContract
     public function ownsItems(array $itemIds): bool
     {
         return ! array_diff(
-            array_map('intval', $itemIds),
+            array_map(intval(...), $itemIds),
             $this->items->pluck('id')->map('intval')->all()
         );
     }

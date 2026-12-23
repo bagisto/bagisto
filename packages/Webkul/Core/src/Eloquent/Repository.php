@@ -53,7 +53,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
      */
     protected function allowedCache($method)
     {
-        $className = get_class($this);
+        $className = static::class;
 
         $cacheEnabled = config("repository.cache.repositories.{$className}.enabled", config('repository.cache.enabled', true));
 
@@ -94,7 +94,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
      */
     public function getCacheKey($method, $args = null)
     {
-        $className = get_class($this);
+        $className = static::class;
 
         $token = CacheGeneration::get($className);
 

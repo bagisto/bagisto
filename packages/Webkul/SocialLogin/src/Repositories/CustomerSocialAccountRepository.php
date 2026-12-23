@@ -89,7 +89,7 @@ class CustomerSocialAccountRepository extends Repository
     {
         $name = trim($name);
 
-        $lastName = (strpos($name, ' ') === false) ? '' : preg_replace('#.*\s([\w-]*)$#', '$1', $name);
+        $lastName = (! str_contains($name, ' ')) ? '' : preg_replace('#.*\s([\w-]*)$#', '$1', $name);
 
         $firstName = trim(preg_replace('#'.$lastName.'#', '', $name));
 

@@ -102,7 +102,7 @@ class SystemInformation
         }
 
         foreach ($sections as $card) {
-            $counts = array_map('count', $columns);
+            $counts = array_map(count(...), $columns);
 
             $columns[array_search(min($counts), $counts, true)][] = $card;
         }

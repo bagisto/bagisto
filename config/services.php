@@ -1,5 +1,8 @@
 <?php
 
+use Webkul\Core\Helpers\Exchange\ExchangeRates;
+use Webkul\Core\Helpers\Exchange\FixerExchange;
+
 return [
 
     /*
@@ -40,12 +43,12 @@ return [
 
         'fixer' => [
             'key' => env('FIXER_API_KEY'),
-            'class' => 'Webkul\Core\Helpers\Exchange\FixerExchange',
+            'class' => FixerExchange::class,
         ],
 
         'exchange_rates' => [
             'key' => env('EXCHANGE_RATES_API_KEY'),
-            'class' => 'Webkul\Core\Helpers\Exchange\ExchangeRates',
+            'class' => ExchangeRates::class,
         ],
     ],
 

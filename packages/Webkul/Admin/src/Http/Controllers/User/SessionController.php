@@ -35,7 +35,7 @@ class SessionController extends Controller
             return redirect()->route('admin.dashboard.index');
         }
 
-        if (strpos(url()->previous(), 'admin') !== false) {
+        if (str_contains(url()->previous(), 'admin')) {
             $intendedUrl = url()->previous();
         } else {
             $intendedUrl = route('admin.dashboard.index');

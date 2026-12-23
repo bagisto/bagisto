@@ -123,7 +123,7 @@ class PageRepository extends Repository
         }
 
         throw (new ModelNotFoundException)->setModel(
-            get_class($this->model), $urlKey
+            $this->model::class, $urlKey
         );
     }
 }

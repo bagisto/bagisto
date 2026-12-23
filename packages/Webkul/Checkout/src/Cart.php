@@ -1188,7 +1188,7 @@ class Cart
      */
     protected function rememberedBuyNowCartIds(): array
     {
-        return array_map('intval', session()->get(self::BUY_NOW_CARTS_KEY, []));
+        return array_map(intval(...), session()->get(self::BUY_NOW_CARTS_KEY, []));
     }
 
     /**

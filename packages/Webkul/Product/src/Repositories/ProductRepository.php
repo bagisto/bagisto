@@ -220,7 +220,7 @@ class ProductRepository extends Repository
 
         if (! $product) {
             throw (new ModelNotFoundException)->setModel(
-                get_class($this->model), $slug
+                $this->model::class, $slug
             );
         }
 
