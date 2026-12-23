@@ -3,6 +3,7 @@
 namespace Webkul\Shop\Listeners;
 
 use Illuminate\Support\Facades\Mail;
+use Webkul\Core\Contracts\SubscribersList;
 use Webkul\Customer\Models\CustomerNote;
 use Webkul\Shop\Mail\Customer\EmailVerificationNotification;
 use Webkul\Shop\Mail\Customer\NoteNotification;
@@ -65,13 +66,13 @@ class Customer extends Base
     /**
      * Send mail on subscribe
      *
-     * @param  \Webkul\Customer\Models\Customer  $customer
+     * @param  SubscribersList  $subscription
      * @return void
      */
-    public function afterSubscribed($customer)
+    public function afterSubscribed($subscription)
     {
         try {
-            Mail::queue(new SubscriptionNotification($customer));
+            Mail::queue(new SubscriptionNotification($subscription));
         } catch (\Exception $e) {
             report($e);
         }

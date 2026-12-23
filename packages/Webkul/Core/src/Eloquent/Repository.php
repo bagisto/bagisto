@@ -119,7 +119,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
      * Find data by field and value.
      *
      * @param  string  $field
-     * @param  string  $value
+     * @param  mixed  $value
      * @param  array  $columns
      * @return mixed
      */
@@ -146,7 +146,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
     /**
      * Find data by id.
      *
-     * @param  int  $id
+     * @param  int|string  $id
      * @param  array  $columns
      * @return mixed
      */

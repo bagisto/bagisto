@@ -194,8 +194,8 @@ class CategoryRepository extends Repository
     public function getCategoryTree(?int $id = null)
     {
         return $id
-            ? $this->model::orderBy('position', 'ASC')->where('id', '!=', $id)->get()->toTree()
-            : $this->model::orderBy('position', 'ASC')->get()->toTree();
+            ? $this->model::orderBy('position', 'asc')->where('id', '!=', $id)->get()->toTree()
+            : $this->model::orderBy('position', 'asc')->get()->toTree();
     }
 
     /**
@@ -206,8 +206,8 @@ class CategoryRepository extends Repository
     public function getCategoryTreeWithoutDescendant(?int $id = null)
     {
         return $id
-            ? $this->model::orderBy('position', 'ASC')->where('id', '!=', $id)->whereNotDescendantOf($id)->get()->toTree()
-            : $this->model::orderBy('position', 'ASC')->get()->toTree();
+            ? $this->model::orderBy('position', 'asc')->where('id', '!=', $id)->whereNotDescendantOf($id)->get()->toTree()
+            : $this->model::orderBy('position', 'asc')->get()->toTree();
     }
 
     /**
@@ -219,8 +219,8 @@ class CategoryRepository extends Repository
     public function getVisibleCategoryTree($id = null)
     {
         return $id
-            ? $this->model::orderBy('position', 'ASC')->where('status', 1)->descendantsAndSelf($id)->toTree($id)
-            : $this->model::orderBy('position', 'ASC')->where('status', 1)->get()->toTree();
+            ? $this->model::orderBy('position', 'asc')->where('status', 1)->descendantsAndSelf($id)->toTree($id)
+            : $this->model::orderBy('position', 'asc')->where('status', 1)->get()->toTree();
     }
 
     /**

@@ -238,7 +238,7 @@ class Booking
     /**
      * Returns get booked quantity.
      *
-     * @param  array  $data
+     * @param  array|\Webkul\Checkout\Contracts\CartItem  $data
      */
     public function getBookedQuantity($data): int
     {

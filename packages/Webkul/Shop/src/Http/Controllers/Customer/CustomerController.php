@@ -139,7 +139,7 @@ class CustomerController extends Controller
 
         session()->flash('success', trans('shop::app.customer.account.profile.edit-fail'));
 
-        return redirect()->back('shop.customers.account.profile.edit');
+        return redirect()->back();
     }
 
     /**

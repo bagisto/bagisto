@@ -45,7 +45,7 @@ class DownloadableProductController extends Controller
      */
     public function download($id)
     {
-        $downloadableLinkPurchased = $this->downloadableLinkPurchasedRepository->findOneByField([
+        $downloadableLinkPurchased = $this->downloadableLinkPurchasedRepository->findOneWhere([
             'id' => $id,
             'customer_id' => auth()->guard('customer')->user()->id,
         ]);

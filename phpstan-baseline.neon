@@ -97,12 +97,6 @@ parameters:
 			path: packages/Webkul/Admin/src/Http/Controllers/NotificationController.php
 
 		-
-			message: '#^Parameter \#2 \$value of method Webkul\\Core\\Eloquent\\Repository\:\:findOneByField\(\) expects string\|null, int given\.$#'
-			identifier: argument.type
-			count: 2
-			path: packages/Webkul/Admin/src/Http/Controllers/Sales/BookingProductController.php
-
-		-
 			message: '#^Parameter \#1 \$limit of method Webkul\\Core\\Eloquent\\Repository\:\:paginate\(\) expects null, int given\.$#'
 			identifier: argument.type
 			count: 1
@@ -125,18 +119,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Admin/src/Http/Controllers/User/ResetPasswordController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Webkul\\Core\\Eloquent\\Repository\:\:find\(\) expects int, \(object\|string\|null\) given\.$#'
-			identifier: argument.type
-			count: 2
-			path: packages/Webkul/Admin/src/Http/Requests/AddressRequest.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Webkul\\Core\\Eloquent\\Repository\:\:find\(\) expects int, \(object\|string\|null\) given\.$#'
-			identifier: argument.type
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Requests/CartAddressRequest.php
 
 		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
@@ -223,12 +205,6 @@ parameters:
 			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
 
 		-
-			message: '#^Parameter \#2 \$value of method Webkul\\Core\\Eloquent\\Repository\:\:findOneByField\(\) expects string\|null, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>duration" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -257,24 +233,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
-
-		-
-			message: '#^Parameter \#2 \$value of method Webkul\\Core\\Eloquent\\Repository\:\:findOneByField\(\) expects string\|null, int\<0, max\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Helpers/EventTicket.php
-
-		-
-			message: '#^Parameter \#2 \$value of method Webkul\\Core\\Eloquent\\Repository\:\:findOneByField\(\) expects string\|null, int\<0, max\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Helpers/RentalSlot.php
-
-		-
-			message: '#^Parameter \#1 \$data of method Webkul\\BookingProduct\\Helpers\\Booking\:\:getBookedQuantity\(\) expects array, Webkul\\Checkout\\Contracts\\CartItem given\.$#'
-			identifier: argument.type
-			count: 1
-			path: packages/Webkul/BookingProduct/src/Helpers/TableSlot.php
 
 		-
 			message: '#^PHPDoc type array of property Webkul\\BookingProduct\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
@@ -364,12 +322,6 @@ parameters:
 			message: '#^Parameter \#2 \$category of method Webkul\\Category\\Repositories\\CategoryRepository\:\:uploadImages\(\) expects Webkul\\Category\\Contracts\\Category, Illuminate\\Database\\Eloquent\\Model given\.$#'
 			identifier: argument.type
 			count: 2
-			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
-
-		-
-			message: '#^Parameter \#2 \$direction of static method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
-			identifier: argument.type
-			count: 6
 			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
 
 		-
@@ -919,22 +871,10 @@ parameters:
 			path: packages/Webkul/Product/src/Repositories/ProductMediaRepository.php
 
 		-
-			message: '#^Parameter \#1 \$amount of method Webkul\\Core\\Core\:\:convertToBasePrice\(\) expects float, string given\.$#'
-			identifier: argument.type
-			count: 4
-			path: packages/Webkul/Product/src/Repositories/ProductRepository.php
-
-		-
 			message: '#^Parameter \#1 \$limit of method Webkul\\Core\\Eloquent\\Repository\:\:paginate\(\) expects null, int given\.$#'
 			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Product/src/Repositories/ProductRepository.php
-
-		-
-			message: '#^Parameter \#1 \$amount of method Webkul\\Core\\Core\:\:convertToBasePrice\(\) expects float, string given\.$#'
-			identifier: argument.type
-			count: 2
-			path: packages/Webkul/Product/src/Services/Search/Engines/ElasticSearchEngine.php
 
 		-
 			message: '#^Cannot call method customizable_option_prices\(\) on Illuminate\\Database\\Eloquent\\Model\|false\.$#'
@@ -958,12 +898,6 @@ parameters:
 			message: '#^Parameter \#2 \$copiedBookingProduct of method Webkul\\Product\\Type\\Booking\:\:copyBookingSlots\(\) expects Webkul\\BookingProduct\\Models\\BookingProduct, Illuminate\\Database\\Eloquent\\Model\|false given\.$#'
 			identifier: argument.type
 			count: 1
-			path: packages/Webkul/Product/src/Type/Booking.php
-
-		-
-			message: '#^Parameter \#2 \$value of method Webkul\\Core\\Eloquent\\Repository\:\:findOneByField\(\) expects string\|null, int given\.$#'
-			identifier: argument.type
-			count: 2
 			path: packages/Webkul/Product/src/Type/Booking.php
 
 		-
@@ -1079,18 +1013,6 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: packages/Webkul/Shop/src/Http/Controllers/API/WishlistController.php
-
-		-
-			message: '#^Parameter \#1 \$field of method Webkul\\Core\\Eloquent\\Repository\:\:findOneByField\(\) expects string, array\<string, int\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: packages/Webkul/Shop/src/Http/Controllers/Customer/Account/DownloadableProductController.php
-
-		-
-			message: '#^Parameter \#1 \$status of method Illuminate\\Routing\\Redirector\:\:back\(\) expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: packages/Webkul/Shop/src/Http/Controllers/Customer/CustomerController.php
 
 		-
 			message: '#^Parameter \#1 \$user of class Illuminate\\Auth\\Events\\PasswordReset constructor expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Contracts\\Auth\\CanResetPassword given\.$#'
@@ -1227,12 +1149,6 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: packages/Webkul/Shop/src/Listeners/Customer.php
-
-		-
-			message: '#^Parameter \#1 \$subscribersList of class Webkul\\Shop\\Mail\\Customer\\SubscriptionNotification constructor expects Webkul\\Core\\Contracts\\SubscribersList, Webkul\\Customer\\Models\\Customer given\.$#'
-			identifier: argument.type
 			count: 1
 			path: packages/Webkul/Shop/src/Listeners/Customer.php
 
