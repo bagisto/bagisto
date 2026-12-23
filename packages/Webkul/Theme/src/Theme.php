@@ -29,9 +29,9 @@ class Theme
         public $viewsNamespace = null,
         public $vite = []
     ) {
-        $this->assetsPath = $assetsPath === null ? $code : $assetsPath;
+        $this->assetsPath = $assetsPath ?? $code;
 
-        $this->viewsPath = $viewsPath === null ? $code : $viewsPath;
+        $this->viewsPath = $viewsPath ?? $code;
     }
 
     /**

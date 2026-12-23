@@ -45,7 +45,7 @@ class OrderRepository extends Repository
      */
     public function createOrderIfNotThenRetry(array $data, int $attempt = 1, ?int $maxAttempts = null)
     {
-        $maxAttempts = $maxAttempts ?? core()->getConfigData('sales.order_settings.order_creation.max_retry_attempts') ?? 3;
+        $maxAttempts ??= core()->getConfigData('sales.order_settings.order_creation.max_retry_attempts') ?? 3;
 
         $incrementId = $this->generateIncrementId();
 

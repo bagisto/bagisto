@@ -921,9 +921,7 @@ class ProductTableSeeder extends Seeder
      */
     protected function loadJsonData(): array
     {
-        if ($this->jsonData === null) {
-            $this->jsonData = json_decode(Filesystem::get(self::DATA_FILE), true);
-        }
+        $this->jsonData ??= json_decode(Filesystem::get(self::DATA_FILE), true);
 
         return $this->jsonData;
     }

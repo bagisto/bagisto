@@ -30,7 +30,7 @@ class CatalogRuleFactory extends Factory
             'name' => $this->faker->words(3, true),
             'description' => $this->faker->sentence(),
             'action_type' => 'by_percent',
-            'discount_amount' => rand(1, 50),
+            'discount_amount' => random_int(1, 50),
         ];
     }
 

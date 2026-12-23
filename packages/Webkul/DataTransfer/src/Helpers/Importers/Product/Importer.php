@@ -2696,9 +2696,9 @@ class Importer extends AbstractImporter
     {
         $rowData = parent::prepareRowForDb($rowData);
 
-        $rowData['locale'] = $rowData['locale'] ?? app()->getLocale();
+        $rowData['locale'] ??= app()->getLocale();
 
-        $rowData['channel'] = $rowData['channel'] ?? core()->getDefaultChannelCode();
+        $rowData['channel'] ??= core()->getDefaultChannelCode();
 
         return $rowData;
     }
