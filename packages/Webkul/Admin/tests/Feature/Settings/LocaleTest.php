@@ -242,6 +242,49 @@ it('should replace the SVG logo of a locale that already holds one', function ()
         ->and(Storage::allFiles('locales'))->toBe([$locale->logo_path]);
 });
 
+it('should remove the previous logo file when a locale gets one of another type', function (): void {
+    $locale = Locale::factory()->create();
+
+    $locale->forceFill(['logo_path' => 'locales/'.$locale->code.'.png'])->save();
+
+    Storage::put($locale->logo_path, 'previous logo');
+
+    $this->loginAsAdmin();
+
+    putJson(route('admin.settings.locales.update'), [
+        'id' => $locale->id,
+        'code' => $locale->code,
+        'name' => fake()->name(),
+        'direction' => 'ltr',
+        'logo_path' => [
+            UploadedFile::fake()->image('logo.webp'),
+        ],
+    ])->assertOk();
+
+    expect($locale->fresh()->logo_path)->toBe('locales/'.$locale->code.'.webp')
+        ->and(Storage::allFiles('locales'))->toBe(['locales/'.$locale->code.'.webp']);
+});
+
+it('should remove the logo file of a locale saved without its logo', function (): void {
+    $locale = Locale::factory()->create();
+
+    $locale->forceFill(['logo_path' => 'locales/'.$locale->code.'.png'])->save();
+
+    Storage::put($locale->logo_path, 'previous logo');
+
+    $this->loginAsAdmin();
+
+    putJson(route('admin.settings.locales.update'), [
+        'id' => $locale->id,
+        'code' => $locale->code,
+        'name' => fake()->name(),
+        'direction' => 'ltr',
+    ])->assertOk();
+
+    expect($locale->fresh()->logo_path)->toBeNull()
+        ->and(Storage::allFiles('locales'))->toBeEmpty();
+});
+
 it('should keep the current logo when its SVG replacement cannot be read', function (): void {
     $locale = Locale::factory()->create();
 

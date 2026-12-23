@@ -88,7 +88,7 @@ class LocaleRepository extends Repository
 
     /**
      * Upload image, moving it onto the locale's fixed path only once it is sanitized, so that a
-     * refused file cannot remove the logo the locale already holds.
+     * refused file cannot remove the logo the locale already holds, and deleting the file it replaces.
      *
      * @param  array  $localeImages
      * @param  \Webkul\Core\Models\Locale  $locale
@@ -96,14 +96,16 @@ class LocaleRepository extends Repository
      */
     public function uploadImage($localeImages, $locale)
     {
-        if (! isset($localeImages['logo_path'])) {
-            if (! empty($localeImages['logo_path'])) {
-                Storage::delete((string) $locale->logo_path);
-            }
+        $previousPath = $locale->logo_path;
 
+        if (! isset($localeImages['logo_path'])) {
             $locale->logo_path = null;
 
             $locale->save();
+
+            if ($previousPath) {
+                Storage::delete($previousPath);
+            }
 
             return;
         }
@@ -125,6 +127,13 @@ class LocaleRepository extends Repository
                 Storage::move($path, $locale->logo_path);
 
                 $locale->save();
+
+                if (
+                    $previousPath
+                    && $previousPath !== $locale->logo_path
+                ) {
+                    Storage::delete($previousPath);
+                }
             }
         }
     }
