@@ -64,7 +64,7 @@ return new class extends Migration
                 }
             }
 
-            if ($rows) {
+            if ($rows !== []) {
                 DB::table('attribute_group_translations')->insert($rows);
             }
         });

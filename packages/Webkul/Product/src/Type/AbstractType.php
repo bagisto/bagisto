@@ -321,11 +321,7 @@ abstract class AbstractType
             return false;
         }
 
-        if (! $this->haveSufficientQuantity(1)) {
-            return false;
-        }
-
-        return true;
+        return (bool) $this->haveSufficientQuantity(1);
     }
 
     /**
@@ -911,7 +907,7 @@ abstract class AbstractType
                 continue;
             }
 
-            array_push($offerLines, $this->getOfferLines($customerGroupPrice));
+            $offerLines[] = $this->getOfferLines($customerGroupPrice);
         }
 
         return $offerLines;
@@ -1149,7 +1145,7 @@ abstract class AbstractType
             return false;
         }
 
-        return empty($supportedExtensions)
+        return $supportedExtensions === []
             || in_array($extension, array_map(fn ($supported): string => ltrim(strtolower($supported), '.'), $supportedExtensions));
     }
 

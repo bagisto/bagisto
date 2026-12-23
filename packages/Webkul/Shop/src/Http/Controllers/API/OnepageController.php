@@ -282,7 +282,7 @@ class OnepageController extends APIController
      */
     protected function placeOrderForCart(CartContract $cart): JsonResource
     {
-        if ($order = $this->orderPlacedFor($cart)) {
+        if (($order = $this->orderPlacedFor($cart)) instanceof OrderContract) {
             return $this->orderPlacedResponse($order);
         }
 

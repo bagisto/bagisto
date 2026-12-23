@@ -25,13 +25,17 @@ class OrderItemRepository extends Repository
      */
     public function collectTotals(OrderItem $orderItem): OrderItem
     {
-        $qtyShipped = $qtyInvoiced = $qtyRefunded = 0;
-
-        $totalInvoiced = $baseTotalInvoiced = 0;
-        $taxInvoiced = $baseTaxInvoiced = 0;
-
-        $totalRefunded = $baseTotalRefunded = 0;
-        $taxRefunded = $baseTaxRefunded = 0;
+        $qtyShipped = 0;
+        $qtyInvoiced = 0;
+        $qtyRefunded = 0;
+        $totalInvoiced = 0;
+        $baseTotalInvoiced = 0;
+        $taxInvoiced = 0;
+        $baseTaxInvoiced = 0;
+        $totalRefunded = 0;
+        $baseTotalRefunded = 0;
+        $taxRefunded = 0;
+        $baseTaxRefunded = 0;
 
         foreach ($orderItem->invoice_items as $invoiceItem) {
             $qtyInvoiced += $invoiceItem->qty;

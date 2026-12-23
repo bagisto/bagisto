@@ -582,11 +582,7 @@ class Import
             return false;
         }
 
-        if ($this->import->processed_rows_count <= $this->import->invalid_rows_count) {
-            return false;
-        }
-
-        return true;
+        return ! ($this->import->processed_rows_count <= $this->import->invalid_rows_count);
     }
 
     /**
@@ -594,14 +590,8 @@ class Import
      */
     public function isErrorLimitExceeded(): bool
     {
-        if (
-            $this->import->validation_strategy == self::VALIDATION_STRATEGY_STOP_ON_ERROR
-            && $this->import->errors_count > $this->import->allowed_errors
-        ) {
-            return true;
-        }
-
-        return false;
+        return $this->import->validation_strategy == self::VALIDATION_STRATEGY_STOP_ON_ERROR
+            && $this->import->errors_count > $this->import->allowed_errors;
     }
 
     /**

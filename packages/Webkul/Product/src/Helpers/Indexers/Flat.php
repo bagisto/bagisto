@@ -180,7 +180,7 @@ class Flat extends AbstractIndexer
     {
         if (
             is_array($productIds)
-            && empty($productIds)
+            && $productIds === []
         ) {
             return;
         }

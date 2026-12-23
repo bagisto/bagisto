@@ -145,7 +145,7 @@ class TwoFactorController extends Controller
      */
     public function showVerifyForm()
     {
-        if ($redirect = $this->pendingVerificationRedirect(auth('admin')->user())) {
+        if (($redirect = $this->pendingVerificationRedirect(auth('admin')->user())) instanceof RedirectResponse) {
             return $redirect;
         }
 
@@ -159,7 +159,7 @@ class TwoFactorController extends Controller
     {
         $admin = auth('admin')->user();
 
-        if ($redirect = $this->pendingVerificationRedirect($admin)) {
+        if (($redirect = $this->pendingVerificationRedirect($admin)) instanceof RedirectResponse) {
             return $redirect;
         }
 

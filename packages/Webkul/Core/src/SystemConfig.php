@@ -143,7 +143,7 @@ class SystemConfig
 
         $coreConfig = $this->getCoreConfig($field, $currentChannelCode, $currentLocaleCode);
 
-        return $this->values[$currentChannelCode][$currentLocaleCode][$field] = $coreConfig
+        return $this->values[$currentChannelCode][$currentLocaleCode][$field] = $coreConfig instanceof CoreConfig
             ? $coreConfig->value
             : $this->getDefaultConfig($field);
     }

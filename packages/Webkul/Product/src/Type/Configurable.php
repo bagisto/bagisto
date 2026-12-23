@@ -425,6 +425,8 @@ class Configurable extends AbstractType
         if (! isset($options2['selected_configurable_option'])) {
             return false;
         }
+
+        return null;
     }
 
     /**

@@ -37,7 +37,7 @@ class DefaultOmnibusPriceProvider implements OmnibusPriceProvider
      */
     public function recordBulkPrice(array $products, ?string $recordedAt = null, ?callable $afterEach = null): int
     {
-        if (empty($products)) {
+        if ($products === []) {
             return 0;
         }
 
@@ -192,7 +192,7 @@ class DefaultOmnibusPriceProvider implements OmnibusPriceProvider
      */
     protected function fetchLatestPriceMap(array $productIds): array
     {
-        if (empty($productIds)) {
+        if ($productIds === []) {
             return [];
         }
 

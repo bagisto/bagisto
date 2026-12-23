@@ -253,7 +253,7 @@ abstract class AbstractImporter
 
         $absentColumns = array_diff($this->permanentAttributes, $this->getSource()->getColumnNames());
 
-        if (! empty($absentColumns)) {
+        if ($absentColumns !== []) {
             $errors[self::ERROR_CODE_COLUMN_NOT_FOUND] = $absentColumns;
         }
 
@@ -298,7 +298,7 @@ abstract class AbstractImporter
             || count($batchRows)
         ) {
             if (
-                count($batchRows) == self::BATCH_SIZE
+                count($batchRows) === self::BATCH_SIZE
                 || ! $source->valid()
             ) {
                 $this->importBatchRepository->create([
@@ -330,7 +330,7 @@ abstract class AbstractImporter
      */
     public function importData(?ImportBatchContract $importBatch = null): bool
     {
-        if ($importBatch) {
+        if ($importBatch instanceof ImportBatchContract) {
             $this->importBatch($importBatch);
 
             return true;

@@ -31,7 +31,7 @@ class ProductType
 
         foreach (config('product_types') as $type) {
             if (self::hasVariants($type['key'])) {
-                array_push($havingVariants, $type['key']);
+                $havingVariants[] = $type['key'];
             }
         }
 
