@@ -147,7 +147,7 @@ class OrderItemRepository extends Repository
     }
 
     /**
-     * Release what an order item reserved, and return its shipped quantity to inventory when the product is
+     * Release what an order item reserved, and return the units shipped without an invoice when the product is
      * stock managed, in one transaction that changes the stock rows before the ordered row, as placing an order does.
      */
     public function returnQtyToProductInventory(OrderItem $orderItem): void
@@ -163,21 +163,29 @@ class OrderItemRepository extends Repository
             ) {
                 $shipmentItems = $orderItem?->parent->shipment_items ?? $orderItem->shipment_items;
 
+                $invoicedQty = $orderItem->qty_invoiced;
+
                 foreach ($shipmentItems as $shipmentItem) {
                     if ($orderItem->parent) {
                         $shippedQty = $orderItem->qty_ordered
                             ? ($orderItem->qty_ordered / $orderItem->parent->qty_ordered) * $shipmentItem->qty
-                            : $orderItem->parent->qty_ordered;
+                            : $shipmentItem->qty;
                     } else {
                         $shippedQty = $shipmentItem->qty;
                     }
 
-                    $shippedQty -= $orderItem->qty_invoiced;
+                    $qtyToReturn = max(0, $shippedQty - $invoicedQty);
+
+                    $invoicedQty = max(0, $invoicedQty - $shippedQty);
+
+                    if (! $qtyToReturn) {
+                        continue;
+                    }
 
                     $orderItem->product->inventories()
                         ->where('inventory_source_id', $shipmentItem->shipment->inventory_source_id)
                         ->first()
-                        ->increment('qty', $shippedQty);
+                        ->increment('qty', $qtyToReturn);
                 }
             }
 
