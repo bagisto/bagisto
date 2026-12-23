@@ -107,7 +107,7 @@ class ProductController extends Controller
                     return response()->download($tempImage, $fileName)->deleteFileAfterSend(true);
                 }
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             abort(404);
         }
     }

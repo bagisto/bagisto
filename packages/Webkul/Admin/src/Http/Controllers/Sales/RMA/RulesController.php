@@ -111,7 +111,7 @@ class RulesController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rules.index.datagrid.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rules.index.datagrid.reason-error'),
             ], 500);
@@ -157,7 +157,7 @@ class RulesController extends Controller
 
                 Event::dispatch('sales.rma.rules.delete.after', $rmaRuleId);
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rules.index.datagrid.reason-error'),
             ], 500);

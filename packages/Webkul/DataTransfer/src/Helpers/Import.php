@@ -1023,7 +1023,7 @@ class Import
     {
         return count(array_filter(
             array_keys($errorItems),
-            fn ($rowNumber): bool => is_numeric($rowNumber)
+            fn (int|string $rowNumber): bool => is_numeric($rowNumber)
         ));
     }
 

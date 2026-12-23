@@ -86,7 +86,7 @@ class ReviewController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.customers.reviews.index.datagrid.delete-success', ['name' => 'Review']),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.response.delete-failed', ['name' => 'Review']),
             ], 500);

@@ -406,7 +406,7 @@ it('should not fetch the Bagisto logo again until ten minutes after a fetch fail
     $this->partialMock(ImageCacheController::class, function (MockInterface $mock) use (&$fetches): void {
         $mock->shouldAllowMockingProtectedMethods()
             ->shouldReceive('fetchFromUrl')
-            ->andReturnUsing(function () use (&$fetches): void {
+            ->andReturnUsing(function () use (&$fetches): never {
                 $fetches++;
 
                 throw new Exception('The update server could not be reached.');

@@ -100,7 +100,7 @@ class SearchSynonymController extends Controller
             return response()->json([
                 'message' => trans('admin::app.marketing.search-seo.search-synonyms.index.edit.delete-success'),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return response()->json([

@@ -180,7 +180,7 @@ class CategoryController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.categories.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.categories.delete-failed'),
             ], 500);
@@ -213,7 +213,7 @@ class CategoryController extends Controller
                         $this->categoryRepository->delete($categoryId);
 
                         Event::dispatch('catalog.category.delete.after', $categoryId);
-                    } catch (\Exception $e) {
+                    } catch (\Exception) {
                         return new JsonResponse([
                             'message' => trans('admin::app.catalog.categories.delete-failed'),
                         ], 500);
@@ -273,9 +273,8 @@ class CategoryController extends Controller
      * then it is not deletable.
      *
      * @param  Category  $category
-     * @return bool
      */
-    private function isCategoryDeletable($category)
+    private function isCategoryDeletable($category): bool
     {
         if ($category->id === 1) {
             return false;

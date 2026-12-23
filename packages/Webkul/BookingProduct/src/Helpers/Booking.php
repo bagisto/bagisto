@@ -630,8 +630,8 @@ class Booking
                 continue;
             }
 
-            [$fromHours, $fromMinutes] = array_pad(array_map('intval', explode(':', $entry['from'])), 2, 0);
-            [$toHours, $toMinutes] = array_pad(array_map('intval', explode(':', $entry['to'])), 2, 0);
+            [$fromHours, $fromMinutes] = array_pad(array_map(intval(...), explode(':', $entry['from'])), 2, 0);
+            [$toHours, $toMinutes] = array_pad(array_map(intval(...), explode(':', $entry['to'])), 2, 0);
 
             $durationMinutes = (($toHours * 60) + $toMinutes) - (($fromHours * 60) + $fromMinutes);
 
@@ -705,7 +705,7 @@ class Booking
     /**
      * Get slot details based on booking type.
      */
-    private function getSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate): array
+    private function getSlotDetails(object $bookingProduct, object $bookingProductSlot, object $requestedDate): array
     {
         if ($bookingProduct->type == 'default') {
             return $this->getDefaultSlotDetails($bookingProductSlot, $requestedDate);

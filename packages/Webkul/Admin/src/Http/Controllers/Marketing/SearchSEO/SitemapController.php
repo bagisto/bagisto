@@ -123,7 +123,7 @@ class SitemapController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.search-seo.sitemaps.index.edit.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.search-seo.sitemaps.delete-failed', ['name' => 'admin::app.marketing.search-seo.sitemaps.index.sitemap']),
             ], 500);

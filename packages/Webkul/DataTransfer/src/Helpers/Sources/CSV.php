@@ -65,7 +65,7 @@ class CSV extends AbstractSource
         while ($this->valid()) {
             try {
                 $rowData = $this->current();
-            } catch (\InvalidArgumentException $e) {
+            } catch (\InvalidArgumentException) {
                 $this->next();
 
                 continue;
@@ -119,7 +119,7 @@ class CSV extends AbstractSource
             foreach ($parsed as $element) {
                 if (
                     $element
-                    && strpos($element, "'") !== false
+                    && str_contains($element, "'")
                 ) {
                     $this->foundWrongQuoteFlag = true;
 

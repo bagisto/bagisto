@@ -299,7 +299,7 @@ class Cart
 
         try {
             return (int) Crypt::decryptString($token);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         }
     }
@@ -1188,7 +1188,7 @@ class Cart
      */
     protected function rememberedBuyNowCartIds(): array
     {
-        return array_map('intval', session()->get(self::BUY_NOW_CARTS_KEY, []));
+        return array_map(intval(...), session()->get(self::BUY_NOW_CARTS_KEY, []));
     }
 
     /**
@@ -1241,7 +1241,7 @@ class Cart
         foreach ($guestCart->items as $guestCartItem) {
             try {
                 $this->addProduct($guestCartItem->product, $guestCartItem->additional);
-            } catch (\Exception $e) {
+            } catch (\Exception) {
             }
         }
 

@@ -110,7 +110,7 @@ class SearchTermController extends Controller
             return response()->json([
                 'message' => trans('admin::app.marketing.search-seo.search-terms.index.edit.delete-success'),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return response()->json([

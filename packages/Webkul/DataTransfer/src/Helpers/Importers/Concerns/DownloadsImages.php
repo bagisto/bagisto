@@ -300,7 +300,7 @@ trait DownloadsImages
 
         $urls = [];
 
-        foreach (array_map('trim', explode(',', $rowData['images'])) as $image) {
+        foreach (array_map(trim(...), explode(',', $rowData['images'])) as $image) {
             if ($this->isRemoteImage($image)) {
                 $urls[] = $image;
             }
@@ -377,7 +377,7 @@ trait DownloadsImages
             }
 
             return $this->storeImage($url, $contents, $dimensions);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return [
                 'status' => 'failed',
                 'reason' => 'unreachable',
@@ -426,7 +426,7 @@ trait DownloadsImages
 
         $port = $parts['port'] ?? (strtolower($parts['scheme']) === 'https' ? 443 : 80);
 
-        return array_map(fn ($address): string => $parts['host'].':'.$port.':'.$address, $addresses);
+        return array_map(fn (string $address): string => $parts['host'].':'.$port.':'.$address, $addresses);
     }
 
     /**

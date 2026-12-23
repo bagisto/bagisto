@@ -61,7 +61,7 @@ class LoginController extends Controller
 
         try {
             $user = Socialite::driver($provider)->user();
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return redirect()->route('shop.customer.session.index');
         }
 

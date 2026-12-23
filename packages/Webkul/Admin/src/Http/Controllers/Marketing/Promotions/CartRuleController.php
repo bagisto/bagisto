@@ -165,7 +165,7 @@ class CartRuleController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.promotions.cart-rules.delete-success'
                 )]);
-        } catch (Exception $e) {
+        } catch (Exception) {
         }
 
         return new JsonResponse([

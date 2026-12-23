@@ -112,7 +112,7 @@ class RequestController extends Controller
 
             try {
                 Mail::queue(new CustomerRMAStatusNotification($rma));
-            } catch (\Exception $e) {
+            } catch (\Exception) {
             }
         }
 
@@ -188,7 +188,7 @@ class RequestController extends Controller
 
             try {
                 Mail::queue(new AdminToCustomerConversationNotification($storedMessage));
-            } catch (\Exception $e) {
+            } catch (\Exception) {
             }
 
             return new JsonResponse([
@@ -636,7 +636,7 @@ class RequestController extends Controller
 
         try {
             Mail::queue(new CustomerRMAStatusNotification($rma));
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         session()->flash('success', trans('admin::app.sales.rma.all-rma.view.update-success'));

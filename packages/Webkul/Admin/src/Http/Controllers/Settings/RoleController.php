@@ -195,7 +195,7 @@ class RoleController extends Controller
             Event::dispatch('user.role.delete.after', $id);
 
             return new JsonResponse(['message' => trans('admin::app.settings.roles.delete-success')]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([

@@ -315,7 +315,7 @@ class Importer extends AbstractImporter
         while ($source->valid()) {
             try {
                 $rowData = $source->current();
-            } catch (\InvalidArgumentException $e) {
+            } catch (\InvalidArgumentException) {
                 $source->next();
 
                 continue;
@@ -1555,7 +1555,7 @@ class Importer extends AbstractImporter
          */
         $imagesData[$rowData['sku']] = [];
 
-        $imageNames = array_map('trim', explode(',', $rowData['images']));
+        $imageNames = array_map(trim(...), explode(',', $rowData['images']));
 
         /**
          * Links were fetched in their own phase, before any row was written, so
@@ -1592,7 +1592,7 @@ class Importer extends AbstractImporter
 
         $expectsUrls = $this->import->image_source === Import::IMAGE_SOURCE_URL;
 
-        foreach (array_filter(array_map('trim', explode(',', $rowData['images']))) as $image) {
+        foreach (array_filter(array_map(trim(...), explode(',', $rowData['images']))) as $image) {
             if ($this->isRemoteImage($image) !== $expectsUrls) {
                 $code = $expectsUrls
                     ? self::ERROR_IMAGE_NOT_URL
@@ -1877,7 +1877,7 @@ class Importer extends AbstractImporter
             return;
         }
 
-        $variantSkus = array_map('array_keys', $configurableVariants);
+        $variantSkus = array_map(array_keys(...), $configurableVariants);
 
         /**
          * Load not loaded SKUs to the sku storage
@@ -1997,7 +1997,7 @@ class Importer extends AbstractImporter
             return;
         }
 
-        $associatedSkus = array_map('array_keys', $groupAssociations);
+        $associatedSkus = array_map(array_keys(...), $groupAssociations);
 
         /**
          * Load not loaded SKUs to the sku storage

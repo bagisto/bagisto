@@ -130,7 +130,7 @@ class PreventRequestsDuringMaintenance extends BasePreventRequestsDuringMaintena
     protected function setAllowedIps(): void
     {
         if ($channel = core()->getCurrentChannel()) {
-            $this->excludedIPs = array_map('trim', explode(',', $channel->allowed_ips ?? ''));
+            $this->excludedIPs = array_map(trim(...), explode(',', $channel->allowed_ips ?? ''));
         }
     }
 }

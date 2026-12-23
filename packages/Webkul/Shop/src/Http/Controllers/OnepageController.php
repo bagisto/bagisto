@@ -76,7 +76,7 @@ class OnepageController extends Controller
         ) {
             try {
                 $order->checkout_message = MagicAI::checkoutMessage($order);
-            } catch (\Exception $e) {
+            } catch (\Exception) {
             }
         }
 

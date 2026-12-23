@@ -141,7 +141,7 @@ class PageController extends Controller
             Event::dispatch('cms.page.delete.after', $id);
 
             return new JsonResponse(['message' => trans('admin::app.cms.delete-success')]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse(['message' => trans('admin::app.cms.no-resource')]);
         }
     }
@@ -176,7 +176,7 @@ class PageController extends Controller
                 return;
             }
 
-            $channelIds = array_filter((array) request()->input('channels', []), 'is_numeric');
+            $channelIds = array_filter((array) request()->input('channels', []), is_numeric(...));
 
             if (! $this->pageRepository->isUrlKeyUniqueInChannels($id, $value, $channelIds)) {
                 $fail(trans('admin::app.cms.index.already-taken', ['name' => trans('admin::app.cms.create.url-key')]));

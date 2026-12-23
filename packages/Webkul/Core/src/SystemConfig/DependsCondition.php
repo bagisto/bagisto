@@ -58,7 +58,7 @@ class DependsCondition
 
         return in_array(
             $this->comparable($value),
-            array_map(fn ($candidate): string => $this->comparable($candidate), explode(',', $expected)),
+            array_map(fn (string $candidate): string => $this->comparable($candidate), explode(',', $expected)),
             true
         );
     }

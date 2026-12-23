@@ -13,7 +13,7 @@ trait AdminTestBench
      */
     public function loginAsAdmin(?AdminContract $admin = null): AdminContract
     {
-        $admin = $admin ?? AdminModel::factory()->create();
+        $admin ??= AdminModel::factory()->create();
 
         $this->actingAs($admin, 'admin');
 

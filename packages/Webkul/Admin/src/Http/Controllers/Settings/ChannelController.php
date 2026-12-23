@@ -202,7 +202,7 @@ class ChannelController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.settings.channels.index.delete-success'),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([

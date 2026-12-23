@@ -230,7 +230,7 @@ class ElasticSearch extends AbstractIndexer
 
                 try {
                     ElasticSearchClient::delete($params);
-                } catch (ClientResponseException $e) {
+                } catch (ClientResponseException) {
                 }
             }
         }
@@ -319,7 +319,7 @@ class ElasticSearch extends AbstractIndexer
             ])) {
                 $rawValue = $attributeValue?->{$attribute->column_name};
 
-                $properties[$attribute->code] = $rawValue ? array_map('trim', explode(',', $rawValue)) : [];
+                $properties[$attribute->code] = $rawValue ? array_map(trim(...), explode(',', $rawValue)) : [];
             } else {
                 $properties[$attribute->code] = strip_tags($attributeValue?->{$attribute->column_name});
             }
@@ -460,12 +460,12 @@ class ElasticSearch extends AbstractIndexer
                     ],
                 ],
             ]);
-        } catch (ClientResponseException $e) {
+        } catch (ClientResponseException) {
             return;
         }
 
         while (! empty($response['hits']['hits'])) {
-            $indexedIds = array_map('intval', array_column($response['hits']['hits'], '_id'));
+            $indexedIds = array_map(intval(...), array_column($response['hits']['hits'], '_id'));
 
             $orphanedIds = array_diff(
                 $indexedIds,

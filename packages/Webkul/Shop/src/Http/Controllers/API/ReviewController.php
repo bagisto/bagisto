@@ -127,7 +127,7 @@ class ReviewController extends APIController
             return new JsonResponse([
                 'content' => MagicAI::translate($review->comment, core()->getCurrentLocale()->name),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('shop::app.errors.500.title'),
             ], 500);

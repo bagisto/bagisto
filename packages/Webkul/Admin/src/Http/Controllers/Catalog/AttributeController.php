@@ -229,7 +229,7 @@ class AttributeController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.attributes.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([
@@ -266,7 +266,7 @@ class AttributeController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.attributes.index.datagrid.mass-delete-success'),
             ]);
-        } catch (\Exception $exception) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.attributes.delete-failed'),
             ], 500);

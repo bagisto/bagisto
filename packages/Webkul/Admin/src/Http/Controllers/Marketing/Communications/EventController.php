@@ -129,7 +129,7 @@ class EventController extends Controller
             return response()->json([
                 'message' => trans('admin::app.marketing.communications.events.delete-success'),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return response()->json([

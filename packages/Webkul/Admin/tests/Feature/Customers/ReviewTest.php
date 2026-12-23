@@ -44,7 +44,7 @@ function createReview(bool $withAttachment = false): array
         ]);
     }
 
-    return compact('product', 'customer', 'review', 'attachment');
+    return ['product' => $product, 'customer' => $customer, 'review' => $review, 'attachment' => $attachment];
 }
 
 // ============================================================================

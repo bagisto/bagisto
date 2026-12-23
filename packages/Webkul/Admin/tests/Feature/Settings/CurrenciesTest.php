@@ -49,7 +49,7 @@ it('should store a newly created currency', function (): void {
         'code' => uniqueCurrencyCode(),
         'name' => fake()->name(),
         'symbol' => fake()->randomElement(['€', '£', '¥', 'A$', 'CHF', 'C$', '¥', 'R$']),
-        'decimal' => rand(1, 4),
+        'decimal' => random_int(1, 4),
         'group_separator' => ',',
         'decimal_separator' => '.',
         'currency_position' => fake()->randomElement(['left', 'left_with_space', 'right', 'right_with_space']),

@@ -25,7 +25,7 @@ class OrderItemResource extends JsonResource
     {
         return [
             'product_id' => $this->product_id,
-            'product_type' => get_class($this->product),
+            'product_type' => $this->product::class,
             'sku' => $this->sku,
             'type' => $this->type,
             'name' => $this->name,
@@ -71,7 +71,7 @@ class OrderItemResource extends JsonResource
         $allowedProductTypes = once(function (): array {
             $config = core()->getConfigData('sales.rma.setting.select_allowed_product_type');
 
-            return $config ? array_map('trim', explode(',', $config)) : [];
+            return $config ? array_map(trim(...), explode(',', $config)) : [];
         });
 
         /**
