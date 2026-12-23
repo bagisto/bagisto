@@ -103,6 +103,7 @@ config/concord.php      # Concord model/proxy registrations — the second half 
 config/themes.php       # Shop + Admin themes, incl. each shop theme's `customize` block
 phpunit.xml             # One test suite per package; the source of truth for suite names
 pint.json               # Pint config (preset: laravel)
+phpstan.neon            # Larastan config, level 5; phpstan-baseline.neon records the errors that predate it
 tests/                  # Pest.php bindings, shared Datasets, cross-package Unit checks
 docker/production/      # Production images: {nginx,apache,litespeed} x {mysql,mariadb,postgres}
 ```
@@ -123,7 +124,10 @@ Package structure, anatomy, naming, the extension points and how to add a packag
 vendor/bin/pint --dirty          # Fix changed files only
 vendor/bin/pint                  # Fix all files
 vendor/bin/pint --test           # Check only; what CI runs
+vendor/bin/phpstan analyse --memory-limit=2G   # Static analysis; what CI runs
 ```
+
+PHPStan runs Larastan at level 5 against `phpstan-baseline.neon`, so only errors your change introduces fail. Fix a new error rather than adding it to the baseline. When a fix makes a baseline entry unmatched, PHPStan says so: regenerate with `--generate-baseline` and check the diff only removes lines.
 
 Run Pint over what you changed before running tests or calling the work done. Pint settles spacing, imports and trailing commas. These are the rules it cannot see, and the ones a reviewer sends back:
 
@@ -143,7 +147,7 @@ Every query, migration and raw fragment has to work on **MySQL 8.0, MariaDB 10.1
 
 ## CI
 
-Every push and pull request runs `pint --test`, `vendor/bin/pest --parallel` on PHP 8.4 and 8.5 against nine database versions (MySQL 8.0/8.4/9.7, MariaDB 10.11/11.8/12.3, PostgreSQL 10/14/18), and the translation-key check. Playwright runs on a pull request labelled **Need Playwright Testing**, and the Docker images build on a `v*` tag. Details in `.github/workflows/`.
+Every push and pull request runs `pint --test`, PHPStan, `vendor/bin/pest --parallel` on PHP 8.4 and 8.5 against nine database versions (MySQL 8.0/8.4/9.7, MariaDB 10.11/11.8/12.3, PostgreSQL 10/14/18), and the translation-key check. Playwright runs on a pull request labelled **Need Playwright Testing**, and the Docker images build on a `v*` tag. Details in `.github/workflows/`.
 
 ## Production Docker Images
 
@@ -187,6 +191,7 @@ Each row is a finding an audit raised and a maintainer has since settled, with t
 ## Before Marking Complete
 
 - `vendor/bin/pint --dirty` — clean
+- `vendor/bin/phpstan analyse --memory-limit=2G` — no errors
 - `vendor/bin/pest --compact` on the affected suites — passing
 - `php artisan bagisto:translations:check` — if any key changed
 - New model has Contract + Model + Proxy + Repository; new package registered in both `bootstrap/providers.php` and `config/concord.php`
