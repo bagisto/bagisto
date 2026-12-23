@@ -112,7 +112,7 @@ class URLRewriteController extends Controller
             return response()->json([
                 'message' => trans('admin::app.marketing.search-seo.url-rewrites.index.edit.delete-success'),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return response()->json([

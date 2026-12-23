@@ -109,7 +109,7 @@ class CatalogRuleController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.promotions.catalog-rules.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.promotions.catalog-rules.delete-failed'),
             ], 400);

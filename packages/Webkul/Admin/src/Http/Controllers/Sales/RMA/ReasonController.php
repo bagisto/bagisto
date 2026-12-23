@@ -131,7 +131,7 @@ class ReasonController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.reasons.index.datagrid.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.reasons.index.datagrid.reason-error'),
             ], 500);
@@ -177,7 +177,7 @@ class ReasonController extends Controller
 
                 Event::dispatch('sales.rma.reason.delete.after', $rmaReasonId);
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.reasons.index.datagrid.reason-error'),
             ], 500);

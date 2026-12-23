@@ -131,7 +131,7 @@ class Crypto
             $jws = (new JWSSerializer)->unserialize($token);
 
             return json_decode($jws->getPayload(), true);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return null;
         }
     }

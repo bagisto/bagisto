@@ -113,7 +113,7 @@ class ThemeViewFinder extends FileViewFinder
 
         try {
             return $this->findInPaths($view, $paths);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $view = $this->getThemedViewName($namespace, $view, $isAdmin);
 
             return $this->findInPaths($view, $paths);

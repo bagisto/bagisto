@@ -245,7 +245,7 @@ class ImportController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.settings.data-transfer.imports.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return response()->json([

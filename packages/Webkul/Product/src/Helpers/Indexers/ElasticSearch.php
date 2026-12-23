@@ -230,7 +230,7 @@ class ElasticSearch extends AbstractIndexer
 
                 try {
                     ElasticSearchClient::delete($params);
-                } catch (ClientResponseException $e) {
+                } catch (ClientResponseException) {
                 }
             }
         }
@@ -460,7 +460,7 @@ class ElasticSearch extends AbstractIndexer
                     ],
                 ],
             ]);
-        } catch (ClientResponseException $e) {
+        } catch (ClientResponseException) {
             return;
         }
 

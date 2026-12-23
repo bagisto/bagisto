@@ -299,7 +299,7 @@ class Cart
 
         try {
             return (int) Crypt::decryptString($token);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         }
     }
@@ -1241,7 +1241,7 @@ class Cart
         foreach ($guestCart->items as $guestCartItem) {
             try {
                 $this->addProduct($guestCartItem->product, $guestCartItem->additional);
-            } catch (\Exception $e) {
+            } catch (\Exception) {
             }
         }
 

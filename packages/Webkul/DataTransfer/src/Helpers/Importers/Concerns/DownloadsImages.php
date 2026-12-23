@@ -377,7 +377,7 @@ trait DownloadsImages
             }
 
             return $this->storeImage($url, $contents, $dimensions);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return [
                 'status' => 'failed',
                 'reason' => 'unreachable',

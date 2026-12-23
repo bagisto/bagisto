@@ -96,7 +96,7 @@ class GDPRController extends Controller
             if (is_null($param['address'])) {
                 unset($param['address']);
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $param = ['customerInformation' => $customer];
         }
 
@@ -133,7 +133,7 @@ class GDPRController extends Controller
                 unset($param['address']);
             }
 
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $param = ['customerInformation' => $customer];
         }
 
