@@ -1821,7 +1821,7 @@ return [
             'rma-disabled' => '该产品的 RMA 功能已禁用',
             'reopen-not-allowed' => '不允许重新打开此RMA请求。',
             'send-message' => ':name 发送成功。',
-            'update-success' => ':name 更新成功。',
+            'update-success' => '状态更新成功。',
         ],
     ],
 

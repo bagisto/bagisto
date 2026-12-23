@@ -1821,7 +1821,7 @@ return [
             'rma-disabled' => 'RMA jest wyłączone dla tego produktu',
             'reopen-not-allowed' => 'Ponowne otwarcie tego żądania RMA nie jest dozwolone.',
             'send-message' => ':name zostało pomyślnie wysłane.',
-            'update-success' => ':name zostało pomyślnie zaktualizowane.',
+            'update-success' => 'Status został pomyślnie zaktualizowany.',
         ],
     ],
 

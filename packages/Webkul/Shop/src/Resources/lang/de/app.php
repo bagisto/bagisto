@@ -680,9 +680,9 @@ return [
 
         'datagrid' => [
             'toolbar' => [
-                'length-of' => 'Länge von',
-                'results' => 'Gesamtergebnisse',
-                'selected' => 'Ausgewählte Ergebnisse',
+                'length-of' => ':length von',
+                'results' => ':total Ergebnisse',
+                'selected' => ':total Ausgewählt',
 
                 'mass-actions' => [
                     'must-select-a-mass-action' => 'Sie müssen eine Massenaktion auswählen.',
@@ -733,8 +733,8 @@ return [
                 'page-navigation' => 'Seitennavigation',
                 'page-number' => 'Seitennummer',
                 'previous-page' => 'Vorherige Seite',
-                'showing' => 'Zeigt :firstItem bis :lastItem',
-                'to' => 'bis',
+                'showing' => 'Zeigt :firstItem',
+                'to' => 'bis :lastItem',
             ],
         ],
 
@@ -1821,7 +1821,7 @@ return [
             'rma-disabled' => 'RMA ist für dieses Produkt deaktiviert',
             'reopen-not-allowed' => 'Das Wiedereröffnen dieser RMA-Anfrage ist nicht zulässig.',
             'send-message' => ':name erfolgreich gesendet.',
-            'update-success' => ':name erfolgreich aktualisiert.',
+            'update-success' => 'Status erfolgreich aktualisiert.',
         ],
     ],
 

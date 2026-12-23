@@ -1331,10 +1331,10 @@ return [
                         'add-group-price' => 'Afegir preu de grup',
                         'all-groups' => 'Totes les categories',
                         'create-btn' => 'Afegir nou',
-                        'discount-group-price-info' => 'Per a qty Quantitat amb un descompte de :price',
+                        'discount-group-price-info' => 'Per a :qty Quantitat amb un descompte de :price',
                         'edit-btn' => 'Editar',
                         'empty-info' => 'Preus especials per a clients que pertanyen a un grup específic.',
-                        'fixed-group-price-info' => 'Per a qty Quantitat a un preu fix de :price',
+                        'fixed-group-price-info' => 'Per a :qty Quantitat a un preu fix de :price',
                         'title' => 'Preu de grup de client',
 
                         'create' => [
@@ -1498,7 +1498,7 @@ return [
                         'edit-btn' => 'Editar',
                         'empty-info' => 'Per crear diverses combinacions de productes sobre la marxa.',
                         'empty-title' => 'Afegir variant',
-                        'image-placeholder' => ':qty Quantitat',
+                        'image-placeholder' => 'Imatge del producte',
                         'info' => 'Els productes de variació depenen de totes les possibles combinacions d\'atributs.',
                         'qty' => ':qty Quantitat',
                         'sku' => 'SKU - :sku',
@@ -2837,7 +2837,7 @@ return [
                     'datagrid' => [
                         'active' => 'Actiu',
                         'copy' => 'Copiar',
-                        'copy-of' => ':valor',
+                        'copy-of' => ':value',
                         'coupon-code' => 'Códi de Cupó',
                         'delete' => 'Eliminar',
                         'draft' => 'Borrador',
@@ -5835,8 +5835,8 @@ return [
                         'available' => ':engine està disponible',
                         'unreachable' => ':engine no ha respost',
                         'unauthorized' => ':engine ha rebutjat les credencials',
-                        'incompatible' => 'Lamfitrió ha respost però no és un servidor :engine compatible',
-                        'misconfigured' => 'La connexió d:engine no està configurada',
+                        'incompatible' => 'L\'amfitrió ha respost però no és un servidor :engine compatible',
+                        'misconfigured' => 'La connexió amb :engine no està configurada',
                     ],
                 ],
 

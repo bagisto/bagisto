@@ -6065,7 +6065,7 @@ return [
         'layouts' => [
             'header' => [
                 'account-title' => 'Account',
-                'app-version' => 'Versione : :versione',
+                'app-version' => 'Versione : :version',
                 'logout' => 'Logout',
                 'my-account' => 'Il mio account',
                 'notifications' => 'Notifiche',

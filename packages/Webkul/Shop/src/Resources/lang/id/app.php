@@ -1821,7 +1821,7 @@ return [
             'rma-disabled' => 'RMA dinonaktifkan untuk produk ini',
             'reopen-not-allowed' => 'Membuka kembali permintaan RMA ini tidak diizinkan.',
             'send-message' => ':name berhasil dikirim.',
-            'update-success' => ':name berhasil diperbarui.',
+            'update-success' => 'Status berhasil diperbarui.',
         ],
     ],
 

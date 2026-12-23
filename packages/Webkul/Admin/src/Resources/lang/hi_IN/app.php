@@ -2837,7 +2837,7 @@ return [
                     'datagrid' => [
                         'active' => 'सक्रिय',
                         'copy' => 'कॉपी',
-                        'copy-of' => ':मूल्य',
+                        'copy-of' => ':value',
                         'coupon-code' => 'कूपन कोड',
                         'delete' => 'हटाएं',
                         'draft' => 'प्रारूप',

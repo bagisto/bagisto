@@ -355,7 +355,7 @@ return [
                     'location' => 'Konum',
                     'order-id' => 'Sipariş Kimliği',
                     'pay-by' => 'Şunu İle Ödeme Yap - :method',
-                    'pay-via' => 'Şunu İle Ödeme Yap - :method',
+                    'pay-via' => 'Ödeme Yolu',
                     'pending' => 'Bekliyor',
                     'pending-payment' => 'Ödeme Bekliyor',
                     'processing' => 'İşleniyor',

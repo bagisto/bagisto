@@ -1821,7 +1821,7 @@ return [
             'rma-disabled' => 'RMA is uitgeschakeld voor dit product',
             'reopen-not-allowed' => 'Het heropenen van dit RMA-verzoek is niet toegestaan.',
             'send-message' => ':name succesvol verzonden.',
-            'update-success' => ':name succesvol bijgewerkt.',
+            'update-success' => 'Status succesvol bijgewerkt.',
         ],
     ],
 

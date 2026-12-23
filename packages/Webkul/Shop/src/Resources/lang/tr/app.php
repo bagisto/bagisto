@@ -1821,7 +1821,7 @@ return [
             'rma-disabled' => 'Bu ürün için RMA devre dışı bırakıldı',
             'reopen-not-allowed' => 'Bu RMA talebini yeniden açmaya izin verilmiyor.',
             'send-message' => ':name başarıyla gönderildi.',
-            'update-success' => ':name başarıyla güncellendi.',
+            'update-success' => 'Durum başarıyla güncellendi.',
         ],
     ],
 

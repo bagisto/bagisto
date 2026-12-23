@@ -1821,7 +1821,7 @@ return [
             'rma-disabled' => 'RMA برای این محصول غیرفعال است',
             'reopen-not-allowed' => 'بازگشایی مجدد این درخواست RMA مجاز نیست.',
             'send-message' => ':name با موفقیت ارسال شد.',
-            'update-success' => ':name با موفقیت به‌روزرسانی شد.',
+            'update-success' => 'وضعیت با موفقیت به‌روزرسانی شد.',
         ],
     ],
 

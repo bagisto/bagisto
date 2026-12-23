@@ -983,7 +983,7 @@ return [
                 'pcre' => 'pcre',
                 'pdo' => 'pdo',
                 'php' => 'PHP',
-                'php-version' => '8.1 sau mai recent',
+                'php-version' => ':version sau mai recent',
                 'session' => 'sesiune',
                 'title' => 'Cerințe de sistem',
                 'tokenizer' => 'tokenizer',

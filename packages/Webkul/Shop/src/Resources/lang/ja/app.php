@@ -1821,7 +1821,7 @@ return [
             'rma-disabled' => 'この製品のRMAは無効です',
             'reopen-not-allowed' => 'このRMAリクエストを再開することは許可されていません。',
             'send-message' => ':name が正常に送信されました。',
-            'update-success' => ':name が正常に更新されました。',
+            'update-success' => 'ステータスが正常に更新されました。',
         ],
     ],
 

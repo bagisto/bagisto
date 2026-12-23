@@ -6598,42 +6598,42 @@ return [
 
         'orders' => [
             'created' => [
-                'greeting' => ':created_at に注文 #:order_id が新しく受け付けられました',
+                'greeting' => ':created_at に注文 :order_id が新しく受け付けられました',
                 'subject' => '新しい注文確認',
                 'summary' => '注文の要約',
                 'title' => '注文確認！',
             ],
 
             'invoiced' => [
-                'greeting' => ':created_at に注文 #:order_id の請求書 #:invoice_id が作成されました',
+                'greeting' => ':created_at に注文 :order_id の請求書 #:invoice_id が作成されました',
                 'subject' => '新しい請求書確認',
                 'summary' => '請求書の要約',
                 'title' => '請求書確認！',
             ],
 
             'shipped' => [
-                'greeting' => ':created_at に注文 #:order_id が発送されました',
+                'greeting' => ':created_at に注文 :order_id が発送されました',
                 'subject' => '新しい出荷確認',
                 'summary' => '出荷の要約',
                 'title' => '出荷確認！',
             ],
 
             'inventory-source' => [
-                'greeting' => ':created_at に注文 #:order_id が発送されました',
+                'greeting' => ':created_at に注文 :order_id が発送されました',
                 'subject' => '新しい出荷確認',
                 'summary' => '出荷の要約',
                 'title' => '出荷確認！',
             ],
 
             'refunded' => [
-                'greeting' => ':created_at に注文 #:order_id の払い戻しが行われました',
+                'greeting' => ':created_at に注文 :order_id の払い戻しが行われました',
                 'subject' => '新しい払い戻し確認',
                 'summary' => '払い戻しの要約',
                 'title' => '払い戻し確認！',
             ],
 
             'canceled' => [
-                'greeting' => ':created_at に注文 #:order_id がキャンセルされました',
+                'greeting' => ':created_at に注文 :order_id がキャンセルされました',
                 'subject' => '新しい注文キャンセル',
                 'summary' => '注文の要約',
                 'title' => '注文キャンセル！',

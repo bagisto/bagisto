@@ -1498,7 +1498,7 @@ return [
                         'edit-btn' => 'Bearbeiten',
                         'empty-info' => 'Um verschiedene Kombinationen von Produkten zu erstellen.',
                         'empty-title' => 'Variante hinzufügen',
-                        'image-placeholder' => ':qty Stück',
+                        'image-placeholder' => 'Produktbild',
                         'info' => 'Variantenprodukte basieren auf allen möglichen Kombinationen von Attributen.',
                         'qty' => ':qty Stück',
                         'sku' => 'Artikelnummer - :sku',
