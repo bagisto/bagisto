@@ -909,7 +909,7 @@ abstract class AbstractType
                 continue;
             }
 
-            array_push($offerLines, $this->getOfferLines($customerGroupPrice));
+            $offerLines[] = $this->getOfferLines($customerGroupPrice);
         }
 
         return $offerLines;

@@ -602,7 +602,7 @@ class Importer extends AbstractImporter
             }
 
             if ($attribute->is_unique) {
-                array_push($validations, function ($field, $value, $fail) use ($attribute, $rowData): void {
+                $validations[] = function ($field, $value, $fail) use ($attribute, $rowData): void {
                     $product = $this->skuStorage->get($rowData['sku']);
 
                     if (! $product) {
@@ -618,7 +618,7 @@ class Importer extends AbstractImporter
                     if ($count) {
                         $fail(trans('admin::app.catalog.products.index.already-taken', ['name' => ':attribute']));
                     }
-                });
+                };
             }
 
             $rules[$attribute->code] = $validations;
