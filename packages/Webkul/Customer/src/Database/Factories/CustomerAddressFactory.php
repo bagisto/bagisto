@@ -36,7 +36,7 @@ class CustomerAddressFactory extends Factory
             'country' => $country,
             'state' => $this->stateOf($country),
             'city' => $this->faker->city,
-            'postcode' => rand(11111, 99999),
+            'postcode' => random_int(11111, 99999),
             'phone' => $this->faker->e164PhoneNumber,
             'default_address' => $this->faker->boolean,
             'address_type' => CustomerAddress::ADDRESS_TYPE,

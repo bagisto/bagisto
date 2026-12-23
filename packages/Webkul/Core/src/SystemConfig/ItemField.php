@@ -295,6 +295,6 @@ class ItemField
     {
         [$class, $method] = Str::parseCallback($options);
 
-        return app($class)->$method();
+        return app($class)->{$method}();
     }
 }

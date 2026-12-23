@@ -443,9 +443,9 @@ class Configurable extends AbstractType
             $option = $attribute->options()->where('id', $childProduct->{$attribute->code})->first();
 
             $data['attributes'][$attribute->code] = [
-                'attribute_name' => $attribute->name ? $attribute->name : $attribute->admin_name,
+                'attribute_name' => $attribute->name ?: $attribute->admin_name,
                 'option_id' => $option->id,
-                'option_label' => $option->label ? $option->label : $option->admin_name,
+                'option_label' => $option->label ?: $option->admin_name,
             ];
         }
 

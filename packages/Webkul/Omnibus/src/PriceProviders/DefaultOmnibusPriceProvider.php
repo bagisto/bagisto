@@ -41,7 +41,7 @@ class DefaultOmnibusPriceProvider implements OmnibusPriceProvider
             return 0;
         }
 
-        $recordedAt = $recordedAt ?? now();
+        $recordedAt ??= now();
         $snapshotCount = 0;
         $insertRows = [];
 

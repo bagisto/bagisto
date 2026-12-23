@@ -29,7 +29,7 @@ class RazorpayController extends Controller
     /**
      * The Razorpay payment states that count as money taken.
      */
-    private const PAID_STATUSES = ['captured', 'authorized'];
+    private const array PAID_STATUSES = ['captured', 'authorized'];
 
     /**
      * Create a new controller instance.
