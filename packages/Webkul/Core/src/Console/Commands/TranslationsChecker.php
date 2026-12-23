@@ -321,7 +321,7 @@ class TranslationsChecker extends Command
 
                 $structureMismatches = $this->getStructureMismatches($enFile, $localeFile);
 
-                if (! empty($structureMismatches)) {
+                if ($structureMismatches !== []) {
                     $structureIssues[$relFile] = $structureMismatches;
                 }
             } catch (Throwable) {

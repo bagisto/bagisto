@@ -417,7 +417,7 @@ class ProductRepository extends Repository
      */
     public function getCompositeParentIds(array $productIds): array
     {
-        if (empty($productIds)) {
+        if ($productIds === []) {
             return [];
         }
 

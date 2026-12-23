@@ -1153,7 +1153,7 @@ abstract class AbstractType
             return false;
         }
 
-        return empty($supportedExtensions)
+        return $supportedExtensions === []
             || in_array($extension, array_map(fn ($supported): string => ltrim(strtolower($supported), '.'), $supportedExtensions));
     }
 

@@ -253,7 +253,7 @@ abstract class AbstractImporter
 
         $absentColumns = array_diff($this->permanentAttributes, $this->getSource()->getColumnNames());
 
-        if (! empty($absentColumns)) {
+        if ($absentColumns !== []) {
             $errors[self::ERROR_CODE_COLUMN_NOT_FOUND] = $absentColumns;
         }
 

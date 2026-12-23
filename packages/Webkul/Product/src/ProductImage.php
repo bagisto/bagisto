@@ -47,7 +47,7 @@ class ProductImage
             $images[] = $this->getFallbackImageUrls($product?->name);
         }
 
-        if (empty($images)) {
+        if ($images === []) {
             $images = $this->getGalleryImages($product->parent);
         }
 

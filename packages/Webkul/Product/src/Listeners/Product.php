@@ -79,7 +79,7 @@ class Product
 
         $reindexIds = array_values(array_diff($this->getAllRelatedProductIds($product), $deletedIds));
 
-        if (! empty($reindexIds)) {
+        if ($reindexIds !== []) {
             IndexSearchJob::dispatch($reindexIds);
         }
     }

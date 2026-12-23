@@ -427,7 +427,7 @@ trait ValidatesInChunks
             }
         }
 
-        if (! empty($batchCarry)) {
+        if ($batchCarry !== []) {
             $this->importBatchRepository->create([
                 'import_id' => $this->import->id,
                 'data' => $batchCarry,
@@ -660,7 +660,7 @@ trait ValidatesInChunks
 
         if (
             $flush
-            && ! empty($batchCarry)
+            && $batchCarry !== []
         ) {
             $this->importBatchRepository->create([
                 'import_id' => $this->import->id,

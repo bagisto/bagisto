@@ -402,7 +402,7 @@ class RazorpayController extends Controller
                 }
             }
 
-            if (empty($invoiceItems)) {
+            if ($invoiceItems === []) {
                 return [];
             }
 

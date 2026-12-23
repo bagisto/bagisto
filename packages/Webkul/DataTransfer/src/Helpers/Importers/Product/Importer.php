@@ -632,7 +632,7 @@ class Importer extends AbstractImporter
      */
     protected function checkForDuplicateUrlKeys(): void
     {
-        if (empty($this->urlKeys)) {
+        if ($this->urlKeys === []) {
             return;
         }
 
@@ -716,7 +716,7 @@ class Importer extends AbstractImporter
     {
         $pending = array_slice($this->urlKeys, $this->checkedUrlKeys, null, true);
 
-        if (empty($pending)) {
+        if ($pending === []) {
             return;
         }
 
@@ -1350,7 +1350,7 @@ class Importer extends AbstractImporter
      */
     public function saveCategories(array $categories): void
     {
-        if (empty($categories)) {
+        if ($categories === []) {
             return;
         }
 
@@ -1502,7 +1502,7 @@ class Importer extends AbstractImporter
      */
     public function saveInventories(array $inventories): void
     {
-        if (empty($inventories)) {
+        if ($inventories === []) {
             return;
         }
 
@@ -1702,7 +1702,7 @@ class Importer extends AbstractImporter
      */
     public function saveImages(array $imagesData): void
     {
-        if (empty($imagesData)) {
+        if ($imagesData === []) {
             return;
         }
 
@@ -1722,7 +1722,7 @@ class Importer extends AbstractImporter
          * Remove existing images (DB rows + files) for products being updated
          * so that the CSV becomes the source of truth for the image set.
          */
-        if (! empty($productIds)) {
+        if ($productIds !== []) {
             $existingImages = $this->productImageRepository
                 ->getModel()
                 ->newQuery()
@@ -1873,7 +1873,7 @@ class Importer extends AbstractImporter
      */
     public function saveConfigurableVariants(array $configurableVariants): void
     {
-        if (empty($configurableVariants)) {
+        if ($configurableVariants === []) {
             return;
         }
 
@@ -1993,7 +1993,7 @@ class Importer extends AbstractImporter
      */
     public function saveGroupAssociations(array $groupAssociations): void
     {
-        if (empty($groupAssociations)) {
+        if ($groupAssociations === []) {
             return;
         }
 
@@ -2078,7 +2078,7 @@ class Importer extends AbstractImporter
      */
     public function saveBundleOptions(array &$bundleOptions): void
     {
-        if (empty($bundleOptions)) {
+        if ($bundleOptions === []) {
             return;
         }
 
@@ -2300,7 +2300,7 @@ class Importer extends AbstractImporter
      */
     public function saveBookingData(array &$bookingData): void
     {
-        if (empty($bookingData)) {
+        if ($bookingData === []) {
             return;
         }
 
@@ -2621,7 +2621,7 @@ class Importer extends AbstractImporter
         /**
          * Load not loaded SKUs to the sku storage
          */
-        if (! empty($notLoadedSkus)) {
+        if ($notLoadedSkus !== []) {
             $this->skuStorage->load($notLoadedSkus);
         }
     }
@@ -2674,7 +2674,7 @@ class Importer extends AbstractImporter
      */
     protected function getProductFlatColumns(): array
     {
-        if (! empty($this->productFlatColumns)) {
+        if ($this->productFlatColumns !== []) {
             return $this->productFlatColumns;
         }
 
