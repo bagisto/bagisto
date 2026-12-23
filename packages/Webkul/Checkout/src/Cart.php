@@ -729,19 +729,15 @@ class Cart
             'quantity' => $quantity,
         ];
 
-        $result = $this->addProduct($wishlistItem->product, $additional);
+        $this->addProduct($wishlistItem->product, $additional);
 
-        if ($result) {
-            Event::dispatch('customer.wishlist.delete.before', $wishlistItem->id);
+        Event::dispatch('customer.wishlist.delete.before', $wishlistItem->id);
 
-            $this->wishlistRepository->delete($wishlistItem->id);
+        $this->wishlistRepository->delete($wishlistItem->id);
 
-            Event::dispatch('customer.wishlist.delete.after', $wishlistItem->id);
+        Event::dispatch('customer.wishlist.delete.after', $wishlistItem->id);
 
-            return true;
-        }
-
-        return false;
+        return true;
     }
 
     /**
