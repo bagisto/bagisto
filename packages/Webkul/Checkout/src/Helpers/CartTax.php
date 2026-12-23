@@ -62,7 +62,9 @@ class CartTax
 
             $item->applied_tax_rate = null;
 
-            $item->tax_percent = $item->tax_amount = $item->base_tax_amount = 0;
+            $item->tax_percent = 0;
+            $item->tax_amount = 0;
+            $item->base_tax_amount = 0;
 
             Tax::isTaxApplicableInCurrentAddress($taxCategories[$taxCategoryId], $address, function ($rate) use ($item, $taxCategoryId): void {
                 $item->applied_tax_rate = $rate->identifier;
@@ -121,7 +123,9 @@ class CartTax
 
         $shippingRate->applied_tax_rate = null;
 
-        $shippingRate->tax_percent = $shippingRate->tax_amount = $shippingRate->base_tax_amount = 0;
+        $shippingRate->tax_percent = 0;
+        $shippingRate->tax_amount = 0;
+        $shippingRate->base_tax_amount = 0;
 
         Tax::isTaxApplicableInCurrentAddress($taxCategory, $address, function ($rate) use ($shippingRate): void {
             $shippingRate->applied_tax_rate = $rate->identifier;
@@ -230,7 +234,9 @@ class CartTax
 
         $item->applied_tax_rate = null;
 
-        $item->tax_percent = $item->tax_amount = $item->base_tax_amount = 0;
+        $item->tax_percent = 0;
+        $item->tax_amount = 0;
+        $item->base_tax_amount = 0;
 
         if (Tax::isInclusiveTaxProductPrices()) {
             $item->price = $item->price_incl_tax;
@@ -303,7 +309,9 @@ class CartTax
 
         $shippingRate->applied_tax_rate = null;
 
-        $shippingRate->tax_percent = $shippingRate->tax_amount = $shippingRate->base_tax_amount = 0;
+        $shippingRate->tax_percent = 0;
+        $shippingRate->tax_amount = 0;
+        $shippingRate->base_tax_amount = 0;
 
         if (Tax::isInclusiveTaxShippingPrices()) {
             $shippingRate->price = $shippingRate->price_incl_tax;

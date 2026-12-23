@@ -31,7 +31,8 @@ class CatalogRuleProductPrice
             'next' => (clone $currentDate)->addDays(1)->setTime(0, 0, 0),
         ];
 
-        $prices = $endRuleFlags = [];
+        $prices = [];
+        $endRuleFlags = [];
 
         $previousKey = null;
 

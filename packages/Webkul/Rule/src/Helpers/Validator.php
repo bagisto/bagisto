@@ -23,7 +23,8 @@ class Validator
             return true;
         }
 
-        $validConditionCount = $totalConditionCount = 0;
+        $validConditionCount = 0;
+        $totalConditionCount = 0;
 
         foreach ($rule->conditions as $condition) {
             if (

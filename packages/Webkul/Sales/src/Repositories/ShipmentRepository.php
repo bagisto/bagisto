@@ -58,7 +58,8 @@ class ShipmentRepository extends Repository
                 'inventory_source_id' => $data['shipment']['source'],
             ]);
 
-            $totalQty = $totalWeight = 0;
+            $totalQty = 0;
+            $totalWeight = 0;
 
             foreach ($data['shipment']['items'] as $itemId => $inventorySource) {
                 $qty = $inventorySource[$data['shipment']['source']];

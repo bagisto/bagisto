@@ -39,7 +39,8 @@ class BookingRepository extends Repository
 
             Event::dispatch('booking_product.booking.save.before', $item);
 
-            $from = $to = null;
+            $from = null;
+            $to = null;
 
             $bookingItem = $item->additional['booking'];
 

@@ -235,11 +235,16 @@ class InvoiceRepository extends Repository
      */
     public function collectTotals($invoice)
     {
-        $invoice->sub_total = $invoice->base_sub_total = 0;
-        $invoice->sub_total_incl_tax = $invoice->base_sub_total_incl_tax = 0;
-        $invoice->tax_amount = $invoice->base_tax_amount = 0;
-        $invoice->shipping_tax_amount = $invoice->shipping_tax_amount = 0;
-        $invoice->discount_amount = $invoice->base_discount_amount = 0;
+        $invoice->sub_total = 0;
+        $invoice->base_sub_total = 0;
+        $invoice->sub_total_incl_tax = 0;
+        $invoice->base_sub_total_incl_tax = 0;
+        $invoice->tax_amount = 0;
+        $invoice->base_tax_amount = 0;
+        $invoice->shipping_tax_amount = 0;
+        $invoice->shipping_tax_amount = 0;
+        $invoice->discount_amount = 0;
+        $invoice->base_discount_amount = 0;
 
         foreach ($invoice->items as $item) {
             $invoice->tax_amount += $item->tax_amount;
@@ -277,7 +282,8 @@ class InvoiceRepository extends Repository
 
             foreach ($invoice->order->invoices as $prevInvoice) {
                 if ((float) $prevInvoice->shipping_tax_amount) {
-                    $invoice->shipping_tax_amount = $invoice->base_shipping_tax_amount = 0;
+                    $invoice->shipping_tax_amount = 0;
+                    $invoice->base_shipping_tax_amount = 0;
 
                     $invoice->tax_amount -= $invoice->order->shipping_tax_amount;
 
@@ -289,8 +295,10 @@ class InvoiceRepository extends Repository
         if ($invoice->order->shipping_amount) {
             foreach ($invoice->order->invoices as $prevInvoice) {
                 if ((float) $prevInvoice->shipping_amount) {
-                    $invoice->shipping_amount = $invoice->base_shipping_amount = 0;
-                    $invoice->shipping_amount_incl_tax = $invoice->base_shipping_amount_incl_tax = 0;
+                    $invoice->shipping_amount = 0;
+                    $invoice->base_shipping_amount = 0;
+                    $invoice->shipping_amount_incl_tax = 0;
+                    $invoice->base_shipping_amount_incl_tax = 0;
                 }
             }
         }

@@ -1412,16 +1412,23 @@ class Cart
      */
     protected function resetTotals(): void
     {
-        $this->cart->sub_total = $this->cart->base_sub_total = 0;
-        $this->cart->sub_total_incl_tax = $this->cart->base_sub_total_incl_tax = 0;
+        $this->cart->sub_total = 0;
+        $this->cart->base_sub_total = 0;
+        $this->cart->sub_total_incl_tax = 0;
+        $this->cart->base_sub_total_incl_tax = 0;
 
-        $this->cart->grand_total = $this->cart->base_grand_total = 0;
-        $this->cart->tax_total = $this->cart->base_tax_total = 0;
+        $this->cart->grand_total = 0;
+        $this->cart->base_grand_total = 0;
+        $this->cart->tax_total = 0;
+        $this->cart->base_tax_total = 0;
 
-        $this->cart->discount_amount = $this->cart->base_discount_amount = 0;
+        $this->cart->discount_amount = 0;
+        $this->cart->base_discount_amount = 0;
 
-        $this->cart->shipping_amount = $this->cart->base_shipping_amount = 0;
-        $this->cart->shipping_amount_incl_tax = $this->cart->base_shipping_amount_incl_tax = 0;
+        $this->cart->shipping_amount = 0;
+        $this->cart->base_shipping_amount = 0;
+        $this->cart->shipping_amount_incl_tax = 0;
+        $this->cart->base_shipping_amount_incl_tax = 0;
     }
 
     /**

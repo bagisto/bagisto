@@ -124,7 +124,8 @@ class CartRule
                 continue;
             }
 
-            $totalBasePrice = $validCount = 0;
+            $totalBasePrice = 0;
+            $validCount = 0;
 
             foreach ($this->cart->items as $item) {
                 if (! $this->validator->validate($rule, $item)) {
@@ -178,7 +179,8 @@ class CartRule
 
             $baseUnitPriceLeft = ($item->base_price * $item->quantity - $item->base_discount_amount) / $item->quantity;
 
-            $discountAmount = $baseDiscountAmount = 0;
+            $discountAmount = 0;
+            $baseDiscountAmount = 0;
 
             switch ($rule->action_type) {
                 case 'by_percent':
@@ -302,7 +304,8 @@ class CartRule
                 continue;
             }
 
-            $discountAmount = $baseDiscountAmount = 0;
+            $discountAmount = 0;
+            $baseDiscountAmount = 0;
 
             switch ($rule->action_type) {
                 case 'by_percent':
