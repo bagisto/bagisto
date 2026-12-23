@@ -298,7 +298,7 @@ abstract class AbstractImporter
             || count($batchRows)
         ) {
             if (
-                count($batchRows) == self::BATCH_SIZE
+                count($batchRows) === self::BATCH_SIZE
                 || ! $source->valid()
             ) {
                 $this->importBatchRepository->create([

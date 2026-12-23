@@ -561,15 +561,15 @@ class Installer extends Command
 
         $cloudUrl = 'https://bagisto.com/en/cloud/';
 
-        if (PHP_OS_FAMILY == 'Darwin') {
+        if (PHP_OS_FAMILY === 'Darwin') {
             exec("open {$cloudUrl}");
         }
 
-        if (PHP_OS_FAMILY == 'Windows') {
+        if (PHP_OS_FAMILY === 'Windows') {
             exec("start {$cloudUrl}");
         }
 
-        if (PHP_OS_FAMILY == 'Linux') {
+        if (PHP_OS_FAMILY === 'Linux') {
             exec("xdg-open {$cloudUrl}");
         }
     }

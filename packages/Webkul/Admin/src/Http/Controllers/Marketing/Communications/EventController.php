@@ -63,7 +63,7 @@ class EventController extends Controller
      */
     public function edit(int $id): JsonResponse
     {
-        if ($id == 1) {
+        if ($id === 1) {
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.communications.events.edit-error'),
             ]);

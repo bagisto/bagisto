@@ -56,7 +56,7 @@ class Validator
             }
         }
 
-        return $validConditionCount == $totalConditionCount;
+        return $validConditionCount === $totalConditionCount;
     }
 
     /**
@@ -141,7 +141,7 @@ class Validator
                     $result = ! empty(array_intersect($condition['value'], $attributeValue));
                 } else {
                     if (is_array($attributeValue)) {
-                        $result = count($attributeValue) == 1 && array_shift($attributeValue) == $condition['value'];
+                        $result = count($attributeValue) === 1 && array_shift($attributeValue) == $condition['value'];
                     } else {
                         $result = $attributeValue == $condition['value'];
                     }
@@ -302,7 +302,7 @@ class Validator
 
         $attributeNameChunks = explode('::', $chunks[1]);
 
-        return count($attributeNameChunks) == 2 ? $attributeNameChunks[0] : null;
+        return count($attributeNameChunks) === 2 ? $attributeNameChunks[0] : null;
     }
 
     /**
