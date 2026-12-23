@@ -55,7 +55,7 @@ it('should store a newly created campaign', function (): void {
         'marketing_template_id' => $template->id,
         'marketing_event_id' => $event->id,
         'channel_id' => 1,
-        'customer_group_id' => rand(1, 3),
+        'customer_group_id' => random_int(1, 3),
     ])
         ->assertRedirect(route('admin.marketing.communications.campaigns.index'));
 
@@ -120,7 +120,7 @@ it('should update an existing campaign', function (): void {
         'marketing_template_id' => $campaign->marketing_template_id,
         'marketing_event_id' => $event->id,
         'channel_id' => 1,
-        'customer_group_id' => rand(1, 3),
+        'customer_group_id' => random_int(1, 3),
     ])
         ->assertRedirect(route('admin.marketing.communications.campaigns.index'));
 

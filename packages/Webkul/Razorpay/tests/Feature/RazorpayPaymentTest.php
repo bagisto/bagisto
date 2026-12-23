@@ -39,7 +39,7 @@ function razorpayApiStub(string $orderId, string $currency = 'INR'): object
         /**
          * Point both resources at this double.
          */
-        public function __construct(private string $orderId, private string $currency)
+        public function __construct(private readonly string $orderId, private readonly string $currency)
         {
             $this->order = $this;
 

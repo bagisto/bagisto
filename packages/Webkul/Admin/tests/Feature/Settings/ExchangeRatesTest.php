@@ -89,7 +89,7 @@ it('should store a newly created exchange rate', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.exchange_rates.store'), [
-        'rate' => $rate = rand(1, 100),
+        'rate' => $rate = random_int(1, 100),
         'target_currency' => $currency->id,
     ])
         ->assertOk()
@@ -140,7 +140,7 @@ it('should update an existing exchange rate', function (): void {
 
     putJson(route('admin.settings.exchange_rates.update'), [
         'id' => $exchangeRate->id,
-        'rate' => $rate = rand(1, 100),
+        'rate' => $rate = random_int(1, 100),
         'target_currency' => $exchangeRate->target_currency,
     ])
         ->assertOk()

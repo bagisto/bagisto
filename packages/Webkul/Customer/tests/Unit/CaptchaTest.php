@@ -324,7 +324,7 @@ it('should return false when the response structure is invalid', function (): vo
 });
 
 it('should return false when an exception occurs during validation', function (): void {
-    Http::fake(function (): void {
+    Http::fake(function (): never {
         throw new Exception('API Error');
     });
 

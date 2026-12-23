@@ -10,7 +10,7 @@ use Webkul\Customer\Models\Wishlist;
  */
 function failOnCartItemRemoval(): void
 {
-    CartItem::deleting(function (): void {
+    CartItem::deleting(function (): never {
         throw new RuntimeException('cart item refused to go');
     });
 }

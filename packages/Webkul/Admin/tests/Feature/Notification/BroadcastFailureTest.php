@@ -10,9 +10,9 @@ use Webkul\Notification\Models\Notification;
 beforeEach(function (): void {
     Broadcast::extend('failing', fn (): object => new class implements Broadcaster
     {
-        public function auth($request) {}
+        public function auth($request): void {}
 
-        public function validAuthenticationResponse($request, $result) {}
+        public function validAuthenticationResponse($request, $result): void {}
 
         public function broadcast(array $channels, $event, array $payload = [])
         {

@@ -52,7 +52,7 @@ class CartRuleFixtureDataGrid extends DataGrid
     /**
      * Prepare columns.
      */
-    public function prepareColumns()
+    public function prepareColumns(): void
     {
         $this->addColumn([
             'index' => 'rule_id',
@@ -128,7 +128,7 @@ class CartRuleFixtureDataGrid extends DataGrid
     /**
      * Prepare actions.
      */
-    public function prepareActions()
+    public function prepareActions(): void
     {
         $this->addAction([
             'index' => 'edit',
@@ -150,7 +150,7 @@ class CartRuleFixtureDataGrid extends DataGrid
     /**
      * Prepare mass actions.
      */
-    public function prepareMassActions()
+    public function prepareMassActions(): void
     {
         $this->addMassAction([
             'icon' => 'icon-delete',

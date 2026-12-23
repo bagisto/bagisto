@@ -9,8 +9,6 @@ function resolveEnv(array $lines, string $key, $default = null)
 {
     $method = new ReflectionMethod(EnvironmentManager::class, 'resolveEnvVariable');
 
-    $method->setAccessible(true);
-
     return $method->invoke(new EnvironmentManager, $lines, $key, $default);
 }
 

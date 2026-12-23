@@ -170,7 +170,7 @@ it('should charge the total the order is placed at once the discount, shipping a
     $params = $client->requestsTo('POST', '/v1/checkout/sessions')[0]['params'];
 
     $charged = array_sum(array_map(
-        fn ($lineItem): int => (int) round($lineItem['price_data']['unit_amount_decimal'] * $lineItem['quantity']),
+        fn (array $lineItem): int => (int) round($lineItem['price_data']['unit_amount_decimal'] * $lineItem['quantity']),
         $params['line_items']
     )) - $coupon['amount_off'];
 

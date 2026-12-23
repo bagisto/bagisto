@@ -47,8 +47,8 @@ it('should store a newly created inventory source', function (): void {
     postJson(route('admin.settings.inventory_sources.store'), [
         'code' => $code = fake()->lexify('code????'),
         'name' => $name = fake()->name(),
-        'priority' => rand(1, 10),
-        'contact_number' => rand(1111111111, 9999999999),
+        'priority' => random_int(1, 10),
+        'contact_number' => random_int(1111111111, 9999999999),
         'contact_email' => fake()->email(),
         'latitude' => fake()->latitude(),
         'longitude' => fake()->longitude(),
@@ -110,8 +110,8 @@ it('should update an existing inventory source', function (): void {
     putJson(route('admin.settings.inventory_sources.update', $inventorySource->id), [
         'code' => $code = strtolower(fake()->lexify('code????')),
         'name' => $name = fake()->name(),
-        'priority' => rand(1, 10),
-        'contact_number' => rand(1111111111, 9999999999),
+        'priority' => random_int(1, 10),
+        'contact_number' => random_int(1111111111, 9999999999),
         'contact_email' => fake()->email(),
         'latitude' => fake()->latitude(),
         'longitude' => fake()->longitude(),
