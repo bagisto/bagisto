@@ -172,7 +172,7 @@ class DownloadableLinkPurchasedRepository extends Repository
         $invoicedQty = 0;
 
         foreach ($orderItem->invoice_items as $invoiceItem) {
-            $invoicedQty = $invoicedQty + $invoiceItem->qty;
+            $invoicedQty += $invoiceItem->qty;
         }
 
         return $invoicedQty * ($purchasedLink->download_bought / $orderItem->qty_ordered);

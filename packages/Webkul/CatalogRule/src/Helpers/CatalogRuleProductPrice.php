@@ -130,7 +130,7 @@ class CatalogRuleProductPrice
                 break;
 
             case 'by_percent':
-                $price = $price * (1 - $rule->discount_amount / 100);
+                $price *= (1 - $rule->discount_amount / 100);
 
                 break;
         }

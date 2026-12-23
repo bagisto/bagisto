@@ -95,11 +95,11 @@ class Booking extends AbstractType
                 && $data['booking']['type'] != 'event'
             ) {
                 if (! empty($data['booking']['available_from']) && strlen($data['booking']['available_from']) <= 10) {
-                    $data['booking']['available_from'] = $data['booking']['available_from'].' 00:00:00';
+                    $data['booking']['available_from'] .= ' 00:00:00';
                 }
 
                 if (! empty($data['booking']['available_to']) && strlen($data['booking']['available_to']) <= 10) {
-                    $data['booking']['available_to'] = $data['booking']['available_to'].' 23:59:59';
+                    $data['booking']['available_to'] .= ' 23:59:59';
                 }
             }
 
