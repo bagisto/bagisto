@@ -4,7 +4,7 @@ namespace Webkul\Shop\Http\Controllers\Customer\Account;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
-use Webkul\EUWithdrawal\Models\Withdrawal;
+use Webkul\EUWithdrawal\Contracts\Withdrawal;
 use Webkul\EUWithdrawal\Repositories\WithdrawalRepository;
 use Webkul\EUWithdrawal\Services\WithdrawalService;
 use Webkul\Sales\Contracts\Order as OrderContract;

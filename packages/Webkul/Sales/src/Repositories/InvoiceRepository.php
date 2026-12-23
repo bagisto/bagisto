@@ -242,7 +242,7 @@ class InvoiceRepository extends Repository
         $invoice->tax_amount = 0;
         $invoice->base_tax_amount = 0;
         $invoice->shipping_tax_amount = 0;
-        $invoice->shipping_tax_amount = 0;
+        $invoice->base_shipping_tax_amount = 0;
         $invoice->discount_amount = 0;
         $invoice->base_discount_amount = 0;
 

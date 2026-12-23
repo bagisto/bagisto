@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
-use Webkul\EUWithdrawal\Models\Withdrawal;
+use Webkul\EUWithdrawal\Contracts\Withdrawal;
 use Webkul\EUWithdrawal\Repositories\WithdrawalRepository;
 use Webkul\EUWithdrawal\Services\WithdrawalService;
 use Webkul\Sales\Contracts\Order as OrderContract;

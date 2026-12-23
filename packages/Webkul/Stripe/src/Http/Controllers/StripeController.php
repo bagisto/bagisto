@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Stripe\Charge;
+use Stripe\Checkout\Session;
 use Stripe\Dispute;
 use Stripe\Event;
 use Webkul\Checkout\Contracts\Cart as CartContract;
@@ -374,7 +375,7 @@ class StripeController extends Controller
         $session = $this->stripe->findCheckoutSession($paymentIntentId);
 
         if (
-            ! $session instanceof \Stripe\Checkout\Session
+            ! $session instanceof Session
             || $session->payment_status !== 'paid'
         ) {
             return null;
