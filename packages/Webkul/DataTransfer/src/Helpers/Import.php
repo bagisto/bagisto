@@ -951,6 +951,8 @@ class Import
      * Finalise the import record from the accumulated window state: re-hydrate
      * the error helper, then write the state, counts, formatted errors and
      * generated error-report path — mirroring the single-pass validate().
+     *
+     * @param  array<string, mixed>  $state
      */
     protected function finalizeChunkedValidation(array $state): void
     {

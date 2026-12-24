@@ -110,6 +110,8 @@ class EnvironmentManager
 
     /**
      * Update multiple environment variables in `.env` file.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function updateEnvVariables(array $data): bool
     {

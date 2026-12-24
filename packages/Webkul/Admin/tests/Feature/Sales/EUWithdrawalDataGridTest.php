@@ -18,6 +18,8 @@ function uniqueWithdrawalEmail(): string
 
 /**
  * Create a withdrawal request for a fresh guest order, with the given attributes overriding the defaults.
+ *
+ * @param  array<string, mixed>  $attributes
  */
 function makeWithdrawal(array $attributes = []): Withdrawal
 {

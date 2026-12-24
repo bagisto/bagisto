@@ -58,6 +58,8 @@ class CartAddress
     /**
      * Write the cart's billing address and then its shipping address, in that order because the
      * shipping side reads the billing address this leaves on the cart.
+     *
+     * @param  array<string, mixed>  $params
      */
     public function save(Contracts\Cart $cart, array $params): void
     {
@@ -68,6 +70,8 @@ class CartAddress
 
     /**
      * The saved address a cart address was filled from, when it belongs to this cart's customer.
+     *
+     * @param  array<string, mixed>  $params
      */
     public function customerAddressId(Contracts\Cart $cart, array $params): ?int
     {
@@ -166,6 +170,8 @@ class CartAddress
     /**
      * A shipping address built from posted fields, whose `address` arrives as lines to join, or
      * nothing when none were posted.
+     *
+     * @param  array<string, mixed>  $params
      */
     protected function shippingParamsFromRequest(Contracts\Cart $cart, array $params): ?array
     {

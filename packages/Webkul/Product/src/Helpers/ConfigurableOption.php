@@ -189,6 +189,7 @@ class ConfigurableOption
     /**
      * Give an option's data the storefront's sized urls of its image swatch, its value becoming the small one.
      *
+     * @param  array<string, mixed>  $optionData
      * @param  Attribute  $attribute
      * @param  AttributeOption  $attributeOption
      */
