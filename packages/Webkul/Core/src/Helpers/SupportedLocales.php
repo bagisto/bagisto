@@ -55,7 +55,7 @@ class SupportedLocales
     public static function options(): array
     {
         return array_map(
-            fn ($locale) => trans('installer::app.installer.index.'.$locale['name']),
+            fn (array $locale) => trans('installer::app.installer.index.'.$locale['name']),
             self::ALL
         );
     }

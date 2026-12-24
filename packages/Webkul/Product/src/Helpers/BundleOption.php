@@ -53,7 +53,7 @@ class BundleOption
             $options[$option->id] = $data;
         }
 
-        usort($options, function ($a, $b): int {
+        usort($options, function (array $a, array $b): int {
             return $a['sort_order'] <=> $b['sort_order'];
         });
 
@@ -104,7 +104,7 @@ class BundleOption
             ];
         }
 
-        usort($products, function ($a, $b): int {
+        usort($products, function (array $a, array $b): int {
             return $a['sort_order'] <=> $b['sort_order'];
         });
 
