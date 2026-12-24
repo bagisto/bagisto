@@ -15,6 +15,8 @@ class InvoiceFactory extends Factory
     protected $model = Invoice::class;
 
     /**
+     * The states the factory defines.
+     *
      * @var array
      */
     protected $states = [
@@ -31,6 +33,9 @@ class InvoiceFactory extends Factory
         return [];
     }
 
+    /**
+     * Indicate that the invoice is pending.
+     */
     public function pending(): InvoiceFactory
     {
         return $this->state(function (array $attributes): array {
@@ -40,6 +45,9 @@ class InvoiceFactory extends Factory
         });
     }
 
+    /**
+     * Indicate that the invoice is paid.
+     */
     public function paid(): InvoiceFactory
     {
         return $this->state(function (array $attributes): array {
@@ -49,6 +57,9 @@ class InvoiceFactory extends Factory
         });
     }
 
+    /**
+     * Indicate that the invoice is refunded.
+     */
     public function refunded(): InvoiceFactory
     {
         return $this->state(function (array $attributes): array {

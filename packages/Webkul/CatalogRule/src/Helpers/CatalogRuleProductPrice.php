@@ -17,7 +17,7 @@ class CatalogRuleProductPrice
     ) {}
 
     /**
-     * Collect discount on cart
+     * Index the catalog rule prices, in batches of the given size.
      *
      * @param  int  $batchCount
      * @param  Product  $product
@@ -103,7 +103,7 @@ class CatalogRuleProductPrice
     }
 
     /**
-     * Calculates product price based on rule
+     * Calculate the product price for the rule.
      *
      * @param  object  $rule
      * @param  array|null  $productData
@@ -139,7 +139,7 @@ class CatalogRuleProductPrice
     }
 
     /**
-     * Clean products price indices
+     * Clean the product price indices.
      *
      * @param  array  $productIds
      * @return void

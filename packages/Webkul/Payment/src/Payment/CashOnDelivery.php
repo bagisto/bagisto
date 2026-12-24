@@ -34,7 +34,8 @@ class CashOnDelivery extends Payment
             $this->setCart();
         }
 
-        return $this->getConfigData('active') && $this->cart?->hasOnlyStockableItems();
+        return $this->getConfigData('active')
+            && $this->cart?->hasOnlyStockableItems();
     }
 
     /**

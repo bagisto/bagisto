@@ -15,6 +15,13 @@ abstract class Payment
     protected $cart;
 
     /**
+     * Abstract method to get the redirect URL.
+     *
+     * @return string|null The redirect URL, or null for a method that takes the order without redirecting.
+     */
+    abstract public function getRedirectUrl();
+
+    /**
      * Checks if payment method is available.
      *
      * @return bool
@@ -31,10 +38,6 @@ abstract class Payment
      */
     public function getCode()
     {
-        if (empty($this->code)) {
-            // throw exception
-        }
-
         return $this->code;
     }
 
@@ -78,13 +81,6 @@ abstract class Payment
     {
         return core()->getConfigData('sales.payment_methods.'.$this->getCode().'.'.$field);
     }
-
-    /**
-     * Abstract method to get the redirect URL.
-     *
-     * @return string|null The redirect URL, or null for a method that takes the order without redirecting.
-     */
-    abstract public function getRedirectUrl();
 
     /**
      * Set cart.

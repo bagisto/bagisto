@@ -255,23 +255,6 @@ class CategoryController extends Controller
     }
 
     /**
-     * Check whether the current category is deletable or not.
-     *
-     * This method will fetch all root category ids from the channel. If `id` is present,
-     * then it is not deletable.
-     *
-     * @param  Category  $category
-     */
-    private function isCategoryDeletable($category): bool
-    {
-        if ($category->id === 1) {
-            return false;
-        }
-
-        return ! $this->channelRepository->pluck('root_category_id')->contains($category->id);
-    }
-
-    /**
      * Get all categories in tree format.
      */
     public function tree(): JsonResource
@@ -294,5 +277,19 @@ class CategoryController extends Controller
         ]);
 
         return response()->json($categories);
+    }
+
+    /**
+     * Whether the category can be deleted, which no channel's root category can.
+     *
+     * @param  Category  $category
+     */
+    private function isCategoryDeletable($category): bool
+    {
+        if ($category->id === 1) {
+            return false;
+        }
+
+        return ! $this->channelRepository->pluck('root_category_id')->contains($category->id);
     }
 }

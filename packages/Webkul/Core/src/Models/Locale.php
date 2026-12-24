@@ -32,14 +32,6 @@ class Locale extends Model implements LocaleContract
     protected $appends = ['logo_url'];
 
     /**
-     * Create a new factory instance for the model.
-     */
-    protected static function newFactory(): Factory
-    {
-        return LocaleFactory::new();
-    }
-
-    /**
      * Get the logo full path of the locale.
      *
      * @return string|null
@@ -61,5 +53,13 @@ class Locale extends Model implements LocaleContract
         }
 
         return Storage::url($this->logo_path);
+    }
+
+    /**
+     * Create a new factory instance for the model.
+     */
+    protected static function newFactory(): Factory
+    {
+        return LocaleFactory::new();
     }
 }

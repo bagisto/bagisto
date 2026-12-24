@@ -14,7 +14,7 @@ class Template extends Model implements TemplateContract
     use HasFactory;
 
     /**
-     * Define the table name for the Model
+     * The table associated with the model.
      *
      * @var string
      */

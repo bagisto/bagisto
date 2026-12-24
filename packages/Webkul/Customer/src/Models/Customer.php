@@ -47,22 +47,6 @@ class Customer extends Authenticatable implements CustomerContract
     ];
 
     /**
-     * Set date of birth with empty string to null conversion.
-     */
-    public function setDateOfBirthAttribute($value): void
-    {
-        $this->attributes['date_of_birth'] = $value !== '' && $value !== null ? $value : null;
-    }
-
-    /**
-     * Set phone with empty string to null conversion.
-     */
-    public function setPhoneAttribute($value): void
-    {
-        $this->attributes['phone'] = $value !== '' && $value !== null ? $value : null;
-    }
-
-    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
@@ -102,6 +86,22 @@ class Customer extends Authenticatable implements CustomerContract
      * @var list<string>
      */
     protected $appends = ['image_url'];
+
+    /**
+     * Set date of birth with empty string to null conversion.
+     */
+    public function setDateOfBirthAttribute($value): void
+    {
+        $this->attributes['date_of_birth'] = $value !== '' && $value !== null ? $value : null;
+    }
+
+    /**
+     * Set phone with empty string to null conversion.
+     */
+    public function setPhoneAttribute($value): void
+    {
+        $this->attributes['phone'] = $value !== '' && $value !== null ? $value : null;
+    }
 
     /**
      * Send the password reset notification.

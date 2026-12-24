@@ -165,9 +165,6 @@ class OrderDataGrid extends DataGrid
             'sortable' => true,
         ]);
 
-        /**
-         * Searchable dropdown sample. In testing phase.
-         */
         $this->addColumn([
             'index' => 'customer_email',
             'label' => trans('admin::app.customers.customers.view.datagrid.orders.email'),

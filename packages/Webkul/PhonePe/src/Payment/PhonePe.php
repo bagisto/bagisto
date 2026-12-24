@@ -18,11 +18,8 @@ class PhonePe extends Payment
     protected $code = 'phonepe';
 
     /**
-     * Currencies PhonePe settles in.
-     *
-     * The amount is sent multiplied by a hundred, into paise, which is only the right thing
-     * to do for a currency with two decimal places. A zero decimal currency sent that way is
-     * charged a hundred times over, so the payment is refused rather than sent.
+     * Currencies PhonePe settles in, all with two decimal places.
+     * The amount is sent in paise, so a zero-decimal currency would be charged a hundred times over.
      *
      * @var string[]
      */
@@ -59,7 +56,8 @@ class PhonePe extends Payment
      */
     public function isAvailable(): bool
     {
-        return parent::isAvailable() && $this->hasValidCredentials();
+        return parent::isAvailable()
+            && $this->hasValidCredentials();
     }
 
     /**
@@ -147,10 +145,6 @@ class PhonePe extends Payment
     public function initiatePayment($cart): mixed
     {
         try {
-            /**
-             * Prepare payment data payload for PhonePe API, including merchant order ID, amount, and callback URL.
-             * The callback URL will be used by PhonePe to notify about payment status changes.
-             */
             $payload = $this->getPaymentData($cart);
 
             $response = Http::withHeaders($this->getHeader())->post(
@@ -160,7 +154,6 @@ class PhonePe extends Payment
 
             return $response->json('redirectUrl') ?? null;
         } catch (\Exception $e) {
-            // Log the exception for debugging purposes
             logger()->error('PhonePe Payment Initiation Failed: '.$e->getMessage());
 
             return null;
@@ -191,7 +184,9 @@ class PhonePe extends Payment
      */
     public function hasValidCredentials(): bool
     {
-        return ! empty($this->getMerchantId()) && ! empty($this->getClientSecret()) && ! empty($this->getClientId());
+        return ! empty($this->getMerchantId())
+            && ! empty($this->getClientSecret())
+            && ! empty($this->getClientId());
     }
 
     /**

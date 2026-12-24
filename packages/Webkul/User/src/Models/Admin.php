@@ -81,6 +81,8 @@ class Admin extends Authenticatable implements AdminContract
     }
 
     /**
+     * Convert the model instance to an array, with the image url.
+     *
      * @return array
      */
     public function toArray()

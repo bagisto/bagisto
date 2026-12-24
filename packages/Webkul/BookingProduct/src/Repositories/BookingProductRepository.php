@@ -10,7 +10,9 @@ use Webkul\Core\Eloquent\Repository;
 class BookingProductRepository extends Repository
 {
     /**
-     * @return array
+     * The repositories that save each booking type's details.
+     *
+     * @var array
      */
     protected $typeRepositories = [];
 
@@ -37,7 +39,7 @@ class BookingProductRepository extends Repository
     }
 
     /**
-     * Specify Model class name
+     * Specify model class name.
      */
     public function model(): string
     {
@@ -45,11 +47,16 @@ class BookingProductRepository extends Repository
     }
 
     /**
+     * Create the booking product and its type's details.
+     *
      * @return BookingProduct
      */
     public function create(array $data)
     {
-        if (isset($data['slots']) && empty($data['allow_slot_overlap'])) {
+        if (
+            isset($data['slots'])
+            && empty($data['allow_slot_overlap'])
+        ) {
             $data['slots'] = $this->validateSlots($data);
         }
 
@@ -75,7 +82,10 @@ class BookingProductRepository extends Repository
     {
         $allowOverlap = ! empty($data['allow_slot_overlap']);
 
-        if (isset($data['slots']) && ! $allowOverlap) {
+        if (
+            isset($data['slots'])
+            && ! $allowOverlap
+        ) {
             $data['slots'] = $this->skipOverLappingSlots($data['slots']);
         }
 
@@ -150,7 +160,10 @@ class BookingProductRepository extends Repository
      */
     public function addSlots(array $data): array
     {
-        if (isset($data['same_slot_all_days']) && ! $data['same_slot_all_days']) {
+        if (
+            isset($data['same_slot_all_days'])
+            && ! $data['same_slot_all_days']
+        ) {
             return [[], [], [], [], [], [], []];
         } else {
             return (
@@ -191,7 +204,10 @@ class BookingProductRepository extends Repository
         $filteredSlots = [];
 
         foreach ($slots as $key => $slot) {
-            if (isset($slot[0]) && is_array($slot[0])) {
+            if (
+                isset($slot[0])
+                && is_array($slot[0])
+            ) {
                 $filteredSlots[$key] = $this->processSlots($slot);
             } else {
                 $filteredSlots = array_merge($filteredSlots, $this->processSlots([$slot]));
@@ -218,7 +234,10 @@ class BookingProductRepository extends Repository
             $isCrossDaySlot = isset($timeInterval['from_day'], $timeInterval['to_day'])
                 && $timeInterval['from_day'] != $timeInterval['to_day'];
 
-            if ($from > $to && ! $isCrossDaySlot) {
+            if (
+                $from > $to
+                && ! $isCrossDaySlot
+            ) {
                 continue;
             }
 

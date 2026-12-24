@@ -106,7 +106,7 @@ class Sale extends AbstractReporting
     }
 
     /**
-     * Retrieves orders
+     * Retrieve today's orders.
      *
      * @return Collection
      */

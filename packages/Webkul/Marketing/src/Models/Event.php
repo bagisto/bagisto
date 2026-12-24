@@ -14,7 +14,7 @@ class Event extends Model implements EventContract
     use HasFactory;
 
     /**
-     * Define the models table name
+     * The table associated with the model.
      *
      * @var string
      */

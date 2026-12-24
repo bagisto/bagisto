@@ -113,7 +113,7 @@ class CatalogRule extends Model implements CatalogRuleContract
     }
 
     /**
-     * Get the Catalog rule Product that owns the catalog rule
+     * Get the catalog rule products of the catalog rule.
      */
     public function catalog_rule_products(): HasMany
     {

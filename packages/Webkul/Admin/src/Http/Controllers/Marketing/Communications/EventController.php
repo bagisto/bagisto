@@ -60,7 +60,7 @@ class EventController extends Controller
     }
 
     /**
-     * Event Details
+     * Get the event to edit.
      */
     public function edit(int $id): JsonResponse
     {

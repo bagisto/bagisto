@@ -18,7 +18,7 @@ class PageController extends Controller
     ) {}
 
     /**
-     * To extract the page content and load it in the respective view file
+     * Show the CMS page for the url key.
      *
      * @param  string  $urlKey
      * @return View|RedirectResponse

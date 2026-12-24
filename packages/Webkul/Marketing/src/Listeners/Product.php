@@ -9,7 +9,7 @@ use Webkul\Product\Repositories\ProductRepository;
 class Product
 {
     /**
-     * Permanent redirect code
+     * The status code of a permanent redirect.
      *
      * @var int
      */
@@ -24,7 +24,7 @@ class Product
     ) {}
 
     /**
-     * After product is updated
+     * Before product is updated.
      *
      * @param  int  $id
      * @return void
@@ -44,10 +44,6 @@ class Product
         }
 
         if (empty($product->url_key)) {
-            /**
-             * Delete category and product url rewrites
-             * if already exists for the request path
-             */
             $urlRewrites = $this->urlRewriteRepository->findWhere([
                 ['entity_type', 'IN', ['category', 'product']],
                 'request_path' => $currentURLKey,
@@ -64,10 +60,6 @@ class Product
             return;
         }
 
-        /**
-         * Delete category and product url rewrites
-         * if already exists for the request path
-         */
         $urlRewrites = $this->urlRewriteRepository->findWhere([
             ['entity_type', 'IN', ['category', 'product']],
             'target_path' => $product->url_key,
@@ -95,7 +87,7 @@ class Product
     }
 
     /**
-     * Before product is deleted
+     * Before product is deleted.
      *
      * @param  int  $id
      * @return void
@@ -104,10 +96,6 @@ class Product
     {
         $product = $this->productRepository->find($id);
 
-        /**
-         * Delete product url rewrites
-         * if already exists for the request path
-         */
         $urlRewrites = $this->urlRewriteRepository->findWhere([
             'entity_type' => 'product',
             'request_path' => $product->url_key,

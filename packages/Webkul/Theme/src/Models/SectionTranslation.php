@@ -18,7 +18,7 @@ class SectionTranslation extends Model implements SectionTranslationContract
     protected $table = 'theme_section_translations';
 
     /**
-     * Timestamp false of the model
+     * Indicates if the model should be timestamped.
      *
      * @var bool
      */
@@ -35,7 +35,7 @@ class SectionTranslation extends Model implements SectionTranslationContract
     ];
 
     /**
-     * Add fillable properties
+     * The attributes that are mass assignable.
      *
      * @var list<string>
      */

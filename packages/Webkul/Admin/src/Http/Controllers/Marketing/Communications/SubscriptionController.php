@@ -31,7 +31,7 @@ class SubscriptionController extends Controller
     }
 
     /**
-     * Subscriber Details
+     * Get the subscriber to edit.
      */
     public function edit(int $id): JsonResponse
     {
@@ -43,7 +43,7 @@ class SubscriptionController extends Controller
     }
 
     /**
-     * To unsubscribe the user without deleting the resource of the subscribed
+     * Update the subscription, unsubscribing the subscriber without deleting the record.
      *
      * @return JsonResponse
      */

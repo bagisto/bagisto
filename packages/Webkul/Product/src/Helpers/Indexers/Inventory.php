@@ -12,6 +12,8 @@ use Webkul\Product\Repositories\ProductRepository;
 class Inventory extends AbstractIndexer
 {
     /**
+     * The number of products indexed per batch.
+     *
      * @var int
      */
     private $batchSize;
@@ -31,7 +33,7 @@ class Inventory extends AbstractIndexer
     protected $channel;
 
     /**
-     * Channels
+     * The channels to index.
      *
      * @var array
      */
@@ -49,7 +51,7 @@ class Inventory extends AbstractIndexer
     }
 
     /**
-     * Set current product
+     * Set current product.
      *
      * @param  Product  $product
      * @return self
@@ -62,7 +64,7 @@ class Inventory extends AbstractIndexer
     }
 
     /**
-     * Set channel
+     * Set channel.
      *
      * @param  Channel  $channel
      * @return self
@@ -75,7 +77,7 @@ class Inventory extends AbstractIndexer
     }
 
     /**
-     * Reindex all products
+     * Reindex all products.
      *
      * @return void
      */
@@ -94,7 +96,7 @@ class Inventory extends AbstractIndexer
     }
 
     /**
-     * Reindex products by batch size
+     * Reindex products by batch size.
      *
      * @return void
      */
@@ -138,7 +140,7 @@ class Inventory extends AbstractIndexer
     }
 
     /**
-     * Check if index value changed
+     * Check if index value changed.
      *
      * @return bool
      */
@@ -148,7 +150,7 @@ class Inventory extends AbstractIndexer
     }
 
     /**
-     * Returns product specific indices
+     * Returns product specific indices.
      *
      * @return array
      */
@@ -162,7 +164,7 @@ class Inventory extends AbstractIndexer
     }
 
     /**
-     * Returns product remaining quantity
+     * Returns product remaining quantity.
      *
      * @return int
      */
@@ -189,7 +191,7 @@ class Inventory extends AbstractIndexer
     }
 
     /**
-     * Returns all channels
+     * Returns all channels.
      *
      * @return Collection|array
      */

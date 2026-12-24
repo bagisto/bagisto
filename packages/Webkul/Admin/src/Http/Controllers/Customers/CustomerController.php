@@ -312,25 +312,19 @@ class CustomerController extends Controller
     }
 
     /**
-     * To mass delete the customer.
+     * Mass delete the customers, refusing all of them if any has an active order.
      */
     public function massDestroy(MassDestroyRequest $massDestroyRequest): JsonResponse
     {
         $customers = $this->customerRepository->findWhereIn('id', $massDestroyRequest->input('indices'));
 
         try {
-            /**
-             * Ensure that customers do not have any active orders before performing deletion.
-             */
             foreach ($customers as $customer) {
                 if ($this->customerRepository->haveActiveOrders($customer)) {
                     throw new \Exception(trans('admin::app.customers.customers.index.datagrid.order-pending'));
                 }
             }
 
-            /**
-             * After ensuring that they have no active orders delete the corresponding customer.
-             */
             foreach ($customers as $customer) {
                 Event::dispatch('customer.delete.before', $customer);
 

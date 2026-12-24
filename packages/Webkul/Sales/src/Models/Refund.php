@@ -34,7 +34,7 @@ class Refund extends Model implements RefundContract
     protected $statusLabel = [];
 
     /**
-     * Returns the status label from status code
+     * Return the status label of the status code.
      */
     public function getStatusLabelAttribute()
     {

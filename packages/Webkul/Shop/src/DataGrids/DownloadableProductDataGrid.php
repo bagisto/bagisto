@@ -19,7 +19,7 @@ class DownloadableProductDataGrid extends DataGrid
     const STATUS_PENDING = 'pending';
 
     /**
-     * Downloadable Product status Available
+     * The status of an available downloadable product.
      */
     const STATUS_AVAILABLE = 'available';
 

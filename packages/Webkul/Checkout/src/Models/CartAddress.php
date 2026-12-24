@@ -11,13 +11,6 @@ use Webkul\Checkout\Contracts\CartAddress as CartAddressContract;
 use Webkul\Checkout\Database\Factories\CartAddressFactory;
 use Webkul\Core\Models\Address;
 
-/**
- * Class CartAddress
- *
- *
- * @property int $cart_id
- * @property Cart $cart
- */
 class CartAddress extends Address implements CartAddressContract
 {
     use HasFactory;
@@ -33,26 +26,13 @@ class CartAddress extends Address implements CartAddressContract
     public const ADDRESS_TYPE_BILLING = 'cart_billing';
 
     /**
-     * @var array<string, mixed> default values
+     * The model's default values for attributes.
+     *
+     * @var array<string, mixed>
      */
     protected $attributes = [
         'address_type' => self::ADDRESS_TYPE_BILLING,
     ];
-
-    /**
-     * The "booted" method of the model.
-     */
-    protected static function boot(): void
-    {
-        static::addGlobalScope('address_type', static function (Builder $builder): void {
-            $builder->whereIn('address_type', [
-                self::ADDRESS_TYPE_BILLING,
-                self::ADDRESS_TYPE_SHIPPING,
-            ]);
-        });
-
-        parent::boot();
-    }
 
     /**
      * Get the shipping rates for the cart address.
@@ -71,7 +51,22 @@ class CartAddress extends Address implements CartAddressContract
     }
 
     /**
-     * Create a new factory instance for the model
+     * The "booted" method of the model.
+     */
+    protected static function boot(): void
+    {
+        static::addGlobalScope('address_type', static function (Builder $builder): void {
+            $builder->whereIn('address_type', [
+                self::ADDRESS_TYPE_BILLING,
+                self::ADDRESS_TYPE_SHIPPING,
+            ]);
+        });
+
+        parent::boot();
+    }
+
+    /**
+     * Create a new factory instance for the model.
      */
     protected static function newFactory(): Factory
     {

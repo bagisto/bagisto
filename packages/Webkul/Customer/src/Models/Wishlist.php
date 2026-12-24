@@ -74,7 +74,7 @@ class Wishlist extends Model implements WishlistContract
     }
 
     /**
-     * Create a new factory instance for the model
+     * Create a new factory instance for the model.
      *
      * @return CustomerWishlistFactory
      */

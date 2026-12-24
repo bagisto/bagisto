@@ -15,7 +15,7 @@ class Campaign extends Model implements CampaignContract
     use HasFactory;
 
     /**
-     * Define the table name for the model
+     * The table associated with the model.
      *
      * @var string
      */
@@ -47,7 +47,7 @@ class Campaign extends Model implements CampaignContract
     ];
 
     /**
-     * Get the event
+     * Get the event.
      */
     public function event()
     {
@@ -55,7 +55,7 @@ class Campaign extends Model implements CampaignContract
     }
 
     /**
-     * Get the channel
+     * Get the channel.
      */
     public function channel()
     {
@@ -63,7 +63,7 @@ class Campaign extends Model implements CampaignContract
     }
 
     /**
-     * Get the customer group
+     * Get the customer group.
      */
     public function customer_group()
     {
@@ -71,7 +71,7 @@ class Campaign extends Model implements CampaignContract
     }
 
     /**
-     * Get the email template
+     * Get the email template.
      */
     public function email_template()
     {

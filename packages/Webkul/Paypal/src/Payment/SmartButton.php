@@ -67,30 +67,6 @@ class SmartButton extends Paypal
     }
 
     /**
-     * Build PayPal SDK client.
-     *
-     * @return PaypalServerSdkClient
-     */
-    protected function buildClient()
-    {
-        $isSandbox = $this->getConfigData('sandbox') ?: false;
-
-        $environment = $isSandbox
-            ? Environment::SANDBOX
-            : Environment::PRODUCTION;
-
-        return PaypalServerSdkClientBuilder::init()
-            ->clientCredentialsAuthCredentials(
-                ClientCredentialsAuthCredentialsBuilder::init(
-                    $this->clientId,
-                    $this->clientSecret
-                )
-            )
-            ->environment($environment)
-            ->build();
-    }
-
-    /**
      * Create order for approval of client.
      *
      * @param  array  $body
@@ -194,6 +170,30 @@ class SmartButton extends Paypal
     public function getRedirectUrl()
     {
         return null;
+    }
+
+    /**
+     * Build PayPal SDK client.
+     *
+     * @return PaypalServerSdkClient
+     */
+    protected function buildClient()
+    {
+        $isSandbox = $this->getConfigData('sandbox') ?: false;
+
+        $environment = $isSandbox
+            ? Environment::SANDBOX
+            : Environment::PRODUCTION;
+
+        return PaypalServerSdkClientBuilder::init()
+            ->clientCredentialsAuthCredentials(
+                ClientCredentialsAuthCredentialsBuilder::init(
+                    $this->clientId,
+                    $this->clientSecret
+                )
+            )
+            ->environment($environment)
+            ->build();
     }
 
     /**

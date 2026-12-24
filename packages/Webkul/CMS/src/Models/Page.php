@@ -22,7 +22,7 @@ class Page extends TranslatableModel implements PageContract
     protected $table = 'cms_pages';
 
     /**
-     * Translation model foreign key column
+     * The foreign key column of the translation model.
      *
      * @var string
      */
@@ -51,7 +51,7 @@ class Page extends TranslatableModel implements PageContract
     ];
 
     /**
-     * With the translations given attributes
+     * The relationships that should always be loaded.
      *
      * @var list<string>
      */

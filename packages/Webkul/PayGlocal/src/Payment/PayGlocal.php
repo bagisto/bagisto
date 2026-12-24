@@ -11,13 +11,6 @@ use Webkul\Payment\Payment\Payment;
 class PayGlocal extends Payment
 {
     /**
-     * Payment method code.
-     *
-     * @var string
-     */
-    protected $code = 'payglocal';
-
-    /**
      * PayGlocal's sandbox host.
      */
     const SANDBOX_URL = 'https://api.uat.payglocal.in';
@@ -28,15 +21,20 @@ class PayGlocal extends Payment
     const PRODUCTION_URL = 'https://api.prod.payglocal.in';
 
     /**
+     * Payment method code.
+     *
+     * @var string
+     */
+    protected $code = 'payglocal';
+
+    /**
      * Create a new payment method instance.
      */
     public function __construct(protected Crypto $crypto) {}
 
     /**
      * Get redirect URL for PayGlocal payment.
-     *
-     * Returning a non-null URL is what makes the checkout hand control to this package:
-     * the core one page checkout skips order creation and sends the customer here instead.
+     * A URL here makes the one page checkout skip order creation and send the customer to PayGlocal.
      */
     public function getRedirectUrl(): string
     {
@@ -48,7 +46,8 @@ class PayGlocal extends Payment
      */
     public function isAvailable(): bool
     {
-        return parent::isAvailable() && $this->hasValidCredentials();
+        return parent::isAvailable()
+            && $this->hasValidCredentials();
     }
 
     /**
@@ -174,9 +173,7 @@ class PayGlocal extends Payment
 
     /**
      * Check that the configured keys actually parse.
-     *
-     * Asked when a payment is started rather than when the method is listed, so that an
-     * unusable key produces an error the customer can see rather than a missing method.
+     * It runs when a payment starts, so an unusable key shows an error rather than hiding the method.
      */
     public function hasUsableKeys(): bool
     {
@@ -205,9 +202,7 @@ class PayGlocal extends Payment
 
     /**
      * Read the cart back out of a merchant transaction id.
-     *
-     * The cart is carried in the reference PayGlocal signs and echoes back, which is how the
-     * other gateways find their way back to a cart without keeping a table of their own.
+     * PayGlocal signs and echoes that reference, so no table of its own is needed to find the cart.
      */
     public function parseCartId(?string $merchantTxnId): ?int
     {
@@ -311,6 +306,31 @@ class PayGlocal extends Payment
     }
 
     /**
+     * Get the number of decimals a currency is charged with, from the currency rather than the session.
+     * The webhook has no session and has to reach the same answer the browser did.
+     */
+    public function getCurrencyDecimal(?string $currencyCode = null): int
+    {
+        if ($currencyCode) {
+            $currency = core()->getAllCurrencies()->firstWhere('code', strtoupper($currencyCode));
+
+            if ($currency) {
+                return $currency->decimal ?? 2;
+            }
+        }
+
+        return core()->getBaseCurrency()->decimal ?? 2;
+    }
+
+    /**
+     * Get the currency the payment is charged in.
+     */
+    public function getCurrency($cart): string
+    {
+        return strtoupper($cart->base_currency_code ?: core()->getBaseCurrencyCode());
+    }
+
+    /**
      * Send a signed and encrypted request to PayGlocal.
      */
     protected function request(string $method, string $endpoint, array $payload): ?array
@@ -345,34 +365,6 @@ class PayGlocal extends Payment
     protected function formatAmount(float $amount, ?string $currencyCode = null): string
     {
         return number_format($amount, $this->getCurrencyDecimal($currencyCode), '.', '');
-    }
-
-    /**
-     * Get the number of decimals a currency is charged with.
-     *
-     * Resolved from the currency itself when one is named, rather than from the session. The
-     * webhook runs with no session and has to reach the same answer the browser did, so an
-     * amount is only ever compared with the decimals of the currency it was captured in.
-     */
-    public function getCurrencyDecimal(?string $currencyCode = null): int
-    {
-        if ($currencyCode) {
-            $currency = core()->getAllCurrencies()->firstWhere('code', strtoupper($currencyCode));
-
-            if ($currency) {
-                return $currency->decimal ?? 2;
-            }
-        }
-
-        return core()->getBaseCurrency()->decimal ?? 2;
-    }
-
-    /**
-     * Get the currency the payment is charged in.
-     */
-    public function getCurrency($cart): string
-    {
-        return strtoupper($cart->base_currency_code ?: core()->getBaseCurrencyCode());
     }
 
     /**

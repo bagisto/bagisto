@@ -8,14 +8,14 @@ use Webkul\Product\Contracts\ProductBundleOption;
 class BundleOption
 {
     /**
-     * Product
+     * The bundle product.
      *
      * @var Product
      */
     protected $product;
 
     /**
-     * Returns bundle option config
+     * Returns bundle option config.
      *
      * @param  Product  $product
      * @return array
@@ -30,7 +30,7 @@ class BundleOption
     }
 
     /**
-     * Returns bundle options
+     * Returns bundle options.
      *
      * @return array
      */
@@ -38,7 +38,6 @@ class BundleOption
     {
         $options = [];
 
-        // eager load all inventories for bundle options
         $this->product->bundle_options->load('bundle_option_products.product.inventories');
 
         foreach ($this->product->bundle_options as $option) {
@@ -62,7 +61,7 @@ class BundleOption
     }
 
     /**
-     * Get formed data from bundle option
+     * Get formed data from bundle option.
      *
      * @param  ProductBundleOption  $option
      */
@@ -79,7 +78,7 @@ class BundleOption
     }
 
     /**
-     * Get formed data from bundle option product
+     * Get formed data from bundle option product.
      *
      * @param  ProductBundleOption  $option
      */

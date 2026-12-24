@@ -47,9 +47,7 @@ class RMAMessage extends Model implements RMAMessageContract
 
     /**
      * The url the attachment is served from.
-     *
-     * A message records the path the file was stored at, so the disk it is
-     * configured on decides the url rather than the application's own address.
+     * The message records the stored path, so the configured disk decides the url, not the app's address.
      */
     public function getAttachmentUrlAttribute(): ?string
     {

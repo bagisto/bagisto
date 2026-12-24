@@ -94,11 +94,17 @@ class Booking extends AbstractType
                 isset($data['booking']['type'])
                 && $data['booking']['type'] != 'event'
             ) {
-                if (! empty($data['booking']['available_from']) && strlen($data['booking']['available_from']) <= 10) {
+                if (
+                    ! empty($data['booking']['available_from'])
+                    && strlen($data['booking']['available_from']) <= 10
+                ) {
                     $data['booking']['available_from'] .= ' 00:00:00';
                 }
 
-                if (! empty($data['booking']['available_to']) && strlen($data['booking']['available_to']) <= 10) {
+                if (
+                    ! empty($data['booking']['available_to'])
+                    && strlen($data['booking']['available_to']) <= 10
+                ) {
                     $data['booking']['available_to'] .= ' 23:59:59';
                 }
             }
@@ -134,7 +140,7 @@ class Booking extends AbstractType
     }
 
     /**
-     * If the product has inventory, return true if the given cart item has quantity
+     * Whether the given cart item has quantity left to book.
      *
      * @param  \Webkul\Checkout\Contracts\CartItem  $cartItem
      */
@@ -145,6 +151,9 @@ class Booking extends AbstractType
         return app($this->bookingHelper->getTypeHelper($bookingProduct->type))->isItemHaveQuantity($cartItem);
     }
 
+    /**
+     * Whether the quantity is available, always true for a booking product.
+     */
     public function haveSufficientQuantity(int $qty): bool
     {
         return true;
@@ -337,7 +346,10 @@ class Booking extends AbstractType
                 && (string) $booking1['slot']['to'] === (string) $booking2['slot']['to'];
         }
 
-        if (isset($booking1['date'], $booking2['date']) && isset($booking1['slot'], $booking2['slot'])) {
+        if (
+            isset($booking1['date'], $booking2['date'])
+            && isset($booking1['slot'], $booking2['slot'])
+        ) {
             return $booking1['date'] === $booking2['date']
                 && (string) $booking1['slot'] === (string) $booking2['slot'];
         }
@@ -388,9 +400,8 @@ class Booking extends AbstractType
     }
 
     /**
-     * Flag the product as discounted whenever any event ticket has an active
-     * special price, so the storefront's "Sale" badge surfaces on the card
-     * even without a catalog rule on the base product.
+     * Flag the product as discounted while any event ticket has an active special price.
+     * That shows the storefront's Sale badge even without a catalog rule on the base product.
      */
     public function haveDiscount($qty = null)
     {
@@ -419,11 +430,8 @@ class Booking extends AbstractType
     }
 
     /**
-     * Render the PDP/card price as "Starting from {base + cheapest extra}" for
-     * booking sub-types whose final price is composed at add-to-cart time:
-     *  - event  → base + cheapest ticket price
-     *  - rental → base + minimum unit rate (1 hour if hourly is offered, otherwise 1 day)
-     * Other sub-types fall through to the default.
+     * Render event and rental prices as "Starting from" the base price plus the cheapest extra.
+     * The extra is the cheapest ticket or the smallest rental unit; other types use the default.
      */
     public function getPriceHtml()
     {
@@ -471,79 +479,6 @@ class Booking extends AbstractType
     }
 
     /**
-     * Return the smallest additional amount that will be charged on top of the
-     * product's base price, split into a regular (pre-discount) and final
-     * (post-discount) value so the starting-from price can surface a
-     * strike-through when a ticket's own special price kicks in. Returns null
-     * if the booking sub-type has no computable extra (e.g. rental daily,
-     * event without tickets).
-     */
-    protected function getCheapestBookingExtras($bookingProduct): ?array
-    {
-        if ($bookingProduct->type === 'event') {
-            if (! $bookingProduct->event_tickets->count()) {
-                return null;
-            }
-
-            $helper = app($this->bookingHelper->getTypeHelper('event'));
-
-            $cheapestRegular = null;
-            $cheapestFinal = null;
-
-            foreach ($bookingProduct->event_tickets as $ticket) {
-                $regular = (float) $ticket->price;
-
-                $final = $helper->isInSale($ticket)
-                    ? (float) $ticket->special_price
-                    : $regular;
-
-                if ($cheapestRegular === null || $regular < $cheapestRegular) {
-                    $cheapestRegular = $regular;
-                }
-
-                if ($cheapestFinal === null || $final < $cheapestFinal) {
-                    $cheapestFinal = $final;
-                }
-            }
-
-            return [
-                'regular' => $cheapestRegular,
-                'final' => $cheapestFinal,
-            ];
-        }
-
-        if ($bookingProduct->type === 'rental') {
-            $slot = $bookingProduct->rental_slot;
-
-            if (! $slot) {
-                return null;
-            }
-
-            $rates = array_filter([
-                (float) $slot->hourly_price,
-                (float) $slot->daily_price,
-            ], fn (float $rate): bool => $rate > 0);
-
-            if ($rates === []) {
-                return null;
-            }
-
-            $min = min($rates);
-
-            /**
-             * Rental rates don't support a sale / special price, so regular
-             * and final share the same value.
-             */
-            return [
-                'regular' => $min,
-                'final' => $min,
-            ];
-        }
-
-        return null;
-    }
-
-    /**
      * Returns validation rules.
      *
      * @return array
@@ -556,7 +491,10 @@ class Booking extends AbstractType
                 function ($attribute, $value, $fail): void {
                     $bookingProduct = $this->getBookingProduct($this->product->id);
 
-                    if ($bookingProduct && $value != $bookingProduct->type) {
+                    if (
+                        $bookingProduct
+                        && $value != $bookingProduct->type
+                    ) {
                         $fail(trans('admin::app.catalog.products.edit.types.booking.validations.type-mismatch'));
                     }
                 },
@@ -589,10 +527,79 @@ class Booking extends AbstractType
     }
 
     /**
-     * Rejects configurations where an admin-defined slot window is narrower than
-     * the minimum that can produce a bookable sub-slot. Without this, the saved
-     * product looks fine in the admin form but the storefront grinds out zero
-     * selectable slots on the affected days.
+     * The smallest amount charged on top of the base price, as regular and final values.
+     * It is null when there is no computable extra, as with a daily rental or an event without tickets.
+     */
+    protected function getCheapestBookingExtras($bookingProduct): ?array
+    {
+        if ($bookingProduct->type === 'event') {
+            if (! $bookingProduct->event_tickets->count()) {
+                return null;
+            }
+
+            $helper = app($this->bookingHelper->getTypeHelper('event'));
+
+            $cheapestRegular = null;
+            $cheapestFinal = null;
+
+            foreach ($bookingProduct->event_tickets as $ticket) {
+                $regular = (float) $ticket->price;
+
+                $final = $helper->isInSale($ticket)
+                    ? (float) $ticket->special_price
+                    : $regular;
+
+                if (
+                    $cheapestRegular === null
+                    || $regular < $cheapestRegular
+                ) {
+                    $cheapestRegular = $regular;
+                }
+
+                if (
+                    $cheapestFinal === null
+                    || $final < $cheapestFinal
+                ) {
+                    $cheapestFinal = $final;
+                }
+            }
+
+            return [
+                'regular' => $cheapestRegular,
+                'final' => $cheapestFinal,
+            ];
+        }
+
+        if ($bookingProduct->type === 'rental') {
+            $slot = $bookingProduct->rental_slot;
+
+            if (! $slot) {
+                return null;
+            }
+
+            $rates = array_filter([
+                (float) $slot->hourly_price,
+                (float) $slot->daily_price,
+            ], fn (float $rate): bool => $rate > 0);
+
+            if ($rates === []) {
+                return null;
+            }
+
+            $min = min($rates);
+
+            return [
+                'regular' => $min,
+                'final' => $min,
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * Reject slot windows narrower than the shortest bookable slot, which the storefront could not offer.
+     * The error is flashed as well, because some booking types have no field to show it against.
      */
     protected function validateSlotWindowDurations(array $booking, \Closure $fail): void
     {
@@ -602,11 +609,6 @@ class Booking extends AbstractType
             return;
         }
 
-        /**
-         * "One booking for many days" on default spans weekday boundaries with its
-         * own from_day/to_day fields — duration math is different and not the
-         * case the user is hitting. Skip it here.
-         */
         if (
             $type === 'default'
             && ($booking['booking_type'] ?? null) === 'one'
@@ -637,12 +639,6 @@ class Booking extends AbstractType
                     'duration' => $minMinutes,
                 ]);
 
-                /**
-                 * Also flash as a top-of-page error toast so admins see the
-                 * problem even if the field-level error message component
-                 * isn't bound to the duration / renting_type key on that
-                 * particular booking sub-type.
-                 */
                 session()->flash('error', $message);
 
                 $fail($message);
@@ -670,7 +666,10 @@ class Booking extends AbstractType
             }
 
             foreach ($entry as $inner) {
-                if (is_array($inner) && isset($inner['from'], $inner['to'])) {
+                if (
+                    is_array($inner)
+                    && isset($inner['from'], $inner['to'])
+                ) {
                     yield $inner;
                 }
             }
@@ -678,13 +677,14 @@ class Booking extends AbstractType
     }
 
     /**
-     * Returns true if the slot window's {from, to} HH:MM strings span at least
-     * the given number of minutes. Overnight windows (to earlier than from) are
-     * treated as crossing midnight.
+     * Whether a slot window spans at least the given minutes, counting one that ends early as overnight.
      */
     protected function slotWindowMeetsDuration(array $entry, int $minMinutes): bool
     {
-        if (empty($entry['from']) || empty($entry['to'])) {
+        if (
+            empty($entry['from'])
+            || empty($entry['to'])
+        ) {
             return true;
         }
 

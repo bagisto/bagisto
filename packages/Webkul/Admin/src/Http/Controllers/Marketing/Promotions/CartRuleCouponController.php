@@ -62,7 +62,7 @@ class CartRuleCouponController extends Controller
     }
 
     /**
-     * Delete Generated coupon code
+     * Delete a generated coupon code.
      */
     public function destroy(int $id): JsonResponse
     {

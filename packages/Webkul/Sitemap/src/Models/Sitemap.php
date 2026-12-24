@@ -47,10 +47,7 @@ class Sitemap extends Model implements SitemapContract
     }
 
     /**
-     * Delete the sitemap from storage.
-     *
-     * Supports the current per-channel shape stored under additional.channels as well as
-     * the legacy flat additional.{index,sitemaps} shape, so old records still clean up.
+     * Delete the sitemap from storage, in both the per-channel shape and the legacy flat one.
      */
     public function deleteFromStorage(): void
     {
@@ -67,7 +64,10 @@ class Sitemap extends Model implements SitemapContract
                 }
             }
 
-            if (! empty($channel['index']) && $disk->exists($channel['index'])) {
+            if (
+                ! empty($channel['index'])
+                && $disk->exists($channel['index'])
+            ) {
                 $disk->delete($channel['index']);
             }
         }
@@ -78,7 +78,10 @@ class Sitemap extends Model implements SitemapContract
             }
         }
 
-        if (! empty($this->additional['index']) && $disk->exists($this->additional['index'])) {
+        if (
+            ! empty($this->additional['index'])
+            && $disk->exists($this->additional['index'])
+        ) {
             $disk->delete($this->additional['index']);
         }
     }

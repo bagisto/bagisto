@@ -48,7 +48,7 @@ class SessionController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Log the customer in.
      *
      * @return Response|RedirectResponse
      */
@@ -94,9 +94,6 @@ class SessionController extends Controller
             return redirect()->back();
         }
 
-        /**
-         * Event passed to prepare cart after login.
-         */
         Event::dispatch('customer.after.login', auth()->guard()->user());
 
         if ($intended = session()->pull('shop.url.intended')) {

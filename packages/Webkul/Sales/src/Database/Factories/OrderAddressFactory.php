@@ -15,6 +15,8 @@ class OrderAddressFactory extends Factory
     protected $model = OrderAddress::class;
 
     /**
+     * The states the factory defines.
+     *
      * @var string[]
      */
     protected $states = [
@@ -40,6 +42,9 @@ class OrderAddressFactory extends Factory
         ];
     }
 
+    /**
+     * Indicate that the address is the shipping address.
+     */
     public function shipping(): void
     {
         $this->state(function (): array {

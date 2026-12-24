@@ -19,7 +19,7 @@ class ReportingExport implements FromCollection
     public function __construct(protected $records = []) {}
 
     /**
-     * function to create a blade view for export.
+     * Build the rows of the export, starting with the column labels.
      */
     public function collection(): Collection
     {

@@ -41,14 +41,14 @@ class OrderItem extends Model implements OrderItemContract
     ];
 
     /**
-     * Define the type instance
+     * The product type instance of the item.
      *
      * @var mixed
      */
     protected $typeInstance;
 
     /**
-     * Retrieve type instance
+     * Retrieve the type instance.
      */
     public function getTypeInstance(): AbstractType
     {
@@ -65,13 +65,16 @@ class OrderItem extends Model implements OrderItemContract
         return $this->typeInstance;
     }
 
+    /**
+     * Whether the item's product type keeps stock.
+     */
     public function isStockable(): bool
     {
         return $this->getTypeInstance()->isStockable();
     }
 
     /**
-     * Checks if new shipment is allowed or not
+     * Check whether a new shipment is allowed.
      */
     public function canShip(): bool
     {
@@ -95,7 +98,7 @@ class OrderItem extends Model implements OrderItemContract
     }
 
     /**
-     * Checks if new invoice is allow or not
+     * Check whether a new invoice is allowed.
      */
     public function canInvoice()
     {
@@ -123,17 +126,13 @@ class OrderItem extends Model implements OrderItemContract
             return false;
         }
 
-        return $force || $this->isCancelableByCustomer();
+        return $force
+            || $this->isCancelableByCustomer();
     }
 
     /**
-     * Checks whether this item respects customer-facing cancellation policies.
-     * Returns false when a per-item restriction is in effect (currently only
-     * the booking `allow_cancellation` snapshot); returns true otherwise.
-     *
-     * Future item types that introduce their own restrictions should extend
-     * this method — all cancel call sites flow through it, so adding a case
-     * here updates every consumer at once.
+     * Whether the customer may cancel the item, which only a booking's `allow_cancellation` restricts now.
+     * Every cancel path goes through here, so a new item type adds its restriction in this method.
      */
     public function isCancelableByCustomer(): bool
     {
@@ -228,7 +227,7 @@ class OrderItem extends Model implements OrderItemContract
     }
 
     /**
-     * Returns configurable option html
+     * Get the purchased downloadable links of the item.
      */
     public function downloadable_link_purchased(): HasMany
     {
@@ -243,6 +242,9 @@ class OrderItem extends Model implements OrderItemContract
         return $this->hasOne(BookingProxy::modelClass());
     }
 
+    /**
+     * Convert the model instance to an array.
+     */
     public function toArray(): array
     {
         $array = parent::toArray();

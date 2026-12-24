@@ -14,7 +14,7 @@ use Webkul\Shop\Mail\Customer\UpdatePasswordNotification;
 class Customer extends Base
 {
     /**
-     * After customer is created
+     * After customer is created.
      *
      * @param  \Webkul\Customer\Contracts\Customer  $customer
      * @return void
@@ -60,7 +60,7 @@ class Customer extends Base
     }
 
     /**
-     * Send mail on subscribe
+     * Send the subscription mail.
      *
      * @param  SubscribersList  $subscription
      * @return void
@@ -75,7 +75,7 @@ class Customer extends Base
     }
 
     /**
-     * Send mail on creating Note
+     * Send the mail for a new customer note.
      *
      * @param  CustomerNote  $note
      * @return void

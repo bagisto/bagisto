@@ -34,7 +34,7 @@ class ReviewController extends Controller
     }
 
     /**
-     * Review Details
+     * Get the review to edit.
      */
     public function edit(int $id): JsonResponse
     {
@@ -72,7 +72,7 @@ class ReviewController extends Controller
     }
 
     /**
-     * Delete the review of the current product
+     * Delete the review of the current product.
      */
     public function destroy(int $id): JsonResponse
     {

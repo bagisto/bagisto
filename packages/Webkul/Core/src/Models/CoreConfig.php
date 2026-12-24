@@ -20,7 +20,7 @@ class CoreConfig extends Model implements CoreConfigContract
     protected $table = 'core_config';
 
     /**
-     * Fillable for mass assignment
+     * The attributes that are mass assignable.
      *
      * @var list<string>
      */
@@ -32,14 +32,14 @@ class CoreConfig extends Model implements CoreConfigContract
     ];
 
     /**
-     * Hidden properties
+     * The attributes that should be hidden for serialization.
      *
      * @var list<string>
      */
     protected $hidden = ['token'];
 
     /**
-     * Create a new factory instance for the model
+     * Create a new factory instance for the model.
      */
     protected static function newFactory(): Factory
     {

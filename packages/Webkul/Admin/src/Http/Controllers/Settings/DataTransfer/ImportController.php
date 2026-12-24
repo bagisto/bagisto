@@ -78,7 +78,8 @@ class ImportController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created import and its files under its own `imports/{id}` folder.
+     * The record is created first to own that folder, and is rolled back if storing the files fails.
      *
      * @return RedirectResponse
      */
@@ -113,11 +114,6 @@ class ImportController extends Controller
 
         $data = array_merge($data, $this->imageSourceData(request()->input('type')));
 
-        /**
-         * The record is created first so every file it owns can live under a
-         * single, predictable "imports/{id}" folder. If storing those files
-         * fails, the record is rolled back so no orphan import is left behind.
-         */
         $import = $this->importRepository->create(array_merge($data, ['file_path' => '']));
 
         try {
@@ -157,7 +153,8 @@ class ImportController extends Controller
     }
 
     /**
-     * Update a resource in storage.
+     * Update an import, resetting it to pending.
+     * Files generated from the old source are dropped, or a re-validation would resume part-way in.
      *
      * @return RedirectResponse
      */
@@ -206,11 +203,6 @@ class ImportController extends Controller
 
         $data['process_in_queue'] = request()->boolean('process_in_queue');
 
-        /**
-         * Editing resets the import to pending and the file may have been
-         * replaced, so anything generated from the old one describes a file that
-         * is gone — a re-validation would resume part-way through it.
-         */
         $this->purgeProcessedFiles($import->id);
 
         if (request()->file('file')?->isValid()) {
@@ -255,7 +247,8 @@ class ImportController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the import's progress, with the steps its importer actually walks through.
+     * Linking and indexing depend on the type imported, so the importer decides them, not the view.
      *
      * @return View
      */
@@ -281,12 +274,6 @@ class ImportController extends Controller
 
         $stats = $this->importHelper->stats($state);
 
-        /**
-         * Which phases this import actually walks through decides the steps the
-         * screen shows, so they are resolved from the importer here rather than
-         * inferred in the view — linking and indexing depend on the type being
-         * imported, not on whether it carries images.
-         */
         $hasImagePhase = $this->importHelper->hasImagePhase();
 
         $hasLinkPhase = $this->importHelper->isLinkingRequired();
@@ -326,9 +313,7 @@ class ImportController extends Controller
 
     /**
      * Validate the next window of the source file and return progress.
-     *
-     * A file large enough to outlast a request is validated in windows instead,
-     * each resuming where the last left off.
+     * A file too large for one request is validated in windows, each resuming where the last left off.
      */
     public function validateChunk(int $id): JsonResponse
     {
@@ -340,10 +325,8 @@ class ImportController extends Controller
     }
 
     /**
-     * Dispatch validation as a background, parallel queue batch. Returns the row
-     * total; the browser then polls validateStatus while the worker fleet
-     * validates and, on completion, the fragments are merged and the record
-     * finalised.
+     * Dispatch validation as a parallel queue batch and return the row total.
+     * The browser polls validateStatus, and the fragments are merged once the batch completes.
      */
     public function validateQueued(int $id): JsonResponse
     {
@@ -391,9 +374,8 @@ class ImportController extends Controller
     }
 
     /**
-     * Dispatch the image download as a background, parallel queue batch. Returns
-     * the image total; the browser then polls downloadImagesStatus while the
-     * worker fleet fetches them.
+     * Dispatch the image download as a parallel queue batch and return the image total.
+     * The browser polls downloadImagesStatus while the workers fetch the images.
      */
     public function downloadImagesQueued(int $id): JsonResponse
     {
@@ -417,7 +399,8 @@ class ImportController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Start the import: a queued one dispatches every batch, any other imports the next pending batch.
+     * A queued import claims its dispatch first, as a reload or a second click would run the chain again.
      */
     public function start(int $id): JsonResponse
     {
@@ -446,10 +429,6 @@ class ImportController extends Controller
             ], 400);
         }
 
-        /**
-         * The dispatch is claimed, not repeated: this one request sends every
-         * batch, so a reload or second click would run the chain again.
-         */
         if ($import->process_in_queue) {
             try {
                 if ($this->importHelper->claimForProcessing()) {
@@ -469,22 +448,13 @@ class ImportController extends Controller
             ]);
         }
 
-        /**
-         * Set the import state to processing.
-         */
         if ($import->state == Import::STATE_VALIDATED) {
             $this->importHelper->started();
         }
 
-        /**
-         * Get the first pending batch to import.
-         */
         $importBatch = $import->batches->where('state', Import::STATE_PENDING)->first();
 
         if ($importBatch) {
-            /**
-             * Start the import process.
-             */
             try {
                 $this->importHelper->start($importBatch);
             } catch (\Throwable $e) {
@@ -511,7 +481,7 @@ class ImportController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Start linking the imported batches.
      */
     public function link(int $id): JsonResponse
     {
@@ -531,25 +501,13 @@ class ImportController extends Controller
             ], 400);
         }
 
-        /**
-         * Set the import state to linking.
-         */
         if ($import->state == Import::STATE_PROCESSED) {
             $this->importHelper->linking();
         }
 
-        /**
-         * Get the first processing batch to link.
-         */
         $importBatch = $import->batches->where('state', Import::STATE_PROCESSED)->first();
 
-        /**
-         * Set the import state to linking/completed.
-         */
         if ($importBatch) {
-            /**
-             * Start the resource linking process.
-             */
             try {
                 $this->importHelper->link($importBatch);
             } catch (\Throwable $e) {
@@ -574,7 +532,7 @@ class ImportController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Start indexing the imported batches.
      */
     public function indexData(int $id): JsonResponse
     {
@@ -594,25 +552,13 @@ class ImportController extends Controller
             ], 400);
         }
 
-        /**
-         * Set the import state to linking.
-         */
         if ($import->state == Import::STATE_LINKED) {
             $this->importHelper->indexing();
         }
 
-        /**
-         * Get the first processing batch to link.
-         */
         $importBatch = $import->batches->where('state', Import::STATE_LINKED)->first();
 
-        /**
-         * Set the import state to linking/completed.
-         */
         if ($importBatch) {
-            /**
-             * Start the resource linking process.
-             */
             try {
                 $this->importHelper->index($importBatch);
             } catch (\Throwable $e) {
@@ -623,9 +569,6 @@ class ImportController extends Controller
                 ], 400);
             }
         } else {
-            /**
-             * Set the import state to completed.
-             */
             $this->importHelper->completed();
         }
 
@@ -663,20 +606,13 @@ class ImportController extends Controller
     }
 
     /**
-     * Download the sample images archive for an importer.
-     *
-     * It holds exactly the files the sample sheet's `images` column names, so
-     * uploading the two together imports cleanly and shows what the archive is
-     * expected to look like.
+     * Download the sample images archive of an importer that has one.
+     * It holds exactly the files the sample sheet's `images` column names, so the two import cleanly.
      */
     public function downloadSampleImagesZip(string $type = 'products')
     {
         $samplePath = config("importers.{$type}.sample_images_zip_path");
 
-        /**
-         * Not every importer carries images, and one that does not has no
-         * archive to hand back.
-         */
         abort_if(
             empty($samplePath) || ! Storage::exists($samplePath),
             404
@@ -711,10 +647,7 @@ class ImportController extends Controller
 
     /**
      * Run a step of an import, answering with something the merchant can act on if it fails.
-     *
-     * The step reads a file they supplied, so it fails in ways that carry internal detail — a
-     * storage path, a type error from a file that is empty or is not of the shape claimed. That
-     * belongs in the log rather than in a notification on their screen.
+     * A failure can carry internal detail such as a storage path, so that goes to the log, not the screen.
      */
     protected function attempt(callable $step): JsonResponse
     {
@@ -730,9 +663,8 @@ class ImportController extends Controller
     }
 
     /**
-     * Validation rules for the image fields, or none for an import that has no
-     * images — `image_source` defaults to the directory option, which would
-     * otherwise demand a directory from a customer or tax-rate import.
+     * Validation rules for the image fields, or none for an import that has no images.
+     * An archive already unpacked for this import counts, so editing the form needs no second upload.
      *
      * @return array<string, string>
      */
@@ -742,10 +674,6 @@ class ImportController extends Controller
             return [];
         }
 
-        /**
-         * An archive already unpacked for this import counts, so editing anything
-         * else on the form does not mean uploading it a second time.
-         */
         $archiveRequired = $importId && $this->countUploadedImages($importId)
             ? ''
             : 'required_if:image_source,'.Import::IMAGE_SOURCE_UPLOAD.'|';
@@ -759,10 +687,7 @@ class ImportController extends Controller
 
     /**
      * The image columns to save, or none at all for an import that has no images.
-     *
-     * Left out rather than nulled: `image_source` is not nullable, so a customer
-     * import takes the column's own default on the way in and keeps whatever it
-     * already had on the way out. Either way it is never read.
+     * They are left out rather than nulled, because `image_source` is not nullable.
      *
      * @return array<string, mixed>
      */
@@ -779,8 +704,8 @@ class ImportController extends Controller
     }
 
     /**
-     * Store the files that arrived with an import and return the columns they
-     * set. Everything lands under the import's own "imports/{id}" folder.
+     * Store the files that arrived with an import under `imports/{id}` and return the columns they set.
+     * A new archive is unpacked into an emptied directory; `images_directory_path` keeps the typed path.
      */
     protected function storeImportFiles(Request $request, int $importId): array
     {
@@ -790,21 +715,10 @@ class ImportController extends Controller
             $data['file_path'] = $this->storeSourceFile($request->file('file'), $importId);
         }
 
-        /**
-         * Only when that method was chosen; another leaves already-unpacked images
-         * alone. `images_directory_path` is deliberately untouched — it holds the
-         * path the operator typed, not where an archive was unpacked.
-         */
         if (
             $request->input('image_source') == Import::IMAGE_SOURCE_UPLOAD
             && $request->file('upload_images')?->isValid()
         ) {
-            /**
-             * A replacement archive starts from an empty directory. Unpacking
-             * over the previous one would only overwrite same-named files,
-             * leaving any image dropped from the archive still on disk and still
-             * matched by the sheet.
-             */
             $this->purgeImportImages($importId);
 
             $this->storeImagesArchive($request->file('upload_images'), $importId);
@@ -825,10 +739,8 @@ class ImportController extends Controller
     }
 
     /**
-     * Store the uploaded source file under the import's own folder, keeping its
-     * original name so it is recognisable later (e.g. "imports/24/products.csv").
-     * Generated artifacts live in a sibling "processed/" folder, so the source
-     * name can never collide with them.
+     * Store the uploaded source file under the import's folder, keeping its original name.
+     * Generated files live in a sibling `processed/` folder, so the name never collides with them.
      */
     protected function storeSourceFile(UploadedFile $file, int $importId): string
     {
@@ -904,8 +816,8 @@ class ImportController extends Controller
     }
 
     /**
-     * Unpack an uploaded images archive into the import's own folder and return
-     * the directory the importer should resolve images from.
+     * Unpack an uploaded images archive into the import's folder and return the directory to read from.
+     * The archive is deleted once unpacked, so only images are left in that directory.
      */
     protected function storeImagesArchive(UploadedFile $file, int $importId): string
     {
@@ -925,10 +837,6 @@ class ImportController extends Controller
             $zip->close();
         }
 
-        /**
-         * The archive itself is not needed once unpacked — and leaving it in the
-         * images directory would put a .zip where only images belong.
-         */
         $disk->delete($archivePath);
 
         return $directory;
@@ -936,9 +844,7 @@ class ImportController extends Controller
 
     /**
      * The largest images archive that may be uploaded, in KB.
-     *
-     * PHP's own limits still apply and are usually lower; this one exists so an
-     * oversized upload is refused by validation rather than by the web server.
+     * It lets validation refuse an oversized upload; PHP's own, usually lower, limits still apply.
      */
     protected function maxUploadSize(): int
     {
@@ -946,9 +852,7 @@ class ImportController extends Controller
     }
 
     /**
-     * Remove everything an import owns. Its source file, uploaded images and
-     * generated reports all live under "imports/{id}" on the private disk, so
-     * that single directory is the import's entire footprint.
+     * Remove everything an import owns, all of which lives under `imports/{id}` on the private disk.
      */
     protected function purgeImportFiles(int $importId): void
     {

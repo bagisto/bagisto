@@ -424,11 +424,6 @@ class CategoryRepository extends Repository
         foreach ($category->translations as $translation) {
             $translation->{$attribute} = null;
 
-            /**
-             * A translation that has not been persisted yet is written by the
-             * parent save, which sets the foreign key. Saving it here would
-             * insert a row with a null owner.
-             */
             if ($translation->exists) {
                 $translation->save();
             }

@@ -156,7 +156,10 @@ class AddressController extends Controller
 
         $addressToSetDefault = $customer->addresses()->find($id);
 
-        if ($defaultAddress && $defaultAddress->id !== $id) {
+        if (
+            $defaultAddress
+            && $defaultAddress->id !== $id
+        ) {
             $defaultAddress->update(['default_address' => 0]);
         }
 

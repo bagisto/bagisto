@@ -7,7 +7,7 @@ use Webkul\Product\Contracts\ProductBundleOption;
 class Bundle extends AbstractType
 {
     /**
-     * Returns product specific pricing for customer group
+     * Returns product specific pricing for customer group.
      *
      * @return array
      */
@@ -185,22 +185,6 @@ class Bundle extends AbstractType
     }
 
     /**
-     * Check if product has required options or not.
-     *
-     * @return bool
-     */
-    protected function haveRequiredOptions()
-    {
-        foreach ($this->product->bundle_options as $option) {
-            if ($option->is_required) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
      * Get product regular minimal price.
      *
      * @param  ProductBundleOption  $option
@@ -232,5 +216,21 @@ class Bundle extends AbstractType
         }
 
         return $optionPrices;
+    }
+
+    /**
+     * Check if product has required options or not.
+     *
+     * @return bool
+     */
+    protected function haveRequiredOptions()
+    {
+        foreach ($this->product->bundle_options as $option) {
+            if ($option->is_required) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

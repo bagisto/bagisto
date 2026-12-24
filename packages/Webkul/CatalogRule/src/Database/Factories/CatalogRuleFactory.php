@@ -35,11 +35,8 @@ class CatalogRuleFactory extends Factory
     }
 
     /**
-     * Sync channels, customer groups, and trigger the catalog rule indexer.
-     *
-     * Call this after creating a rule that needs its price indices populated.
-     * The event must fire AFTER channels and customer groups are synced,
-     * otherwise the indexing job finds no relationships and skips the product.
+     * Sync channels and customer groups, then trigger the catalog rule indexer.
+     * The event fires after the sync, or the indexing job finds no relationships and skips the product.
      */
     public function withIndex(array $channelIds = [1], array $customerGroupIds = [1, 2, 3]): static
     {

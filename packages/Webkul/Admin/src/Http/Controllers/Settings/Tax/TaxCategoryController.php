@@ -69,7 +69,7 @@ class TaxCategoryController extends Controller
     }
 
     /**
-     * Tax Category Details
+     * Get the tax category to edit.
      */
     public function edit(int $id): TaxCategoryResource
     {
