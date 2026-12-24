@@ -103,12 +103,10 @@ class Shipping
         $rates = [];
 
         foreach ($this->rates as $rate) {
-            if (! isset($rates[$rate->carrier])) {
-                $rates[$rate->carrier] = [
-                    'carrier_title' => $rate->carrier_title,
-                    'rates' => [],
-                ];
-            }
+            $rates[$rate->carrier] ??= [
+                'carrier_title' => $rate->carrier_title,
+                'rates' => [],
+            ];
 
             $rate['base_formatted_price'] = core()->currency($rate->base_price);
 

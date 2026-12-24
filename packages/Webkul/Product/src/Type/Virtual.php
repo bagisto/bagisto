@@ -136,11 +136,7 @@ class Virtual extends AbstractType
 
         $associatedWithBundleProduct = $this->productBundleOptionProductRepository->firstWhere('product_id', $this->product->id);
 
-        if ($associatedWithBundleProduct) {
-            return false;
-        }
-
-        return true;
+        return ! $associatedWithBundleProduct;
     }
 
     /**
@@ -154,11 +150,7 @@ class Virtual extends AbstractType
             return false;
         }
 
-        if ($this->haveSufficientQuantity(1)) {
-            return true;
-        }
-
-        return false;
+        return (bool) $this->haveSufficientQuantity(1);
     }
 
     /**

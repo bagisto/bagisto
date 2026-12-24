@@ -212,13 +212,7 @@ class Booking
      */
     public function isSlotAvailable(array $cartProducts): bool
     {
-        foreach ($cartProducts as $cartProduct) {
-            if (! $this->isItemHaveQuantity($cartProduct)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($cartProducts, fn ($cartProduct) => $this->isItemHaveQuantity($cartProduct));
     }
 
     /**

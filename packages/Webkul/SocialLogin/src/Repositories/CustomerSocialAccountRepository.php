@@ -104,7 +104,7 @@ class CustomerSocialAccountRepository extends Repository
      */
     protected function belongsToChannel(?Customer $customer, int $channelId): bool
     {
-        return $customer
+        return $customer instanceof Customer
             && (
                 is_null($customer->channel_id)
                 || (int) $customer->channel_id === $channelId

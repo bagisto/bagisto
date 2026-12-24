@@ -178,7 +178,7 @@ class ProductForm extends FormRequest
             }
 
             if ($attribute->is_unique) {
-                array_push($validations, function ($field, $value, $fail) use ($attribute): void {
+                $validations[] = function ($field, $value, $fail) use ($attribute): void {
                     if (
                         ! $this->productAttributeValueRepository->isValueUnique(
                             $this->id,
@@ -189,7 +189,7 @@ class ProductForm extends FormRequest
                     ) {
                         $fail(trans('admin::app.catalog.products.index.already-taken', ['name' => ':attribute']));
                     }
-                });
+                };
             }
 
             $this->rules[$attribute->code] = $validations;

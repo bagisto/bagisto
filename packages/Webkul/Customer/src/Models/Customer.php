@@ -154,11 +154,7 @@ class Customer extends Authenticatable implements CustomerContract
     {
         $results = $this->where('email', $email);
 
-        if ($results->count() === 0) {
-            return false;
-        }
-
-        return true;
+        return $results->count() !== 0;
     }
 
     /**

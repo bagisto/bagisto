@@ -208,7 +208,7 @@ class ElasticSearch extends AbstractIndexer
             ElasticSearchClient::bulk($refreshIndices);
         }
 
-        if (! empty($removeIndices)) {
+        if ($removeIndices !== []) {
             $this->deleteIndices($removeIndices);
         }
     }
@@ -472,7 +472,7 @@ class ElasticSearch extends AbstractIndexer
                 DB::table('products')->whereIn('id', $indexedIds)->pluck('id')->all()
             );
 
-            if (! empty($orphanedIds)) {
+            if ($orphanedIds !== []) {
                 $this->deleteIndices([$indexName => $orphanedIds]);
             }
 

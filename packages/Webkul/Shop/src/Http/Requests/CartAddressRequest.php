@@ -70,7 +70,7 @@ class CartAddressRequest extends FormRequest
             "{$addressType}.phone" => ['required', 'max:255', new PhoneNumber],
         ]);
 
-        if ($addressType == 'billing') {
+        if ($addressType === 'billing') {
             $this->mergeWithRules([
                 "{$addressType}.vat_id" => ['max:255', (new VatIdRule)->setCountry($this->input('billing.country'))],
             ]);

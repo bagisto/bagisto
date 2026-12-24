@@ -140,7 +140,7 @@ if (! function_exists('array_permutation')) {
                 continue;
             }
 
-            if (empty($results)) {
+            if ($results === []) {
                 foreach ($values as $value) {
                     $results[] = [$key => $value];
                 }

@@ -39,7 +39,7 @@ class Storage
      */
     public function load(array $identifiers = []): void
     {
-        if (empty($identifiers)) {
+        if ($identifiers === []) {
             $taxRates = $this->taxRateRepository->all($this->selectColumns);
         } else {
             $taxRates = $this->taxRateRepository->findWhereIn('identifier', $identifiers, $this->selectColumns);
@@ -85,6 +85,6 @@ class Storage
      */
     public function isEmpty(): int
     {
-        return empty($this->items);
+        return $this->items === [];
     }
 }
