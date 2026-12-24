@@ -17,6 +17,8 @@ class TinyMCEController extends Controller
 
     /**
      * Allowed image MIME types.
+     *
+     * @var string[]
      */
     private array $allowedMimeTypes = [
         'image/gif',
