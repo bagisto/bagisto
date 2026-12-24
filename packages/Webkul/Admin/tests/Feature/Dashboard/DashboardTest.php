@@ -54,6 +54,29 @@ it('should return the overall dashboard stats', function (): void {
         ->and($response->json('statistics.avg_sales.current'))->toBePrice(100);
 });
 
+it('should add up the unpaid invoices in the base currency', function (): void {
+    $this->loginAsAdmin();
+
+    $before = get(route('admin.dashboard.stats', ['type' => 'over-all']))
+        ->assertOk()
+        ->json('statistics.total_unpaid_invoices.total');
+
+    $this->invoiceOrder(
+        $this->createOrder(['order_currency_code' => 'INR'], [['price' => 8300, 'base_price' => 100]]),
+        state: 'pending',
+    );
+
+    $this->invoiceOrder($this->createOrder([], [['price' => 50]]), state: 'pending');
+
+    $this->invoiceOrder($this->createOrder([], [['price' => 10]]));
+
+    $response = get(route('admin.dashboard.stats', ['type' => 'over-all']))
+        ->assertOk()
+        ->assertJsonPath('statistics.total_unpaid_invoices.formatted_total', core()->formatBasePrice($before + 150));
+
+    expect($response->json('statistics.total_unpaid_invoices.total') - $before)->toBePrice(150);
+});
+
 it('should return the today dashboard stats', function (): void {
     $channel = Channel::factory()->create();
 

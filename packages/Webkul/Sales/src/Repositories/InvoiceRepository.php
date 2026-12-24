@@ -348,10 +348,10 @@ class InvoiceRepository extends Repository
     }
 
     /**
-     * Get total amount of pending invoices.
+     * Get total amount of pending invoices, in the base currency.
      */
     public function getTotalPendingInvoicesAmount(): float
     {
-        return $this->where('state', 'pending')->sum('grand_total');
+        return $this->where('state', 'pending')->sum('base_grand_total');
     }
 }
