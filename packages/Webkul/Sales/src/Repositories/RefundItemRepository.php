@@ -17,8 +17,8 @@ class RefundItemRepository extends Repository
     }
 
     /**
-     * Returns qty to product inventory after order refund, adding it in place and reading the ordered row under
-     * a lock, so concurrent refunds of the product cannot overwrite each other.
+     * Return a refund's shipped units to stock and release the reservation of its unshipped ones, which
+     * earlier refunds take first, under a lock on the ordered row so concurrent refunds cannot collide.
      *
      * @param  OrderItem  $orderItem
      * @param  int  $quantity
@@ -34,12 +34,14 @@ class RefundItemRepository extends Repository
             return;
         }
 
+        $qtyOrdered = $orderItem->qty_ordered ?: ($orderItem->parent->qty_ordered ?? 0);
+
+        $nonShippedQty = max(0, $qtyOrdered - $orderItem->qty_shipped - $orderItem->qty_refunded);
+
         if (
             $orderItem->qty_shipped
-            && $quantity > $orderItem->qty_ordered - $orderItem->qty_shipped
+            && $quantity > $nonShippedQty
         ) {
-            $nonShippedQty = $orderItem->qty_ordered - $orderItem->qty_shipped;
-
             if (($totalShippedQtyToRefund = $quantity - $nonShippedQty) > 0) {
                 $shipmentItems = $orderItem->parent ? $orderItem->parent->shipment_items : $orderItem->shipment_items;
 
@@ -55,7 +57,7 @@ class RefundItemRepository extends Repository
                     if ($orderItem->parent) {
                         $shippedQty = $orderItem->qty_ordered
                             ? ($orderItem->qty_ordered / $orderItem->parent->qty_ordered) * $shipmentItem->qty
-                            : $orderItem->parent->qty_ordered;
+                            : $shipmentItem->qty;
                     } else {
                         $shippedQty = $shipmentItem->qty;
                     }
@@ -70,7 +72,7 @@ class RefundItemRepository extends Repository
                         ->increment('qty', $shippedQtyToRefund);
                 }
 
-                $quantity -= $totalShippedQtyToRefund;
+                $quantity = $nonShippedQty;
             }
         } elseif (
             ! $orderItem->getTypeInstance()->isStockable()

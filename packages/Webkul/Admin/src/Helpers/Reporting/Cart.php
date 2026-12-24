@@ -3,6 +3,7 @@
 namespace Webkul\Admin\Helpers\Reporting;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Checkout\Repositories\CartItemRepository;
@@ -190,20 +191,32 @@ class Cart extends AbstractReporting
     }
 
     /**
-     * Retrieves total unique cart users.
+     * Retrieves total unique cart users, counting each guest cart that has no email yet as its own user.
+     * The known users are counted in the database, so a large store never loads one row per user.
      *
      * @param  Carbon  $startDate
      * @param  Carbon  $endDate
      */
     public function getTotalUniqueCartsUsers($startDate, $endDate): int
     {
-        return $this->cartRepository
+        $carts = $this->cartRepository
             ->resetModel()
-            ->select('customer_email', 'customer_id')
             ->whereIn('cart.channel_id', $this->channelIds)
-            ->whereBetween('created_at', [$startDate, $endDate])
-            ->groupBy('customer_email', 'customer_id')
-            ->get()
+            ->whereBetween('created_at', [$startDate, $endDate]);
+
+        $anonymousUsers = $carts->clone()
+            ->whereNull('customer_email')
+            ->whereNull('customer_id')
             ->count();
+
+        $identifiedUsers = $carts->clone()
+            ->select('customer_email', 'customer_id')
+            ->where(function (Builder $query): void {
+                $query->whereNotNull('customer_email')
+                    ->orWhereNotNull('customer_id');
+            })
+            ->groupBy('customer_email', 'customer_id');
+
+        return $anonymousUsers + DB::query()->fromSub($identifiedUsers, 'identified_users')->count();
     }
 }

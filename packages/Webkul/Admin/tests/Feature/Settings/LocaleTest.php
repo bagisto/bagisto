@@ -1,9 +1,11 @@
 <?php
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Models\Locale;
+use Webkul\Core\Repositories\LocaleRepository;
 
 use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\get;
@@ -239,6 +241,66 @@ it('should replace the SVG logo of a locale that already holds one', function ()
     expect(Storage::get($locale->logo_path))
         ->toContain('<rect')
         ->not->toContain('<circle')
+        ->and(Storage::allFiles('locales'))->toBe([$locale->logo_path]);
+});
+
+it('should remove the previous logo file when a locale gets one of another type', function (): void {
+    $locale = Locale::factory()->create();
+
+    $locale->forceFill(['logo_path' => 'locales/'.$locale->code.'.png'])->save();
+
+    Storage::put($locale->logo_path, 'previous logo');
+
+    $this->loginAsAdmin();
+
+    putJson(route('admin.settings.locales.update'), [
+        'id' => $locale->id,
+        'code' => $locale->code,
+        'name' => fake()->name(),
+        'direction' => 'ltr',
+        'logo_path' => [
+            UploadedFile::fake()->image('logo.webp'),
+        ],
+    ])->assertOk();
+
+    expect($locale->fresh()->logo_path)->toBe('locales/'.$locale->code.'.webp')
+        ->and(Storage::allFiles('locales'))->toBe(['locales/'.$locale->code.'.webp']);
+});
+
+it('should remove the logo file of a locale saved without its logo', function (): void {
+    $locale = Locale::factory()->create();
+
+    $locale->forceFill(['logo_path' => 'locales/'.$locale->code.'.png'])->save();
+
+    Storage::put($locale->logo_path, 'previous logo');
+
+    $this->loginAsAdmin();
+
+    putJson(route('admin.settings.locales.update'), [
+        'id' => $locale->id,
+        'code' => $locale->code,
+        'name' => fake()->name(),
+        'direction' => 'ltr',
+    ])->assertOk();
+
+    expect($locale->fresh()->logo_path)->toBeNull()
+        ->and(Storage::allFiles('locales'))->toBeEmpty();
+});
+
+it('should keep the previous logo file when removing the logo is rolled back', function (): void {
+    $locale = Locale::factory()->create();
+
+    $locale->forceFill(['logo_path' => 'locales/'.$locale->code.'.png'])->save();
+
+    Storage::put($locale->logo_path, 'previous logo');
+
+    expect(fn () => DB::transaction(function () use ($locale): void {
+        app(LocaleRepository::class)->update(['name' => fake()->name(), 'direction' => 'ltr'], $locale->id);
+
+        throw new RuntimeException('The surrounding change failed.');
+    }))->toThrow(RuntimeException::class);
+
+    expect($locale->fresh()->logo_path)->toBe('locales/'.$locale->code.'.png')
         ->and(Storage::allFiles('locales'))->toBe([$locale->logo_path]);
 });
 
