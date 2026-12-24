@@ -12,6 +12,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11720 [fixed] - Removing the logo of a locale, or replacing it with an image of another type, now deletes the previous file from the storage.
 
+- #11719 [fixed] - Canceling the rest of a partly invoiced order no longer lowers the stock of its products or frees the stock reserved for its invoiced units.
+
 - #11718 [fixed] - Refunding a shipped item no longer frees stock reserved by other open orders, and a partial refund of a configurable product returns only the refunded units to stock.
 
 - #11717 [fixed] - A rental can no longer be booked inside a period that is already taken, and an hourly rental can be booked right before or after another booking.
