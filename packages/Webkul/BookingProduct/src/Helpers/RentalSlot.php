@@ -28,7 +28,7 @@ class RentalSlot extends Booking
     }
 
     /**
-     * Returns get booked quantity.
+     * Get the quantity held by the bookings that share any time with the requested period.
      *
      * @param  array  $data
      */
@@ -50,10 +50,8 @@ class RentalSlot extends Booking
 
         return $this->bookingRepository->bookedQuantity(fn ($query) => $query
             ->where('bookings.product_id', $data['product_id'])
-            ->where(function ($query) use ($from, $to): void {
-                $query->whereBetween('bookings.from', [$from, $to])
-                    ->orWhereBetween('bookings.to', [$from, $to]);
-            }));
+            ->where('bookings.from', '<', $to)
+            ->where('bookings.to', '>', $from));
     }
 
     /**
