@@ -50,14 +50,16 @@ cd packages/Webkul/Admin && npm install && npm run build   # or Shop, or Install
 
 Bagisto's conventions live in [`AGENTS.md`](AGENTS.md) — the single source of truth for contributors and coding agents alike, covering code style, the repository rule, database portability across MySQL, MariaDB and PostgreSQL, and the naming conventions. Read its **Code Style** section before writing PHP or Blade.
 
-[Laravel Pint](https://laravel.com/docs/pint) with the `laravel` preset settles the mechanical questions, configured in `pint.json`. Run `vendor/bin/pint --test` before opening a pull request; CI runs the same form. Three things no tool checks for you:
+[Laravel Pint](https://laravel.com/docs/pint) with the `laravel` preset settles the mechanical questions, configured in `pint.json`. Run `vendor/bin/pint --test` before opening a pull request; CI runs the same form. [Larastan](https://github.com/larastan/larastan) runs PHPStan at level 5 against `phpstan-baseline.neon`, so `vendor/bin/phpstan analyse --memory-limit=2G` fails only on errors your change introduces. Three things no tool checks for you:
 
 - **Pint does not format `.blade.php`.** Blade style is applied by hand.
 - **`@param` takes two spaces either side of the type** — `@param  string|array  $loader`. Type information belongs in the signature wherever the language can express it; `@param` and `@return` are for what a native type cannot say, such as the shape of an array.
 - **A *new* locale needs its `vee-validate` messages** in the Admin, Shop and Installer builds, which `php artisan bagisto:translations:check` cannot see.
 
+A pre-commit hook in `.githooks` runs Pint on the PHP files you stage and PHPStan on the project, so a commit that would fail either check stops before it is made. Enable it once per clone with `git config core.hooksPath .githooks`, and skip it for a single commit with `git commit --no-verify`.
+
 ## Before you open the pull request
 
-Run the gates listed in [`AGENTS.md`](AGENTS.md#before-marking-complete) — Pint, Pest, the translation check, and the Playwright suite of any package you touched. In CI, Playwright runs on a pull request only once it carries the **Need Playwright Testing** label, and again on every push while the label stays.
+Run the gates listed in [`AGENTS.md`](AGENTS.md#before-marking-complete) — Pint, PHPStan, Pest, the translation check, and the Playwright suite of any package you touched. In CI, Playwright runs on a pull request only once it carries the **Need Playwright Testing** label, and again on every push while the label stays.
 
 Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md), and say in the description which gates you ran, and which you skipped and why.

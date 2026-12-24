@@ -125,6 +125,7 @@ vendor/bin/pint --dirty          # Fix changed files only
 vendor/bin/pint                  # Fix all files
 vendor/bin/pint --test           # Check only; what CI runs
 vendor/bin/phpstan analyse --memory-limit=2G   # Static analysis; what CI runs
+git config core.hooksPath .githooks            # Run both before every commit, once per clone
 ```
 
 PHPStan runs Larastan at level 5 against `phpstan-baseline.neon`, so only errors your change introduces fail. Fix a new error rather than adding it to the baseline. When a fix makes a baseline entry unmatched, PHPStan says so: regenerate with `--generate-baseline` and check the diff only removes lines.

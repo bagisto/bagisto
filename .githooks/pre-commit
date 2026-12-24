@@ -1,0 +1,28 @@
+#!/bin/sh
+
+# Checks the staged PHP files with Pint and the project with PHPStan before each commit.
+# Enable once per clone with `git config core.hooksPath .githooks`; skip with `git commit --no-verify`.
+
+set -eu
+
+staged_php=$(git diff --cached --name-only --diff-filter=ACMR -- '*.php')
+
+if [ -n "$staged_php" ]; then
+    echo "Pint: checking the staged PHP files..."
+
+    if ! git diff --cached --name-only --diff-filter=ACMR -z -- '*.php' | xargs -0 vendor/bin/pint --test; then
+        echo "Pint did not pass. Fix what it reports above, stage the files and commit again." >&2
+
+        exit 1
+    fi
+fi
+
+if [ -n "$staged_php" ] || ! git diff --cached --quiet -- composer.lock phpstan.neon phpstan-baseline.neon; then
+    echo "PHPStan: analysing the project..."
+
+    if ! vendor/bin/phpstan analyse --memory-limit=2G --no-progress; then
+        echo "PHPStan did not pass. Fix what it reports above, stage the fixes and commit again." >&2
+
+        exit 1
+    fi
+fi
