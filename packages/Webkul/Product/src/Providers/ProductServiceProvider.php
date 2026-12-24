@@ -50,7 +50,7 @@ class ProductServiceProvider extends ServiceProvider
      */
     protected function registerConfig(): void
     {
-        $this->mergeConfigFrom(dirname(__DIR__).'/Config/product_types.php', 'product_types');
+        $this->mergeConfigFrom(__DIR__.'/../Config/product_types.php', 'product_types');
     }
 
     /**
