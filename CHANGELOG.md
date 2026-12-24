@@ -6,11 +6,23 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - The top selling products of the dashboard and the reports now list a product once with all of its sales, also when it was sold at several prices, in several currencies or under several names.
 
+- The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
+
+- The total of the unpaid invoices on the dashboard is now added up in the base currency it is shown in, and counts the invoices awaiting payment or overdue as well.
+
 - The reports and the dashboard now compare a date range with the whole period before it, so a single-day report no longer always shows a 100% change.
 
 - A CSV import now reads a row longer than 4096 bytes as one row, so a product with a long unquoted description no longer fails validation.
 
 - #11677 [enhancement] - The test suite reuses the loaded configuration across tests, so each test boots faster.
+
+- #11720 [fixed] - Removing the logo of a locale, or replacing it with an image of another type, now deletes the previous file from the storage.
+
+- #11719 [fixed] - Canceling the rest of a partly invoiced order no longer lowers the stock of its products or frees the stock reserved for its invoiced units.
+
+- #11718 [fixed] - Refunding a shipped item no longer frees stock reserved by other open orders, and a partial refund of a configurable product returns only the refunded units to stock.
+
+- #11717 [fixed] - A rental can no longer be booked inside a period that is already taken, and an hourly rental can be booked right before or after another booking.
 
 - #11700 [fixed] - Messages, emails and labels in several languages no longer show raw placeholders such as `:name` or `:total` instead of the value.
 

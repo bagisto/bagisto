@@ -119,6 +119,34 @@ it('should keep the reporting window intact while working out the abandoned cart
         ->and($reporting->getEndDate()->equalTo($endDate))->toBeTrue();
 });
 
+it('should count every guest cart without an email as its own visitor in the purchase funnel', function (): void {
+    $channel = Channel::factory()->create();
+
+    $customer = Customer::factory()->create();
+
+    Cart::factory()->count(3)->create(['channel_id' => $channel->id, 'customer_email' => null]);
+
+    Cart::factory()->count(2)->create(['channel_id' => $channel->id, 'customer_email' => 'guest@example.com']);
+
+    Cart::factory()->count(2)->create([
+        'channel_id' => $channel->id,
+        'customer_id' => $customer->id,
+        'customer_email' => $customer->email,
+        'is_guest' => 0,
+    ]);
+
+    $this->createGuestOrder(['channel_id' => $channel->id, 'customer_email' => 'guest@example.com']);
+
+    $this->loginAsAdmin();
+
+    $response = get(route('admin.reporting.sales.stats', ['type' => 'purchase-funnel', 'channel' => $channel->code]))
+        ->assertOk()
+        ->assertJsonPath('statistics.carts.total', 5)
+        ->assertJsonPath('statistics.orders.total', 1);
+
+    expect($response->json('statistics.orders.progress'))->toEqual(20);
+});
+
 it('should return total orders stats', function (): void {
     $channel = Channel::factory()->create();
 
