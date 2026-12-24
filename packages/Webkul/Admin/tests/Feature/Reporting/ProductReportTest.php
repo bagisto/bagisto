@@ -42,7 +42,7 @@ function channelWithShirtAndMugSales(Product $shirt, Product $mug): Channel
     foreach ([
         ['product' => $shirt, 'name' => 'Shirt', 'price' => 20, 'qty_ordered' => 10],
         ['product' => $shirt, 'name' => 'Shirt', 'price' => 1660, 'base_price' => 20, 'base_total' => 200, 'qty_ordered' => 10],
-        ['product' => $shirt, 'name' => 'Chemise', 'price' => 18, 'qty_ordered' => 10],
+        ['product' => $shirt, 'name' => 'Chemise', 'price' => 1494, 'base_price' => 18, 'base_total' => 180, 'qty_ordered' => 10],
         ['product' => $mug, 'name' => 'Mug', 'price' => 25, 'qty_ordered' => 9],
     ] as $item) {
         test()->invoiceOrder(test()->createOrder(['channel_id' => $channel->id], [$item]));
