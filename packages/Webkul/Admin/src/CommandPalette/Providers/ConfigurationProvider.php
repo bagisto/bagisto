@@ -126,7 +126,7 @@ class ConfigurationProvider implements Provider
         foreach (['getTitle', 'getName'] as $method) {
             if (
                 method_exists($entry, $method)
-                && ! is_null($value = $entry->$method())
+                && ! is_null($value = $entry->{$method}())
             ) {
                 return trans($value);
             }

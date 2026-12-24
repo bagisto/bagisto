@@ -45,7 +45,7 @@ class Configurable extends AbstractType
             $minPrices[] = $variantIndexer->getMinimalPrice();
         }
 
-        if (empty($minPrices)) {
+        if ($minPrices === []) {
             return 0;
         }
 
@@ -69,7 +69,7 @@ class Configurable extends AbstractType
             $minPrices[] = $variant->price;
         }
 
-        if (empty($minPrices)) {
+        if ($minPrices === []) {
             return 0;
         }
 
@@ -99,7 +99,7 @@ class Configurable extends AbstractType
             $maxPrices[] = $variantIndexer->getMinimalPrice();
         }
 
-        if (empty($maxPrices)) {
+        if ($maxPrices === []) {
             return 0;
         }
 
@@ -123,7 +123,7 @@ class Configurable extends AbstractType
             $maxPrices[] = $variant->price;
         }
 
-        if (empty($maxPrices)) {
+        if ($maxPrices === []) {
             return 0;
         }
 

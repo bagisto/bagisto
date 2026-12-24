@@ -114,7 +114,7 @@ class PayGlocalController extends Controller
 
         $order = $cartId ? $this->findOrder($cartId) : null;
 
-        if (! $order) {
+        if (! $order instanceof OrderContract) {
             session()->flash('error', trans('payglocal::app.response.payment-failed'));
 
             return redirect()->route('shop.checkout.cart.index');
@@ -135,7 +135,7 @@ class PayGlocalController extends Controller
         try {
             $claims = $this->verifiedClaims();
 
-            if (! $claims) {
+            if ($claims === []) {
                 return response()->json(['status' => 'transaction_not_found'], 200);
             }
 
@@ -153,7 +153,7 @@ class PayGlocalController extends Controller
 
             $order = $this->settle($claims);
 
-            if (! $order) {
+            if (! $order instanceof OrderContract) {
                 return response()->json(['status' => 'payment_not_confirmed'], 200);
             }
 
@@ -229,7 +229,7 @@ class PayGlocalController extends Controller
     protected function placeOrder(int $cartId, ?string $gid, ?array $response): ?OrderContract
     {
         return Cache::lock('payglocal.order.'.$cartId, 30)->block(10, function () use ($cartId, $gid, $response) {
-            if ($order = $this->findOrder($cartId)) {
+            if (($order = $this->findOrder($cartId)) instanceof OrderContract) {
                 return $order;
             }
 

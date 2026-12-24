@@ -53,7 +53,7 @@ class ProductVideo
      */
     public function getVideos(?Product $product): array
     {
-        if (! $product) {
+        if (! $product instanceof Product) {
             return [];
         }
 

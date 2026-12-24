@@ -58,7 +58,7 @@ class AddressSettings
 
         $allowed = $this->allowedCountryCodes($channelCode);
 
-        return $allowed
+        return $allowed !== []
             ? $countries->whereIn('code', $allowed)->values()
             : $countries;
     }
@@ -72,7 +72,7 @@ class AddressSettings
 
         $states = core()->groupedStatesByCountries();
 
-        return $allowed
+        return $allowed !== []
             ? array_intersect_key($states, array_flip($allowed))
             : $states;
     }

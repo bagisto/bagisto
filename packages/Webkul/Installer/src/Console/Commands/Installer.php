@@ -255,7 +255,7 @@ class Installer extends Command
                 default : $this->getEnvVariable('DB_PREFIX', ''),
                 hint    : 'or press enter to continue',
                 validate: function (string $value): ?string {
-                    if (strlen($value) > 0) {
+                    if ($value !== '') {
                         if (strlen($value) > 4) {
                             return 'The database prefix must be at most 4 characters long.';
                         }
@@ -561,15 +561,15 @@ class Installer extends Command
 
         $cloudUrl = 'https://bagisto.com/en/cloud/';
 
-        if (PHP_OS_FAMILY == 'Darwin') {
+        if (PHP_OS_FAMILY === 'Darwin') {
             exec("open {$cloudUrl}");
         }
 
-        if (PHP_OS_FAMILY == 'Windows') {
+        if (PHP_OS_FAMILY === 'Windows') {
             exec("start {$cloudUrl}");
         }
 
-        if (PHP_OS_FAMILY == 'Linux') {
+        if (PHP_OS_FAMILY === 'Linux') {
             exec("xdg-open {$cloudUrl}");
         }
     }

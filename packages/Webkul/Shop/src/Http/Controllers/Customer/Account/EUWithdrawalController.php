@@ -4,6 +4,7 @@ namespace Webkul\Shop\Http\Controllers\Customer\Account;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Webkul\EUWithdrawal\Contracts\Withdrawal;
 use Webkul\EUWithdrawal\Repositories\WithdrawalRepository;
 use Webkul\EUWithdrawal\Services\WithdrawalService;
 use Webkul\Sales\Contracts\Order as OrderContract;
@@ -33,7 +34,7 @@ class EUWithdrawalController extends Controller
 
         $this->ensureChannelEnabledOrAbort($order);
 
-        if ($existing = $this->withdrawals->findForOrder($order->id)) {
+        if (($existing = $this->withdrawals->findForOrder($order->id)) instanceof Withdrawal) {
             return redirect()->route('shop.customers.account.eu_withdrawal.show', $existing->uuid);
         }
 

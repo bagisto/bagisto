@@ -181,7 +181,7 @@ class Menu
             if ($item->haveChildren()) {
                 $matchingChild = $this->findMatchingItem($item->getChildren(), $currentKey);
 
-                if ($matchingChild) {
+                if ($matchingChild instanceof MenuItem) {
                     return $matchingChild;
                 }
             }

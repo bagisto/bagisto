@@ -114,7 +114,7 @@ class CSV extends AbstractSource
 
         if (
             is_array($parsed)
-            && count($parsed) != $this->totalColumns
+            && count($parsed) !== $this->totalColumns
         ) {
             foreach ($parsed as $element) {
                 if (

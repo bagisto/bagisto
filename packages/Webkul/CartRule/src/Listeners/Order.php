@@ -156,7 +156,7 @@ class Order
             $couponUsage = $this->lockedCouponUsage($order->customer_id, $coupon->id);
 
             if (
-                $couponUsage
+                $couponUsage instanceof CartRuleCouponUsage
                 && $couponUsage->times_used >= $coupon->usage_per_customer
             ) {
                 throw new CouponUsageLimitExceededException(
@@ -173,7 +173,7 @@ class Order
 
         $couponUsage ??= $this->lockedCouponUsage($order->customer_id, $coupon->id);
 
-        if ($couponUsage) {
+        if ($couponUsage instanceof CartRuleCouponUsage) {
             $couponUsage->increment('times_used');
         } else {
             $this->cartRuleCouponUsageRepository->create([

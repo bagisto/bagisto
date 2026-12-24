@@ -56,14 +56,8 @@ class RMARepository extends Repository
             return true;
         }
 
-        if (
-            (int) $rma->rma_status_id === DefaultRMAStatusEnum::DECLINED->value
-            && core()->getConfigData('sales.rma.setting.allowed_new_rma_request_for_declined_request') === 'yes'
-        ) {
-            return true;
-        }
-
-        return false;
+        return (int) $rma->rma_status_id === DefaultRMAStatusEnum::DECLINED->value
+            && core()->getConfigData('sales.rma.setting.allowed_new_rma_request_for_declined_request') === 'yes';
     }
 
     /**

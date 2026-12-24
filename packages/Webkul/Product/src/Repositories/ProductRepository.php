@@ -218,7 +218,7 @@ class ProductRepository extends Repository
     {
         $product = $this->findBySlug($slug);
 
-        if (! $product) {
+        if (! $product instanceof Product) {
             throw (new ModelNotFoundException)->setModel(
                 $this->model::class, $slug
             );
@@ -417,7 +417,7 @@ class ProductRepository extends Repository
      */
     public function getCompositeParentIds(array $productIds): array
     {
-        if (empty($productIds)) {
+        if ($productIds === []) {
             return [];
         }
 
