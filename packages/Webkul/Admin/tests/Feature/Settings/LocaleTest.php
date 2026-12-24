@@ -1,9 +1,11 @@
 <?php
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Models\Locale;
+use Webkul\Core\Repositories\LocaleRepository;
 
 use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\get;
@@ -283,6 +285,23 @@ it('should remove the logo file of a locale saved without its logo', function ()
 
     expect($locale->fresh()->logo_path)->toBeNull()
         ->and(Storage::allFiles('locales'))->toBeEmpty();
+});
+
+it('should keep the previous logo file when removing the logo is rolled back', function (): void {
+    $locale = Locale::factory()->create();
+
+    $locale->forceFill(['logo_path' => 'locales/'.$locale->code.'.png'])->save();
+
+    Storage::put($locale->logo_path, 'previous logo');
+
+    expect(fn () => DB::transaction(function () use ($locale): void {
+        app(LocaleRepository::class)->update(['name' => fake()->name(), 'direction' => 'ltr'], $locale->id);
+
+        throw new RuntimeException('The surrounding change failed.');
+    }))->toThrow(RuntimeException::class);
+
+    expect($locale->fresh()->logo_path)->toBe('locales/'.$locale->code.'.png')
+        ->and(Storage::allFiles('locales'))->toBe([$locale->logo_path]);
 });
 
 it('should keep the current logo when its SVG replacement cannot be read', function (): void {
