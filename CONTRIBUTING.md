@@ -28,7 +28,7 @@ The active branches are **`2.4`** and **`2.5`** (the current release lines) and 
 
 Fork the [repository](https://github.com/bagisto/bagisto), branch from the line you are targeting, and open the pull request against that same branch. There is no `development` branch. Keep each fix on its own branch, named for the issue — for example `issue-1234`.
 
-Write commit subjects as [Conventional Commits](https://www.conventionalcommits.org/), which is what the repository history uses: `fix: <what changed>` for a bug fix, `feat: <what it adds>` for a feature.
+Write commit subjects as [Conventional Commits](https://www.conventionalcommits.org/), which is what the repository history uses: `fix: <what changed>` for a bug fix, `feat: <what it adds>` for a feature. Keep the subject to one line of at most 15 words, in lower case and without a full stop, and leave a blank line before any body. Do not add AI or tool attribution, such as a `Co-Authored-By` line for an assistant.
 
 ## Core development ideas and discussion
 
@@ -56,7 +56,7 @@ Bagisto's conventions live in [`AGENTS.md`](AGENTS.md) — the single source of 
 - **`@param` takes two spaces either side of the type** — `@param  string|array  $loader`. Type information belongs in the signature wherever the language can express it; `@param` and `@return` are for what a native type cannot say, such as the shape of an array.
 - **A *new* locale needs its `vee-validate` messages** in the Admin, Shop and Installer builds, which `php artisan bagisto:translations:check` cannot see.
 
-A pre-commit hook in `.githooks` runs Pint on the PHP files you stage and PHPStan on the project, so a commit that would fail either check stops before it is made. Enable it once per clone with `git config core.hooksPath .githooks`, and skip it for a single commit with `git commit --no-verify`.
+Two hooks in `.githooks` check each commit before it is made. The pre-commit hook runs Pint on the PHP files you stage, the translation check when you stage a language file, and PHPStan on the project when you stage code it analyses. The commit-msg hook checks the message against the commit rules above. Enable both once per clone with `git config core.hooksPath .githooks`, and skip them for a single commit with `git commit --no-verify`.
 
 ## Before you open the pull request
 
