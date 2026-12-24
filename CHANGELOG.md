@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The top selling products of the dashboard and the reports now list a product once with all of its sales, also when it was sold at several prices, in several currencies or under several names.
+
 - The reports and the dashboard now compare a date range with the whole period before it, so a single-day report no longer always shows a 100% change.
 
 - A CSV import now reads a row longer than 4096 bytes as one row, so a product with a long unquoted description no longer fails validation.
