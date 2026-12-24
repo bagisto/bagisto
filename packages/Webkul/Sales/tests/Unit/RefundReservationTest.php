@@ -5,6 +5,7 @@ use Webkul\Product\Models\ProductOrderedInventory;
 use Webkul\Sales\Models\OrderItem;
 use Webkul\Sales\Repositories\OrderItemRepository;
 use Webkul\Sales\Repositories\RefundItemRepository;
+use Webkul\Sales\Repositories\RefundRepository;
 
 /**
  * An order item for a stocked product, with its quantity reserved as placing the order does.
@@ -44,6 +45,22 @@ function reservedConfigurableItem(int $quantity): OrderItem
 function quantityStillReserved(Product $product): int
 {
     return (int) ProductOrderedInventory::query()->where('product_id', $product->id)->sum('qty');
+}
+
+/**
+ * Refund the given number of units of an order item, as the admin's refund form does.
+ */
+function refundUnits(OrderItem $item, int $quantity): void
+{
+    app(RefundRepository::class)->create([
+        'order_id' => $item->order_id,
+        'refund' => [
+            'items' => [$item->id => $quantity],
+            'shipping' => 0,
+            'adjustment_refund' => 0,
+            'adjustment_fee' => 0,
+        ],
+    ]);
 }
 
 // ============================================================================
@@ -92,6 +109,28 @@ it('should release the whole reservation when an unshipped item is refunded', fu
     reservedOrderItem($product, 3);
 
     app(RefundItemRepository::class)->returnQtyToProductInventory($unshipped->refresh(), 2);
+
+    expect(quantityStillReserved($product))->toBe(3)
+        ->and((int) $product->inventories()->sum('qty'))->toBe(10);
+});
+
+it('should return the shipped unit to stock once the unshipped ones are refunded', function (): void {
+    $product = $this->setProductStock($this->createSimpleProduct(), 10);
+
+    $item = reservedOrderItem($product, 3);
+
+    reservedOrderItem($product, 3);
+
+    $this->invoiceOrder($item->order);
+
+    $this->shipOrder($item->order->refresh(), [$item->id => 1]);
+
+    refundUnits($item->refresh(), 2);
+
+    expect(quantityStillReserved($product))->toBe(3)
+        ->and((int) $product->inventories()->sum('qty'))->toBe(9);
+
+    refundUnits($item->refresh(), 1);
 
     expect(quantityStillReserved($product))->toBe(3)
         ->and((int) $product->inventories()->sum('qty'))->toBe(10);

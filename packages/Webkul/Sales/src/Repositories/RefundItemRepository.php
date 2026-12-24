@@ -17,8 +17,8 @@ class RefundItemRepository extends Repository
     }
 
     /**
-     * Return the shipped units of a refund to inventory and release the reservation of the unshipped ones, under
-     * a lock on the ordered row, so concurrent refunds of the product cannot overwrite each other.
+     * Return a refund's shipped units to stock and release the reservation of its unshipped ones, which
+     * earlier refunds take first, under a lock on the ordered row so concurrent refunds cannot collide.
      *
      * @param  OrderItem  $orderItem
      * @param  int  $quantity
@@ -36,12 +36,12 @@ class RefundItemRepository extends Repository
 
         $qtyOrdered = $orderItem->qty_ordered ?: ($orderItem->parent?->qty_ordered ?? 0);
 
+        $nonShippedQty = max(0, $qtyOrdered - $orderItem->qty_shipped - $orderItem->qty_refunded);
+
         if (
             $orderItem->qty_shipped
-            && $quantity > $qtyOrdered - $orderItem->qty_shipped
+            && $quantity > $nonShippedQty
         ) {
-            $nonShippedQty = $qtyOrdered - $orderItem->qty_shipped;
-
             if (($totalShippedQtyToRefund = $quantity - $nonShippedQty) > 0) {
                 $shipmentItems = $orderItem->parent ? $orderItem->parent->shipment_items : $orderItem->shipment_items;
 
