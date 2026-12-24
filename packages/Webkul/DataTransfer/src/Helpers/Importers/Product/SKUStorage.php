@@ -11,7 +11,7 @@ class SKUStorage
     /**
      * Delimiter for SKU information
      */
-    private const DELIMITER = '|';
+    private const string DELIMITER = '|';
 
     /**
      * Items contains SKU as key and product information as value
@@ -48,7 +48,7 @@ class SKUStorage
      */
     public function load(array $skus = []): void
     {
-        if (empty($skus)) {
+        if ($skus === []) {
             $products = $this->productRepository->all($this->selectColumns);
         } else {
             $products = $this->productRepository->findWhereIn(
@@ -124,7 +124,7 @@ class SKUStorage
      */
     public function isEmpty(): int
     {
-        return empty($this->items);
+        return $this->items === [];
     }
 
     /**

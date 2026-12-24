@@ -234,7 +234,6 @@ class Grouped extends AbstractType
     public function getTypeValidationRules()
     {
         return [
-            'links' => 'array',
             'links' => function ($attribute, $value, $fail): void {
                 $associatedProductIds = collect($value)->pluck('associated_product_id')->toArray();
 

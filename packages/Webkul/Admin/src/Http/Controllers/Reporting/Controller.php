@@ -14,7 +14,7 @@ class Controller extends BaseController
     /**
      * The file types a report may be exported as.
      */
-    private const EXPORT_FORMATS = ['csv', 'xls', 'xlsx'];
+    private const array EXPORT_FORMATS = ['csv', 'xls', 'xlsx'];
 
     /**
      * Request param functions.

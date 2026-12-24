@@ -90,7 +90,7 @@ trait DownloadsImages
             fn ($entry): bool => ($entry['status'] ?? 'pending') === 'pending'
         ));
 
-        if (empty($pending)) {
+        if ($pending === []) {
             return $this->imageProgress($manifest);
         }
 
@@ -124,7 +124,7 @@ trait DownloadsImages
 
         $total = count($manifest);
 
-        if (empty($pending)) {
+        if ($pending === []) {
             return 0;
         }
 
@@ -468,7 +468,7 @@ trait DownloadsImages
                 $this->resolveIpv6($host)
             );
 
-        if (empty($addresses)) {
+        if ($addresses === []) {
             return [];
         }
 

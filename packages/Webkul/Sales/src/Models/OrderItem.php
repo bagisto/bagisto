@@ -79,11 +79,7 @@ class OrderItem extends Model implements OrderItemContract
             return false;
         }
 
-        if ($this->qty_to_ship > 0) {
-            return true;
-        }
-
-        return false;
+        return $this->qty_to_ship > 0;
     }
 
     /**
@@ -103,11 +99,7 @@ class OrderItem extends Model implements OrderItemContract
      */
     public function canInvoice()
     {
-        if ($this->qty_to_invoice > 0) {
-            return true;
-        }
-
-        return false;
+        return $this->qty_to_invoice > 0;
     }
 
     /**

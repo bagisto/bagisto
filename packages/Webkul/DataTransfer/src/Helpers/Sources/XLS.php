@@ -41,7 +41,7 @@ class XLS extends AbstractSource
 
         $filteredRowData = array_filter($rowData);
 
-        if (empty($filteredRowData)) {
+        if ($filteredRowData === []) {
             return false;
         }
 

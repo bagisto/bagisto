@@ -8,6 +8,7 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Event;
 use Laravel\Socialite\Facades\Socialite;
+use Webkul\Customer\Contracts\Customer;
 use Webkul\SocialLogin\Repositories\CustomerSocialAccountRepository;
 
 class LoginController extends Controller
@@ -67,7 +68,7 @@ class LoginController extends Controller
 
         $customer = $this->customerSocialAccountRepository->findOrCreateCustomer($user, $provider);
 
-        if (! $customer) {
+        if (! $customer instanceof Customer) {
             session()->flash('error', trans('shop::app.customers.login-form.social-account-exists'));
 
             return redirect()->route('shop.customer.session.index');

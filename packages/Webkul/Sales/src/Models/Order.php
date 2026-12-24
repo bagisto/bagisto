@@ -320,9 +320,7 @@ class Order extends Model implements OrderContract
             ->orWhere('state', Invoice::STATUS_PENDING_PAYMENT)
             ->first();
 
-        return $pendingInvoice
-            ? true
-            : false;
+        return (bool) $pendingInvoice;
     }
 
     /**
@@ -406,11 +404,7 @@ class Order extends Model implements OrderContract
             }
         }
 
-        if ($this->baseRefundableAmount() > 0) {
-            return true;
-        }
-
-        return false;
+        return $this->baseRefundableAmount() > 0;
     }
 
     /**

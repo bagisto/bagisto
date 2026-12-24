@@ -223,8 +223,8 @@ class CategoryController extends Controller
         }
 
         if (
-            count($categoryIds) != 1
-            || $suppressFlash == true
+            count($categoryIds) !== 1
+            || $suppressFlash === true
         ) {
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.categories.delete-success'),

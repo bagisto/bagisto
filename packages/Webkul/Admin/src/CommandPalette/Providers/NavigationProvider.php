@@ -45,7 +45,7 @@ class NavigationProvider implements Provider
                 label: $menuItem->getName(),
                 category: Item::CATEGORY_PAGE,
                 url: $menuItem->getUrl(),
-                path: $trail ? implode(Item::PATH_SEPARATOR, $trail) : null,
+                path: $trail !== [] ? implode(Item::PATH_SEPARATOR, $trail) : null,
                 icon: $menuItem->getIcon() ?: null,
                 keywords: $this->keywords($menuItem),
                 children: $children,

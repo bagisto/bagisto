@@ -51,7 +51,7 @@ class ElasticConnection implements SearchEngineConnection
             fn ($value): bool => $value !== null,
         ));
 
-        if (empty($settings)) {
+        if ($settings === []) {
             return;
         }
 
@@ -89,7 +89,7 @@ class ElasticConnection implements SearchEngineConnection
      */
     public function probe(array $overrides = []): array
     {
-        if (! empty($overrides)) {
+        if ($overrides !== []) {
             $this->configure($overrides);
         }
 
@@ -132,13 +132,7 @@ class ElasticConnection implements SearchEngineConnection
     {
         $settings = $this->settings();
 
-        foreach ($overrides as $setting => $value) {
-            if ((string) ($settings[$setting] ?? '') !== (string) $value) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($overrides, fn ($value, $setting) => (string) ($settings[$setting] ?? '') === (string) $value);
     }
 
     /**

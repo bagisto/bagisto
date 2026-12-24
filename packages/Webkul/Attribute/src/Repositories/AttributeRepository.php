@@ -255,13 +255,13 @@ class AttributeRepository extends Repository
                     || $attribute->code == 'sku'
                 )
             ) {
-                array_push($trimmed, [
+                $trimmed[] = [
                     'id' => $attribute->id,
                     'name' => $attribute->admin_name,
                     'type' => $attribute->type,
                     'code' => $attribute->code,
                     'options' => $attribute->options,
-                ]);
+                ];
             }
         }
 

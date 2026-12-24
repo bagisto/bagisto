@@ -222,23 +222,13 @@ class BookingProductRepository extends Repository
                 continue;
             }
 
-            $isOverLapping = false;
-
-            foreach ($tempSlots as $slot) {
-                if (
-                    (
-                        $slot['from'] <= $from
-                        && $slot['to'] >= $from
-                    )
-                    || (
-                        $slot['from'] <= $to
-                        && $slot['to'] >= $to
-                    )
-                ) {
-                    $isOverLapping = true;
-                    break;
-                }
-            }
+            $isOverLapping = array_any($tempSlots, fn ($slot) => (
+                $slot['from'] <= $from
+                && $slot['to'] >= $from
+            ) || (
+                $slot['from'] <= $to
+                && $slot['to'] >= $to
+            ));
 
             if (! $isOverLapping) {
                 $tempSlots[] = [

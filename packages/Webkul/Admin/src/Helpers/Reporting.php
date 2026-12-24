@@ -399,7 +399,7 @@ class Reporting
             $records = $records->map(function ($paymentMethod) {
                 $paymentMethod->formatted_total = core()->formatBasePrice($paymentMethod->base_total);
 
-                $paymentMethod->title = $paymentMethod->title ?? core()->getConfigData('sales.payment_methods.'.$paymentMethod->method.'.title');
+                $paymentMethod->title ??= core()->getConfigData('sales.payment_methods.'.$paymentMethod->method.'.title');
 
                 return $paymentMethod;
             });
@@ -435,7 +435,7 @@ class Reporting
 
             $paymentMethod->formatted_total = core()->formatBasePrice($paymentMethod->base_total);
 
-            $paymentMethod->title = $paymentMethod->title ?? core()->getConfigData('sales.payment_methods.'.$paymentMethod->method.'.title');
+            $paymentMethod->title ??= core()->getConfigData('sales.payment_methods.'.$paymentMethod->method.'.title');
         });
 
         return $paymentMethods;

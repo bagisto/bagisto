@@ -57,7 +57,7 @@ class PruneSearchImages extends Command
 
         $this->components->info('Pruned '.(count($directories) - count($failed)).' image search folder(s).');
 
-        return empty($failed) ? self::SUCCESS : self::FAILURE;
+        return $failed === [] ? self::SUCCESS : self::FAILURE;
     }
 
     /**

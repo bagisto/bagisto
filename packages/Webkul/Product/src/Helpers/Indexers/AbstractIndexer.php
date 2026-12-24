@@ -67,7 +67,7 @@ abstract class AbstractIndexer
             }
         }
 
-        if (! empty($currentBatch)) {
+        if ($currentBatch !== []) {
             $this->reindexBatch($currentBatch);
         }
     }
