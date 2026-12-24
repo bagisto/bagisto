@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 
-dataset('acl governed routes', fn () => aclGovernedRoutes());
+dataset('acl governed routes', fn (): array => aclGovernedRoutes());
 
 /**
  * Every route named in acl.php with the key that governs it, the last entry naming a route winning as the bouncer resolves it.

@@ -60,7 +60,7 @@ function fakeSmartButton(array $order, bool $captures): void
 
         $captured = false;
 
-        $mock->shouldReceive('captureOrder')->once()->andReturnUsing(function () use (&$captured, $order) {
+        $mock->shouldReceive('captureOrder')->once()->andReturnUsing(function () use (&$captured, $order): array {
             $captured = true;
 
             return capturedPaypalOrder($order);

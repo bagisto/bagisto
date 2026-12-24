@@ -294,7 +294,7 @@ it('should keep the previous logo file when removing the logo is rolled back', f
 
     Storage::put($locale->logo_path, 'previous logo');
 
-    expect(fn () => DB::transaction(function () use ($locale): void {
+    expect(fn () => DB::transaction(function () use ($locale): never {
         app(LocaleRepository::class)->update(['name' => fake()->name(), 'direction' => 'ltr'], $locale->id);
 
         throw new RuntimeException('The surrounding change failed.');
