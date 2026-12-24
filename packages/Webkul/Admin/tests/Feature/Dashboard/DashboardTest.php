@@ -5,6 +5,7 @@ use Webkul\Admin\Helpers\Reporting\Product as ProductReporting;
 use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
 use Webkul\Inventory\Repositories\InventorySourceRepository;
+use Webkul\Sales\Models\Invoice;
 
 use function Pest\Laravel\get;
 
@@ -75,6 +76,24 @@ it('should add up the unpaid invoices in the base currency', function (): void {
         ->assertJsonPath('statistics.total_unpaid_invoices.formatted_total', core()->formatBasePrice($before + 150));
 
     expect($response->json('statistics.total_unpaid_invoices.total') - $before)->toBePrice(150);
+});
+
+it('should count the invoices awaiting payment or overdue as unpaid', function (): void {
+    $this->loginAsAdmin();
+
+    $before = get(route('admin.dashboard.stats', ['type' => 'over-all']))
+        ->assertOk()
+        ->json('statistics.total_unpaid_invoices.total');
+
+    $this->invoiceOrder($this->createOrder([], [['price' => 20]]), state: Invoice::STATUS_PENDING_PAYMENT);
+
+    $this->invoiceOrder($this->createOrder([], [['price' => 30]]), state: Invoice::STATUS_OVERDUE);
+
+    $total = get(route('admin.dashboard.stats', ['type' => 'over-all']))
+        ->assertOk()
+        ->json('statistics.total_unpaid_invoices.total');
+
+    expect($total - $before)->toBePrice(50);
 });
 
 it('should return the today dashboard stats', function (): void {

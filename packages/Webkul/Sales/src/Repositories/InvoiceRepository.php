@@ -348,10 +348,14 @@ class InvoiceRepository extends Repository
     }
 
     /**
-     * Get total amount of pending invoices, in the base currency.
+     * Get the total of the unpaid invoices, pending, awaiting payment or overdue, in the base currency.
      */
     public function getTotalPendingInvoicesAmount(): float
     {
-        return $this->where('state', 'pending')->sum('base_grand_total');
+        return $this->whereIn('state', [
+            Invoice::STATUS_PENDING,
+            Invoice::STATUS_PENDING_PAYMENT,
+            Invoice::STATUS_OVERDUE,
+        ])->sum('base_grand_total');
     }
 }
