@@ -192,6 +192,7 @@ class Cart extends AbstractReporting
 
     /**
      * Retrieves total unique cart users, counting each guest cart that has no email yet as its own user.
+     * The known users are counted in the database, so a large store never loads one row per user.
      *
      * @param  Carbon  $startDate
      * @param  Carbon  $endDate
@@ -214,10 +215,8 @@ class Cart extends AbstractReporting
                 $query->whereNotNull('customer_email')
                     ->orWhereNotNull('customer_id');
             })
-            ->groupBy('customer_email', 'customer_id')
-            ->get()
-            ->count();
+            ->groupBy('customer_email', 'customer_id');
 
-        return $anonymousUsers + $identifiedUsers;
+        return $anonymousUsers + DB::query()->fromSub($identifiedUsers, 'identified_users')->count();
     }
 }
