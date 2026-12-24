@@ -4,13 +4,13 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
-- Removing the logo of a locale, or replacing it with an image of another type, now deletes the previous file from the storage.
-
 - The reports and the dashboard now compare a date range with the whole period before it, so a single-day report no longer always shows a 100% change.
 
 - A CSV import now reads a row longer than 4096 bytes as one row, so a product with a long unquoted description no longer fails validation.
 
 - #11677 [enhancement] - The test suite reuses the loaded configuration across tests, so each test boots faster.
+
+- #11720 [fixed] - Removing the logo of a locale, or replacing it with an image of another type, now deletes the previous file from the storage.
 
 - #11700 [fixed] - Messages, emails and labels in several languages no longer show raw placeholders such as `:name` or `:total` instead of the value.
 
