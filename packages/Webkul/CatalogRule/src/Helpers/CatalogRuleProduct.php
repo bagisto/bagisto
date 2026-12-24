@@ -75,7 +75,7 @@ class CatalogRuleProduct
             }
         }
 
-        if (! empty($rows)) {
+        if ($rows !== []) {
             $this->catalogRuleProductRepository->insert($rows);
         }
     }

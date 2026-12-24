@@ -124,7 +124,8 @@ class CartRule
                 continue;
             }
 
-            $totalBasePrice = $validCount = 0;
+            $totalBasePrice = 0;
+            $validCount = 0;
 
             foreach ($this->cart->items as $item) {
                 if (! $this->validator->validate($rule, $item)) {
@@ -178,7 +179,8 @@ class CartRule
 
             $baseUnitPriceLeft = ($item->base_price * $item->quantity - $item->base_discount_amount) / $item->quantity;
 
-            $discountAmount = $baseDiscountAmount = 0;
+            $discountAmount = 0;
+            $baseDiscountAmount = 0;
 
             switch ($rule->action_type) {
                 case 'by_percent':
@@ -273,12 +275,12 @@ class CartRule
     /**
      * Apply shipping discount rules to the selected shipping rate.
      *
-     * @return self|void
+     * @return self|null
      */
     public function processShippingDiscount()
     {
         if (! $selectedShipping = $this->cart->selected_shipping_rate) {
-            return;
+            return null;
         }
 
         $selectedShipping->discount_amount = 0;
@@ -302,7 +304,8 @@ class CartRule
                 continue;
             }
 
-            $discountAmount = $baseDiscountAmount = 0;
+            $discountAmount = 0;
+            $baseDiscountAmount = 0;
 
             switch ($rule->action_type) {
                 case 'by_percent':

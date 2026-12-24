@@ -57,7 +57,7 @@ class CoreConfigRepository extends Repository
                     $localeBased = ! empty($field['locale_based']);
 
                     if (
-                        gettype($value) == 'array'
+                        gettype($value) === 'array'
                         && ! isset($value['delete'])
                     ) {
                         $value = implode(',', $value);

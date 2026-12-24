@@ -246,7 +246,7 @@ class Bundle extends AbstractType
 
         $products = parent::prepareForCart($data);
 
-        if (gettype($products) == 'string') {
+        if (gettype($products) === 'string') {
             return $products;
         }
 
@@ -586,7 +586,6 @@ class Bundle extends AbstractType
     public function getTypeValidationRules()
     {
         return [
-            'bundle_options' => 'array',
             'bundle_options' => function ($attribute, $value, $fail): void {
                 $associatedProductIds = collect($value)
                     ->pluck('products')

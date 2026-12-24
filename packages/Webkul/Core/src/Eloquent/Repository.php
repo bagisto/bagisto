@@ -39,7 +39,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
      */
     public function allowedClean()
     {
-        if (! isset($this->cleanEnabled)) {
+        if ($this->cleanEnabled === null) {
             return config('repository.cache.clean.enabled', true);
         }
 
@@ -61,9 +61,9 @@ abstract class Repository extends BaseRepository implements CacheableInterface
             return false;
         }
 
-        $cacheOnly = isset($this->cacheOnly) ? $this->cacheOnly : config("repository.cache.repositories.{$className}.allowed.only", config('repository.cache.allowed.only', null));
+        $cacheOnly = $this->cacheOnly ?? config("repository.cache.repositories.{$className}.allowed.only", config('repository.cache.allowed.only', null));
 
-        $cacheExcept = isset($this->cacheExcept) ? $this->cacheExcept : config("repository.cache.repositories.{$className}.allowed.except", config('repository.cache.allowed.only', null));
+        $cacheExcept = $this->cacheExcept ?? config("repository.cache.repositories.{$className}.allowed.except", config('repository.cache.allowed.only', null));
 
         if (is_array($cacheOnly)) {
             return in_array($method, $cacheOnly);
@@ -73,11 +73,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
             return ! in_array($method, $cacheExcept);
         }
 
-        if (is_null($cacheOnly) && is_null($cacheExcept)) {
-            return true;
-        }
-
-        return false;
+        return is_null($cacheOnly) && is_null($cacheExcept);
     }
 
     /**
@@ -191,7 +187,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
         $this->applyCriteria();
         $this->applyScope();
 
-        if ($where) {
+        if ($where !== []) {
             $this->applyConditions($where);
         }
 

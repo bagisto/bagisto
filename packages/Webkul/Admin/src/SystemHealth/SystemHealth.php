@@ -178,14 +178,14 @@ class SystemHealth
         $open = $this->openProblem($type);
 
         if ($failing) {
-            if (! $open) {
+            if (! $open instanceof Notification) {
                 $this->notifier->notify($type, $check->context());
             }
 
             return;
         }
 
-        if ($open) {
+        if ($open instanceof Notification) {
             $this->notificationRepository->update([
                 'data' => array_merge($open->data ?? [], ['resolved_at' => now()->toIso8601String()]),
             ], $open->id);
@@ -200,7 +200,7 @@ class SystemHealth
         $latest = $this->notificationRepository->latestOf($type, AdminNotifications::AUDIENCE);
 
         if (
-            ! $latest
+            ! $latest instanceof Notification
             || ! empty($latest->data['resolved_at'])
         ) {
             return null;

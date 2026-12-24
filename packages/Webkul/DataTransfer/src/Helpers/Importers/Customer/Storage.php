@@ -39,7 +39,7 @@ class Storage
      */
     public function load(array $emails = []): void
     {
-        if (empty($emails)) {
+        if ($emails === []) {
             $customers = $this->customerRepository->all($this->selectColumns);
         } else {
             $customers = $this->customerRepository->findWhereIn('email', $emails, $this->selectColumns);
@@ -85,6 +85,6 @@ class Storage
      */
     public function isEmpty(): int
     {
-        return empty($this->items);
+        return $this->items === [];
     }
 }

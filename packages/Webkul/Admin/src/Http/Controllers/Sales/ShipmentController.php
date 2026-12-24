@@ -80,7 +80,7 @@ class ShipmentController extends Controller
     public function isInventoryValidate(&$data)
     {
         if (! isset($data['shipment']['items'])) {
-            return;
+            return null;
         }
 
         $valid = false;

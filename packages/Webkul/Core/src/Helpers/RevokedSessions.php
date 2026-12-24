@@ -9,7 +9,7 @@ class RevokedSessions
     /**
      * Cache key prefix a revoked session identifier is remembered under.
      */
-    private const CACHE_PREFIX = 'revoked-session:';
+    private const string CACHE_PREFIX = 'revoked-session:';
 
     /**
      * Remember an identifier for as long as the session it named could have lived.

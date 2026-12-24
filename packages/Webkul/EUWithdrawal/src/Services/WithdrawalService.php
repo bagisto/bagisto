@@ -38,7 +38,7 @@ class WithdrawalService
 
             $existing = $this->withdrawals->findForOrder($order->id);
 
-            if ($existing !== null) {
+            if ($existing instanceof Withdrawal) {
                 return $existing;
             }
 

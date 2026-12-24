@@ -321,7 +321,7 @@ class TranslationsChecker extends Command
 
                 $structureMismatches = $this->getStructureMismatches($enFile, $localeFile);
 
-                if (! empty($structureMismatches)) {
+                if ($structureMismatches !== []) {
                     $structureIssues[$relFile] = $structureMismatches;
                 }
             } catch (Throwable) {
@@ -905,7 +905,7 @@ class TranslationsChecker extends Command
         } catch (Throwable $e) {
             ob_end_clean();
 
-            throw new RuntimeException("Failed to include file: {$file} - ".$e->getMessage());
+            throw new RuntimeException("Failed to include file: {$file} - ".$e->getMessage(), previous: $e);
         }
 
         ob_end_clean();

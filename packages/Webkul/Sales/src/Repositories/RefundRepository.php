@@ -184,11 +184,16 @@ class RefundRepository extends Repository
      */
     public function collectTotals($refund)
     {
-        $refund->sub_total = $refund->base_sub_total = 0;
-        $refund->sub_total_incl_tax = $refund->base_sub_total_incl_tax = 0;
-        $refund->tax_amount = $refund->base_tax_amount = 0;
-        $refund->shipping_tax_amount = $refund->base_shipping_tax_amount = 0;
-        $refund->discount_amount = $refund->base_discount_amount = 0;
+        $refund->sub_total = 0;
+        $refund->base_sub_total = 0;
+        $refund->sub_total_incl_tax = 0;
+        $refund->base_sub_total_incl_tax = 0;
+        $refund->tax_amount = 0;
+        $refund->base_tax_amount = 0;
+        $refund->shipping_tax_amount = 0;
+        $refund->base_shipping_tax_amount = 0;
+        $refund->discount_amount = 0;
+        $refund->base_discount_amount = 0;
 
         foreach ($refund->items as $item) {
             $refund->tax_amount += $item->tax_amount;

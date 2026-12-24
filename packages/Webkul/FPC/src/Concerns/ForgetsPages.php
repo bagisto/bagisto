@@ -16,7 +16,7 @@ trait ForgetsPages
     {
         $paths = array_values(array_unique(array_filter($paths)));
 
-        if (! $paths) {
+        if ($paths === []) {
             return;
         }
 

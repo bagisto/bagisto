@@ -175,7 +175,7 @@ class Ipn
             $this->order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])
                 ?: $this->placeOrder($cartId);
 
-            if (! $this->order) {
+            if (! $this->order instanceof OrderContract) {
                 return IpnStatus::ORDER_NOT_PLACED;
             }
 

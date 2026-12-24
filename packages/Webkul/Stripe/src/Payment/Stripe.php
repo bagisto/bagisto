@@ -145,7 +145,7 @@ class Stripe extends Payment
             ],
         ];
 
-        if ($coupon = $this->prepareDiscount($cart)) {
+        if (($coupon = $this->prepareDiscount($cart)) instanceof Coupon) {
             $parameters['discounts'] = [['coupon' => $coupon->id]];
         }
 
