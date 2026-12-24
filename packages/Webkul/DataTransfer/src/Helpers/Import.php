@@ -914,6 +914,8 @@ class Import
 
     /**
      * An already-finished image phase, for imports that have no images to fetch.
+     *
+     * @return array<string, bool|int>
      */
     protected function noImagesProgress(): array
     {

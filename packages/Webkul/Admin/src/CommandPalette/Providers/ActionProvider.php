@@ -16,6 +16,8 @@ class ActionProvider implements Provider
      * The declared actions the signed in admin is permitted to start.
      *
      * An action naming a `parent` is grafted onto that node rather than standing alone.
+     *
+     * @return Item[]
      */
     public function items(): array
     {

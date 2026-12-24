@@ -48,6 +48,8 @@ class TwoFactorAuthentication
 
     /**
      * Disable 2FA for admin.
+     *
+     * @return array<string, bool|null>
      */
     public function getDisableValues(): array
     {
