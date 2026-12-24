@@ -10,7 +10,11 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11677 [enhancement] - The test suite reuses the loaded configuration across tests, so each test boots faster.
 
+- #11720 [fixed] - Removing the logo of a locale, or replacing it with an image of another type, now deletes the previous file from the storage.
+
 - #11718 [fixed] - Refunding a shipped item no longer frees stock reserved by other open orders, and a partial refund of a configurable product returns only the refunded units to stock.
+
+- #11717 [fixed] - A rental can no longer be booked inside a period that is already taken, and an hourly rental can be booked right before or after another booking.
 
 - #11700 [fixed] - Messages, emails and labels in several languages no longer show raw placeholders such as `:name` or `:total` instead of the value.
 
