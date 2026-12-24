@@ -151,7 +151,7 @@ class OrderItemRepository extends Repository
     }
 
     /**
-     * Release what an order item reserved, and return the units shipped without an invoice when the product is
+     * Release what the canceled units reserved, and return those shipped without an invoice when the product is
      * stock managed, in one transaction that changes the stock rows before the ordered row, as placing an order does.
      */
     public function returnQtyToProductInventory(OrderItem $orderItem): void
@@ -198,8 +198,8 @@ class OrderItemRepository extends Repository
     }
 
     /**
-     * Update product ordered quantity, reading the ordered row under a lock so a concurrent change to it is
-     * not overwritten.
+     * Release the reservation of the units being canceled that have not shipped, a variant counting its parent's
+     * units, reading the ordered row under a lock so a concurrent change to it is not overwritten.
      */
     public function updateProductOrderedInventories(OrderItem $orderItem): void
     {
@@ -212,21 +212,13 @@ class OrderItemRepository extends Repository
             return;
         }
 
-        $qtyShipped = ! empty($orderItem->qty_shipped)
-            ? $orderItem->qty_shipped
-            : ($orderItem->parent?->qty_shipped ?? 0);
+        $item = ! empty($orderItem->qty_ordered) ? $orderItem : ($orderItem->parent ?? $orderItem);
 
-        $qtyOrdered = ! empty($orderItem->qty_ordered)
-            ? $orderItem->qty_ordered
-            : ($orderItem->parent?->qty_ordered ?? 0);
+        $qtyShippedWithoutInvoice = max(0, $item->qty_shipped - $item->qty_invoiced);
 
-        $qty = ($orderedInventory->qty + $qtyShipped) - $qtyOrdered;
+        $qtyToRelease = max(0, $item->qty_to_cancel - $qtyShippedWithoutInvoice);
 
-        if ($qty < 0) {
-            $qty = 0;
-        }
-
-        $orderedInventory->update(['qty' => $qty]);
+        $orderedInventory->update(['qty' => max(0, $orderedInventory->qty - $qtyToRelease)]);
     }
 
     /**
