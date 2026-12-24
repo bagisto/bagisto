@@ -321,7 +321,7 @@ abstract class AbstractType
             return false;
         }
 
-        return (bool) $this->haveSufficientQuantity(1);
+        return $this->haveSufficientQuantity(1);
     }
 
     /**
