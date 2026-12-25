@@ -150,7 +150,7 @@ class Virtual extends AbstractType
             return false;
         }
 
-        return (bool) $this->haveSufficientQuantity(1);
+        return $this->haveSufficientQuantity(1);
     }
 
     /**
