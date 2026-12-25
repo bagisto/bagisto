@@ -234,6 +234,8 @@ class SystemInformation
     /**
      * How a recorded search verdict reads. A cluster that has never been asked reads as unknown
      * rather than as failing.
+     *
+     * @param  array<string, mixed>  $probe
      */
     protected function searchStatus(array $probe): string
     {

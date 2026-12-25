@@ -84,6 +84,8 @@ class CommandPalette
 
     /**
      * The entry that opens a source's records as a level of their own.
+     *
+     * @param  array<string, mixed>  $source
      */
     protected function collectionFor(array $source): Item
     {

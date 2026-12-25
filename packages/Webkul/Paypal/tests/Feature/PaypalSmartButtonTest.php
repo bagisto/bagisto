@@ -31,6 +31,8 @@ function paypalOrder($cart, ?float $amount = null, string $status = 'APPROVED', 
 
 /**
  * The same order as PayPal reports it once the money has been taken.
+ *
+ * @param  array<string, mixed>  $order
  */
 function capturedPaypalOrder(array $order): array
 {

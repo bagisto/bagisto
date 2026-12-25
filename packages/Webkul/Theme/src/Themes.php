@@ -52,7 +52,7 @@ class Themes
     /**
      * Return the storefront themes a channel can run, whichever panel the request is for.
      *
-     * @return array
+     * @return Theme[]
      */
     public function getChannelThemes()
     {

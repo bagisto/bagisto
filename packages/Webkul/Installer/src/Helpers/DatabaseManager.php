@@ -144,6 +144,8 @@ class DatabaseManager
 
     /**
      * Create admin user.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function createAdminUser(array $data = []): bool
     {

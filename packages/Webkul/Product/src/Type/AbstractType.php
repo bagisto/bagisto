@@ -179,6 +179,7 @@ abstract class AbstractType
     /**
      * Update product.
      *
+     * @param  array<string, mixed>  $data
      * @param  int  $id
      * @param  array  $attributes
      * @return \Webkul\Product\Contracts\Product
