@@ -78,6 +78,15 @@ class CartRule
             return;
         }
 
+        /**
+         * A shipping estimate sets its address only on this cart, so the items must not load their own copy of it.
+         */
+        foreach ($this->cart->items as $item) {
+            $item->setRelation('cart', $this->cart);
+
+            $item->children->each->setRelation('cart', $this->cart);
+        }
+
         $appliedCartRuleIds = [];
 
         $this->calculateCartItemTotals();
@@ -103,7 +112,14 @@ class CartRule
 
         $this->processFreeShippingDiscount();
 
-        if (! $this->checkCouponCode()) {
+        /**
+         * The address of a shipping estimate is never saved, so a coupon that only the estimate does not meet is kept.
+         * Without any rule left the coupon goes even then, as the next collection would stop before reaching it.
+         */
+        if (
+            ($this->cart->shipping_address?->exists !== false || ! $this->haveCartRules())
+            && ! $this->checkCouponCode()
+        ) {
             cart()->removeCouponCode();
         }
     }
@@ -273,7 +289,8 @@ class CartRule
     }
 
     /**
-     * Apply shipping discount rules to the selected shipping rate.
+     * Apply shipping discount rules to the selected shipping rate, each one only when an item of the cart meets
+     * its conditions.
      *
      * @return self|null
      */
@@ -293,7 +310,7 @@ class CartRule
                 continue;
             }
 
-            if (! $this->validator->validate($rule, $this->cart)) {
+            if (! $this->cart->items->contains(fn ($item) => $this->validator->validate($rule, $item))) {
                 continue;
             }
 
