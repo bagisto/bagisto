@@ -77,20 +77,20 @@ enum DateRangeOptionEnum: string
             [
                 'name' => self::LAST_MONTH->value,
                 'label' => trans('admin::app.components.datagrid.filters.date-options.last-month'),
-                'from' => now()->subMonth()->startOfMonth()->format($format),
-                'to' => now()->subMonth()->endOfMonth()->format($format),
+                'from' => now()->subMonthNoOverflow()->startOfMonth()->format($format),
+                'to' => now()->subMonthNoOverflow()->endOfMonth()->format($format),
             ],
             [
                 'name' => self::LAST_THREE_MONTHS->value,
                 'label' => trans('admin::app.components.datagrid.filters.date-options.last-three-months'),
-                'from' => now()->subMonths(3)->startOfMonth()->format($format),
-                'to' => now()->subMonth()->endOfMonth()->format($format),
+                'from' => now()->subMonthsNoOverflow(3)->startOfMonth()->format($format),
+                'to' => now()->subMonthNoOverflow()->endOfMonth()->format($format),
             ],
             [
                 'name' => self::LAST_SIX_MONTHS->value,
                 'label' => trans('admin::app.components.datagrid.filters.date-options.last-six-months'),
-                'from' => now()->subMonths(6)->startOfMonth()->format($format),
-                'to' => now()->subMonth()->endOfMonth()->format($format),
+                'from' => now()->subMonthsNoOverflow(6)->startOfMonth()->format($format),
+                'to' => now()->subMonthNoOverflow()->endOfMonth()->format($format),
             ],
             [
                 'name' => self::THIS_YEAR->value,
