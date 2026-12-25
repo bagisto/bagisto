@@ -2,6 +2,8 @@
 
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Models\Cart as CartModel;
+use Webkul\Core\Models\Currency;
+use Webkul\Core\Models\CurrencyExchangeRate;
 
 /**
  * A cart totalling 100.00 with 10.00 of tax and a 5.00 discount, under the two minimum-order flags.
@@ -24,6 +26,42 @@ function cartUnderMinimumOrderFlags(bool $includeTax, bool $includeDiscount): Ca
         'base_discount_amount' => 5,
         'grand_total' => 105,
         'base_grand_total' => 105,
+    ]);
+
+    Cart::setCart($cart);
+
+    return $cart;
+}
+
+/**
+ * A cart of the given base subtotal under a minimum of 50, with 5.00 of tax and a 5.00 discount in
+ * the base currency, for a shopper browsing in a currency worth the given rate.
+ */
+function cartInShopperCurrency(float $rate, float $baseSubTotal): CartModel
+{
+    test()->setConfig([
+        'sales.order_settings.minimum_order.enable' => 1,
+        'sales.order_settings.minimum_order.minimum_order_amount' => 50,
+    ]);
+
+    $currency = Currency::factory()->create();
+
+    CurrencyExchangeRate::factory()->create([
+        'target_currency' => $currency->id,
+        'rate' => $rate,
+    ]);
+
+    core()->getCurrentChannel()->currencies()->attach($currency->id);
+
+    core()->setCurrentCurrency($currency->code);
+
+    $cart = CartModel::factory()->create([
+        'sub_total' => $baseSubTotal * $rate,
+        'base_sub_total' => $baseSubTotal,
+        'tax_total' => 5 * $rate,
+        'base_tax_total' => 5,
+        'discount_amount' => 5 * $rate,
+        'base_discount_amount' => 5,
     ]);
 
     Cart::setCart($cart);
@@ -102,4 +140,41 @@ it('should prefer the configured description over the generic minimum-order mess
     ]);
 
     expect(Cart::getErrors()['message'])->toBe('Spend a little more.');
+});
+
+// ============================================================================
+// A Shopper Browsing In Another Currency
+// ============================================================================
+
+it('should compare the cart with the minimum in the base currency', function (
+    float $rate,
+    float $baseSubTotal,
+    bool $clears
+): void {
+    cartInShopperCurrency($rate, $baseSubTotal);
+
+    expect(Cart::haveMinimumOrderAmount())->toBe($clears);
+})->with([
+    'higher rate: 10 in the base currency is shown as 830' => [83.0, 10.0, false],
+    'lower rate: 60 in the base currency is shown as 48' => [0.8, 60.0, true],
+]);
+
+it('should measure the tax and the discount in the base currency too', function (
+    string $flag,
+    float $expected
+): void {
+    cartInShopperCurrency(2, 50);
+
+    $this->setConfig('sales.order_settings.minimum_order.'.$flag, 1);
+
+    expect(Cart::getOrderAmount())->toBePrice($expected);
+})->with([
+    'tax included' => ['include_tax_to_amount', 55.0],
+    'discount included' => ['include_discount_amount', 45.0],
+]);
+
+it('should tell the shopper the minimum in the currency they browse in', function (): void {
+    cartInShopperCurrency(2, 10);
+
+    expect(Cart::getErrors()['amount'])->toBe(core()->formatPrice(100));
 });
