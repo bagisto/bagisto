@@ -30,6 +30,23 @@ function cartShippedWith(string $shippingMethod): TestResponse
 }
 
 /**
+ * Estimate the flat rate shipping of the cart to the given country and return the estimate. The first
+ * request collects the rates the second one chooses from.
+ */
+function estimateFlatRateTo(string $country): TestResponse
+{
+    $address = ['country' => $country, 'state' => 'CA', 'postcode' => '90001'];
+
+    postJson(route('shop.api.checkout.cart.estimate_shipping'), $address)->assertOk();
+
+    Cart::refreshCart();
+
+    return postJson(route('shop.api.checkout.cart.estimate_shipping'), array_merge($address, [
+        'shipping_method' => 'flatrate_flatrate',
+    ]))->assertOk();
+}
+
+/**
  * Tax shipping to the US at the given rate.
  */
 function taxShippingToUs(float $rate): void
@@ -198,4 +215,109 @@ it('should keep checking the cart conditions of a cart rule that applies to ship
 })->with([
     'the chosen shipping method' => ['flatrate', 5.0],
     'another shipping method' => ['free', 0.0],
+]);
+
+it('should check the country of a cart rule that applies to shipping against the estimated address', function (bool $configurable, string $ruleCountry, bool $savedAddress, float $expectedDiscount): void {
+    $this->createCartRuleForPricing([
+        'action_type' => 'by_percent',
+        'discount_amount' => 50,
+        'apply_to_shipping' => 1,
+        'free_shipping' => 0,
+        'condition_type' => 1,
+        'conditions' => [[
+            'value' => $ruleCountry,
+            'operator' => '==',
+            'attribute' => 'cart|country',
+            'attribute_type' => 'select',
+        ]],
+    ]);
+
+    $response = $configurable
+        ? $this->addConfigurableProductToCart($this->createConfigurableProduct())
+        : $this->addProductToCart($this->createSimpleProduct()->id);
+
+    $response->assertOk();
+
+    if ($savedAddress) {
+        postJson(route('shop.checkout.onepage.addresses.store'), [
+            'billing' => array_merge($this->storefrontAddress(), ['use_for_shipping' => true]),
+        ])->assertOk();
+    }
+
+    $response = estimateFlatRateTo('FR');
+
+    expect((float) $response->json('data.cart.shipping_discount_amount'))->toBe($expectedDiscount);
+})->with([
+    'simple product' => [false],
+    'configurable product' => [true],
+])->with([
+    'the estimated country, no saved address' => ['FR', false, 5.0],
+    'another country, no saved address' => ['DE', false, 0.0],
+    'the estimated country, another one saved' => ['FR', true, 5.0],
+    'the saved country, another one estimated' => ['US', true, 0.0],
+]);
+
+it('should check the country of a cart rule against the estimated address when it discounts the items', function (string $actionType, float $discountAmount, string $ruleCountry, bool $savedAddress, float $expectedDiscount): void {
+    $this->createCartRuleForPricing([
+        'action_type' => $actionType,
+        'discount_amount' => $discountAmount,
+        'apply_to_shipping' => 0,
+        'free_shipping' => 0,
+        'condition_type' => 1,
+        'conditions' => [[
+            'value' => $ruleCountry,
+            'operator' => '==',
+            'attribute' => 'cart|country',
+            'attribute_type' => 'select',
+        ]],
+    ]);
+
+    foreach (range(1, 2) as $_) {
+        $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
+
+        $this->addProductToCart($product->id)->assertOk();
+    }
+
+    if ($savedAddress) {
+        postJson(route('shop.checkout.onepage.addresses.store'), [
+            'billing' => array_merge($this->storefrontAddress(), ['use_for_shipping' => true]),
+        ])->assertOk();
+    }
+
+    $response = estimateFlatRateTo('FR');
+
+    expect((float) $response->json('data.cart.discount_amount'))->toBe($expectedDiscount);
+})->with([
+    'fixed amount per item' => ['by_fixed', 5.0],
+    'fixed amount for the whole cart' => ['cart_fixed', 10.0],
+])->with([
+    'the estimated country, no saved address' => ['FR', false, 10.0],
+    'another country, no saved address' => ['DE', false, 0.0],
+    'the estimated country, another one saved' => ['FR', true, 10.0],
+    'the saved country, another one estimated' => ['US', true, 0.0],
+]);
+
+it('should check the country of a free shipping cart rule against the estimated address', function (string $ruleCountry, float $expectedAmount): void {
+    $this->createCartRuleForPricing([
+        'action_type' => 'by_percent',
+        'discount_amount' => 0,
+        'apply_to_shipping' => 0,
+        'free_shipping' => 1,
+        'condition_type' => 1,
+        'conditions' => [[
+            'value' => $ruleCountry,
+            'operator' => '==',
+            'attribute' => 'cart|country',
+            'attribute_type' => 'select',
+        ]],
+    ]);
+
+    $this->addProductToCart($this->createSimpleProduct()->id)->assertOk();
+
+    $response = estimateFlatRateTo('FR');
+
+    expect((float) $response->json('data.cart.shipping_amount'))->toBe($expectedAmount);
+})->with([
+    'the estimated country' => ['FR', 0.0],
+    'another country' => ['DE', 10.0],
 ]);

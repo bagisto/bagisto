@@ -78,6 +78,15 @@ class CartRule
             return;
         }
 
+        /**
+         * A shipping estimate sets its address only on this cart, so the items must not load their own copy of it.
+         */
+        foreach ($this->cart->items as $item) {
+            $item->setRelation('cart', $this->cart);
+
+            $item->children->each->setRelation('cart', $this->cart);
+        }
+
         $appliedCartRuleIds = [];
 
         $this->calculateCartItemTotals();
