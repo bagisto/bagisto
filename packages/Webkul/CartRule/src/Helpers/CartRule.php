@@ -114,9 +114,10 @@ class CartRule
 
         /**
          * The address of a shipping estimate is never saved, so a coupon that only the estimate does not meet is kept.
+         * Without any rule left the coupon goes even then, as the next collection would stop before reaching it.
          */
         if (
-            $this->cart->shipping_address?->exists !== false
+            ($this->cart->shipping_address?->exists !== false || ! $this->haveCartRules())
             && ! $this->checkCouponCode()
         ) {
             cart()->removeCouponCode();

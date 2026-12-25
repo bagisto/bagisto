@@ -363,3 +363,31 @@ it('should keep the coupon of the saved address when a shipping estimate does no
     'items only' => [0],
     'items and shipping' => [1],
 ]);
+
+it('should remove the coupon of a disabled cart rule when shipping is estimated', function (): void {
+    $cartRule = $this->createCouponCartRule('GONE', [
+        'action_type' => 'by_percent',
+        'discount_amount' => 50,
+        'apply_to_shipping' => 1,
+        'free_shipping' => 0,
+    ]);
+
+    $this->addProductToCart($this->createSimpleProduct()->id)->assertOk();
+
+    $this->applyCoupon('GONE')->assertOk();
+
+    $cartRule->update(['status' => 0]);
+
+    Cart::refreshCart();
+
+    $response = estimateFlatRateTo('FR');
+
+    expect($response->json('data.cart.coupon_code'))->toBeNull()
+        ->and((float) $response->json('data.cart.discount_amount'))->toBe(0.0);
+
+    Cart::refreshCart();
+
+    $response = $this->getJson(route('shop.api.checkout.cart.index'))->assertOk();
+
+    expect($response->json('data.coupon_code'))->toBeNull();
+});
