@@ -4,6 +4,7 @@ namespace Webkul\Product\Repositories;
 
 use DateTimeInterface;
 use Illuminate\Container\Container;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -241,6 +242,21 @@ class ProductRepository extends Repository
         }
 
         return $this->searchFromDatabase($params);
+    }
+
+    /**
+     * Get the products of a query that have a storefront page. The limit counts only those, so a hidden product does
+     * not take the place of a visible one.
+     */
+    public function getVisibleInStorefront($query, $limit = null): Collection
+    {
+        $products = $query
+            ->with(['attribute_values', 'channels'])
+            ->get()
+            ->filter(fn ($product): bool => $product->isVisibleInStorefront())
+            ->values();
+
+        return is_numeric($limit) ? $products->take((int) $limit) : $products;
     }
 
     /**

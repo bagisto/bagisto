@@ -337,10 +337,10 @@ class CartController extends APIController
             ->values()
             ->all();
 
-        $products = $this->productRepository
-            ->whereIn('products.id', $crossSellIds)
-            ->take(core()->getConfigData('catalog.products.cart_view_page.no_of_cross_sells_products'))
-            ->get();
+        $products = $this->productRepository->getVisibleInStorefront(
+            $this->productRepository->whereIn('products.id', $crossSellIds),
+            core()->getConfigData('catalog.products.cart_view_page.no_of_cross_sells_products')
+        );
 
         return ProductResource::collection($products);
     }

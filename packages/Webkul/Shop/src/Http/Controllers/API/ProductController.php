@@ -119,9 +119,10 @@ class ProductController extends APIController
     {
         $product = $this->productRepository->findOrFail($id);
 
-        $relatedProducts = $product->related_products()
-            ->take(core()->getConfigData('catalog.products.product_view_page.no_of_related_products'))
-            ->get();
+        $relatedProducts = $this->productRepository->getVisibleInStorefront(
+            $product->related_products(),
+            core()->getConfigData('catalog.products.product_view_page.no_of_related_products')
+        );
 
         return ProductCardResource::collection($relatedProducts);
     }
@@ -135,9 +136,10 @@ class ProductController extends APIController
     {
         $product = $this->productRepository->findOrFail($id);
 
-        $upSellProducts = $product->up_sells()
-            ->take(core()->getConfigData('catalog.products.product_view_page.no_of_up_sells_products'))
-            ->get();
+        $upSellProducts = $this->productRepository->getVisibleInStorefront(
+            $product->up_sells(),
+            core()->getConfigData('catalog.products.product_view_page.no_of_up_sells_products')
+        );
 
         return ProductCardResource::collection($upSellProducts);
     }
