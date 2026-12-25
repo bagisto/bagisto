@@ -112,7 +112,13 @@ class CartRule
 
         $this->processFreeShippingDiscount();
 
-        if (! $this->checkCouponCode()) {
+        /**
+         * The address of a shipping estimate is never saved, so a coupon that only the estimate does not meet is kept.
+         */
+        if (
+            $this->cart->shipping_address?->exists !== false
+            && ! $this->checkCouponCode()
+        ) {
             cart()->removeCouponCode();
         }
     }

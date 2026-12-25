@@ -321,3 +321,45 @@ it('should check the country of a free shipping cart rule against the estimated 
     'the estimated country' => ['FR', 0.0],
     'another country' => ['DE', 10.0],
 ]);
+
+it('should keep the coupon of the saved address when a shipping estimate does not meet its cart rule', function (int $applyToShipping): void {
+    $this->createCouponCartRule('SAVEDUS', [
+        'action_type' => 'by_percent',
+        'discount_amount' => 50,
+        'apply_to_shipping' => $applyToShipping,
+        'free_shipping' => 0,
+        'condition_type' => 1,
+        'conditions' => [[
+            'value' => 'US',
+            'operator' => '==',
+            'attribute' => 'cart|country',
+            'attribute_type' => 'select',
+        ]],
+    ]);
+
+    $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
+
+    $this->addProductToCart($product->id)->assertOk();
+
+    postJson(route('shop.checkout.onepage.addresses.store'), [
+        'billing' => array_merge($this->storefrontAddress(), ['use_for_shipping' => true]),
+    ])->assertOk();
+
+    $this->applyCoupon('SAVEDUS')->assertOk();
+
+    $response = estimateFlatRateTo('FR');
+
+    expect($response->json('data.cart.coupon_code'))->toBe('SAVEDUS')
+        ->and((float) $response->json('data.cart.discount_amount'))->toBe(0.0)
+        ->and((float) $response->json('data.cart.shipping_discount_amount'))->toBe(0.0);
+
+    Cart::refreshCart();
+
+    $response = $this->getJson(route('shop.api.checkout.cart.index'))->assertOk();
+
+    expect($response->json('data.coupon_code'))->toBe('SAVEDUS')
+        ->and((float) $response->json('data.discount_amount'))->toBe(50.0 + 5 * $applyToShipping);
+})->with([
+    'items only' => [0],
+    'items and shipping' => [1],
+]);
