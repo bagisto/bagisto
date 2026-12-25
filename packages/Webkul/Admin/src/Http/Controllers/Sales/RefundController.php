@@ -3,9 +3,10 @@
 namespace Webkul\Admin\Http\Controllers\Sales;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Sales\OrderRefundDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Sales\Contracts\Order as OrderContract;
@@ -28,7 +29,7 @@ class RefundController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -55,7 +56,7 @@ class RefundController extends Controller
      * Store a refund for the order, holding its row so a second submission waits and is then checked
      * against what the first left.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store(int $orderId)
     {
@@ -96,7 +97,7 @@ class RefundController extends Controller
     /**
      * Validate and create the refund for an order whose row the caller holds.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     protected function storeRefund(OrderContract $order)
     {

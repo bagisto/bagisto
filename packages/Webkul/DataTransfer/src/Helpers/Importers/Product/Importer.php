@@ -270,86 +270,16 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Load all attributes and families to use later
-     */
-    protected function initAttributes(): void
-    {
-        $this->attributeFamilies = $this->attributeFamilyRepository->all();
-
-        $this->attributes = $this->attributeRepository->all();
-
-        foreach ($this->attributes as $attribute) {
-            $this->validColumnNames[] = $attribute->code;
-        }
-    }
-
-    /**
-     * Initialize Product error templates
-     */
-    protected function initErrorMessages(): void
-    {
-        foreach ($this->messages as $errorCode => $message) {
-            $this->errorHelper->addErrorMessage($errorCode, trans($message));
-        }
-
-        parent::initErrorMessages();
-    }
-
-    /**
-     * Load the existing catalogue's SKUs, which every row is checked against.
-     */
-    protected function prepareForValidation(): void
-    {
-        $this->skuStorage->init();
-    }
-
-    /**
-     * Save validated batches
-     */
-    protected function saveValidatedBatches(): self
-    {
-        $source = $this->getSource();
-
-        $source->rewind();
-
-        while ($source->valid()) {
-            try {
-                $rowData = $source->current();
-            } catch (\InvalidArgumentException) {
-                $source->next();
-
-                continue;
-            }
-
-            $this->validateRow($rowData, $source->getCurrentRowNumber());
-
-            $source->next();
-        }
-
-        $this->checkForDuplicateUrlKeys();
-
-        parent::saveValidatedBatches();
-
-        return $this;
-    }
-
-    /**
-     * Validates row
+     * Validate a row.
      */
     public function validateRow(array $rowData, int $rowNumber): bool
     {
-        /**
-         * If row is already validated than no need for further validation
-         */
         if (isset($this->validatedRows[$rowNumber])) {
             return ! $this->errorHelper->isRowInvalid($rowNumber);
         }
 
         $this->validatedRows[$rowNumber] = true;
 
-        /**
-         * If import action is delete than no need for further validation
-         */
         if ($this->import->action == Import::ACTION_DELETE) {
             if (! $this->isSKUExist($rowData['sku'])) {
                 $this->skipRow($rowNumber, self::ERROR_SKU_NOT_FOUND_FOR_DELETE);
@@ -360,9 +290,6 @@ class Importer extends AbstractImporter
             return true;
         }
 
-        /**
-         * Check if product type exists
-         */
         if (
             $rowData['type'] == self::PRODUCT_TYPE_DOWNLOADABLE
             || ! config('product_types.'.$rowData['type'])
@@ -372,9 +299,6 @@ class Importer extends AbstractImporter
             return false;
         }
 
-        /**
-         * Check if attribute family exists
-         */
         if (! $this->attributeFamilies->where('code', $rowData['attribute_family_code'])->first()) {
             $this->skipRow($rowNumber, self::ERROR_INVALID_ATTRIBUTE_FAMILY_CODE, 'attribute_family_code');
 
@@ -385,9 +309,6 @@ class Importer extends AbstractImporter
             $this->typeFamilyValidationRules[$rowData['type']][$rowData['attribute_family_code']] = $this->getValidationRules($rowData);
         }
 
-        /**
-         * Validate product attributes
-         */
         $validator = Validator::make($rowData, $this->typeFamilyValidationRules[$rowData['type']][$rowData['attribute_family_code']]);
 
         if ($validator->fails()) {
@@ -400,9 +321,6 @@ class Importer extends AbstractImporter
             }
         }
 
-        /**
-         * Check if url_key is unique
-         */
         if (
             empty($this->urlKeys[$rowData['url_key']])
             || ($this->urlKeys[$rowData['url_key']]['sku'] == $rowData['sku'])
@@ -421,14 +339,6 @@ class Importer extends AbstractImporter
             $this->skipRow($rowNumber, self::ERROR_DUPLICATE_URL_KEY, 'url_key', $message);
         }
 
-        /**
-         * Additional Validations
-         *
-         * 1: Check if bundle option data is valid
-         * 2: Check if grouped products data is valid
-         * 3: Check if grouped products data is valid
-         * 4: Customer group prices validation for non composite products
-         */
         $optionsData = [];
 
         $validationRules = [];
@@ -460,7 +370,7 @@ class Importer extends AbstractImporter
             $associatedSkus = explode(',', $rowData['associated_skus'] ?? '');
 
             foreach ($associatedSkus as $row) {
-                [$sku, $qty] = explode('=', $row);
+                [$sku, $qty] = array_pad(explode('=', $row), 2, null);
 
                 $optionsData['associated_skus'][] = [
                     'sku' => $sku ?? '',
@@ -480,9 +390,6 @@ class Importer extends AbstractImporter
                 $optionsData['configurable_variants'][] = $attributes;
             }
         } else {
-            /**
-             * Validate customer group prices
-             */
             $validationRules = [
                 'customer_group_prices.*.group' => 'sometimes|required',
                 'customer_group_prices.*.qty' => 'sometimes|required|integer',
@@ -513,13 +420,6 @@ class Importer extends AbstractImporter
             }
         }
 
-        /**
-         * Check if configurable super attribute exists in the attribute family
-         *
-         * Below is the example of configurable_variants
-         *
-         * sku=SP-005,color=Yellow,size=M|sku=SP-006,color=Yellow,size=L|sku=SP-007,color=Green,size=M|sku=SP-008,color=Green,size=L
-         */
         if ($rowData['type'] == self::PRODUCT_TYPE_CONFIGURABLE) {
             $variants = explode('|', $rowData['configurable_variants'] ?? '');
 
@@ -553,7 +453,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Prepare validation rules
+     * Prepare validation rules.
      */
     public function getValidationRules(array $rowData): array
     {
@@ -628,142 +528,6 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Check that url_keys are not assigned to other products in DB
-     */
-    protected function checkForDuplicateUrlKeys(): void
-    {
-        if ($this->urlKeys === []) {
-            return;
-        }
-
-        $urlKeysByLowerCase = [];
-
-        foreach (array_keys($this->urlKeys) as $urlKey) {
-            $urlKeysByLowerCase[mb_strtolower((string) $urlKey)] = $urlKey;
-        }
-
-        $products = $this->productRepository
-            ->resetScope()
-            ->select('products.id', 'product_attribute_values.text_value as url_key', 'products.sku')
-            ->leftJoin('product_attribute_values', 'products.id', 'product_attribute_values.product_id')
-            ->leftJoin('attributes', 'product_attribute_values.attribute_id', 'attributes.id')
-            ->where('attributes.code', 'url_key')
-            ->whereIn(DB::raw('LOWER('.DB::getTablePrefix().'product_attribute_values.text_value)'), array_keys($urlKeysByLowerCase))
-            ->whereNotIn('products.sku', Arr::pluck($this->urlKeys, 'sku'))
-            ->get();
-
-        foreach ($products as $product) {
-            $urlKey = $urlKeysByLowerCase[mb_strtolower((string) $product->url_key)] ?? null;
-
-            if ($urlKey === null) {
-                continue;
-            }
-
-            $this->skipRow(
-                $this->urlKeys[$urlKey]['row_number'],
-                self::ERROR_DUPLICATE_URL_KEY,
-                'url_key',
-                sprintf(
-                    trans($this->messages[self::ERROR_DUPLICATE_URL_KEY]),
-                    $product->url_key,
-                    $product->sku
-                )
-            );
-        }
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Chunked / queued validation
-    |--------------------------------------------------------------------------
-    |
-    | Url keys are the one thing product validation carries across rows: the
-    | first row to claim a key keeps it, and any later row using it for a
-    | different sku is rejected. That is invisible from inside a single window,
-    | so it is snapshotted between windows on the chunked path and cross-checked
-    | in the merge on the queued one.
-    |
-    */
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function captureValidationState(): array
-    {
-        return [
-            'url_keys' => $this->urlKeys,
-            'checked_url_keys' => $this->checkedUrlKeys,
-        ];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function restoreValidationState(array $state): void
-    {
-        $this->urlKeys = $state['url_keys'] ?? [];
-
-        $this->checkedUrlKeys = (int) ($state['checked_url_keys'] ?? 0);
-    }
-
-    /**
-     * Cross-check this window's url keys against the catalogue in one query.
-     *
-     * Only the keys this window added: earlier ones were checked by the window
-     * that introduced them.
-     */
-    protected function afterChunkValidated(): void
-    {
-        $pending = array_slice($this->urlKeys, $this->checkedUrlKeys, null, true);
-
-        if ($pending === []) {
-            return;
-        }
-
-        $accumulated = $this->urlKeys;
-
-        $this->urlKeys = $pending;
-
-        $this->checkForDuplicateUrlKeys();
-
-        $this->urlKeys = $accumulated;
-
-        $this->checkedUrlKeys = count($accumulated);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function fileUniqueColumns(): array
-    {
-        return [
-            'url_key' => self::ERROR_DUPLICATE_URL_KEY,
-        ];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function uniqueRowContext(array $rowData): array
-    {
-        return [
-            'sku' => $rowData['sku'] ?? null,
-        ];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function duplicateValueMessage(string $column, string $value, array $context): ?string
-    {
-        return sprintf(
-            trans($this->messages[self::ERROR_DUPLICATE_URL_KEY]),
-            $value,
-            $context['sku'] ?? ''
-        );
-    }
-
-    /**
      * {@inheritdoc}
      */
     public function releaseBatchMemory(): void
@@ -780,7 +544,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Start the import process
+     * Start the import process.
      */
     public function importBatch(ImportBatchContract $batch): bool
     {
@@ -792,9 +556,6 @@ class Importer extends AbstractImporter
             $this->saveProductsData($batch);
         }
 
-        /**
-         * Update import batch summary
-         */
         $batch = $this->importBatchRepository->update([
             'state' => Import::STATE_PROCESSED,
 
@@ -811,15 +572,12 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Start the products linking process
+     * Start the products linking process.
      */
     public function linkBatch(ImportBatchContract $batch): bool
     {
         Event::dispatch('data_transfer.imports.batch.linking.before', $batch);
 
-        /**
-         * Load SKU storage with batch skus
-         */
         $this->skuStorage->load(Arr::pluck($batch->data, 'sku'));
 
         $configurableVariants = [];
@@ -833,29 +591,14 @@ class Importer extends AbstractImporter
         $links = [];
 
         foreach ($batch->data as $rowData) {
-            /**
-             * Prepare configurable variants
-             */
             $this->prepareConfigurableVariants($rowData, $configurableVariants);
 
-            /**
-             * Prepare products association for grouped product
-             */
             $this->prepareGroupAssociations($rowData, $groupAssociations);
 
-            /**
-             * Prepare bundle options
-             */
             $this->prepareBundleOptions($rowData, $bundleOptions);
 
-            /**
-             * Prepare booking data
-             */
             $this->prepareBookingData($rowData, $bookingData);
 
-            /**
-             * Prepare products association for related, cross sell and up sell
-             */
             $this->prepareLinks($rowData, $links);
         }
 
@@ -869,9 +612,6 @@ class Importer extends AbstractImporter
 
         $this->saveLinks($links);
 
-        /**
-         * Update import batch summary
-         */
         $this->importBatchRepository->update([
             'state' => Import::STATE_LINKED,
         ], $batch->id);
@@ -882,15 +622,12 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Start the products indexing process
+     * Start the products indexing process.
      */
     public function indexBatch(ImportBatchContract $batch): bool
     {
         Event::dispatch('data_transfer.imports.batch.indexing.before', $batch);
 
-        /**
-         * Load SKU storage with batch skus
-         */
         $this->skuStorage->load(Arr::pluck($batch->data, 'sku'));
 
         $typeProductIds = [];
@@ -912,9 +649,6 @@ class Importer extends AbstractImporter
                         ...$productIdsToIndex,
                     ];
 
-                    /**
-                     * Get all the parent bundle product ids
-                     */
                     $parentBundleProductIds = $this->productBundleOptionRepository
                         ->select('product_bundle_options.product_id')
                         ->leftJoin('product_bundle_option_products', 'product_bundle_options.id', 'product_bundle_option_products.product_bundle_option_id')
@@ -927,9 +661,6 @@ class Importer extends AbstractImporter
                         ...$parentBundleProductIds,
                     ];
 
-                    /**
-                     * Get all the parent grouped product ids
-                     */
                     $parentGroupedProductIds = $this->productGroupedProductRepository
                         ->select('product_id')
                         ->whereIn('associated_product_id', $productIds)
@@ -941,9 +672,6 @@ class Importer extends AbstractImporter
                         ...$parentGroupedProductIds,
                     ];
 
-                    /**
-                     * Get all the parent configurable product ids
-                     */
                     $parentConfigurableProductIds = $this->productRepository->select('parent_id')
                         ->whereIn('id', $productIds)
                         ->whereNotNull('parent_id')
@@ -963,9 +691,6 @@ class Importer extends AbstractImporter
                         ...$productIds,
                     ];
 
-                    /**
-                     * Get all configurable product children ids
-                     */
                     $associatedProductIds = $this->productRepository->select('id')
                         ->whereIn('parent_id', $productIds)
                         ->pluck('id')
@@ -984,9 +709,6 @@ class Importer extends AbstractImporter
                         ...$productIds,
                     ];
 
-                    /**
-                     * Get all bundle product associated product ids
-                     */
                     $associatedProductIds = $this->productBundleOptionProductRepository
                         ->select('product_bundle_option_products.product_id')
                         ->leftJoin('product_bundle_options', 'product_bundle_option_products.product_bundle_option_id', 'product_bundle_options.id')
@@ -1007,9 +729,6 @@ class Importer extends AbstractImporter
                         ...$productIds,
                     ];
 
-                    /**
-                     * Get all grouped product associated product ids
-                     */
                     $associatedProductIds = $this->productGroupedProductRepository
                         ->select('associated_product_id')
                         ->whereIn('product_id', $productIds)
@@ -1041,9 +760,6 @@ class Importer extends AbstractImporter
             new IndexSearchJob($productIdsToIndex),
         ])->onConnection('sync')->dispatch();
 
-        /**
-         * Update import batch summary
-         */
         $this->importBatchRepository->update([
             'state' => Import::STATE_INDEXED,
         ], $batch->id);
@@ -1054,140 +770,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Delete products from current batch
-     */
-    protected function deleteProducts(ImportBatchContract $batch): bool
-    {
-        /**
-         * Load SKU storage with batch skus
-         */
-        $this->skuStorage->load(Arr::pluck($batch->data, 'sku'));
-
-        $idsToDelete = [];
-
-        foreach ($batch->data as $rowData) {
-            if (! $this->isSKUExist($rowData['sku'])) {
-                continue;
-            }
-
-            $product = $this->skuStorage->get($rowData['sku']);
-
-            $idsToDelete[] = $product['id'];
-        }
-
-        $idsToDelete = array_unique($idsToDelete);
-
-        $this->deletedItemsCount = count($idsToDelete);
-
-        $this->productRepository->deleteWhere([['id', 'IN', $idsToDelete]]);
-
-        /**
-         * Remove product images from the storage
-         */
-        foreach ($idsToDelete as $id) {
-            $imageDirectory = $this->productImageRepository->getProductDirectory((object) ['id' => $id]);
-
-            if (! Storage::exists($imageDirectory)) {
-                continue;
-            }
-
-            Storage::deleteDirectory($imageDirectory);
-        }
-
-        DeleteSearchIndexJob::dispatch($idsToDelete)->onConnection('sync');
-
-        return true;
-    }
-
-    /**
-     * Save products from current batch
-     */
-    protected function saveProductsData(ImportBatchContract $batch): bool
-    {
-        /**
-         * Load SKU storage with batch skus
-         */
-        $this->skuStorage->load(Arr::pluck($batch->data, 'sku'));
-
-        $products = [];
-
-        $channels = [];
-
-        $customerGroupPrices = [];
-
-        $categories = [];
-
-        $attributeValues = [];
-
-        $inventories = [];
-
-        $imagesData = [];
-
-        $flatData = [];
-
-        foreach ($batch->data as $rowData) {
-            /**
-             * Prepare products for import
-             */
-            $this->prepareProducts($rowData, $products);
-
-            /**
-             * Prepare product channels to attach with products
-             */
-            $this->prepareChannels($rowData, $channels);
-
-            /**
-             * Prepare customer group prices
-             */
-            $this->prepareCustomerGroupPrices($rowData, $customerGroupPrices);
-
-            /**
-             * Prepare product categories to attach with products
-             */
-            $this->prepareCategories($rowData, $categories);
-
-            /**
-             * Prepare products attribute values
-             */
-            $this->prepareAttributeValues($rowData, $attributeValues);
-
-            /**
-             * Prepare products inventories for every inventory source
-             */
-            $this->prepareInventories($rowData, $inventories);
-
-            /**
-             * Prepare products images
-             */
-            $this->prepareImages($rowData, $imagesData);
-
-            /**
-             * Prepare products data for product_flat table
-             */
-            $this->prepareFlatData($rowData, $flatData);
-        }
-
-        $this->saveProducts($products);
-
-        $this->saveChannels($channels);
-
-        $this->saveCustomerGroupPrices($customerGroupPrices);
-
-        $this->saveCategories($categories);
-
-        $this->saveAttributeValues($attributeValues);
-
-        $this->saveInventories($inventories);
-
-        $this->saveImages($imagesData);
-
-        $this->saveFlatData($flatData);
-
-        return true;
-    }
-
-    /**
-     * Prepare products from current batch
+     * Prepare products from current batch.
      */
     public function prepareProducts(array $rowData, array &$products): void
     {
@@ -1215,7 +798,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save products from current batch
+     * Save products from current batch.
      */
     public function saveProducts(array $products): void
     {
@@ -1233,9 +816,6 @@ class Importer extends AbstractImporter
 
             $this->productRepository->insert($products['insert']);
 
-            /**
-             * Update the sku storage with newly created products
-             */
             $newProducts = $this->productRepository->findWhereIn(
                 'sku',
                 array_column($products['insert'], 'sku'),
@@ -1258,7 +838,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Prepare customer group prices from current batch
+     * Prepare customer group prices from current batch.
      */
     public function prepareCustomerGroupPrices(array $rowData, array &$customerGroupPrices): void
     {
@@ -1283,7 +863,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save customer group prices from current batch
+     * Save customer group prices from current batch.
      */
     public function saveCustomerGroupPrices(array $customerGroupPrices): void
     {
@@ -1309,7 +889,8 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Prepare categories from current batch
+     * Prepare categories from current batch.
+     * Each SKU's categories are reset first, so a product with rows in several locales adds them once.
      */
     public function prepareCategories(array $rowData, array &$categories): void
     {
@@ -1317,10 +898,6 @@ class Importer extends AbstractImporter
             return;
         }
 
-        /**
-         * Reset the sku categories data to prevent
-         * data duplication in case of multiple locales
-         */
         $categories[$rowData['sku']] = [];
 
         $names = explode('/', $rowData['categories'] ?? '');
@@ -1346,7 +923,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save categories from current batch
+     * Save categories from current batch.
      */
     public function saveCategories(array $categories): void
     {
@@ -1377,7 +954,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Prepare products channels data
+     * Prepare products channels data.
      */
     public function prepareChannels(array $rowData, array &$channels): void
     {
@@ -1388,7 +965,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save channels from current batch
+     * Save channels from current batch.
      */
     public function saveChannels(array $channels): void
     {
@@ -1415,7 +992,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save products from current batch
+     * Prepare attribute values from current batch.
      */
     public function prepareAttributeValues(array $rowData, array &$attributeValues): void
     {
@@ -1444,7 +1021,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save products from current batch
+     * Save attribute values from current batch.
      */
     public function saveAttributeValues(array $attributeValues): void
     {
@@ -1471,7 +1048,8 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Prepare inventories from current batch
+     * Prepare inventories from current batch.
+     * Each SKU's inventories are reset first, so a product with rows in several locales adds them once.
      */
     public function prepareInventories(array $rowData, array &$inventories): void
     {
@@ -1479,16 +1057,12 @@ class Importer extends AbstractImporter
             return;
         }
 
-        /**
-         * Reset the sku inventories data to prevent
-         * data duplication in case of multiple locales
-         */
         $inventories[$rowData['sku']] = [];
 
         $inventorySources = explode(',', $rowData['inventories'] ?? '');
 
         foreach ($inventorySources as $inventorySource) {
-            [$inventorySource, $qty] = explode('=', $inventorySource ?? '');
+            [$inventorySource, $qty] = explode('=', $inventorySource);
 
             $inventories[$rowData['sku']][] = [
                 'source' => $inventorySource,
@@ -1498,7 +1072,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save inventories from current batch
+     * Save inventories from current batch.
      */
     public function saveInventories(array $inventories): void
     {
@@ -1541,7 +1115,8 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Prepare images from current batch
+     * Prepare images from current batch, resetting each SKU's first so several locales add them once.
+     * Linked images come from the download phase's manifest, so a queued batch never waits on a server.
      */
     public function prepareImages(array $rowData, array &$imagesData): void
     {
@@ -1549,19 +1124,10 @@ class Importer extends AbstractImporter
             return;
         }
 
-        /**
-         * Reset the sku images data to prevent
-         * data duplication in case of multiple locales
-         */
         $imagesData[$rowData['sku']] = [];
 
         $imageNames = array_map(trim(...), explode(',', $rowData['images']));
 
-        /**
-         * Links were fetched in their own phase, before any row was written, so
-         * they are resolved from that manifest rather than over the network here
-         * — a queued batch must never wait on someone else's server.
-         */
         $manifest = $this->import->image_source == Import::IMAGE_SOURCE_URL
             ? ($this->readImageManifest() ?? [])
             : [];
@@ -1578,127 +1144,8 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Check a row's images against the source the import was set up with.
-     *
-     * The sources name images in two incompatible ways — a link, or a file name —
-     * and nothing downstream can tell a wrong choice from a missing picture: both
-     * resolve to nothing and the product imports without it.
-     */
-    protected function validateImages(array $rowData, int $rowNumber): void
-    {
-        if (empty($rowData['images'])) {
-            return;
-        }
-
-        $expectsUrls = $this->import->image_source === Import::IMAGE_SOURCE_URL;
-
-        foreach (array_filter(array_map(trim(...), explode(',', $rowData['images']))) as $image) {
-            if ($this->isRemoteImage($image) !== $expectsUrls) {
-                $code = $expectsUrls
-                    ? self::ERROR_IMAGE_NOT_URL
-                    : self::ERROR_IMAGE_NOT_FILE;
-
-                $this->skipRow(
-                    $rowNumber,
-                    $code,
-                    'images',
-                    sprintf(trans($this->messages[$code]), $image)
-                );
-
-                continue;
-            }
-
-            /**
-             * A link is only checked for shape here; whether the host answers is
-             * settled in the download phase, which records a failure per image
-             * rather than failing the row.
-             */
-            if (
-                ! $expectsUrls
-                && ! $this->resolveImage($image, [])
-            ) {
-                $this->skipRow(
-                    $rowNumber,
-                    self::ERROR_IMAGE_NOT_FOUND,
-                    'images',
-                    sprintf(trans($this->messages[self::ERROR_IMAGE_NOT_FOUND]), $image)
-                );
-            }
-        }
-    }
-
-    /**
-     * Locate one image, according to where this import said its images live.
-     *
-     * A reference that cannot be found is skipped rather than failing the row:
-     * one missing picture should not cost the product its import.
-     */
-    protected function resolveImage(string $image, array $manifest): ?array
-    {
-        return match ($this->import->image_source) {
-            Import::IMAGE_SOURCE_URL => $this->resolveDownloadedImage($manifest, $image),
-            Import::IMAGE_SOURCE_UPLOAD => $this->resolveUploadedImage($image),
-            default => $this->resolveDirectoryImage($image),
-        };
-    }
-
-    /**
-     * An image unpacked from the archive uploaded with this import. It lives
-     * under the import's own folder on the private disk.
-     */
-    protected function resolveUploadedImage(string $image): ?array
-    {
-        $path = 'imports/'.$this->import->id.'/images/'.$image;
-
-        return $this->resolveDiskImage('private', $path, $image);
-    }
-
-    /**
-     * An image placed on the server by hand, under `storage/app/import`.
-     */
-    protected function resolveDirectoryImage(string $image): ?array
-    {
-        $path = 'import/'.$this->import->images_directory_path.'/'.$image;
-
-        return $this->resolveDiskImage('local', $path, $image);
-    }
-
-    /**
-     * An image fetched during the download phase. One that failed to download is
-     * skipped, so the product still imports without it.
-     */
-    protected function resolveDownloadedImage(array $manifest, string $url): ?array
-    {
-        $entry = $manifest[$url] ?? null;
-
-        if (
-            ! $entry
-            || ($entry['status'] ?? null) !== 'downloaded'
-        ) {
-            return null;
-        }
-
-        return $this->resolveDiskImage('private', $entry['path'], $entry['name']);
-    }
-
-    /**
-     * Turn a path on a disk into what saveImages() needs — an absolute
-     * filesystem path plus a name — or null when the file is not there.
-     */
-    protected function resolveDiskImage(string $disk, string $path, string $name): ?array
-    {
-        if (! Storage::disk($disk)->has($path)) {
-            return null;
-        }
-
-        return [
-            'name' => $name,
-            'path' => Storage::disk($disk)->path($path),
-        ];
-    }
-
-    /**
-     * Save images from current batch
+     * Save images from current batch, replacing those of the products being updated.
+     * The file is the source of truth for the image set, so existing rows and files go first.
      */
     public function saveImages(array $imagesData): void
     {
@@ -1718,10 +1165,6 @@ class Importer extends AbstractImporter
             $productIds[] = $product['id'];
         }
 
-        /**
-         * Remove existing images (DB rows + files) for products being updated
-         * so that the CSV becomes the source of truth for the image set.
-         */
         if ($productIds !== []) {
             $existingImages = $this->productImageRepository
                 ->getModel()
@@ -1769,7 +1212,8 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Prepare products flat data
+     * Prepare products flat data.
+     * A column the file left out falls back to the flat table's default, as in the flat indexer.
      */
     public function prepareFlatData(array $rowData, array &$flatData): void
     {
@@ -1782,10 +1226,6 @@ class Importer extends AbstractImporter
                 continue;
             }
 
-            /**
-             * Same fallback as the flat indexer, so a column the file left out reads off the
-             * flat table as the default rather than as an empty value.
-             */
             $data[$column] = $rowData[$column] ?? $this->getFlatColumnDefaults()[$column] ?? null;
         }
 
@@ -1814,7 +1254,8 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save products flat data
+     * Save products flat data, with the columns derived from the batch's inventories and images.
+     * The file never carries those, and the batch has written both by now.
      */
     public function saveFlatData(array &$flatData): void
     {
@@ -1838,17 +1279,13 @@ class Importer extends AbstractImporter
             ],
         );
 
-        /**
-         * The batch has written its inventories and images by now, so the columns derived from
-         * them can be filled. The file itself never carries them.
-         */
         $this->flatIndexer->refreshDerivedColumns(
             array_values(array_unique(array_column($products, 'product_id')))
         );
     }
 
     /**
-     * Prepare configurable variants
+     * Prepare configurable variants.
      */
     public function prepareConfigurableVariants(array $rowData, array &$configurableVariants): void
     {
@@ -1869,7 +1306,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save configurable variants from current batch
+     * Save configurable variants from current batch.
      */
     public function saveConfigurableVariants(array $configurableVariants): void
     {
@@ -1879,9 +1316,6 @@ class Importer extends AbstractImporter
 
         $variantSkus = array_map(array_keys(...), $configurableVariants);
 
-        /**
-         * Load not loaded SKUs to the sku storage
-         */
         $this->loadUnloadedSKUs(array_unique(Arr::flatten($variantSkus)));
 
         $superAttributeOptions = $this->getSuperAttributeOptions($configurableVariants);
@@ -1945,14 +1379,8 @@ class Importer extends AbstractImporter
             }
         }
 
-        /**
-         * Save the variants parent associations
-         */
         $this->productRepository->upsert($parentAssociations, 'sku');
 
-        /**
-         * Save super attributes associations for configurable products
-         */
         DB::table('product_super_attributes')->upsert(
             $superAttributes,
             [
@@ -1961,14 +1389,11 @@ class Importer extends AbstractImporter
             ],
         );
 
-        /**
-         * Save variants super attributes option values
-         */
         $this->productAttributeValueRepository->upsert($superAttributeValues, 'unique_id');
     }
 
     /**
-     * Prepare group associations
+     * Prepare group associations.
      */
     public function prepareGroupAssociations(array $rowData, array &$groupAssociations): void
     {
@@ -1989,7 +1414,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save links from current batch
+     * Save group associations from current batch.
      */
     public function saveGroupAssociations(array $groupAssociations): void
     {
@@ -1999,9 +1424,6 @@ class Importer extends AbstractImporter
 
         $associatedSkus = array_map(array_keys(...), $groupAssociations);
 
-        /**
-         * Load not loaded SKUs to the sku storage
-         */
         $this->loadUnloadedSKUs(array_unique(Arr::flatten($associatedSkus)));
 
         $associatedProducts = [];
@@ -2037,7 +1459,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Prepare bundle options from current batch
+     * Prepare bundle options from current batch.
      */
     public function prepareBundleOptions(array $rowData, array &$bundleOptions): void
     {
@@ -2056,8 +1478,6 @@ class Importer extends AbstractImporter
             parse_str(str_replace(',', '&', $option), $attributes);
 
             if (! isset($bundleOptions[$rowData['sku']][$rowData['locale']][$attributes['name']])) {
-                $productSortOrder = 0;
-
                 $bundleOptions[$rowData['sku']][$rowData['locale']][$attributes['name']]['attributes'] = [
                     'type' => $attributes['type'],
                     'is_required' => $attributes['required'],
@@ -2065,16 +1485,18 @@ class Importer extends AbstractImporter
                 ];
             }
 
+            $optionSkus = $bundleOptions[$rowData['sku']][$rowData['locale']][$attributes['name']]['skus'] ?? [];
+
             $bundleOptions[$rowData['sku']][$rowData['locale']][$attributes['name']]['skus'][$attributes['sku']] = [
                 'qty' => $attributes['qty'],
                 'is_default' => $attributes['default'],
-                'sort_order' => $productSortOrder++,
+                'sort_order' => count($optionSkus),
             ];
         }
     }
 
     /**
-     * Save bundle options from current batch
+     * Save bundle options from current batch.
      */
     public function saveBundleOptions(array &$bundleOptions): void
     {
@@ -2088,9 +1510,6 @@ class Importer extends AbstractImporter
             $associatedSkus = array_merge($associatedSkus, array_keys($options));
         }
 
-        /**
-         * Load not loaded SKUs to the sku storage
-         */
         $this->loadUnloadedSKUs(array_unique(Arr::flatten($associatedSkus)));
 
         $upsertData = [];
@@ -2141,9 +1560,6 @@ class Importer extends AbstractImporter
                 }
             }
 
-            /**
-             * Prepare translation for bundle options
-             */
             foreach ($localeOptions as $locale => $options) {
                 $key = 0;
 
@@ -2190,30 +1606,8 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Prepare booking data from current batch.
-     * The `booking_options` column uses the same pipe/key=value convention as bundle_options.
-     *
-     * Layout (pipe-separated sections):
-     *  Section A (required, first): product-level config
-     *      type=default|appointment|event|rental|table,qty=<int>,location=<text>,
-     *      show_location=0|1,available_every_week=0|1,
-     *      available_from=YYYY-MM-DD[ HH:MM:SS],available_to=YYYY-MM-DD[ HH:MM:SS],
-     *      allow_cancellation=0|1
-     *
-     *  Section B (optional, one record): type-specific config
-     *      For default: booking_type=one|many,duration=<int>,break_time=<int>
-     *      For appointment: duration=<int>,break_time=<int>,same_slot_all_days=0|1
-     *      For table: price_type=table|guest,guest_limit=<int>,duration=<int>,
-     *                 break_time=<int>,prevent_scheduling_before=<int>,same_slot_all_days=0|1
-     *      For rental: renting_type=daily|hourly|daily_hourly,daily_price=<dec>,
-     *                  hourly_price=<dec>,same_slot_all_days=0|1
-     *      (No separate config record for event.)
-     *
-     *  Section C+ (optional, repeating): slot or ticket records
-     *      Slot: day=<0-6|all>,from=HH:MM,to=HH:MM[,status=0|1]
-     *      One-booking-many-days slot: from_day=<0-6>,from=HH:MM,to_day=<0-6>,to=HH:MM
-     *      Event ticket: ticket=<ref>,name=<text>,qty=<int>,price=<dec>[,special_price=<dec>,
-     *                    special_price_from=YYYY-MM-DD,special_price_to=YYYY-MM-DD,description=<text>]
+     * Prepare booking data from current batch, read from the pipe-separated `booking_options` column.
+     * Default and event bookings save `available_every_week` as 0, as the admin form does.
      */
     public function prepareBookingData(array $rowData, array &$bookingData): void
     {
@@ -2238,16 +1632,6 @@ class Importer extends AbstractImporter
 
         $type = $config['type'];
 
-        /**
-         * The admin edit form hides the "Available Every Week" selector for
-         * `default` and `event` booking types — both are always date-range-
-         * based (weekly slot patterns within the window, or one-off events).
-         * Force those types to `available_every_week = 0` here so the saved
-         * row is consistent with what the manual form produces; otherwise
-         * the edit view's `v-if="! parseInt(booking.available_every_week)"`
-         * check would hide the Available From/To fields with no UI to flip
-         * the flag back.
-         */
         $forceDateRange = in_array($type, ['default', 'event'], true);
 
         $entry = [
@@ -2336,6 +1720,609 @@ class Importer extends AbstractImporter
     }
 
     /**
+     * Prepare links from current batch.
+     * Each SKU's links are reset first, so a product with rows in several locales adds them once.
+     */
+    public function prepareLinks(array $rowData, array &$links): void
+    {
+        $linkTableMapping = [
+            'related' => 'product_relations',
+            'cross_sell' => 'product_cross_sells',
+            'up_sell' => 'product_up_sells',
+        ];
+
+        foreach ($linkTableMapping as $type => $table) {
+            if (empty($rowData[$type.'_skus'])) {
+                continue;
+            }
+
+            $links[$table][$rowData['sku']] = [];
+
+            foreach (explode(',', $rowData[$type.'_skus'] ?? '') as $sku) {
+                $links[$table][$rowData['sku']][] = $sku;
+            }
+        }
+    }
+
+    /**
+     * Save links from current batch.
+     */
+    public function saveLinks(array $links): void
+    {
+        $this->loadUnloadedSKUs(array_unique(Arr::flatten($links)));
+
+        foreach ($links as $table => $linksData) {
+            $productLinks = [];
+
+            foreach ($linksData as $sku => $linkedSkus) {
+                $product = $this->skuStorage->get($sku);
+
+                foreach ($linkedSkus as $linkedSku) {
+                    $linkedProduct = $this->skuStorage->get($linkedSku);
+
+                    if (! $linkedProduct) {
+                        continue;
+                    }
+
+                    $productLinks[] = [
+                        'parent_id' => $product['id'],
+                        'child_id' => $linkedProduct['id'],
+                    ];
+                }
+            }
+
+            DB::table($table)->upsert(
+                $productLinks,
+                [
+                    'parent_id',
+                    'child_id',
+                ],
+            );
+        }
+    }
+
+    /**
+     * Return the existing bundle options of the current batch.
+     */
+    public function getExistingBundleOptions(array $bundleOptions): mixed
+    {
+        $queryBuilder = $this->productBundleOptionRepository
+            ->select('product_bundle_options.id', 'label', 'locale', 'product_id', 'type', 'is_required', 'sort_order')
+            ->leftJoin('product_bundle_option_translations', 'product_bundle_option_translations.product_bundle_option_id', 'product_bundle_options.id');
+
+        foreach ($bundleOptions as $sku => $localeOptions) {
+            $product = $this->skuStorage->get($sku);
+
+            foreach ($localeOptions as $locale => $options) {
+                foreach ($options as $optionName => $option) {
+                    $queryBuilder->orWhere(function ($query) use ($product, $optionName, $locale): void {
+                        $query->where('product_bundle_options.product_id', $product['id'])
+                            ->where('product_bundle_option_translations.label', $optionName)
+                            ->where('product_bundle_option_translations.locale', $locale);
+                    });
+                }
+            }
+        }
+
+        return $queryBuilder->get();
+    }
+
+    /**
+     * Return the super attribute options of the current batch.
+     */
+    public function getSuperAttributeOptions(array $variants): mixed
+    {
+        $optionLabels = array_unique(Arr::flatten($variants));
+
+        return $this->attributeOptionRepository->findWhereIn('admin_name', $optionLabels);
+    }
+
+    /**
+     * Load the SKUs that are not yet in the SKU storage.
+     */
+    public function loadUnloadedSKUs(array $skus): void
+    {
+        $notLoadedSkus = [];
+
+        foreach ($skus as $sku) {
+            if ($this->skuStorage->has($sku)) {
+                continue;
+            }
+
+            $notLoadedSkus[] = $sku;
+        }
+
+        if ($notLoadedSkus !== []) {
+            $this->skuStorage->load($notLoadedSkus);
+        }
+    }
+
+    /**
+     * Retrieve product type family attributes.
+     */
+    public function getProductTypeFamilyAttributes(string $type, string $attributeFamilyCode): mixed
+    {
+        if (isset($this->typeFamilyAttributes[$type][$attributeFamilyCode])) {
+            return $this->typeFamilyAttributes[$type][$attributeFamilyCode];
+        }
+
+        $attributeFamily = $this->attributeFamilies->where('code', $attributeFamilyCode)->first();
+
+        $product = ProductModel::make([
+            'type' => $type,
+            'attribute_family_id' => $attributeFamily->id,
+        ]);
+
+        return $this->typeFamilyAttributes[$type][$attributeFamilyCode] = $product->getEditableAttributes();
+    }
+
+    /**
+     * Retrieve customer groups.
+     */
+    public function getCustomerGroups(): mixed
+    {
+        if (! empty($this->customerGroups)) {
+            return $this->customerGroups;
+        }
+
+        return $this->customerGroups = $this->customerGroupRepository->all();
+    }
+
+    /**
+     * Retrieve channels.
+     */
+    public function getChannels(): mixed
+    {
+        if (! empty($this->channels)) {
+            return $this->channels;
+        }
+
+        return $this->channels = $this->channelRepository->all();
+    }
+
+    /**
+     * Check if SKU exists.
+     */
+    public function isSKUExist(string $sku): bool
+    {
+        return $this->skuStorage->has($sku);
+    }
+
+    /**
+     * Load all attributes and families to use later.
+     */
+    protected function initAttributes(): void
+    {
+        $this->attributeFamilies = $this->attributeFamilyRepository->all();
+
+        $this->attributes = $this->attributeRepository->all();
+
+        foreach ($this->attributes as $attribute) {
+            $this->validColumnNames[] = $attribute->code;
+        }
+    }
+
+    /**
+     * Initialize the product error templates.
+     */
+    protected function initErrorMessages(): void
+    {
+        foreach ($this->messages as $errorCode => $message) {
+            $this->errorHelper->addErrorMessage($errorCode, trans($message));
+        }
+
+        parent::initErrorMessages();
+    }
+
+    /**
+     * Load the existing catalogue's SKUs, which every row is checked against.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->skuStorage->init();
+    }
+
+    /**
+     * Save validated batches.
+     */
+    protected function saveValidatedBatches(): self
+    {
+        $source = $this->getSource();
+
+        $source->rewind();
+
+        while ($source->valid()) {
+            try {
+                $rowData = $source->current();
+            } catch (\InvalidArgumentException) {
+                $source->next();
+
+                continue;
+            }
+
+            $this->validateRow($rowData, $source->getCurrentRowNumber());
+
+            $source->next();
+        }
+
+        $this->checkForDuplicateUrlKeys();
+
+        parent::saveValidatedBatches();
+
+        return $this;
+    }
+
+    /**
+     * Check that url keys are not assigned to other products in the database.
+     */
+    protected function checkForDuplicateUrlKeys(): void
+    {
+        if ($this->urlKeys === []) {
+            return;
+        }
+
+        $urlKeysByLowerCase = [];
+
+        foreach (array_keys($this->urlKeys) as $urlKey) {
+            $urlKeysByLowerCase[mb_strtolower((string) $urlKey)] = $urlKey;
+        }
+
+        $products = $this->productRepository
+            ->resetScope()
+            ->select('products.id', 'product_attribute_values.text_value as url_key', 'products.sku')
+            ->leftJoin('product_attribute_values', 'products.id', 'product_attribute_values.product_id')
+            ->leftJoin('attributes', 'product_attribute_values.attribute_id', 'attributes.id')
+            ->where('attributes.code', 'url_key')
+            ->whereIn(DB::raw('LOWER('.DB::getTablePrefix().'product_attribute_values.text_value)'), array_keys($urlKeysByLowerCase))
+            ->whereNotIn('products.sku', Arr::pluck($this->urlKeys, 'sku'))
+            ->get();
+
+        foreach ($products as $product) {
+            $urlKey = $urlKeysByLowerCase[mb_strtolower((string) $product->url_key)] ?? null;
+
+            if ($urlKey === null) {
+                continue;
+            }
+
+            $this->skipRow(
+                $this->urlKeys[$urlKey]['row_number'],
+                self::ERROR_DUPLICATE_URL_KEY,
+                'url_key',
+                sprintf(
+                    trans($this->messages[self::ERROR_DUPLICATE_URL_KEY]),
+                    $product->url_key,
+                    $product->sku
+                )
+            );
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Chunked / queued validation
+    |--------------------------------------------------------------------------
+    |
+    | Url keys are the one thing product validation carries across rows: the
+    | first row to claim a key keeps it, and any later row using it for a
+    | different sku is rejected. That is invisible from inside a single window,
+    | so it is snapshotted between windows on the chunked path and cross-checked
+    | in the merge on the queued one.
+    |
+    */
+
+    /**
+     * {@inheritdoc}
+     */
+    protected function captureValidationState(): array
+    {
+        return [
+            'url_keys' => $this->urlKeys,
+            'checked_url_keys' => $this->checkedUrlKeys,
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    protected function restoreValidationState(array $state): void
+    {
+        $this->urlKeys = $state['url_keys'] ?? [];
+
+        $this->checkedUrlKeys = (int) ($state['checked_url_keys'] ?? 0);
+    }
+
+    /**
+     * Cross-check the url keys this window added against the catalogue in one query.
+     * Earlier keys were checked by the window that introduced them.
+     */
+    protected function afterChunkValidated(): void
+    {
+        $pending = array_slice($this->urlKeys, $this->checkedUrlKeys, null, true);
+
+        if ($pending === []) {
+            return;
+        }
+
+        $accumulated = $this->urlKeys;
+
+        $this->urlKeys = $pending;
+
+        $this->checkForDuplicateUrlKeys();
+
+        $this->urlKeys = $accumulated;
+
+        $this->checkedUrlKeys = count($accumulated);
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    protected function fileUniqueColumns(): array
+    {
+        return [
+            'url_key' => self::ERROR_DUPLICATE_URL_KEY,
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    protected function uniqueRowContext(array $rowData): array
+    {
+        return [
+            'sku' => $rowData['sku'] ?? null,
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    protected function duplicateValueMessage(string $column, string $value, array $context): ?string
+    {
+        return sprintf(
+            trans($this->messages[self::ERROR_DUPLICATE_URL_KEY]),
+            $value,
+            $context['sku'] ?? ''
+        );
+    }
+
+    /**
+     * Delete products from current batch.
+     */
+    protected function deleteProducts(ImportBatchContract $batch): bool
+    {
+        $this->skuStorage->load(Arr::pluck($batch->data, 'sku'));
+
+        $idsToDelete = [];
+
+        foreach ($batch->data as $rowData) {
+            if (! $this->isSKUExist($rowData['sku'])) {
+                continue;
+            }
+
+            $product = $this->skuStorage->get($rowData['sku']);
+
+            $idsToDelete[] = $product['id'];
+        }
+
+        $idsToDelete = array_unique($idsToDelete);
+
+        $this->deletedItemsCount = count($idsToDelete);
+
+        $this->productRepository->deleteWhere([['id', 'IN', $idsToDelete]]);
+
+        foreach ($idsToDelete as $id) {
+            $imageDirectory = $this->productImageRepository->getProductDirectory((object) ['id' => $id]);
+
+            if (! Storage::exists($imageDirectory)) {
+                continue;
+            }
+
+            Storage::deleteDirectory($imageDirectory);
+        }
+
+        DeleteSearchIndexJob::dispatch($idsToDelete)->onConnection('sync');
+
+        return true;
+    }
+
+    /**
+     * Save products from current batch.
+     */
+    protected function saveProductsData(ImportBatchContract $batch): bool
+    {
+        $this->skuStorage->load(Arr::pluck($batch->data, 'sku'));
+
+        $products = [];
+
+        $channels = [];
+
+        $customerGroupPrices = [];
+
+        $categories = [];
+
+        $attributeValues = [];
+
+        $inventories = [];
+
+        $imagesData = [];
+
+        $flatData = [];
+
+        foreach ($batch->data as $rowData) {
+            $this->prepareProducts($rowData, $products);
+
+            $this->prepareChannels($rowData, $channels);
+
+            $this->prepareCustomerGroupPrices($rowData, $customerGroupPrices);
+
+            $this->prepareCategories($rowData, $categories);
+
+            $this->prepareAttributeValues($rowData, $attributeValues);
+
+            $this->prepareInventories($rowData, $inventories);
+
+            $this->prepareImages($rowData, $imagesData);
+
+            $this->prepareFlatData($rowData, $flatData);
+        }
+
+        $this->saveProducts($products);
+
+        $this->saveChannels($channels);
+
+        $this->saveCustomerGroupPrices($customerGroupPrices);
+
+        $this->saveCategories($categories);
+
+        $this->saveAttributeValues($attributeValues);
+
+        $this->saveInventories($inventories);
+
+        $this->saveImages($imagesData);
+
+        $this->saveFlatData($flatData);
+
+        return true;
+    }
+
+    /**
+     * Check a row's images against the source the import was set up with, links for their shape only.
+     * A wrong choice of source would otherwise import the product without its pictures, with no error.
+     */
+    protected function validateImages(array $rowData, int $rowNumber): void
+    {
+        if (empty($rowData['images'])) {
+            return;
+        }
+
+        $expectsUrls = $this->import->image_source === Import::IMAGE_SOURCE_URL;
+
+        foreach (array_filter(array_map(trim(...), explode(',', $rowData['images']))) as $image) {
+            if ($this->isRemoteImage($image) !== $expectsUrls) {
+                $code = $expectsUrls
+                    ? self::ERROR_IMAGE_NOT_URL
+                    : self::ERROR_IMAGE_NOT_FILE;
+
+                $this->skipRow(
+                    $rowNumber,
+                    $code,
+                    'images',
+                    sprintf(trans($this->messages[$code]), $image)
+                );
+
+                continue;
+            }
+
+            if (
+                ! $expectsUrls
+                && ! $this->resolveImage($image, [])
+            ) {
+                $this->skipRow(
+                    $rowNumber,
+                    self::ERROR_IMAGE_NOT_FOUND,
+                    'images',
+                    sprintf(trans($this->messages[self::ERROR_IMAGE_NOT_FOUND]), $image)
+                );
+            }
+        }
+    }
+
+    /**
+     * Locate one image according to where this import said its images live.
+     * A reference that cannot be found is skipped, so one missing picture does not fail the row.
+     */
+    protected function resolveImage(string $image, array $manifest): ?array
+    {
+        return match ($this->import->image_source) {
+            Import::IMAGE_SOURCE_URL => $this->resolveDownloadedImage($manifest, $image),
+            Import::IMAGE_SOURCE_UPLOAD => $this->resolveUploadedImage($image),
+            default => $this->resolveDirectoryImage($image),
+        };
+    }
+
+    /**
+     * An image unpacked from the archive uploaded with this import. It lives
+     * under the import's own folder on the private disk.
+     */
+    protected function resolveUploadedImage(string $image): ?array
+    {
+        $path = 'imports/'.$this->import->id.'/images/'.$image;
+
+        return $this->resolveDiskImage('private', $path, $image);
+    }
+
+    /**
+     * An image placed on the server by hand, under `storage/app/import`.
+     */
+    protected function resolveDirectoryImage(string $image): ?array
+    {
+        $path = 'import/'.$this->import->images_directory_path.'/'.$image;
+
+        return $this->resolveDiskImage('local', $path, $image);
+    }
+
+    /**
+     * An image fetched during the download phase. One that failed to download is
+     * skipped, so the product still imports without it.
+     */
+    protected function resolveDownloadedImage(array $manifest, string $url): ?array
+    {
+        $entry = $manifest[$url] ?? null;
+
+        if (
+            ! $entry
+            || ($entry['status'] ?? null) !== 'downloaded'
+        ) {
+            return null;
+        }
+
+        return $this->resolveDiskImage('private', $entry['path'], $entry['name']);
+    }
+
+    /**
+     * Turn a path on a disk into what saveImages() needs — an absolute
+     * filesystem path plus a name — or null when the file is not there.
+     */
+    protected function resolveDiskImage(string $disk, string $path, string $name): ?array
+    {
+        if (! Storage::disk($disk)->has($path)) {
+            return null;
+        }
+
+        return [
+            'name' => $name,
+            'path' => Storage::disk($disk)->path($path),
+        ];
+    }
+
+    /**
+     * Retrieve product_flat table columns.
+     */
+    protected function getProductFlatColumns(): array
+    {
+        if ($this->productFlatColumns !== []) {
+            return $this->productFlatColumns;
+        }
+
+        return $this->productFlatColumns = Schema::getColumnListing('product_flat');
+    }
+
+    /**
+     * Prepare row data to save into the database.
+     */
+    protected function prepareRowForDb(array $rowData): array
+    {
+        $rowData = parent::prepareRowForDb($rowData);
+
+        $rowData['locale'] ??= app()->getLocale();
+
+        $rowData['channel'] ??= core()->getDefaultChannelCode();
+
+        return $rowData;
+    }
+
+    /**
      * Merge type-specific config (slots/tickets) into the booking data payload.
      */
     private function mergeBookingTypeData(array &$data, array $entry): void
@@ -2389,13 +2376,8 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Convert slot records into the structure expected by the booking repository.
-     *
-     *  - For "one booking for many days" (default type), returns a flat list of
-     *    `[from_day, from, to_day, to]` entries.
-     *  - For `same_slot_all_days`, returns a flat list of `[from, to]` entries.
-     *  - Otherwise, returns a 7-index array keyed by weekday (0=Sun..6=Sat).
-     *    `day=all` fans the record out to all 7 weekdays.
+     * Convert slot records into the structure the booking repository expects.
+     * That is a flat list for many-days and same-slot bookings, otherwise an array keyed by weekday.
      */
     private function buildSlotsMatrix(array $slotsRaw, bool $isOneForMany, bool $sameSlotAllDays = false): array
     {
@@ -2478,7 +2460,7 @@ class Importer extends AbstractImporter
     {
         $tickets = [];
 
-        $localeCode = core()->getCurrentLocale()?->code ?? config('app.fallback_locale');
+        $localeCode = core()->getCurrentLocale()->code ?? config('app.fallback_locale');
 
         foreach ($ticketsRaw as $raw) {
             $ref = $raw['ticket'] ?? count($tickets);
@@ -2497,209 +2479,5 @@ class Importer extends AbstractImporter
         }
 
         return $tickets;
-    }
-
-    /**
-     * Prepare links from current batch
-     */
-    public function prepareLinks(array $rowData, array &$links): void
-    {
-        $linkTableMapping = [
-            'related' => 'product_relations',
-            'cross_sell' => 'product_cross_sells',
-            'up_sell' => 'product_up_sells',
-        ];
-
-        foreach ($linkTableMapping as $type => $table) {
-            if (empty($rowData[$type.'_skus'])) {
-                continue;
-            }
-
-            /**
-             * Reset the sku links data to prevent
-             * data duplication in case of multiple locales
-             */
-            $links[$table][$rowData['sku']] = [];
-
-            foreach (explode(',', $rowData[$type.'_skus'] ?? '') as $sku) {
-                $links[$table][$rowData['sku']][] = $sku;
-            }
-        }
-    }
-
-    /**
-     * Save links from current batch
-     */
-    public function saveLinks(array $links): void
-    {
-        /**
-         * Load not loaded SKUs to the sku storage
-         */
-        $this->loadUnloadedSKUs(array_unique(Arr::flatten($links)));
-
-        foreach ($links as $table => $linksData) {
-            $productLinks = [];
-
-            foreach ($linksData as $sku => $linkedSkus) {
-                $product = $this->skuStorage->get($sku);
-
-                foreach ($linkedSkus as $linkedSku) {
-                    $linkedProduct = $this->skuStorage->get($linkedSku);
-
-                    if (! $linkedProduct) {
-                        continue;
-                    }
-
-                    $productLinks[] = [
-                        'parent_id' => $product['id'],
-                        'child_id' => $linkedProduct['id'],
-                    ];
-                }
-            }
-
-            DB::table($table)->upsert(
-                $productLinks,
-                [
-                    'parent_id',
-                    'child_id',
-                ],
-            );
-        }
-    }
-
-    /**
-     * Returns existing bundled options of current batch
-     */
-    public function getExistingBundleOptions(array $bundleOptions): mixed
-    {
-        $queryBuilder = $this->productBundleOptionRepository
-            ->select('product_bundle_options.id', 'label', 'locale', 'product_id', 'type', 'is_required', 'sort_order')
-            ->leftJoin('product_bundle_option_translations', 'product_bundle_option_translations.product_bundle_option_id', 'product_bundle_options.id');
-
-        foreach ($bundleOptions as $sku => $localeOptions) {
-            $product = $this->skuStorage->get($sku);
-
-            foreach ($localeOptions as $locale => $options) {
-                foreach ($options as $optionName => $option) {
-                    $queryBuilder->orWhere(function ($query) use ($product, $optionName, $locale): void {
-                        $query->where('product_bundle_options.product_id', $product['id'])
-                            ->where('product_bundle_option_translations.label', $optionName)
-                            ->where('product_bundle_option_translations.locale', $locale);
-                    });
-                }
-            }
-        }
-
-        return $queryBuilder->get();
-    }
-
-    /**
-     * Returns super attributes options of current batch
-     */
-    public function getSuperAttributeOptions(array $variants): mixed
-    {
-        $optionLabels = array_unique(Arr::flatten($variants));
-
-        return $this->attributeOptionRepository->findWhereIn('admin_name', $optionLabels);
-    }
-
-    /**
-     * Save links
-     */
-    public function loadUnloadedSKUs(array $skus): void
-    {
-        $notLoadedSkus = [];
-
-        foreach ($skus as $sku) {
-            if ($this->skuStorage->has($sku)) {
-                continue;
-            }
-
-            $notLoadedSkus[] = $sku;
-        }
-
-        /**
-         * Load not loaded SKUs to the sku storage
-         */
-        if ($notLoadedSkus !== []) {
-            $this->skuStorage->load($notLoadedSkus);
-        }
-    }
-
-    /**
-     * Retrieve product type family attributes
-     */
-    public function getProductTypeFamilyAttributes(string $type, string $attributeFamilyCode): mixed
-    {
-        if (isset($this->typeFamilyAttributes[$type][$attributeFamilyCode])) {
-            return $this->typeFamilyAttributes[$type][$attributeFamilyCode];
-        }
-
-        $attributeFamily = $this->attributeFamilies->where('code', $attributeFamilyCode)->first();
-
-        $product = ProductModel::make([
-            'type' => $type,
-            'attribute_family_id' => $attributeFamily->id,
-        ]);
-
-        return $this->typeFamilyAttributes[$type][$attributeFamilyCode] = $product->getEditableAttributes();
-    }
-
-    /**
-     * Retrieve customer groups
-     */
-    public function getCustomerGroups(): mixed
-    {
-        if (! empty($this->customerGroups)) {
-            return $this->customerGroups;
-        }
-
-        return $this->customerGroups = $this->customerGroupRepository->all();
-    }
-
-    /**
-     * Retrieve channels
-     */
-    public function getChannels(): mixed
-    {
-        if (! empty($this->channels)) {
-            return $this->channels;
-        }
-
-        return $this->channels = $this->channelRepository->all();
-    }
-
-    /**
-     * Retrieve product_flat table columns
-     */
-    protected function getProductFlatColumns(): array
-    {
-        if ($this->productFlatColumns !== []) {
-            return $this->productFlatColumns;
-        }
-
-        return $this->productFlatColumns = Schema::getColumnListing('product_flat');
-    }
-
-    /**
-     * Check if SKU exists
-     */
-    public function isSKUExist(string $sku): bool
-    {
-        return $this->skuStorage->has($sku);
-    }
-
-    /**
-     * Prepare row data to save into the database
-     */
-    protected function prepareRowForDb(array $rowData): array
-    {
-        $rowData = parent::prepareRowForDb($rowData);
-
-        $rowData['locale'] ??= app()->getLocale();
-
-        $rowData['channel'] ??= core()->getDefaultChannelCode();
-
-        return $rowData;
     }
 }

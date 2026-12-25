@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Webkul\CMS\Repositories\PageRepository;
 use Webkul\Marketing\Repositories\URLRewriteRepository;
@@ -17,10 +18,10 @@ class PageController extends Controller
     ) {}
 
     /**
-     * To extract the page content and load it in the respective view file
+     * Show the CMS page for the url key.
      *
      * @param  string  $urlKey
-     * @return View
+     * @return View|RedirectResponse
      */
     public function view($urlKey)
     {
@@ -41,7 +42,7 @@ class PageController extends Controller
                 return redirect()->to($urlRewrite->target_path, $urlRewrite->redirect_type);
             }
 
-            abort_if(! $page && ! $urlRewrite, 404);
+            abort(404);
         }
 
         return view('shop::cms.page')->with('page', $page);

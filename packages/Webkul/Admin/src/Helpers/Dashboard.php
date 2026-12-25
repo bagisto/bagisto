@@ -131,8 +131,6 @@ class Dashboard
 
     /**
      * Get the start date.
-     *
-     * @return \Carbon\Carbon
      */
     public function getStartDate(): Carbon
     {
@@ -141,8 +139,6 @@ class Dashboard
 
     /**
      * Get the end date.
-     *
-     * @return \Carbon\Carbon
      */
     public function getEndDate(): Carbon
     {

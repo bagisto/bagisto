@@ -197,7 +197,7 @@ class CartController extends Controller
     /**
      * Store shipping method.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function storeShippingMethod(int $id)
     {
@@ -227,7 +227,7 @@ class CartController extends Controller
     /**
      * Store payment method.
      *
-     * @return array
+     * @return array|JsonResponse
      */
     public function storePaymentMethod(int $id)
     {

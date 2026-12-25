@@ -11,13 +11,6 @@ use Webkul\Core\Models\Address;
 use Webkul\Sales\Contracts\OrderAddress as OrderAddressContract;
 use Webkul\Sales\Database\Factories\OrderAddressFactory;
 
-/**
- * Class OrderAddress
- *
- *
- * @property int $order_id
- * @property Order $order
- */
 class OrderAddress extends Address implements OrderAddressContract
 {
     use HasFactory;
@@ -28,16 +21,26 @@ class OrderAddress extends Address implements OrderAddressContract
     public const ADDRESS_TYPE_SHIPPING = 'order_shipping';
 
     /**
-     * Define the billing address
+     * The address type of a billing address.
      */
     public const ADDRESS_TYPE_BILLING = 'order_billing';
 
     /**
-     * @var array default values
+     * The model's default values for attributes.
+     *
+     * @var array<string, mixed>
      */
     protected $attributes = [
         'address_type' => self::ADDRESS_TYPE_BILLING,
     ];
+
+    /**
+     * Get the order record associated with the address.
+     */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
 
     /**
      * The "booted" method of the model.
@@ -66,14 +69,6 @@ class OrderAddress extends Address implements OrderAddressContract
         });
 
         parent::boot();
-    }
-
-    /**
-     * Get the order record associated with the address.
-     */
-    public function order(): BelongsTo
-    {
-        return $this->belongsTo(Order::class);
     }
 
     /**

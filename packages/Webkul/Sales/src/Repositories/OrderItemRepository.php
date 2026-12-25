@@ -125,7 +125,7 @@ class OrderItemRepository extends Repository
                 if (! empty($item->qty_ordered)) {
                     $qty = $item->qty_ordered;
                 } else {
-                    $qty = $item?->parent?->qty_ordered ?? 1;
+                    $qty = $item?->parent->qty_ordered ?? 1;
                 }
 
                 if (
@@ -229,10 +229,7 @@ class OrderItemRepository extends Repository
     {
         if (
             ! $orderItem->product->getTypeInstance()->isCustomizable()
-            || (
-                $orderItem->product->getTypeInstance()->isCustomizable()
-                && empty($orderItem->additional['formatted_customizable_options'])
-            )
+            || empty($orderItem->additional['formatted_customizable_options'])
         ) {
             return;
         }

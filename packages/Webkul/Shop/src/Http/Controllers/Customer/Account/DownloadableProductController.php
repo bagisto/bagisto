@@ -2,9 +2,12 @@
 
 namespace Webkul\Shop\Http\Controllers\Customer\Account;
 
-use Illuminate\Http\Response;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Sales\Contracts\DownloadableLinkPurchased;
 use Webkul\Sales\Repositories\DownloadableLinkPurchasedRepository;
 use Webkul\Shop\DataGrids\DownloadableProductDataGrid;
@@ -23,7 +26,7 @@ class DownloadableProductController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -38,11 +41,11 @@ class DownloadableProductController extends Controller
      * Serve the file or url a purchased downloadable link points to, spending one download.
      *
      * @param  int  $id
-     * @return Response
+     * @return RedirectResponse|StreamedResponse|BinaryFileResponse
      */
     public function download($id)
     {
-        $downloadableLinkPurchased = $this->downloadableLinkPurchasedRepository->findOneByField([
+        $downloadableLinkPurchased = $this->downloadableLinkPurchasedRepository->findOneWhere([
             'id' => $id,
             'customer_id' => auth()->guard('customer')->user()->id,
         ]);
@@ -85,7 +88,7 @@ class DownloadableProductController extends Controller
      * Send the purchased link's file to the customer.
      *
      * @param  DownloadableLinkPurchased  $purchasedLink
-     * @return Response
+     * @return StreamedResponse|BinaryFileResponse
      */
     protected function serveLink($purchasedLink)
     {

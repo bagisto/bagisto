@@ -10,7 +10,7 @@ class UrlRewriteFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<URLRewrite>
      */
     protected $model = URLRewrite::class;
 

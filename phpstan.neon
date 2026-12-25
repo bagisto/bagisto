@@ -1,0 +1,33 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+
+    phpVersion: 80400
+
+    treatPhpDocTypesAsCertain: false
+
+    paths:
+        - app
+        - packages/Webkul
+
+    excludePaths:
+        - packages/Webkul/*/node_modules/*
+        - packages/Webkul/*/src/Database/Migrations/*
+        - packages/Webkul/*/src/Resources/*
+        - packages/Webkul/*/tests/*
+
+    databaseMigrationsPath:
+        - database/migrations
+        - packages/Webkul/*/src/Database/Migrations
+
+    tmpDir: storage/framework/cache/phpstan
+
+    ignoreErrors:
+        # Eloquent magic (attributes, relations, __call scopes) read through Concord contracts and proxies.
+        - "#Access to an undefined property#"
+        - "#Call to an undefined method#"
+        # Package facades are resolved at runtime, where Larastan cannot see them.
+        - "#Call to an undefined static method Webkul\\\\.+::#"

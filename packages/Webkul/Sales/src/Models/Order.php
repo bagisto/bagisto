@@ -62,14 +62,14 @@ class Order extends Model implements OrderContract
     /**
      * The accessors to append to the model's array form.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = ['datetime'];
 
     /**
      * The attributes that aren't mass assignable.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [
         'id',
@@ -86,7 +86,7 @@ class Order extends Model implements OrderContract
     /**
      * Attribute casting.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'total_item_count' => 'integer',

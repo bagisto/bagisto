@@ -17,7 +17,7 @@ class ProductCustomizableOptionTranslation extends Model implements ProductCusto
     /**
      * Set fillable property to the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = ['label'];
 }

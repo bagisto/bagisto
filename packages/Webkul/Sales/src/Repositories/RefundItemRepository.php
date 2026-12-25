@@ -34,7 +34,7 @@ class RefundItemRepository extends Repository
             return;
         }
 
-        $qtyOrdered = $orderItem->qty_ordered ?: ($orderItem->parent?->qty_ordered ?? 0);
+        $qtyOrdered = $orderItem->qty_ordered ?: ($orderItem->parent->qty_ordered ?? 0);
 
         $nonShippedQty = max(0, $qtyOrdered - $orderItem->qty_shipped - $orderItem->qty_refunded);
 

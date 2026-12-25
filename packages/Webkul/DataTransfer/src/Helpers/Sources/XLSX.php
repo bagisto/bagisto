@@ -31,24 +31,6 @@ class XLSX extends AbstractSource
     }
 
     /**
-     * Read next line from excel.
-     */
-    protected function getNextRow(): array|bool
-    {
-        for ($column = 1; $column <= $this->totalColumns; $column++) {
-            $rowData[] = $this->reader->getCell(Coordinate::stringFromColumnIndex($column).$this->currentRowNumber)->getValue();
-        }
-
-        $filteredRowData = array_filter($rowData);
-
-        if ($filteredRowData === []) {
-            return false;
-        }
-
-        return $rowData;
-    }
-
-    /**
      * Rewind the iterator to the first row.
      */
     public function rewind(): void
@@ -69,9 +51,6 @@ class XLSX extends AbstractSource
 
         $sheet = $spreadsheet->getActiveSheet();
 
-        /**
-         * Add headers with extra error column.
-         */
         $sheet->fromArray(
             [array_merge($this->getColumnNames(), [
                 'errors',
@@ -109,5 +88,25 @@ class XLSX extends AbstractSource
         $writer->save(Storage::disk('private')->path($this->errorFilePath()));
 
         return $this->errorFilePath();
+    }
+
+    /**
+     * Read next line from excel.
+     */
+    protected function getNextRow(): array|bool
+    {
+        $rowData = [];
+
+        for ($column = 1; $column <= $this->totalColumns; $column++) {
+            $rowData[] = $this->reader->getCell(Coordinate::stringFromColumnIndex($column).$this->currentRowNumber)->getValue();
+        }
+
+        $filteredRowData = array_filter($rowData);
+
+        if ($filteredRowData === []) {
+            return false;
+        }
+
+        return $rowData;
     }
 }

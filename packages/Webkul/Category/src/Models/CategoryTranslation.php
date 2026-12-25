@@ -22,7 +22,7 @@ class CategoryTranslation extends Model implements CategoryTranslationContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',

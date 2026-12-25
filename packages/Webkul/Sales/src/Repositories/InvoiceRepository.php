@@ -220,7 +220,7 @@ class InvoiceRepository extends Repository
     /**
      * Generate increment id.
      *
-     * @return int
+     * @return string
      */
     public function generateIncrementId()
     {

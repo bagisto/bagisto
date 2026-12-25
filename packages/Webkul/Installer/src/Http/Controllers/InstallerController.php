@@ -4,6 +4,7 @@ namespace Webkul\Installer\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\EnvironmentManager;
@@ -23,7 +24,7 @@ class InstallerController extends Controller
     /**
      * Display the installer welcome page.
      *
-     * @return View
+     * @return View|RedirectResponse
      */
     public function index()
     {
@@ -177,9 +178,7 @@ class InstallerController extends Controller
 
     /**
      * Refuse an installer action once the application is already installed.
-     *
-     * The install routes stay registered for the life of the application, so every action that
-     * writes state re-checks the install flag itself rather than relying on the middleware alone.
+     * Install routes stay registered, so each action that writes state rechecks the flag itself.
      */
     protected function abortIfInstalled(): void
     {

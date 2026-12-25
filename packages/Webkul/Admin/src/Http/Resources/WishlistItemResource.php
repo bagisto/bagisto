@@ -17,7 +17,7 @@ class WishlistItemResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'additional' => (object) $this->resource->additional ?? [],
+            'additional' => (object) ($this->resource->additional ?? []),
             'product' => new ProductResource($this->product),
         ];
     }

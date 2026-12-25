@@ -4,9 +4,10 @@ namespace Webkul\Admin\Http\Controllers\CMS;
 
 use Closure;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\CMS\CMSPageDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
@@ -23,7 +24,7 @@ class PageController extends Controller
     /**
      * Loads the index page showing the static pages resources.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -47,7 +48,7 @@ class PageController extends Controller
     /**
      * To store a new CMS page in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store()
     {
@@ -96,7 +97,7 @@ class PageController extends Controller
     /**
      * To update the previously created CMS page in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function update(int $id)
     {

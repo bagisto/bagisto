@@ -13,7 +13,7 @@ class CanInstall
     /**
      * Handles Requests for Installer middleware.
      *
-     * @return void
+     * @return mixed
      */
     public function handle(Request $request, Closure $next)
     {
@@ -57,11 +57,8 @@ class CanInstall
     }
 
     /**
-     * Whether the request targets the installer.
-     *
-     * The comparison is made on the decoded path. The router resolves a percent-encoded path such
-     * as `/%69nstall` to the installer, so matching the raw path here would let it slip past the
-     * guard on an installed site.
+     * Whether the request targets the installer, judged on the decoded path.
+     * The router sends an encoded path such as `/%69nstall` to the installer, which the raw path misses.
      */
     protected function isInstallerRequest(Request $request): bool
     {

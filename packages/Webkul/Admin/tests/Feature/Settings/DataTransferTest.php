@@ -62,6 +62,40 @@ function bundleImportCsv(int $quantity, array $overrides = []): string
     return stream_get_contents($csv);
 }
 
+/**
+ * The import fixture's grouped row as a products CSV, associating the given products.
+ */
+function groupedImportCsv(string $associatedSkus): string
+{
+    $fixture = fopen(base_path('packages/Webkul/Admin/tests/e2e-pw/data/data-transfer/products.csv'), 'r');
+
+    $header = fgetcsv($fixture, escape: '\\');
+
+    while (($row = fgetcsv($fixture, escape: '\\')) !== false) {
+        $product = array_combine($header, $row);
+
+        if ($product['type'] === 'grouped') {
+            break;
+        }
+    }
+
+    fclose($fixture);
+
+    $product['sku'] = 'GP-ASSOCIATED';
+    $product['url_key'] = 'grouped-associated-products';
+    $product['images'] = '';
+    $product['associated_skus'] = $associatedSkus;
+
+    $csv = fopen('php://temp', 'r+');
+
+    fputcsv($csv, $header, escape: '\\');
+    fputcsv($csv, array_values($product), escape: '\\');
+
+    rewind($csv);
+
+    return stream_get_contents($csv);
+}
+
 beforeEach(function (): void {
     Storage::fake('private');
 });
@@ -447,3 +481,16 @@ it('should only accept a bundle row whose option quantities are at least 1', fun
     'quantity of 0' => [0, false],
     'quantity of 1' => [1, true],
 ]);
+
+it('should report a grouped row whose associated product has no quantity as invalid', function (): void {
+    $import = createImport(['file_path' => 'imports/grouped-without-quantity.csv']);
+
+    Storage::disk('private')->put($import->file_path, groupedImportCsv('SP-001'));
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
+        ->assertOk()
+        ->assertJsonPath('is_valid', false)
+        ->assertJsonPath('import.invalid_rows_count', 1);
+});

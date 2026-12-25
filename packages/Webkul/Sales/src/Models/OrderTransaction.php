@@ -22,7 +22,7 @@ class OrderTransaction extends Model implements OrderTransactionContract
     /**
      * The attributes that aren't mass assignable.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [
         'id',
@@ -31,7 +31,7 @@ class OrderTransaction extends Model implements OrderTransactionContract
     ];
 
     /**
-     * Get payment method title
+     * Get payment method title.
      */
     public function getPaymentTitleAttribute()
     {
@@ -43,7 +43,7 @@ class OrderTransaction extends Model implements OrderTransactionContract
     }
 
     /**
-     * Create a new factory instance for the model
+     * Create a new factory instance for the model.
      */
     protected static function newFactory(): Factory
     {

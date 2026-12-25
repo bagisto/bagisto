@@ -4,7 +4,6 @@ namespace Webkul\Admin\Http\Controllers\Customers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\AddressRequest;
@@ -122,7 +121,7 @@ class AddressController extends Controller
      * To change the default address or make the default address,
      * by default when first address is created will be the default address.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function makeDefault($id)
     {
@@ -148,7 +147,7 @@ class AddressController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function destroy(int $id)
     {

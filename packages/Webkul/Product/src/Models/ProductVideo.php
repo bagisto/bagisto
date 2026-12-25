@@ -12,14 +12,14 @@ class ProductVideo extends Model implements ProductVideoContract
     /**
      * Timestamps.
      *
-     * @param bool
+     * @var bool
      */
     public $timestamps = false;
 
     /**
      * Fillable.
      *
-     * @param array
+     * @var list<string>
      */
     protected $fillable = [
         'type',
@@ -31,7 +31,7 @@ class ProductVideo extends Model implements ProductVideoContract
     /**
      * The accessors to append to the model's array form.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = ['url', 'file_name'];
 

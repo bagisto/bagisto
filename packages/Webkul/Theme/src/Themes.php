@@ -182,7 +182,7 @@ class Themes
      */
     public function getName()
     {
-        return $this->current()?->name ?? '';
+        return $this->current()->name ?? '';
     }
 
     /**

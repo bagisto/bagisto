@@ -21,7 +21,7 @@ class CustomerAddress extends Address implements CustomerAddressContract
     /**
      * Define the attributes of the customer address model.
      *
-     * @var array default values
+     * @var array<string, mixed> default values
      */
     protected $attributes = [
         'address_type' => self::ADDRESS_TYPE,
@@ -40,7 +40,7 @@ class CustomerAddress extends Address implements CustomerAddressContract
     }
 
     /**
-     * Create a new factory instance for the model
+     * Create a new factory instance for the model.
      */
     protected static function newFactory(): Factory
     {

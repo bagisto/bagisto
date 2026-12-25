@@ -5,6 +5,7 @@ namespace Webkul\Admin\Http\Controllers\Marketing\Communications;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Marketing\Communications\EventDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Marketing\Repositories\EventRepository;
@@ -19,7 +20,7 @@ class EventController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -59,7 +60,7 @@ class EventController extends Controller
     }
 
     /**
-     * Event Details
+     * Get the event to edit.
      */
     public function edit(int $id): JsonResponse
     {

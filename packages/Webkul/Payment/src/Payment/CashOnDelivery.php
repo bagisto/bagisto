@@ -16,9 +16,12 @@ class CashOnDelivery extends Payment
     /**
      * Get redirect url.
      *
-     * @return string
+     * @return null
      */
-    public function getRedirectUrl() {}
+    public function getRedirectUrl()
+    {
+        return null;
+    }
 
     /**
      * Is available.
@@ -31,13 +34,14 @@ class CashOnDelivery extends Payment
             $this->setCart();
         }
 
-        return $this->getConfigData('active') && $this->cart?->hasOnlyStockableItems();
+        return $this->getConfigData('active')
+            && $this->cart?->hasOnlyStockableItems();
     }
 
     /**
      * Get payment method image.
      *
-     * @return array
+     * @return string
      */
     public function getImage()
     {

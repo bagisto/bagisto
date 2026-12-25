@@ -18,7 +18,7 @@ class RMACustomFieldOption extends Model implements ContractsRMACustomFieldOptio
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'rma_custom_field_id',

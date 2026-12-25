@@ -46,7 +46,7 @@ class Category extends TranslatableModel implements CategoryContract
     /**
      * Fillable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'position',
@@ -59,7 +59,7 @@ class Category extends TranslatableModel implements CategoryContract
     /**
      * Attribute casting.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'status' => 'boolean',
@@ -70,14 +70,14 @@ class Category extends TranslatableModel implements CategoryContract
     /**
      * Eager loading.
      *
-     * @var array
+     * @var list<string>
      */
     protected $with = ['translations'];
 
     /**
      * Appends.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = ['logo_url', 'banner_url', 'url'];
 
@@ -139,12 +139,12 @@ class Category extends TranslatableModel implements CategoryContract
     /**
      * Get image url for the category image.
      *
-     * @return string
+     * @return string|null
      */
     public function getLogoUrlAttribute()
     {
         if (! $this->logo_path) {
-            return;
+            return null;
         }
 
         return Storage::url($this->logo_path);
@@ -153,12 +153,12 @@ class Category extends TranslatableModel implements CategoryContract
     /**
      * Get banner url attribute.
      *
-     * @return string
+     * @return string|null
      */
     public function getBannerUrlAttribute()
     {
         if (! $this->banner_path) {
-            return;
+            return null;
         }
 
         return Storage::url($this->banner_path);

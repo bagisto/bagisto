@@ -10,11 +10,13 @@ class LocaleFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<Locale>
      */
     protected $model = Locale::class;
 
     /**
+     * The states the factory defines.
+     *
      * @var array
      */
     protected $states = [
@@ -39,6 +41,9 @@ class LocaleFactory extends Factory
         ];
     }
 
+    /**
+     * Indicate that the locale is written right to left.
+     */
     public function rtl(): LocaleFactory
     {
         return $this->state(function (array $attributes): array {

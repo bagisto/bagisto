@@ -3,7 +3,6 @@
 namespace Webkul\Shop\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Webkul\Core\Repositories\SubscribersListRepository;
@@ -51,7 +50,7 @@ class SubscriptionController extends Controller
      * Unsubscribe the email the token belongs to, saying so when the link no longer names a subscription.
      *
      * @param  string  $token
-     * @return Response
+     * @return RedirectResponse
      */
     public function destroy($token)
     {

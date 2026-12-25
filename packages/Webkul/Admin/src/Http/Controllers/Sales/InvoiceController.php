@@ -3,12 +3,14 @@
 namespace Webkul\Admin\Http\Controllers\Sales;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Sales\OrderInvoiceDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
@@ -35,7 +37,7 @@ class InvoiceController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -66,7 +68,7 @@ class InvoiceController extends Controller
      * Store an invoice for the order, holding its row so a second submission waits and is then checked
      * against what the first left.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store(int $orderId)
     {
@@ -88,7 +90,7 @@ class InvoiceController extends Controller
     /**
      * Send duplicate invoice.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function sendDuplicateEmail(Request $request, int $id)
     {
@@ -128,7 +130,7 @@ class InvoiceController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function massUpdateState(MassUpdateRequest $massUpdateRequest)
     {
@@ -169,7 +171,7 @@ class InvoiceController extends Controller
      * Validate and create the invoice for an order whose row the caller holds, recording a payment transaction
      * for it when asked.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     protected function storeInvoice(OrderContract $order)
     {

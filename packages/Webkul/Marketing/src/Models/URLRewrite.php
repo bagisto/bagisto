@@ -22,7 +22,7 @@ class URLRewrite extends Model implements URLRewriteContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'entity_type',

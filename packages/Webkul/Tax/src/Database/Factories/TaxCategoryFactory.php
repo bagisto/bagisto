@@ -10,7 +10,7 @@ class TaxCategoryFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<TaxCategory>
      */
     protected $model = TaxCategory::class;
 

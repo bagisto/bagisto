@@ -3,6 +3,7 @@
 > [!NOTE]
 > We aim to keep modules working across every release, but 100% compatibility with every module cannot be guaranteed. If something breaks after an upgrade, check the section below for each version between the one you ran and the one you upgraded to.
 
+- [Upgrading To v2.5.4 From v2.5.3](#upgrading-to-v254-from-v253)
 - [Upgrading To v2.5.3 From v2.5.2](#upgrading-to-v253-from-v252)
   - [Before You Start](#before-you-start)
   - [The Upgrade Itself](#the-upgrade-itself)
@@ -15,6 +16,28 @@
 - [Upgrading To v2.5.0 From v2.4](#upgrading-to-v250-from-v24)
   - [Before You Start](#before-you-start-3)
   - [The Upgrade Itself](#the-upgrade-itself-3)
+
+## Upgrading To v2.5.4 From v2.5.3
+
+> [!IMPORTANT]
+> **Upcoming release.** v2.5.4 is not out yet — this section covers changes already merged into the `2.5` branch and is still being added to.
+
+### Low Impact Changes
+
+- [The Subscription Listener Names Its Argument For What It Receives](#the-subscription-listener-names-its-argument-for-what-it-receives)
+
+> [!NOTE]
+> We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
+
+---
+
+### The Subscription Listener Names Its Argument For What It Receives
+
+**Impact Probability: Low**
+
+`Webkul\Shop\Listeners\Customer::afterSubscribed()` takes `$subscription`, where its parameter was named `$customer`. It has always received the `Webkul\Core\Contracts\SubscribersList` record that `customer.subscription.after` fires with, never a customer, and now says so. A listener that overrides the method keeps working, as does every positional call; only a call by name, `afterSubscribed(customer: $subscription)`, has to become `afterSubscribed(subscription: $subscription)`.
+
+---
 
 ## Upgrading To v2.5.3 From v2.5.2
 

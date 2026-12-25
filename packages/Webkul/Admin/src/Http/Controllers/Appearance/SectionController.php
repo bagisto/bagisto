@@ -206,7 +206,7 @@ class SectionController extends Controller
 
         $type = $section->getTypeInstance();
 
-        $options = $translation?->draft_options ?? $translation?->options ?? [];
+        $options = $translation->draft_options ?? $translation->options ?? [];
 
         return new JsonResponse([
             'schema' => $type?->getFields() ?? [],

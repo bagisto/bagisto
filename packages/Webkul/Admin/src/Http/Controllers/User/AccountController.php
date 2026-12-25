@@ -3,7 +3,7 @@
 namespace Webkul\Admin\Http\Controllers\User;
 
 use Hash;
-use Illuminate\Http\Response;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -27,7 +27,7 @@ class AccountController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function update()
     {

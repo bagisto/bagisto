@@ -58,6 +58,8 @@ it('should compare an attribute value with a condition', function (string $opera
     'a missing substring does not match with {}' => ['{}', 'red running shoe', 'boot', false],
     'a missing substring matches with !{}' => ['!{}', 'red running shoe', 'boot', true],
     'any of several substrings matches with {}' => ['{}', 'red running shoe', ['boot', 'shoe'], true],
+    'none of several substrings does not match with {}' => ['{}', 'red running shoe', ['boot', 'sandal'], false],
+    'none of several substrings matches with !{}' => ['!{}', 'red running shoe', ['boot', 'sandal'], true],
     'lists sharing a value match with ==' => ['==', ['1', '2'], ['2', '3'], true],
     'lists sharing nothing do not match with ==' => ['==', ['1', '2'], ['3'], false],
     'a single item list matches its value with ==' => ['==', ['5'], '5', true],

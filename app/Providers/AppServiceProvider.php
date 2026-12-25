@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use Barryvdh\Debugbar\Facades\Debugbar;
+use Fruitcake\LaravelDebugbar\Facades\Debugbar;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\ParallelTesting;
 use Illuminate\Support\Facades\Request;
@@ -12,7 +12,8 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * Register any application services. Debugbar is a development dependency, so the debug IP
+     * allowlist only applies where it is installed.
      */
     public function register(): void
     {
@@ -20,7 +21,10 @@ class AppServiceProvider extends ServiceProvider
 
         $allowedIPs = array_filter($allowedIPs);
 
-        if ($allowedIPs === []) {
+        if (
+            $allowedIPs === []
+            || ! class_exists(Debugbar::class)
+        ) {
             return;
         }
 

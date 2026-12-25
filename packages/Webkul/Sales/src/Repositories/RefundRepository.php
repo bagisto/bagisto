@@ -51,7 +51,7 @@ class RefundRepository extends Repository
                 $order->baseRefundableShippingAmount(),
             ));
 
-            $totalQty = array_sum($data['refund']['items'] ?? []) ?? 0;
+            $totalQty = array_sum($data['refund']['items'] ?? []);
 
             $refund = parent::create([
                 'order_id' => $order->id,

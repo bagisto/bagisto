@@ -27,7 +27,7 @@ class Cart extends Model implements CartContract
     /**
      * The attributes that aren't mass assignable.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [
         'id',
@@ -38,7 +38,7 @@ class Cart extends Model implements CartContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'additional' => 'json',

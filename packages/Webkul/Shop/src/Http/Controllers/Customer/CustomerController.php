@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\Http\Controllers\Customer;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
@@ -52,7 +53,7 @@ class CustomerController extends Controller
     /**
      * Edit function for editing customer profile.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function update(ProfileRequest $profileRequest)
     {
@@ -138,13 +139,13 @@ class CustomerController extends Controller
 
         session()->flash('success', trans('shop::app.customer.account.profile.edit-fail'));
 
-        return redirect()->back('shop.customers.account.profile.edit');
+        return redirect()->back();
     }
 
     /**
      * Remove the specified resource from storage.
      *
-     * @return Response
+     * @return Response|RedirectResponse
      */
     public function destroy()
     {

@@ -4,10 +4,10 @@ namespace Webkul\Admin\Http\Controllers\User;
 
 use Illuminate\Foundation\Auth\ThrottlesLogins;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Webkul\Admin\Http\Controllers\Controller;
 
 class SessionController extends Controller
@@ -27,7 +27,7 @@ class SessionController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return View
+     * @return View|RedirectResponse
      */
     public function create()
     {
@@ -57,7 +57,7 @@ class SessionController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return Response
+     * @return Response|RedirectResponse
      */
     public function store()
     {
@@ -104,7 +104,7 @@ class SessionController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function destroy()
     {

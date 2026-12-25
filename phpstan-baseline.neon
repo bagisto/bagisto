@@ -1,0 +1,751 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cannot call method getChildren\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: packages/Webkul/Admin/src/CommandPalette/Providers/ConfigurationProvider.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: packages/Webkul/Admin/src/Helpers/Dashboard.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type mixed\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: packages/Webkul/Admin/src/Helpers/Dashboard.php
+
+		-
+			message: '#^Parameter \#2 \$model of class Prettus\\Repository\\Events\\RepositoryEntityUpdated constructor expects Illuminate\\Database\\Eloquent\\Model\|null, Webkul\\Core\\Contracts\\Channel given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Admin/src/Http/Controllers/Appearance/ThemeController.php
+
+		-
+			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Admin/src/Http/Controllers/Catalog/ProductController.php
+
+		-
+			message: '#^Parameter \#1 \$limit of method Webkul\\Core\\Eloquent\\Repository\:\:paginate\(\) expects null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Admin/src/Http/Controllers/Customers/CustomerController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, Webkul\\Notification\\Contracts\\Notification\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: packages/Webkul/Admin/src/Http/Controllers/NotificationController.php
+
+		-
+			message: '#^Parameter \#1 \$limit of method Webkul\\Core\\Eloquent\\Repository\:\:paginate\(\) expects null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Admin/src/Http/Controllers/Sales/OrderController.php
+
+		-
+			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Admin/src/Http/Controllers/Settings/UserController.php
+
+		-
+			message: '#^Parameter \#1 \$user of class Illuminate\\Auth\\Events\\PasswordReset constructor expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Contracts\\Auth\\CanResetPassword given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Admin/src/Http/Controllers/User/ResetPasswordController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Auth\\SessionGuard\:\:login\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Contracts\\Auth\\CanResetPassword given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Admin/src/Http/Controllers/User/ResetPasswordController.php
+
+		-
+			message: '#^Parameter \$view of class Illuminate\\Mail\\Mailables\\Content constructor expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Admin/src/Mail/Order/CommentedNotification.php
+
+		-
+			message: '#^PHPDoc type array of property Webkul\\Admin\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/Admin/src/Providers/EventServiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{\}\|list\{0\: ''decimal\: true'', 1\: non\-falsy\-string, 2\?\: non\-falsy\-string, 3\?\: non\-falsy\-string\}\|list\{0\: ''required\: true'', 1\?\: non\-falsy\-string, 2\?\: non\-falsy\-string, 3\?\: non\-falsy\-string, 4\?\: non\-falsy\-string\}\|list\{0\: non\-falsy\-string, 1\?\: non\-falsy\-string, 2\?\: non\-falsy\-string\}\) to function array_filter does not contain falsy values, the array will always stay the same\.$#'
+			identifier: arrayFilter.same
+			count: 1
+			path: packages/Webkul/Attribute/src/Models/Attribute.php
+
+		-
+			message: '#^Method Webkul\\Attribute\\Repositories\\AttributeRepository\:\:create\(\) should return Webkul\\Attribute\\Contracts\\Attribute but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Attribute/src/Repositories/AttributeRepository.php
+
+		-
+			message: '#^Binary operation "\*" between string and 60 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
+
+		-
+			message: '#^Cannot access property \$product on array\|Webkul\\Checkout\\Contracts\\CartItem\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: packages/Webkul/BookingProduct/src/Helpers/Booking.php
+
+		-
+			message: '#^PHPDoc type array of property Webkul\\BookingProduct\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/BookingProduct/src/Providers/EventServiceProvider.php
+
+		-
+			message: '#^Method Webkul\\CMS\\Repositories\\PageRepository\:\:findByUrlKey\(\) should return Webkul\\CMS\\Contracts\\Page but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/CMS/src/Repositories/PageRepository.php
+
+		-
+			message: '#^Method Webkul\\CMS\\Repositories\\PageRepository\:\:findByUrlKeyOrFail\(\) should return Exception\|Webkul\\CMS\\Contracts\\Page but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/CMS/src/Repositories/PageRepository.php
+
+		-
+			message: '#^PHPDoc type array of property Webkul\\CartRule\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/CartRule/src/Providers/EventServiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:afterCreating\(\) expects Closure\(Illuminate\\Database\\Eloquent\\Model\)\: mixed, Closure\(Webkul\\CatalogRule\\Models\\CatalogRule\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/CatalogRule/src/Database/Factories/CatalogRuleFactory.php
+
+		-
+			message: '#^PHPDoc type array of property Webkul\\CatalogRule\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/CatalogRule/src/Providers/EventServiceProvider.php
+
+		-
+			message: '#^Access to undefined constant Illuminate\\Database\\Eloquent\\Model\:\:PATH_SEPARATOR\.$#'
+			identifier: classConstant.notFound
+			count: 1
+			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
+
+		-
+			message: '#^Method Webkul\\Category\\Repositories\\CategoryRepository\:\:create\(\) should return Webkul\\Category\\Contracts\\Category but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
+
+		-
+			message: '#^Method Webkul\\Category\\Repositories\\CategoryRepository\:\:findBySlug\(\) should return Webkul\\Category\\Contracts\\Category\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
+
+		-
+			message: '#^Method Webkul\\Category\\Repositories\\CategoryRepository\:\:findBySlugOrFail\(\) should return Webkul\\Category\\Contracts\\Category but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
+
+		-
+			message: '#^Parameter \#1 \$levels of method Webkul\\Category\\Repositories\\CategoryRepository\:\:readPathsUnder\(\) expects array\<int, array\<Webkul\\Category\\Contracts\\Category\>\>, array\<list\<Illuminate\\Database\\Eloquent\\Model\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
+
+		-
+			message: '#^Parameter \#2 \$category of method Webkul\\Category\\Repositories\\CategoryRepository\:\:uploadImages\(\) expects Webkul\\Category\\Contracts\\Category, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: packages/Webkul/Category/src/Repositories/CategoryRepository.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 2
+			path: packages/Webkul/Checkout/src/Cart.php
+
+		-
+			message: '#^Method Webkul\\Checkout\\Cart\:\:removeItem\(\) should return bool but returns int\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Checkout/src/Cart.php
+
+		-
+			message: '#^Method Webkul\\Checkout\\Cart\:\:removeItem\(\) should return bool but returns int\<min, \-1\>\|int\<1, max\>\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Checkout/src/Cart.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: packages/Webkul/Core/src/Core.php
+
+		-
+			message: '#^PHPDoc type array of property Webkul\\Core\\Database\\Factories\\LocaleFactory\:\:\$states is not covariant with PHPDoc type Illuminate\\Support\\Collection of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$states\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/Core/src/Database/Factories/LocaleFactory.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: packages/Webkul/Core/src/Http/Middleware/PreventRequestsDuringMaintenance.php
+
+		-
+			message: '#^Parameter \#1 \$session of method Webkul\\Core\\Http\\Middleware\\PreventSessionRevival\:\:isAuthenticated\(\) expects Illuminate\\Session\\Store, Illuminate\\Contracts\\Session\\Session given\.$#'
+			identifier: argument.type
+			count: 2
+			path: packages/Webkul/Core/src/Http/Middleware/PreventSessionRevival.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: packages/Webkul/Core/src/Providers/EnvValidatorServiceProvider.php
+
+		-
+			message: '#^Cannot call method getKey\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: packages/Webkul/Core/src/Repositories/CoreConfigRepository.php
+
+		-
+			message: '#^Cannot call method haveChildren\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: packages/Webkul/Core/src/Repositories/CoreConfigRepository.php
+
+		-
+			message: '#^Return type \(bool\) of method Webkul\\Core\\Repositories\\CurrencyRepository\:\:delete\(\) should be compatible with return type \(int\) of method Prettus\\Repository\\Contracts\\RepositoryInterface\:\:delete\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: packages/Webkul/Core/src/Repositories/CurrencyRepository.php
+
+		-
+			message: '#^Return type \(bool\) of method Webkul\\Core\\Repositories\\CurrencyRepository\:\:delete\(\) should be compatible with return type \(int\) of method Prettus\\Repository\\Eloquent\\BaseRepository\:\:delete\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: packages/Webkul/Core/src/Repositories/CurrencyRepository.php
+
+		-
+			message: '#^Return type \(void\) of method Webkul\\Core\\Repositories\\LocaleRepository\:\:delete\(\) should be compatible with return type \(int\) of method Prettus\\Repository\\Contracts\\RepositoryInterface\:\:delete\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: packages/Webkul/Core/src/Repositories/LocaleRepository.php
+
+		-
+			message: '#^Return type \(void\) of method Webkul\\Core\\Repositories\\LocaleRepository\:\:delete\(\) should be compatible with return type \(int\) of method Prettus\\Repository\\Eloquent\\BaseRepository\:\:delete\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: packages/Webkul/Core/src/Repositories/LocaleRepository.php
+
+		-
+			message: '#^PHPDoc type array of property Webkul\\Customer\\Database\\Factories\\CustomerFactory\:\:\$states is not covariant with PHPDoc type Illuminate\\Support\\Collection of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$states\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/Customer/src/Database/Factories/CustomerFactory.php
+
+		-
+			message: '#^Parameter \#1 \$view of method Illuminate\\Notifications\\Messages\\MailMessage\:\:view\(\) expects array\<view\-string\>\|view\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Customer/src/Notifications/CustomerResetPassword.php
+
+		-
+			message: '#^Parameter \#1 \$view of method Illuminate\\Mail\\Mailable\:\:view\(\) expects view\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Customer/src/Notifications/CustomerUpdatePassword.php
+
+		-
+			message: '#^Access to property \$group on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/Webkul/Customer/src/Repositories/CustomerRepository.php
+
+		-
+			message: '#^Cannot call method addresses\(\) on stdClass\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: packages/Webkul/Customer/src/Repositories/CustomerRepository.php
+
+		-
+			message: '#^Cannot call method downloadable_link_purchased\(\) on stdClass\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: packages/Webkul/Customer/src/Repositories/CustomerRepository.php
+
+		-
+			message: '#^Cannot call method shipments\(\) on stdClass\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: packages/Webkul/Customer/src/Repositories/CustomerRepository.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: packages/Webkul/DataTransfer/src/Helpers/Import.php
+
+		-
+			message: '#^Method Webkul\\DataTransfer\\Helpers\\Importers\\Customer\\Storage\:\:isEmpty\(\) should return int but returns bool\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Customer/Storage.php
+
+		-
+			message: '#^Called ''Model\:\:make\(\)'' which performs unnecessary work, use ''new Model\(\)''\.$#'
+			identifier: larastan.noModelMake
+			count: 1
+			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
+
+		-
+			message: '#^Parameter \#1 \$product of method Webkul\\Product\\Repositories\\ProductMediaRepository\:\:getProductDirectory\(\) expects Webkul\\Product\\Contracts\\Product, object\{id\: mixed\}&stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
+
+		-
+			message: '#^Parameter \#1 \$product of method Webkul\\Product\\Repositories\\ProductMediaRepository\:\:getProductDirectory\(\) expects Webkul\\Product\\Contracts\\Product, stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
+
+		-
+			message: '#^Variable \$optionsData in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/Importer.php
+
+		-
+			message: '#^Method Webkul\\DataTransfer\\Helpers\\Importers\\Product\\SKUStorage\:\:isEmpty\(\) should return int but returns bool\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Product/SKUStorage.php
+
+		-
+			message: '#^Method Webkul\\DataTransfer\\Helpers\\Importers\\TaxRate\\Storage\:\:isEmpty\(\) should return int but returns bool\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/DataTransfer/src/Helpers/Importers/TaxRate/Storage.php
+
+		-
+			message: '#^Method Webkul\\EUWithdrawal\\Repositories\\WithdrawalRepository\:\:findForOrder\(\) should return Webkul\\EUWithdrawal\\Models\\Withdrawal\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/EUWithdrawal/src/Repositories/WithdrawalRepository.php
+
+		-
+			message: '#^PHPDoc type array of property Webkul\\FPC\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/FPC/src/Providers/EventServiceProvider.php
+
+		-
+			message: '#^Result of method Illuminate\\Console\\Command\:\:error\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 2
+			path: packages/Webkul/Installer/src/Console/Commands/Installer.php
+
+		-
+			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\AnthropicModel\:\:defaultTextModel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/Webkul/MagicAI/src/Enums/Models/AnthropicModel.php
+
+		-
+			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\DeepSeekModel\:\:defaultTextModel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/Webkul/MagicAI/src/Enums/Models/DeepSeekModel.php
+
+		-
+			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\GeminiModel\:\:defaultImageModel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/Webkul/MagicAI/src/Enums/Models/GeminiModel.php
+
+		-
+			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\GeminiModel\:\:defaultTextModel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/Webkul/MagicAI/src/Enums/Models/GeminiModel.php
+
+		-
+			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\GroqModel\:\:defaultTextModel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/Webkul/MagicAI/src/Enums/Models/GroqModel.php
+
+		-
+			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\MistralModel\:\:defaultTextModel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/Webkul/MagicAI/src/Enums/Models/MistralModel.php
+
+		-
+			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\OllamaModel\:\:defaultTextModel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/Webkul/MagicAI/src/Enums/Models/OllamaModel.php
+
+		-
+			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\OpenAiModel\:\:defaultImageModel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/Webkul/MagicAI/src/Enums/Models/OpenAiModel.php
+
+		-
+			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\OpenAiModel\:\:defaultTextModel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/Webkul/MagicAI/src/Enums/Models/OpenAiModel.php
+
+		-
+			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\XAiModel\:\:defaultImageModel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/Webkul/MagicAI/src/Enums/Models/XAiModel.php
+
+		-
+			message: '#^Method Webkul\\MagicAI\\Enums\\Models\\XAiModel\:\:defaultTextModel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/Webkul/MagicAI/src/Enums/Models/XAiModel.php
+
+		-
+			message: '#^PHPDoc type array of property Webkul\\Marketing\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/Marketing/src/Providers/EventServiceProvider.php
+
+		-
+			message: '#^Method Webkul\\Notification\\Repositories\\NotificationRepository\:\:findByOrder\(\) should return Webkul\\Notification\\Contracts\\Notification\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Notification/src/Repositories/NotificationRepository.php
+
+		-
+			message: '#^Method Webkul\\Notification\\Repositories\\NotificationRepository\:\:findFor\(\) should return Webkul\\Notification\\Contracts\\Notification\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Notification/src/Repositories/NotificationRepository.php
+
+		-
+			message: '#^Method Webkul\\Notification\\Repositories\\NotificationRepository\:\:latestOf\(\) should return Webkul\\Notification\\Contracts\\Notification\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Notification/src/Repositories/NotificationRepository.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: packages/Webkul/Omnibus/src/Config/omnibus.php
+
+		-
+			message: '#^Parameter \#1 \$channel of method Webkul\\Core\\Core\:\:setCurrentChannel\(\) expects Webkul\\Core\\Models\\Channel, Webkul\\Core\\Contracts\\Channel given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Omnibus/src/PriceProviders/DefaultOmnibusPriceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$order of method Webkul\\Paypal\\Http\\Controllers\\SmartButtonController\:\:prepareInvoiceData\(\) expects Webkul\\Sales\\Models\\Order, Webkul\\Sales\\Contracts\\Order given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Paypal/src/Http/Controllers/SmartButtonController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type mixed\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: packages/Webkul/Product/src/Helpers/Indexers/ElasticSearch.php
+
+		-
+			message: '#^Expression "\$this\-\>channels\-\>each\-\>locales" on a separate line does not do anything\.$#'
+			identifier: expr.resultUnused
+			count: 1
+			path: packages/Webkul/Product/src/Helpers/Indexers/Flat.php
+
+		-
+			message: '#^Property ''url'' does not exist in model\.$#'
+			identifier: rules.modelAppends
+			count: 1
+			path: packages/Webkul/Product/src/Models/ProductImage.php
+
+		-
+			message: '#^Property ''url'' does not exist in model\.$#'
+			identifier: rules.modelAppends
+			count: 1
+			path: packages/Webkul/Product/src/Models/ProductReviewAttachment.php
+
+		-
+			message: '#^Property ''url'' does not exist in model\.$#'
+			identifier: rules.modelAppends
+			count: 1
+			path: packages/Webkul/Product/src/Models/ProductVideo.php
+
+		-
+			message: '#^PHPDoc type array of property Webkul\\Product\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/Product/src/Providers/EventServiceProvider.php
+
+		-
+			message: '#^Method Webkul\\Product\\Repositories\\ProductMediaRepository\:\:model\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: packages/Webkul/Product/src/Repositories/ProductMediaRepository.php
+
+		-
+			message: '#^Parameter \#1 \$limit of method Webkul\\Core\\Eloquent\\Repository\:\:paginate\(\) expects null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Product/src/Repositories/ProductRepository.php
+
+		-
+			message: '#^Cannot call method customizable_option_prices\(\) on Illuminate\\Database\\Eloquent\\Model\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: packages/Webkul/Product/src/Type/AbstractType.php
+
+		-
+			message: '#^Cannot call method translations\(\) on Illuminate\\Database\\Eloquent\\Model\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: packages/Webkul/Product/src/Type/AbstractType.php
+
+		-
+			message: '#^Parameter \#2 \$copiedBookingProduct of method Webkul\\Product\\Type\\Booking\:\:copyBookingSlots\(\) expects Webkul\\BookingProduct\\Models\\BookingProduct, Illuminate\\Database\\Eloquent\\Model\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Product/src/Type/Booking.php
+
+		-
+			message: '#^Parameter \#2 \$product of method Webkul\\Product\\Repositories\\ProductDownloadableLinkRepository\:\:saveLinks\(\) expects Webkul\\Product\\Models\\Product, Webkul\\Product\\Contracts\\Product given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Product/src/Type/Downloadable.php
+
+		-
+			message: '#^PHPDoc type array of property Webkul\\Sales\\Database\\Factories\\InvoiceFactory\:\:\$states is not covariant with PHPDoc type Illuminate\\Support\\Collection of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$states\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/Sales/src/Database/Factories/InvoiceFactory.php
+
+		-
+			message: '#^PHPDoc type array\<string\> of property Webkul\\Sales\\Database\\Factories\\OrderAddressFactory\:\:\$states is not covariant with PHPDoc type Illuminate\\Support\\Collection of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$states\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/Sales/src/Database/Factories/OrderAddressFactory.php
+
+		-
+			message: '#^PHPDoc type array\<string\> of property Webkul\\Sales\\Database\\Factories\\OrderFactory\:\:\$states is not covariant with PHPDoc type Illuminate\\Support\\Collection of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$states\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/Sales/src/Database/Factories/OrderFactory.php
+
+		-
+			message: '#^Method Webkul\\Sales\\Repositories\\InvoiceRepository\:\:create\(\) should return Webkul\\Sales\\Models\\Invoice but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Sales/src/Repositories/InvoiceRepository.php
+
+		-
+			message: '#^Parameter \#1 \$invoice of method Webkul\\Sales\\Repositories\\InvoiceRepository\:\:collectTotals\(\) expects Webkul\\Sales\\Models\\Invoice, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Sales/src/Repositories/InvoiceRepository.php
+
+		-
+			message: '#^Method Webkul\\Sales\\Repositories\\OrderRepository\:\:createOrderIfNotThenRetry\(\) should return Webkul\\Sales\\Contracts\\Order but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Sales/src/Repositories/OrderRepository.php
+
+		-
+			message: '#^Method Webkul\\Sales\\Repositories\\ShipmentRepository\:\:create\(\) should return Webkul\\Sales\\Contracts\\Shipment but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/Webkul/Sales/src/Repositories/ShipmentRepository.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Controllers/API/CartController.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Controllers/API/WishlistController.php
+
+		-
+			message: '#^Parameter \#1 \$user of class Illuminate\\Auth\\Events\\PasswordReset constructor expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Contracts\\Auth\\CanResetPassword given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Controllers/Customer/ResetPasswordController.php
+
+		-
+			message: '#^Parameter \#1 \$channel of method Webkul\\Core\\Core\:\:setCurrentChannel\(\) expects Webkul\\Core\\Models\\Channel, Webkul\\Core\\Contracts\\Channel given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Controllers/HomeController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type mixed\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Access to property \$email on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Controllers/SubscriptionController.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 2
+			path: packages/Webkul/Shop/src/Http/Controllers/SubscriptionController.php
+
+		-
+			message: '#^Call to method update\(\) on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Controllers/SubscriptionController.php
+
+		-
+			message: '#^Access to property \$channel on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 3
+			path: packages/Webkul/Shop/src/Http/Middleware/AuthenticateCustomer.php
+
+		-
+			message: '#^Access to property \$channel_id on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 2
+			path: packages/Webkul/Shop/src/Http/Middleware/AuthenticateCustomer.php
+
+		-
+			message: '#^Access to property \$status on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Middleware/AuthenticateCustomer.php
+
+		-
+			message: '#^Parameter \#1 \$product of method Webkul\\Product\\Helpers\\Review\:\:getAverageRating\(\) expects Webkul\\Product\\Contracts\\Product, \$this\(Webkul\\Shop\\Http\\Resources\\ProductCardResource\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Resources/ProductCardResource.php
+
+		-
+			message: '#^Parameter \#1 \$product of method Webkul\\Product\\Helpers\\Review\:\:getTotalRating\(\) expects Webkul\\Product\\Contracts\\Product, \$this\(Webkul\\Shop\\Http\\Resources\\ProductCardResource\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Resources/ProductCardResource.php
+
+		-
+			message: '#^Parameter \#1 \$product of method Webkul\\Product\\Helpers\\Review\:\:getTotalReviews\(\) expects Webkul\\Product\\Contracts\\Product, \$this\(Webkul\\Shop\\Http\\Resources\\ProductCardResource\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Resources/ProductCardResource.php
+
+		-
+			message: '#^Parameter \#1 \$product of method Webkul\\Product\\ProductImage\:\:getProductBaseImage\(\) expects Webkul\\Product\\Contracts\\Product, \$this\(Webkul\\Shop\\Http\\Resources\\ProductCardResource\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Resources/ProductCardResource.php
+
+		-
+			message: '#^Parameter \#1 \$product of method Webkul\\Product\\Helpers\\Review\:\:getAverageRating\(\) expects Webkul\\Product\\Contracts\\Product, \$this\(Webkul\\Shop\\Http\\Resources\\ProductResource\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Resources/ProductResource.php
+
+		-
+			message: '#^Parameter \#1 \$product of method Webkul\\Product\\Helpers\\Review\:\:getTotalRating\(\) expects Webkul\\Product\\Contracts\\Product, \$this\(Webkul\\Shop\\Http\\Resources\\ProductResource\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Resources/ProductResource.php
+
+		-
+			message: '#^Parameter \#1 \$product of method Webkul\\Product\\Helpers\\Review\:\:getTotalReviews\(\) expects Webkul\\Product\\Contracts\\Product, \$this\(Webkul\\Shop\\Http\\Resources\\ProductResource\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Resources/ProductResource.php
+
+		-
+			message: '#^Parameter \#1 \$product of method Webkul\\Product\\ProductImage\:\:getGalleryImages\(\) expects Webkul\\Product\\Contracts\\Product, \$this\(Webkul\\Shop\\Http\\Resources\\ProductResource\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Resources/ProductResource.php
+
+		-
+			message: '#^Parameter \#1 \$product of method Webkul\\Product\\ProductImage\:\:getProductBaseImage\(\) expects Webkul\\Product\\Contracts\\Product, \$this\(Webkul\\Shop\\Http\\Resources\\ProductResource\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Shop/src/Http/Resources/ProductResource.php
+
+		-
+			message: '#^PHPDoc type array of property Webkul\\Shop\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: packages/Webkul/Shop/src/Providers/EventServiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Auth\\SessionGuard\:\:login\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Webkul\\Customer\\Contracts\\Customer given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/SocialLogin/src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Parameter \#1 \$charge of method Webkul\\Stripe\\Http\\Controllers\\StripeController\:\:recordRefund\(\) expects Stripe\\Charge, Stripe\\StripeObject given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Stripe/src/Http/Controllers/StripeController.php
+
+		-
+			message: '#^Parameter \#2 \$dispute of method Webkul\\Stripe\\Http\\Controllers\\StripeController\:\:recordDispute\(\) expects Stripe\\Dispute, Stripe\\StripeObject given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/Webkul/Stripe/src/Http/Controllers/StripeController.php
+
+		-
+			message: '#^Access to property \$status on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/Webkul/User/src/Http/Middleware/Bouncer.php
+
+		-
+			message: '#^Access to property \$two_factor_enabled on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/Webkul/User/src/Http/Middleware/Bouncer.php
+
+		-
+			message: '#^Access to property \$two_factor_secret on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/Webkul/User/src/Http/Middleware/Bouncer.php

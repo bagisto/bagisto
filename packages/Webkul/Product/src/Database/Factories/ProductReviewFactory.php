@@ -10,7 +10,7 @@ class ProductReviewFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<ProductReview>
      */
     protected $model = ProductReview::class;
 

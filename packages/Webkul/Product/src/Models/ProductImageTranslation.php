@@ -17,7 +17,7 @@ class ProductImageTranslation extends Model implements ProductImageTranslationCo
     /**
      * Fillable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = ['alt_text'];
 }

@@ -994,8 +994,6 @@ class Reporting
 
     /**
      * Get the start date.
-     *
-     * @return \Carbon\Carbon
      */
     public function getStartDate(): Carbon
     {
@@ -1004,8 +1002,6 @@ class Reporting
 
     /**
      * Get the end date.
-     *
-     * @return \Carbon\Carbon
      */
     public function getEndDate(): Carbon
     {

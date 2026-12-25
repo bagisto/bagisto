@@ -21,7 +21,7 @@ class ViewRenderEventManager
     /**
      * Parameters passed with event.
      *
-     * @var array
+     * @var array|null
      */
     protected $params;
 

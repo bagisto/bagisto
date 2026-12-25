@@ -9,7 +9,7 @@ use Webkul\DataTransfer\Contracts\ImportBatch as ImportBatchContract;
 use Webkul\DataTransfer\Helpers\Error;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\Concerns\ValidatesInChunks;
-use Webkul\DataTransfer\Helpers\Source;
+use Webkul\DataTransfer\Helpers\Sources\AbstractSource;
 use Webkul\DataTransfer\Jobs\Import\Completed as CompletedJob;
 use Webkul\DataTransfer\Jobs\Import\ImportBatch as ImportBatchJob;
 use Webkul\DataTransfer\Jobs\Import\IndexBatch as IndexBatchJob;
@@ -58,6 +58,11 @@ abstract class AbstractImporter
     public const ERROR_CODE_COLUMNS_NUMBER = 'wrong_columns_number';
 
     /**
+     * The number of rows in each batch.
+     */
+    public const BATCH_SIZE = 100;
+
+    /**
      * Error message templates.
      */
     protected array $errorMessages = [
@@ -70,15 +75,13 @@ abstract class AbstractImporter
         self::ERROR_CODE_COLUMNS_NUMBER => 'data_transfer::app.validation.errors.column-numbers',
     ];
 
-    public const BATCH_SIZE = 100;
-
     /**
-     * Is linking required
+     * Whether the import has a linking step.
      */
     protected bool $linkingRequired = false;
 
     /**
-     * Is indexing required
+     * Whether the import has an indexing step.
      */
     protected bool $indexingRequired = false;
 
@@ -97,37 +100,37 @@ abstract class AbstractImporter
     /**
      * Source instance.
      *
-     * @var Source
+     * @var AbstractSource
      */
     protected $source;
 
     /**
-     * Valid column names
+     * The column names the importer accepts.
      */
     protected array $validColumnNames = [];
 
     /**
-     * Array of numbers of validated rows as keys and boolean TRUE as values
+     * The numbers of the validated rows, each keyed to `true`.
      */
     protected array $validatedRows = [];
 
     /**
-     * Number of rows processed by validation
+     * The number of rows validation has processed.
      */
     protected int $processedRowsCount = 0;
 
     /**
-     * Number of created items
+     * Number of created items.
      */
     protected int $createdItemsCount = 0;
 
     /**
-     * Number of updated items
+     * Number of updated items.
      */
     protected int $updatedItemsCount = 0;
 
     /**
-     * Number of deleted items
+     * Number of deleted items.
      */
     protected int $deletedItemsCount = 0;
 
@@ -137,24 +140,14 @@ abstract class AbstractImporter
     public function __construct(protected ImportBatchRepository $importBatchRepository) {}
 
     /**
-     * Validate data row
+     * Validate data row.
      */
     abstract public function validateRow(array $rowData, int $rowNumber): bool;
 
     /**
-     * Import data rows
+     * Import data rows.
      */
     abstract public function importBatch(ImportBatchContract $importBatchContract): bool;
-
-    /**
-     * Initialize Product error messages
-     */
-    protected function initErrorMessages(): void
-    {
-        foreach ($this->errorMessages as $errorCode => $message) {
-            $this->errorHelper->addErrorMessage($errorCode, trans($message));
-        }
-    }
 
     /**
      * Import instance.
@@ -169,7 +162,7 @@ abstract class AbstractImporter
     /**
      * Import instance.
      *
-     * @param  Source  $source
+     * @param  AbstractSource  $source
      */
     public function setSource($source)
     {
@@ -195,7 +188,7 @@ abstract class AbstractImporter
     /**
      * Import instance.
      *
-     * @return Source
+     * @return AbstractSource
      */
     public function getSource()
     {
@@ -203,7 +196,7 @@ abstract class AbstractImporter
     }
 
     /**
-     * Retrieve valid column names
+     * Retrieve valid column names.
      */
     public function getValidColumnNames(): array
     {
@@ -229,104 +222,8 @@ abstract class AbstractImporter
     }
 
     /**
-     * Load whatever must be in place before any row is validated — the storage of
-     * existing records rows are checked against, typically.
-     *
-     * Called once per validation pass on every path: at the top of validateData(),
-     * and at the start of each window on the chunked and queued paths, since every
-     * window runs in a fresh request or job with nothing loaded.
-     */
-    protected function prepareForValidation(): void {}
-
-    /**
-     * Validate the source's columns against the importer's permanent and valid
-     * column names.
-     *
-     * Split out of validateData() so the chunked and queued paths can run it
-     * once, up-front, without reading a single data row: a bad header aborts the
-     * whole validation, and there is no point dispatching row windows for a file
-     * that cannot be read.
-     */
-    protected function validateColumns(): void
-    {
-        $errors = [];
-
-        $absentColumns = array_diff($this->permanentAttributes, $this->getSource()->getColumnNames());
-
-        if ($absentColumns !== []) {
-            $errors[self::ERROR_CODE_COLUMN_NOT_FOUND] = $absentColumns;
-        }
-
-        foreach ($this->getSource()->getColumnNames() as $columnNumber => $columnName) {
-            if (empty($columnName)) {
-                $errors[self::ERROR_CODE_COLUMN_EMPTY_HEADER][] = $columnNumber + 1;
-            } elseif (! preg_match('/^[a-z][a-z0-9_]*$/', $columnName)) {
-                $errors[self::ERROR_CODE_COLUMN_NAME_INVALID][] = $columnName;
-            } elseif (! in_array($columnName, $this->getValidColumnNames())) {
-                $errors[self::ERROR_CODE_INVALID_ATTRIBUTE][] = $columnName;
-            }
-        }
-
-        /**
-         * Add Columns Errors
-         */
-        foreach ($errors as $errorCode => $error) {
-            $this->addErrors($errorCode, $error);
-        }
-    }
-
-    /**
-     * Save validated batches
-     */
-    protected function saveValidatedBatches(): self
-    {
-        $source = $this->getSource();
-
-        $batchRows = [];
-
-        $source->rewind();
-
-        /**
-         * Clean previous saved batches
-         */
-        $this->importBatchRepository->deleteWhere([
-            'import_id' => $this->import->id,
-        ]);
-
-        while (
-            $source->valid()
-            || count($batchRows)
-        ) {
-            if (
-                count($batchRows) === self::BATCH_SIZE
-                || ! $source->valid()
-            ) {
-                $this->importBatchRepository->create([
-                    'import_id' => $this->import->id,
-                    'data' => $batchRows,
-                ]);
-
-                $batchRows = [];
-            }
-
-            if ($source->valid()) {
-                $rowData = $source->current();
-
-                if ($this->validateRow($rowData, $source->getCurrentRowNumber())) {
-                    $batchRows[] = $this->prepareRowForDb($rowData);
-                }
-
-                $this->processedRowsCount++;
-
-                $source->next();
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * Start the import process
+     * Start the import process, chaining one queued batch per phase.
+     * A batch may fail without cancelling the chain, which would leave the import stuck in `processing`.
      */
     public function importData(?ImportBatchContract $importBatch = null): bool
     {
@@ -350,13 +247,6 @@ abstract class AbstractImporter
             }
         }
 
-        /**
-         * Failures are allowed through so that one bad batch cannot cancel the
-         * rest of its own batch and, with it, the remaining links in the chain.
-         * A cancelled chain leaves the import stuck in `processing` for good,
-         * with a progress bar that never reaches the end; letting it run on
-         * imports everything that can be imported and reports what could not.
-         */
         $chain[] = Bus::batch($typeBatches['import'])->allowFailures();
 
         if (! empty($typeBatches['link'])) {
@@ -399,7 +289,177 @@ abstract class AbstractImporter
     }
 
     /**
-     * Add errors to error aggregator
+     * Return the number of checked rows.
+     */
+    public function getProcessedRowsCount(): int
+    {
+        return $this->processedRowsCount;
+    }
+
+    /**
+     * Drop everything accumulated while processing a batch, which would otherwise carry into the next job.
+     * Importers that cache more, such as loaded attributes or SKU maps, extend this.
+     */
+    public function releaseBatchMemory(): void
+    {
+        $this->validatedRows = [];
+    }
+
+    /**
+     * Zero the created, updated and deleted tallies.
+     * A batch attempted again would otherwise report the earlier attempt's rows on top of its own.
+     */
+    public function resetItemCounts(): void
+    {
+        $this->createdItemsCount = 0;
+
+        $this->updatedItemsCount = 0;
+
+        $this->deletedItemsCount = 0;
+    }
+
+    /**
+     * Return the number of created items.
+     */
+    public function getCreatedItemsCount(): int
+    {
+        return $this->createdItemsCount;
+    }
+
+    /**
+     * Return the number of updated items.
+     */
+    public function getUpdatedItemsCount(): int
+    {
+        return $this->updatedItemsCount;
+    }
+
+    /**
+     * Return the number of deleted items.
+     */
+    public function getDeletedItemsCount(): int
+    {
+        return $this->deletedItemsCount;
+    }
+
+    /**
+     * Whether the import operation needs the linking step.
+     */
+    public function isLinkingRequired(): bool
+    {
+        if ($this->import->action == Import::ACTION_DELETE) {
+            return false;
+        }
+
+        return $this->linkingRequired;
+    }
+
+    /**
+     * Whether the import operation needs the indexing step.
+     */
+    public function isIndexingRequired(): bool
+    {
+        if ($this->import->action == Import::ACTION_DELETE) {
+            return false;
+        }
+
+        return $this->indexingRequired;
+    }
+
+    /**
+     * Initialize the error messages.
+     */
+    protected function initErrorMessages(): void
+    {
+        foreach ($this->errorMessages as $errorCode => $message) {
+            $this->errorHelper->addErrorMessage($errorCode, trans($message));
+        }
+    }
+
+    /**
+     * Load what must be in place before any row is validated, typically the storage of existing records.
+     * It runs once per validation pass, and again at the start of every chunked or queued window.
+     */
+    protected function prepareForValidation(): void {}
+
+    /**
+     * Validate the source's columns against the importer's permanent and valid column names.
+     * The chunked and queued paths run it once up front, since a bad header aborts the whole validation.
+     */
+    protected function validateColumns(): void
+    {
+        $errors = [];
+
+        $absentColumns = array_diff($this->permanentAttributes, $this->getSource()->getColumnNames());
+
+        if ($absentColumns !== []) {
+            $errors[self::ERROR_CODE_COLUMN_NOT_FOUND] = $absentColumns;
+        }
+
+        foreach ($this->getSource()->getColumnNames() as $columnNumber => $columnName) {
+            if (empty($columnName)) {
+                $errors[self::ERROR_CODE_COLUMN_EMPTY_HEADER][] = $columnNumber + 1;
+            } elseif (! preg_match('/^[a-z][a-z0-9_]*$/', $columnName)) {
+                $errors[self::ERROR_CODE_COLUMN_NAME_INVALID][] = $columnName;
+            } elseif (! in_array($columnName, $this->getValidColumnNames())) {
+                $errors[self::ERROR_CODE_INVALID_ATTRIBUTE][] = $columnName;
+            }
+        }
+
+        foreach ($errors as $errorCode => $error) {
+            $this->addErrors($errorCode, $error);
+        }
+    }
+
+    /**
+     * Save validated batches.
+     */
+    protected function saveValidatedBatches(): self
+    {
+        $source = $this->getSource();
+
+        $batchRows = [];
+
+        $source->rewind();
+
+        $this->importBatchRepository->deleteWhere([
+            'import_id' => $this->import->id,
+        ]);
+
+        while (
+            $source->valid()
+            || count($batchRows)
+        ) {
+            if (
+                count($batchRows) === self::BATCH_SIZE
+                || ! $source->valid()
+            ) {
+                $this->importBatchRepository->create([
+                    'import_id' => $this->import->id,
+                    'data' => $batchRows,
+                ]);
+
+                $batchRows = [];
+            }
+
+            if ($source->valid()) {
+                $rowData = $source->current();
+
+                if ($this->validateRow($rowData, $source->getCurrentRowNumber())) {
+                    $batchRows[] = $this->prepareRowForDb($rowData);
+                }
+
+                $this->processedRowsCount++;
+
+                $source->next();
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * Add errors to error aggregator.
      */
     protected function addErrors(string $code, mixed $errors): void
     {
@@ -411,7 +471,7 @@ abstract class AbstractImporter
     }
 
     /**
-     * Add row as skipped
+     * Add row as skipped.
      *
      * @param  int|null  $rowNumber
      * @param  string|null  $columnName
@@ -433,98 +493,12 @@ abstract class AbstractImporter
     }
 
     /**
-     * Prepare row data to save into the database
+     * Prepare row data to save into the database.
      */
     protected function prepareRowForDb(array $rowData): array
     {
         return array_map(function ($value) {
             return $value === '' ? null : $value;
         }, $rowData);
-    }
-
-    /**
-     * Returns number of checked rows
-     */
-    public function getProcessedRowsCount(): int
-    {
-        return $this->processedRowsCount;
-    }
-
-    /**
-     * Drop everything accumulated while processing a batch.
-     *
-     * A queue worker keeps its container alive between jobs, so per-batch state
-     * left on the importer is carried into the next batch — it grows for the
-     * lifetime of the worker rather than the lifetime of a batch. Importers that
-     * cache more (loaded attributes, sku maps) extend this.
-     */
-    public function releaseBatchMemory(): void
-    {
-        $this->validatedRows = [];
-    }
-
-    /**
-     * Zero the created/updated/deleted tallies.
-     *
-     * They are written into the batch summary at the end of importBatch(), so a
-     * batch that is attempted more than once has to start counting from zero
-     * again — otherwise the second attempt reports the first attempt's rows on
-     * top of its own.
-     */
-    public function resetItemCounts(): void
-    {
-        $this->createdItemsCount = 0;
-
-        $this->updatedItemsCount = 0;
-
-        $this->deletedItemsCount = 0;
-    }
-
-    /**
-     * Returns number of created items count
-     */
-    public function getCreatedItemsCount(): int
-    {
-        return $this->createdItemsCount;
-    }
-
-    /**
-     * Returns number of updated items count
-     */
-    public function getUpdatedItemsCount(): int
-    {
-        return $this->updatedItemsCount;
-    }
-
-    /**
-     * Returns number of deleted items count
-     */
-    public function getDeletedItemsCount(): int
-    {
-        return $this->deletedItemsCount;
-    }
-
-    /**
-     * Is linking resource required for the import operation
-     */
-    public function isLinkingRequired(): bool
-    {
-        if ($this->import->action == Import::ACTION_DELETE) {
-            return false;
-        }
-
-        return $this->linkingRequired;
-    }
-
-    /**
-     * Is indexing resource required for the import operation
-     */
-    public function isIndexingRequired(): bool
-    {
-        if ($this->import->action == Import::ACTION_DELETE) {
-            return false;
-        }
-
-        return $this->indexingRequired;
     }
 }

@@ -7,6 +7,11 @@ use Webkul\Sales\Contracts\OrderComment as OrderCommentContract;
 
 class OrderComment extends Model implements OrderCommentContract
 {
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'comment',
         'customer_notified',
@@ -16,7 +21,7 @@ class OrderComment extends Model implements OrderCommentContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'customer_notified' => 'boolean',

@@ -19,7 +19,7 @@ class Notification extends Model implements NotificationContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'type',
@@ -34,7 +34,7 @@ class Notification extends Model implements NotificationContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'data' => 'array',

@@ -24,7 +24,7 @@ class ProductOrderedInventory extends Model implements ProductOrderedInventoryCo
     /**
      * Fillable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'qty',

@@ -3,7 +3,7 @@
 namespace Webkul\Shop\Http\Controllers\Customer;
 
 use Cookie;
-use Illuminate\Http\Response;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -40,7 +40,7 @@ class RegistrationController extends Controller
     /**
      * Method to store user's sign up form data to DB.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store(RegistrationRequest $registrationRequest)
     {
@@ -108,7 +108,7 @@ class RegistrationController extends Controller
      * Method to verify account.
      *
      * @param  string  $token
-     * @return Response
+     * @return RedirectResponse
      */
     public function verifyAccount($token)
     {
@@ -138,7 +138,7 @@ class RegistrationController extends Controller
      * Resend verification email.
      *
      * @param  string  $email
-     * @return Response
+     * @return RedirectResponse
      */
     public function resendVerificationEmail($email)
     {

@@ -22,7 +22,7 @@ class ProductGroupedProduct extends Model implements ProductGroupedProductContra
     /**
      * Add fillable property to the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'qty',

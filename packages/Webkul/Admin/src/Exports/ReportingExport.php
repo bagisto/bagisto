@@ -14,12 +14,12 @@ class ReportingExport implements FromCollection
     /**
      * Create a new instance.
      *
-     * @param mixed records
+     * @param  array  $records
      */
     public function __construct(protected $records = []) {}
 
     /**
-     * function to create a blade view for export.
+     * Build the rows of the export, starting with the column labels.
      */
     public function collection(): Collection
     {

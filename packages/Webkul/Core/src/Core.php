@@ -49,7 +49,7 @@ class Core
     /**
      * Currency.
      *
-     * @var Currency
+     * @var Contracts\Currency
      */
     protected $currentCurrency;
 
@@ -175,8 +175,6 @@ class Core
 
     /**
      * Returns default channel models.
-     *
-     * @return Contracts\Channel
      */
     public function getDefaultChannel(): ?Channel
     {
@@ -850,12 +848,12 @@ class Core
      * Get the tax category of the given id.
      *
      * @param  int  $id
-     * @return object
+     * @return object|null
      */
     public function getTaxCategoryById($id)
     {
         if (empty($id)) {
-            return;
+            return null;
         }
 
         if (array_key_exists($id, $this->taxCategoriesById)) {

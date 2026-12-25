@@ -24,7 +24,7 @@ class GDPRRequested extends AbstractType
         return [
             'request_id' => $request->id,
             'type' => $request->type,
-            'customer_name' => trim(($request->customer?->first_name ?? '').' '.($request->customer?->last_name ?? '')),
+            'customer_name' => trim(($request->customer->first_name ?? '').' '.($request->customer->last_name ?? '')),
             'email' => $request->email ?? $request->customer?->email,
         ];
     }

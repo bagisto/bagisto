@@ -2,8 +2,10 @@
 
 namespace Webkul\Shop\Http\Controllers;
 
-use Illuminate\Http\Response;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Core\Helpers\StoredFile;
 use Webkul\Product\Repositories\ProductAttributeValueRepository;
 use Webkul\Product\Repositories\ProductDownloadableLinkRepository;
@@ -30,7 +32,7 @@ class ProductController extends Controller
      *
      * @param  int  $productId
      * @param  int  $attributeId
-     * @return Response
+     * @return StreamedResponse|null
      */
     public function download($productId, $attributeId)
     {
@@ -51,7 +53,7 @@ class ProductController extends Controller
     /**
      * Download the for the specified resource.
      *
-     * @return Response|\Exception
+     * @return StreamedResponse|BinaryFileResponse|RedirectResponse
      */
     public function downloadSample()
     {

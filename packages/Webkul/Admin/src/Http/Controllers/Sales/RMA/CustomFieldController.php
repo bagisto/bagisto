@@ -181,7 +181,7 @@ class CustomFieldController extends Controller
 
             $rmaCustomField = $this->rmaCustomFieldRepository->update([
                 'status' => request()->input('value'),
-            ], $rmaCustomFieldId, ['status']);
+            ], $rmaCustomFieldId);
 
             Event::dispatch('sales.rma.custom-field.update.after', $rmaCustomField);
         }

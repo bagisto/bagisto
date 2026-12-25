@@ -10,8 +10,18 @@ use Webkul\Product\Models\ProductProxy;
 
 class CatalogRuleProduct extends Model implements CatalogRuleProductContract
 {
+    /**
+     * Indicates if the model should be timestamped.
+     *
+     * @var bool
+     */
     public $timestamps = false;
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'starts_from',
         'ends_till',
@@ -28,7 +38,7 @@ class CatalogRuleProduct extends Model implements CatalogRuleProductContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'end_other_rules' => 'boolean',

@@ -504,8 +504,8 @@ class ProductRepository extends Repository
             $priceRange = explode(',', $params['price']);
 
             $qb->whereBetween('product_price_indices.min_price', [
-                core()->convertToBasePrice(current($priceRange)),
-                core()->convertToBasePrice(end($priceRange)),
+                core()->convertToBasePrice((float) current($priceRange)),
+                core()->convertToBasePrice((float) end($priceRange)),
             ]);
         }
     }
@@ -531,8 +531,8 @@ class ProductRepository extends Repository
                 $join->on('products.id', '=', $alias.'.product_id')
                     ->where($alias.'.attribute_id', $priceAttribute->id);
             })->whereBetween($alias.'.float_value', [
-                core()->convertToBasePrice(current($range)),
-                core()->convertToBasePrice(end($range)),
+                core()->convertToBasePrice((float) current($range)),
+                core()->convertToBasePrice((float) end($range)),
             ]);
         }
     }

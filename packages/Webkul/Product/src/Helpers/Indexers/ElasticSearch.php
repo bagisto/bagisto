@@ -312,7 +312,7 @@ class ElasticSearch extends AbstractIndexer
                     $properties[$attribute->code.'_'.$customerGroup->id] = (float) $groupPrice;
                 }
             } elseif ($attribute->type == AttributeTypeEnum::BOOLEAN->value) {
-                $properties[$attribute->code] = intval($attributeValue?->{$attribute->column_name} ?? $attribute->default_value);
+                $properties[$attribute->code] = intval($attributeValue->{$attribute->column_name} ?? $attribute->default_value);
             } elseif (in_array($attribute->type, [
                 AttributeTypeEnum::CHECKBOX->value,
                 AttributeTypeEnum::MULTISELECT->value,
@@ -355,7 +355,7 @@ class ElasticSearch extends AbstractIndexer
     /**
      * Returns attributes to index.
      *
-     * @return Collection
+     * @return Collection|array
      */
     public function getAttributes()
     {
@@ -414,7 +414,7 @@ class ElasticSearch extends AbstractIndexer
     /**
      * Returns all channels.
      *
-     * @return Collection
+     * @return Collection|array
      */
     public function getChannels()
     {
@@ -428,7 +428,7 @@ class ElasticSearch extends AbstractIndexer
     /**
      * Returns all customer groups.
      *
-     * @return Collection
+     * @return Collection|array
      */
     public function getCustomerGroups()
     {

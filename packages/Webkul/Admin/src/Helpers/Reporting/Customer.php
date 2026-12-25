@@ -244,7 +244,7 @@ class Customer extends AbstractReporting
 
             $stats[] = [
                 'label' => $interval['start'],
-                'total' => $total?->total ?? 0,
+                'total' => $total->total ?? 0,
             ];
         }
 

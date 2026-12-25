@@ -16,10 +16,15 @@ class TaxRate extends Model implements TaxRateContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var string
      */
     protected $table = 'tax_rates';
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'identifier',
         'is_zip',
@@ -34,12 +39,15 @@ class TaxRate extends Model implements TaxRateContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'is_zip' => 'boolean',
     ];
 
+    /**
+     * Get the tax categories of the tax rate.
+     */
     public function tax_categories(): BelongsToMany
     {
         return $this->belongsToMany(TaxCategoryProxy::modelClass(), 'tax_categories_tax_rates', 'tax_rate_id', 'id');

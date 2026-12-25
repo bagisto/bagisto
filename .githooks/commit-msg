@@ -1,0 +1,67 @@
+#!/bin/sh
+
+# Checks the commit message: a Conventional Commits subject of at most 15 words, and no AI attribution.
+# Enable once per clone with `git config core.hooksPath .githooks`; skip with `git commit --no-verify`.
+
+set -eu
+
+types='feat|fix|chore|refactor|test|docs|perf|style|ci|build|revert'
+max_words=15
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    bold=$(printf '\033[1m') dim=$(printf '\033[2m') red=$(printf '\033[31m') reset=$(printf '\033[0m')
+else
+    bold='' dim='' red='' reset=''
+fi
+
+message=$(sed -e '/^# -\{24\} >8 -\{24\}$/,$d' -e '/^#/d' "$1")
+subject=$(printf '%s\n' "$message" | sed -n '/[^[:space:]]/{p;q;}')
+
+case "$subject" in
+    '' | 'Merge '* | 'Revert "'* | 'fixup! '* | 'squash! '* | 'amend! '*)
+        exit 0
+        ;;
+esac
+
+problems=''
+
+problem() {
+    problems="$problems    • $1
+"
+}
+
+if ! printf '%s\n' "$subject" | grep -qE "^($types)(\([a-z0-9./_-]+\))?!?: [^ ]"; then
+    problem 'Start with a type and a colon, as in "fix: …", "feat: …" or "chore: …".'
+elif printf '%s\n' "$subject" | sed -E 's/^[^:]+: //' | grep -q '^[A-Z]'; then
+    problem 'Start the description in lower case.'
+fi
+
+if printf '%s\n' "$subject" | grep -q '\.$'; then
+    problem 'Drop the full stop at the end.'
+fi
+
+words=$(printf '%s\n' "$subject" | wc -w | tr -d ' ')
+
+if [ "$words" -gt "$max_words" ]; then
+    problem "Keep the subject to $max_words words; it has $words."
+fi
+
+if [ -n "$(printf '%s\n' "$message" | sed -n '/[^[:space:]]/,$p' | sed -n '2p' | tr -d '[:space:]')" ]; then
+    problem 'Leave a blank line between the subject and the body.'
+fi
+
+if printf '%s\n' "$message" | grep -qiE 'co-authored-by:.*(claude|anthropic|copilot|openai|chatgpt|gemini|cursor)|generated (with|by) .*(claude|copilot|chatgpt|gemini)|🤖'; then
+    problem 'Remove the AI attribution; Bagisto commits credit people only.'
+fi
+
+if [ -z "$problems" ]; then
+    exit 0
+fi
+
+printf '\n  %sBagisto commit message%s\n\n' "$bold" "$reset"
+printf '  %s✗%s %s\n\n' "$red" "$reset" "$subject"
+printf '%s' "$problems"
+printf '\n  %sEdit it and commit again: git commit -e -F %s%s\n' "$bold" "$1" "$reset"
+printf '  %sSkip this check once with: git commit --no-verify%s\n\n' "$dim" "$reset"
+
+exit 1

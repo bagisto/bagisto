@@ -89,7 +89,7 @@ class OnepageController extends APIController
     /**
      * Store shipping method.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function storeShippingMethod()
     {
@@ -115,7 +115,7 @@ class OnepageController extends APIController
     /**
      * Store payment method.
      *
-     * @return array
+     * @return array|JsonResponse
      */
     public function storePaymentMethod()
     {

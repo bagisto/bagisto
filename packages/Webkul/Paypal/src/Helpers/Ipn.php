@@ -247,7 +247,7 @@ class Ipn
             return self::DEFAULT_CURRENCY_DECIMAL;
         }
 
-        return core()->getAllCurrencies()->firstWhere('code', strtoupper($currencyCode))?->decimal
+        return core()->getAllCurrencies()->firstWhere('code', strtoupper($currencyCode))->decimal
             ?? self::DEFAULT_CURRENCY_DECIMAL;
     }
 

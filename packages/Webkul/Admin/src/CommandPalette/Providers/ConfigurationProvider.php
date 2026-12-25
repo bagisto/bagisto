@@ -161,7 +161,7 @@ class ConfigurationProvider implements Provider
         $key = method_exists($entry, 'getKey') ? $entry->getKey() : ($entry->getName() ?? '');
 
         $segments = array_map(
-            fn (string $segment): array|string => str_replace('_', ' ', $segment),
+            fn (string $segment): string => str_replace('_', ' ', $segment),
             explode('.', (string) $key)
         );
 

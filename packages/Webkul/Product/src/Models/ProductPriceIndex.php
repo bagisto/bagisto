@@ -13,7 +13,7 @@ class ProductPriceIndex extends Model implements ProductPriceIndexContract
     /**
      * Fillable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'min_price',

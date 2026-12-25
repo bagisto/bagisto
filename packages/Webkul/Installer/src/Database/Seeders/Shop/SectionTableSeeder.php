@@ -579,7 +579,7 @@ class SectionTableSeeder extends Seeder
     /**
      * Store image in storage.
      *
-     * @return void
+     * @return string|false|null
      */
     public function storeFileIfExists($targetPath, $file, $default = null)
     {
@@ -588,11 +588,13 @@ class SectionTableSeeder extends Seeder
         }
 
         if (! $default) {
-            return;
+            return null;
         }
 
         if (file_exists(base_path(self::BASE_PATH.$default))) {
             return Storage::putFile($targetPath, new File(base_path(self::BASE_PATH.$default)));
         }
+
+        return null;
     }
 }

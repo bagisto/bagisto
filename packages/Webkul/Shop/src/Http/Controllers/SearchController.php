@@ -3,6 +3,7 @@
 namespace Webkul\Shop\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Webkul\MagicAI\Facades\MagicAI;
 use Webkul\Marketing\Repositories\SearchTermRepository;
@@ -22,7 +23,7 @@ class SearchController extends Controller
     /**
      * Index to handle the view loaded with the search results.
      *
-     * @return View
+     * @return View|RedirectResponse
      */
     public function index()
     {

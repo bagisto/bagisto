@@ -12,7 +12,7 @@ class ProductInventoryIndex extends Model implements ProductInventoryIndexContra
     /**
      * Fillable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'qty',

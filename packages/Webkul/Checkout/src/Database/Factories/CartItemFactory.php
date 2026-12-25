@@ -10,7 +10,7 @@ class CartItemFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<CartItem>
      */
     protected $model = CartItem::class;
 

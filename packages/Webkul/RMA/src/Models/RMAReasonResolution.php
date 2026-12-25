@@ -17,7 +17,7 @@ class RMAReasonResolution extends Model implements RMAReasonResolutionContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'rma_reason_id',

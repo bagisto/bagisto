@@ -84,7 +84,7 @@ class ProductImage
     public function getProductBaseImage($product, ?array $galleryImages = null)
     {
         if (! $product) {
-            return;
+            return null;
         }
 
         return $galleryImages

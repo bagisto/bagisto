@@ -4,9 +4,11 @@ namespace Webkul\Shop\Http\Controllers\Customer;
 
 use Illuminate\Contracts\Auth\PasswordBroker;
 use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
+use Symfony\Component\Mime\Exception\RfcComplianceException;
 use Webkul\Shop\Http\Controllers\Controller;
 use Webkul\Shop\Http\Requests\Customer\ForgotPasswordRequest;
 
@@ -27,7 +29,7 @@ class ForgotPasswordController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return void
+     * @return RedirectResponse
      */
     public function store(ForgotPasswordRequest $request)
     {
@@ -51,7 +53,7 @@ class ForgotPasswordController extends Controller
             session()->flash('success', trans('shop::app.customers.forgot-password.reset-link-sent'));
 
             return redirect()->route('shop.customers.forgot_password.create');
-        } catch (\Swift_RfcComplianceException $e) {
+        } catch (RfcComplianceException) {
             session()->flash('success', trans('shop::app.customers.forgot-password.reset-link-sent'));
 
             return redirect()->route('shop.customers.forgot_password.create');

@@ -232,8 +232,8 @@ class ElasticSearchEngine implements SearchEngine
                 return [
                     'range' => [
                         $field => [
-                            'gte' => core()->convertToBasePrice(current($range)),
-                            'lte' => core()->convertToBasePrice(end($range)),
+                            'gte' => core()->convertToBasePrice((float) current($range)),
+                            'lte' => core()->convertToBasePrice((float) end($range)),
                         ],
                     ],
                 ];

@@ -83,7 +83,7 @@ class ItemField
      */
     public function getTitle(): ?string
     {
-        return $this->title ?? '';
+        return $this->title;
     }
 
     /**
@@ -111,10 +111,8 @@ class ItemField
     }
 
     /**
-     * Get validation of config item.
-     *
-     * These rules are read by Vee Validate in the browser, so the ones Laravel alone understands
-     * are dropped rather than passed on for it to refuse.
+     * Get the validation rules of the config item, which Vee Validate reads in the browser.
+     * Rules only Laravel understands are dropped rather than passed on for it to refuse.
      */
     public function getValidations(): ?string
     {

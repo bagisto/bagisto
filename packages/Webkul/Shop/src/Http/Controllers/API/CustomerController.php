@@ -32,9 +32,9 @@ class CustomerController extends APIController
     }
 
     /**
-     * Login Customer
+     * Log the customer in.
      *
-     * @return JsonResponse
+     * @return JsonResponse|\Symfony\Component\HttpFoundation\Response
      */
     public function login(LoginRequest $request)
     {
@@ -78,9 +78,6 @@ class CustomerController extends APIController
             ], Response::HTTP_FORBIDDEN);
         }
 
-        /**
-         * Event passed to prepare cart after login.
-         */
         Event::dispatch('customer.after.login', auth()->guard()->user());
 
         return response()->json([]);
