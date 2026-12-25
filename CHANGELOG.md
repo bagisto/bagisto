@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A cart rule that applies to shipping now discounts the shipping only when an item in the cart meets its conditions, so a rule or coupon limited to some products no longer discounts the shipping of a cart without them.
+
 - The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
 
 - The total of the unpaid invoices on the dashboard is now added up in the base currency it is shown in, and counts the invoices awaiting payment or overdue as well.

@@ -273,7 +273,8 @@ class CartRule
     }
 
     /**
-     * Apply shipping discount rules to the selected shipping rate.
+     * Apply shipping discount rules to the selected shipping rate, each one only when an item of the cart meets
+     * its conditions.
      *
      * @return self|null
      */
@@ -293,7 +294,7 @@ class CartRule
                 continue;
             }
 
-            if (! $this->validator->validate($rule, $this->cart)) {
+            if (! $this->cart->items->contains(fn ($item) => $this->validator->validate($rule, $item))) {
                 continue;
             }
 
