@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The minimum order amount is now compared with the cart in the base currency it is set in, and the cart page shows it converted to the shopper's currency.
+
 - The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
 
 - The total of the unpaid invoices on the dashboard is now added up in the base currency it is shown in, and counts the invoices awaiting payment or overdue as well.

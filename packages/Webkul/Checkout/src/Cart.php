@@ -835,7 +835,7 @@ class Cart
     }
 
     /**
-     * The cart amount the minimum-order rule is measured against.
+     * The cart amount the minimum-order rule is measured against, in the base currency.
      */
     public function getOrderAmount(): float
     {
@@ -843,14 +843,14 @@ class Cart
             return 0.0;
         }
 
-        $minimumOrderAmount = $this->cart->sub_total;
+        $minimumOrderAmount = $this->cart->base_sub_total;
 
         if (core()->getConfigData('sales.order_settings.minimum_order.include_discount_amount')) {
-            return $minimumOrderAmount - $this->cart->discount_amount;
+            return $minimumOrderAmount - $this->cart->base_discount_amount;
         }
 
         if (core()->getConfigData('sales.order_settings.minimum_order.include_tax_to_amount')) {
-            $minimumOrderAmount += $this->cart->tax_total;
+            $minimumOrderAmount += $this->cart->base_tax_total;
         }
 
         return $minimumOrderAmount;
@@ -1281,7 +1281,7 @@ class Cart
         return [
             'error_code' => 'MINIMUM_ORDER_AMOUNT',
             'message' => $description ?: trans('shop::app.checkout.cart.minimum-order-message'),
-            'amount' => core()->formatPrice($configuredMinimum ?: $this->getOrderAmount()),
+            'amount' => core()->currency($configuredMinimum ?: $this->getOrderAmount()),
         ];
     }
 
