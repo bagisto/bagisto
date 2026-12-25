@@ -179,6 +179,7 @@ class AttributeRepository extends Repository
             'code',
             'value_per_channel',
             'value_per_locale',
+            'default_value',
             'type',
             'is_filterable',
             'is_configurable',

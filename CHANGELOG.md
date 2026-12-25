@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- In a store with several channels, the category and search listings now read the status, price and per-channel attribute values of the channel being browsed, so they no longer show a product that is disabled on it or filter and sort by the price of another channel.
+
 - The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
 
 - The total of the unpaid invoices on the dashboard is now added up in the base currency it is shown in, and counts the invoices awaiting payment or overdue as well.

@@ -10,6 +10,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Enums\AttributeTypeEnum;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Core\Contracts\Channel;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Marketing\Repositories\SearchSynonymRepository;
@@ -275,11 +276,12 @@ class ProductRepository extends Repository
             $qb = $query
                 ->select('products.*')
                 ->leftJoin('products as variants', DB::raw('COALESCE('.$prefix.'variants.parent_id, '.$prefix.'variants.id)'), '=', 'products.id')
-                ->leftJoin('product_price_indices', function ($join): void {
+                ->leftJoin('product_price_indices', function ($join) use ($params): void {
                     $customerGroup = $this->customerRepository->getCurrentGroup();
 
                     $join->on('products.id', '=', 'product_price_indices.product_id')
-                        ->where('product_price_indices.customer_group_id', $customerGroup->id);
+                        ->where('product_price_indices.customer_group_id', $customerGroup->id)
+                        ->where('product_price_indices.channel_id', $this->getSearchedChannel($params)->id);
                 });
 
             $this->applyCategoryFilter($qb, $params);
@@ -456,6 +458,41 @@ class ProductRepository extends Repository
     }
 
     /**
+     * The channel whose prices and attribute values the search reads: the one it is narrowed to, or
+     * the requested one.
+     */
+    protected function getSearchedChannel(array $params): Channel
+    {
+        $requestedChannel = core()->getRequestedChannel();
+
+        $channelId = (int) ($params['channel_id'] ?? 0);
+
+        if (
+            ! $channelId
+            || $channelId === $requestedChannel->id
+        ) {
+            return $requestedChannel;
+        }
+
+        return core()->getAllChannels()->find($channelId) ?? $requestedChannel;
+    }
+
+    /**
+     * Join the values of an attribute, only those of the given channel when it has one per channel.
+     */
+    protected function joinAttributeValues($qb, $attribute, string $alias, Channel $channel, string $table = 'products'): void
+    {
+        $qb->leftJoin('product_attribute_values as '.$alias, function ($join) use ($attribute, $alias, $channel, $table): void {
+            $join->on($table.'.id', '=', $alias.'.product_id')
+                ->where($alias.'.attribute_id', $attribute->id);
+
+            if ($attribute->value_per_channel) {
+                $join->where($alias.'.channel', $channel->code);
+            }
+        });
+    }
+
+    /**
      * Narrow the search to the given comma separated category ids.
      */
     protected function applyCategoryFilter($qb, array $params): void
@@ -527,10 +564,9 @@ class ProductRepository extends Repository
             $range = explode(',', $params[$priceAttribute->code]);
             $alias = $priceAttribute->code.'_price_range_values';
 
-            $qb->leftJoin('product_attribute_values as '.$alias, function ($join) use ($alias, $priceAttribute): void {
-                $join->on('products.id', '=', $alias.'.product_id')
-                    ->where($alias.'.attribute_id', $priceAttribute->id);
-            })->whereBetween($alias.'.float_value', [
+            $this->joinAttributeValues($qb, $priceAttribute, $alias, $this->getSearchedChannel($params));
+
+            $qb->whereBetween($alias.'.float_value', [
                 core()->convertToBasePrice((float) current($range)),
                 core()->convertToBasePrice((float) end($range)),
             ]);
@@ -538,7 +574,8 @@ class ProductRepository extends Repository
     }
 
     /**
-     * Narrow the search by name, status, visibility and url key, expanding search synonyms for the name.
+     * Narrow the search by name, status, visibility and url key, expanding search synonyms for the name
+     * and reading a value the channel does not have as the attribute's default, as the product page does.
      */
     protected function applyCoreAttributeFilters($qb, array $params, $filterableAttributes): void
     {
@@ -552,8 +589,7 @@ class ProductRepository extends Repository
         foreach ($attributes as $attribute) {
             $alias = $attribute->code.'_product_attribute_values';
 
-            $qb->leftJoin('product_attribute_values as '.$alias, 'products.id', '=', $alias.'.product_id')
-                ->where($alias.'.attribute_id', $attribute->id);
+            $this->joinAttributeValues($qb, $attribute, $alias, $this->getSearchedChannel($params));
 
             if ($attribute->code == 'name') {
                 $synonyms = $this->searchSynonymRepository->getSynonymsByQuery(urldecode($params['name']));
@@ -574,7 +610,16 @@ class ProductRepository extends Repository
                     continue;
                 }
 
-                $qb->where($alias.'.'.$attribute->column_name, 1);
+                $qb->where(function ($subQuery) use ($alias, $attribute): void {
+                    $subQuery->where($alias.'.'.$attribute->column_name, 1);
+
+                    if (
+                        $attribute->value_per_channel
+                        && $attribute->default_value
+                    ) {
+                        $subQuery->orWhereNull($alias.'.'.$attribute->column_name);
+                    }
+                });
             }
         }
     }
@@ -594,22 +639,20 @@ class ProductRepository extends Repository
         });
 
         if ($attributes->isNotEmpty()) {
-            $qb->where(function ($filterQuery) use ($qb, $params, $attributes, $prefix): void {
+            $channel = $this->getSearchedChannel($params);
+
+            $qb->where(function ($filterQuery) use ($qb, $params, $attributes, $prefix, $channel): void {
                 $aliases = [
                     'products' => 'product_attribute_values',
                     'variants' => 'variant_attribute_values',
                 ];
 
                 foreach ($aliases as $table => $tableAlias) {
-                    $filterQuery->orWhere(function ($subFilterQuery) use ($qb, $params, $attributes, $prefix, $table, $tableAlias): void {
+                    $filterQuery->orWhere(function ($subFilterQuery) use ($qb, $params, $attributes, $prefix, $channel, $table, $tableAlias): void {
                         foreach ($attributes as $attribute) {
                             $alias = $attribute->code.'_'.$tableAlias;
 
-                            $qb->leftJoin('product_attribute_values as '.$alias, function ($join) use ($table, $alias, $attribute): void {
-                                $join->on($table.'.id', '=', $alias.'.product_id');
-
-                                $join->where($alias.'.attribute_id', $attribute->id);
-                            });
+                            $this->joinAttributeValues($qb, $attribute, $alias, $channel, $table);
 
                             if (in_array($attribute->type, [
                                 AttributeTypeEnum::CHECKBOX->value,
