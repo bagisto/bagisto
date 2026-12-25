@@ -53,7 +53,8 @@ class DatabaseEngine implements SearchEngine
             $query = $this->productRepository
                 ->leftJoin('product_price_indices', 'products.id', 'product_price_indices.product_id')
                 ->leftJoin('product_categories', 'products.id', 'product_categories.product_id')
-                ->where('product_price_indices.customer_group_id', $customerGroup->id);
+                ->where('product_price_indices.customer_group_id', $customerGroup->id)
+                ->where('product_price_indices.channel_id', core()->getRequestedChannel()->id);
 
             if (! empty($params['category_id'])) {
                 $query->where('product_categories.category_id', $params['category_id']);
@@ -75,6 +76,10 @@ class DatabaseEngine implements SearchEngine
             ->leftJoin('product_attribute_values as attr_pav', function ($join) use ($attribute): void {
                 $join->on('products.id', '=', 'attr_pav.product_id')
                     ->where('attr_pav.attribute_id', $attribute->id);
+
+                if ($attribute->value_per_channel) {
+                    $join->where('attr_pav.channel', core()->getRequestedChannelCode());
+                }
             });
 
         if (! empty($params['category_id'])) {

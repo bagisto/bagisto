@@ -2,10 +2,15 @@
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Webkul\Attribute\Models\Attribute;
 use Webkul\Category\Models\Category;
 use Webkul\Category\Models\CategoryTranslation;
+use Webkul\Core\Models\Channel;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Models\ProductPriceIndex;
+use Webkul\Product\Repositories\ProductRepository;
 
+use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
 
 /**
@@ -51,6 +56,47 @@ function listedProductIds(Category $category, string $sort): array
         ->json('data'))
         ->pluck('id')
         ->all();
+}
+
+/**
+ * Give the product a value for the attribute on the channel, or none when the value is null.
+ */
+function setChannelValue(Product $product, Attribute $attribute, Channel $channel, mixed $value): void
+{
+    $product->attribute_values()
+        ->where(['attribute_id' => $attribute->id, 'channel' => $channel->code])
+        ->delete();
+
+    if ($value === null) {
+        return;
+    }
+
+    $product->attribute_values()->create([
+        'attribute_id' => $attribute->id,
+        'channel' => $channel->code,
+        $attribute->column_name => $value,
+        'unique_id' => implode('|', [$channel->code, $product->id, $attribute->id]),
+    ]);
+}
+
+/**
+ * Index the product at the price on the channel, for every customer group.
+ */
+function setChannelPrice(Product $product, Channel $channel, float $price): void
+{
+    ProductPriceIndex::query()
+        ->where(['product_id' => $product->id, 'channel_id' => core()->getDefaultChannel()->id])
+        ->get()
+        ->each(fn (ProductPriceIndex $index) => ProductPriceIndex::query()->updateOrCreate([
+            'product_id' => $product->id,
+            'customer_group_id' => $index->customer_group_id,
+            'channel_id' => $channel->id,
+        ], [
+            'min_price' => $price,
+            'regular_min_price' => $price,
+            'max_price' => $price,
+            'regular_max_price' => $price,
+        ]));
 }
 
 // ============================================================================
@@ -138,4 +184,121 @@ it('should answer a price range that is not numeric without an error', function 
     getJson(route('shop.api.products.index', ['category_id' => $category->id, 'price' => 'abc,def']))
         ->assertOk()
         ->assertJsonCount(0, 'data');
+});
+
+// ============================================================================
+// Channels
+// ============================================================================
+
+it('should list a product when its page opens on the channel', function (?int $here, int $elsewhere, bool $isListed): void {
+    $category = createTestCategory();
+
+    $product = createCategoryProducts($category, [100])->first();
+
+    $otherChannel = Channel::factory()->create();
+
+    $product->channels()->sync([core()->getDefaultChannel()->id, $otherChannel->id]);
+
+    $status = Attribute::query()->where('code', 'status')->first();
+
+    setChannelValue($product, $status, core()->getDefaultChannel(), $here);
+
+    setChannelValue($product, $status, $otherChannel, $elsewhere);
+
+    get('/'.$product->url_key)->assertStatus($isListed ? 200 : 404);
+
+    expect(listedProductIds($category, 'name-asc'))->toBe($isListed ? [$product->id] : []);
+})->with([
+    'disabled here, enabled elsewhere' => [0, 1, false],
+    'enabled here, disabled elsewhere' => [1, 0, true],
+    'no status here, enabled elsewhere' => [null, 1, true],
+    'no status here, disabled elsewhere' => [null, 0, true],
+]);
+
+it('should filter and sort by the price of the channel', function (): void {
+    $category = createTestCategory();
+
+    $products = createCategoryProducts($category, [100, 70]);
+
+    setChannelPrice($products[0], Channel::factory()->create(), 50);
+
+    getJson(route('shop.api.products.index', ['category_id' => $category->id, 'price' => '40,60']))
+        ->assertOk()
+        ->assertJsonCount(0, 'data');
+
+    expect(listedProductIds($category, 'price-asc'))->toBe([$products[1]->id, $products[0]->id]);
+});
+
+it('should offer the highest price of the channel as the price filter limit', function (): void {
+    $category = createTestCategory();
+
+    $product = createCategoryProducts($category, [100])->first();
+
+    setChannelPrice($product, Channel::factory()->create(), 900);
+
+    getJson(route('shop.api.categories.max_price', $category->id))
+        ->assertOk()
+        ->assertJsonPath('data.max_price', 100);
+});
+
+it('should filter by the value an attribute has on the channel', function (string $type, int $here, int $elsewhere, string $hereFilter, string $elsewhereFilter): void {
+    $category = createTestCategory();
+
+    $product = createCategoryProducts($category, [100])->first();
+
+    $attribute = Attribute::factory()->create(['type' => $type, 'is_filterable' => true, 'value_per_channel' => true]);
+
+    setChannelValue($product, $attribute, core()->getDefaultChannel(), $here);
+
+    setChannelValue($product, $attribute, Channel::factory()->create(), $elsewhere);
+
+    getJson(route('shop.api.products.index', ['category_id' => $category->id, $attribute->code => $hereFilter]))
+        ->assertOk()
+        ->assertJsonCount(1, 'data');
+
+    getJson(route('shop.api.products.index', ['category_id' => $category->id, $attribute->code => $elsewhereFilter]))
+        ->assertOk()
+        ->assertJsonCount(0, 'data');
+})->with([
+    'select' => ['select', 1, 2, '1', '2'],
+    'price' => ['price', 10, 90, '5,15', '85,95'],
+]);
+
+it('should offer the highest value of a price attribute on the channel as its filter limit', function (): void {
+    $category = createTestCategory();
+
+    $product = createCategoryProducts($category, [100])->first();
+
+    $attribute = Attribute::factory()->create(['type' => 'price', 'is_filterable' => true, 'value_per_channel' => true]);
+
+    setChannelValue($product, $attribute, core()->getDefaultChannel(), 10);
+
+    setChannelValue($product, $attribute, Channel::factory()->create(), 90);
+
+    getJson(route('shop.api.categories.max_price', ['id' => $category->id, 'attribute_code' => $attribute->code]))
+        ->assertOk()
+        ->assertJsonPath('data.max_price', 10);
+});
+
+it('should read the channel a search is narrowed to instead of the current one', function (): void {
+    $otherChannel = Channel::factory()->create();
+
+    $category = createTestCategory();
+
+    $product = createCategoryProducts($category, [100])->first();
+
+    $product->channels()->sync([$otherChannel->id]);
+
+    setChannelValue($product, Attribute::query()->where('code', 'status')->first(), core()->getDefaultChannel(), 0);
+
+    setChannelPrice($product, $otherChannel, 50);
+
+    $products = app(ProductRepository::class)->searchFromDatabase([
+        'category_id' => $category->id,
+        'channel_id' => $otherChannel->id,
+        'status' => 1,
+        'price' => '40,60',
+    ]);
+
+    expect($products->pluck('id')->all())->toBe([$product->id]);
 });
