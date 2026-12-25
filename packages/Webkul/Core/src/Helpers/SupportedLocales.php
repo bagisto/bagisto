@@ -35,6 +35,7 @@ class SupportedLocales
         'tr' => ['name' => 'turkish', 'direction' => 'ltr'],
         'uk' => ['name' => 'ukrainian', 'direction' => 'ltr'],
         'zh_CN' => ['name' => 'chinese', 'direction' => 'ltr'],
+        'zh_TW' => ['name' => 'chinese-traditional', 'direction' => 'ltr'],
     ];
 
     /**

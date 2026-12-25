@@ -87,7 +87,7 @@ cd packages/Webkul/Shop && npm run dev                        # Shop dev server 
 
 ### Translations
 
-A new key needs all 23 locales in the package's `Resources/lang/`. Verify with `php artisan bagisto:translations:check`.
+A new key needs all 24 locales in the package's `Resources/lang/`. Verify with `php artisan bagisto:translations:check`.
 
 `bagisto-pest-testing` owns the suite layout, fixtures and test benches; `bagisto-playwright-testing` owns the env and path contracts, writing specs and page objects, and diagnosing a failure.
 
@@ -114,7 +114,7 @@ docker/production/      # Production images: {nginx,apache,litespeed} x {mysql,m
 - **Repository Pattern**: all database access goes through repositories extending `Webkul\Core\Eloquent\Repository` (Prettus L5). A repository's `model()` returns the Contract class, not the Model. Never query models directly in a controller, listener, job or service — the one sanctioned exception is a DataGrid's `prepareQueryBuilder()`.
 - **Event-Driven Extensibility**: the framework fires dot-delimited events (`catalog.product.update.after`) at key lifecycle points, in before/after pairs. Extend behaviour through listeners rather than editing another package.
 - **Routes**: Admin routes run under the `web` and `admin` middleware with the `config('app.admin_url')` prefix. Shop routes run under `web` and the `shop` group, which applies the theme, locale and currency middleware.
-- **23 Locales**: ar, bn, ca, de, en, es, fa, fr, he, hi_IN, id, it, ja, nl, pl, pt_BR, ro, ru, sin, sw, tr, uk, zh_CN.
+- **24 Locales**: ar, bn, ca, de, en, es, fa, fr, he, hi_IN, id, it, ja, nl, pl, pt_BR, ro, ru, sin, sw, tr, uk, zh_CN, zh_TW.
 
 Package structure, anatomy, naming, the extension points and how to add a package live in [`packages/Webkul/AGENTS.md`](packages/Webkul/AGENTS.md), which agents read when working in there.
 
@@ -169,7 +169,7 @@ Two kinds of limit: paths a change never touches, and rails that hold whatever t
 ### Safety rails
 
 - **Never modify `bootstrap/providers.php` or `config/concord.php`** without understanding the full provider chain — removing a provider breaks the entire module.
-- **Translations are 23 files per key.** Missing a locale fails CI.
+- **Translations are 24 files per key.** Missing a locale fails CI.
 - **Tests must pass.** Run affected package tests after changes. Do not delete tests without approval.
 - **Do not add/remove composer dependencies without approval.**
 - **Do not create documentation files unless explicitly requested.**

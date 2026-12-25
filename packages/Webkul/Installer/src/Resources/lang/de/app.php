@@ -238,6 +238,7 @@ return [
                 'tr' => 'Türkisch',
                 'uk' => 'Ukrainisch',
                 'zh_CN' => 'Chinesisch',
+                'zh_TW' => 'Chinesisch (traditionell)',
             ],
         ],
 
@@ -998,6 +999,7 @@ return [
             'bengali' => 'Bengalisch',
             'catalan' => 'Katalanisch',
             'chinese' => 'Chinesisch',
+            'chinese-traditional' => 'Chinesisch (traditionell)',
             'continue' => 'Weiter',
             'dutch' => 'Niederländisch',
             'english' => 'Englisch',
