@@ -83,7 +83,7 @@ packages/Webkul/<Package>/src/
 ├── Repositories/               # Prettus L5 repositories
 ├── Resources/
 │   ├── assets/                 # JS, CSS, images (Vite-compiled)
-│   ├── lang/{locale}/          # 23 locales
+│   ├── lang/{locale}/          # 24 locales
 │   └── views/                  # Blade templates (admin/, shop/)
 ├── Routes/                     # web.php, api.php (Admin and Shop split web.php further by area)
 └── Type/                       # (Product package) Product type classes

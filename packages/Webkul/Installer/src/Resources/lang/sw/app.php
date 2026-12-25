@@ -238,6 +238,7 @@ return [
                 'tr' => 'Kituruki',
                 'uk' => 'Kiukraini',
                 'zh_CN' => 'Kichina',
+                'zh_TW' => 'Kichina (Jadi)',
             ],
         ],
 
@@ -998,6 +999,7 @@ return [
             'bengali' => 'Kibengali',
             'catalan' => 'Kikatalani',
             'chinese' => 'Kichina',
+            'chinese-traditional' => 'Kichina (Jadi)',
             'continue' => 'Endelea',
             'dutch' => 'Kiholanzi',
             'english' => 'Kiingereza',
