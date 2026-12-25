@@ -742,7 +742,7 @@ class Booking extends AbstractType
         }
 
         foreach ($bookingProduct->event_tickets as $eventTicket) {
-            $copiedBookingProduct->event_tickets()->save($eventTicket->replicate());
+            $copiedBookingProduct->event_tickets()->save($eventTicket->replicateWithTranslations());
         }
     }
 }

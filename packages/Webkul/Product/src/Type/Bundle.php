@@ -597,7 +597,13 @@ class Bundle extends AbstractType
         }
 
         foreach ($this->product->bundle_options as $bundleOption) {
-            $product->bundle_options()->save($bundleOption->replicate());
+            $copiedBundleOption = $bundleOption->replicateWithTranslations();
+
+            $product->bundle_options()->save($copiedBundleOption);
+
+            foreach ($bundleOption->bundle_option_products as $bundleOptionProduct) {
+                $copiedBundleOption->bundle_option_products()->save($bundleOptionProduct->replicate());
+            }
         }
     }
 }
