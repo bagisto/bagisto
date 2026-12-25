@@ -305,6 +305,17 @@ class Product extends Model implements ProductContract
     }
 
     /**
+     * Has a page on the storefront of the current channel.
+     */
+    public function isVisibleInStorefront(): bool
+    {
+        return $this->url_key
+            && $this->status
+            && $this->visible_individually
+            && $this->isAvailableInChannel();
+    }
+
+    /**
      * Is saleable.
      *
      * @throws Exception
