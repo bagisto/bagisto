@@ -30,7 +30,7 @@ class StripeServiceProvider extends ServiceProvider
     protected function registerConfig(): void
     {
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/payment-methods.php', 'payment_methods'
+            __DIR__.'/../Config/payment-methods.php', 'payment_methods'
         );
     }
 }

@@ -15,9 +15,9 @@ class NotificationServiceProvider extends ServiceProvider
     {
         include __DIR__.'/../Http/helpers.php';
 
-        $this->mergeConfigFrom(dirname(__DIR__).'/Config/notification-groups.php', 'notification_groups');
+        $this->mergeConfigFrom(__DIR__.'/../Config/notification-groups.php', 'notification_groups');
 
-        $this->mergeConfigFrom(dirname(__DIR__).'/Config/notification-types.php', 'notification_types');
+        $this->mergeConfigFrom(__DIR__.'/../Config/notification-types.php', 'notification_types');
 
         $this->app->singleton(TypeRegistry::class);
 

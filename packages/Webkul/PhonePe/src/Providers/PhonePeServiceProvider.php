@@ -22,7 +22,7 @@ class PhonePeServiceProvider extends ServiceProvider
     public function register()
     {
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/payment-methods.php',
+            __DIR__.'/../Config/payment-methods.php',
             'payment_methods'
         );
     }
