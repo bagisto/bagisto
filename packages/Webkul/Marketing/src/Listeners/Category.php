@@ -9,7 +9,7 @@ use Webkul\Marketing\Repositories\URLRewriteRepository;
 class Category
 {
     /**
-     * Permanent redirect code
+     * The status code of a permanent redirect.
      *
      * @var int
      */
@@ -24,33 +24,18 @@ class Category
     ) {}
 
     /**
-     * After category is created
+     * After category is created.
      *
      * @param  \Webkul\Category\Contracts\Category  $category
      * @return void
      */
     public function afterCreate($category)
     {
-        /**
-         * Delete category and product url rewrites
-         * if already exists for the request path
-         */
-        $urlRewrites = $this->urlRewriteRepository->findWhere([
-            ['entity_type', 'IN', ['category', 'product']],
-            'request_path' => $category->slug,
-        ]);
-
-        foreach ($urlRewrites as $urlRewrite) {
-            Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
-
-            $this->urlRewriteRepository->delete($urlRewrite->id);
-
-            Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
-        }
+        $this->deleteURLRewritesFrom($category->slug);
     }
 
     /**
-     * Before category is updated
+     * Before category is updated, drop the redirects away from its new slug, then redirect the old one to it.
      *
      * @param  int  $id
      * @return void
@@ -63,23 +48,18 @@ class Category
 
         $translations = $category->translate($locale);
 
-        /**
-         * If url key is empty for requested locale then return
-         */
+        $currentURLKey = request()->input($locale.'.slug');
+
+        if (($translations['slug'] ?? null) === $currentURLKey) {
+            return;
+        }
+
+        $this->deleteURLRewritesFrom($currentURLKey);
+
         if (empty($translations['slug'])) {
             return;
         }
 
-        $currentURLKey = request()->input($locale.'.slug');
-
-        if ($translations['slug'] === $currentURLKey) {
-            return;
-        }
-
-        /**
-         * Delete category and product url rewrites
-         * if already exists for the request path
-         */
         $urlRewrites = $this->urlRewriteRepository->findWhere([
             ['entity_type', 'IN', ['category', 'product']],
             'target_path' => $translations['slug'],
@@ -108,7 +88,7 @@ class Category
     }
 
     /**
-     * Before category is deleted
+     * Before category is deleted, drop its url rewrites in every locale.
      *
      * @param  int  $id
      * @return void
@@ -117,9 +97,6 @@ class Category
     {
         $category = $this->categoryRepository->find($id);
 
-        /**
-         * Delete all url rewrites for all locales
-         */
         $translations = $category->getTranslationsArray();
 
         foreach ($translations as $locale => $translation) {
@@ -136,6 +113,25 @@ class Category
 
                 Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
             }
+        }
+    }
+
+    /**
+     * Delete the category and product url rewrites that redirect away from a path now in use.
+     */
+    protected function deleteURLRewritesFrom(?string $requestPath): void
+    {
+        $urlRewrites = $this->urlRewriteRepository->findWhere([
+            ['entity_type', 'IN', ['category', 'product']],
+            'request_path' => $requestPath,
+        ]);
+
+        foreach ($urlRewrites as $urlRewrite) {
+            Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
+
+            $this->urlRewriteRepository->delete($urlRewrite->id);
+
+            Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
         }
     }
 }
