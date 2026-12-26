@@ -24,7 +24,7 @@ class Product
     ) {}
 
     /**
-     * Before product is updated.
+     * Before product is updated, drop the redirects away from its new url key, then redirect the old one to it.
      *
      * @param  int  $id
      * @return void
@@ -43,20 +43,20 @@ class Product
             return;
         }
 
+        $urlRewrites = $this->urlRewriteRepository->findWhere([
+            ['entity_type', 'IN', ['category', 'product']],
+            'request_path' => $currentURLKey,
+        ]);
+
+        foreach ($urlRewrites as $urlRewrite) {
+            Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
+
+            $this->urlRewriteRepository->delete($urlRewrite->id);
+
+            Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
+        }
+
         if (empty($product->url_key)) {
-            $urlRewrites = $this->urlRewriteRepository->findWhere([
-                ['entity_type', 'IN', ['category', 'product']],
-                'request_path' => $currentURLKey,
-            ]);
-
-            foreach ($urlRewrites as $urlRewrite) {
-                Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
-
-                $this->urlRewriteRepository->delete($urlRewrite->id);
-
-                Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
-            }
-
             return;
         }
 
