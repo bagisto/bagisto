@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Deskripsi',
+                        'minimum-order-amount' => 'Jumlah pesanan minimum',
+                        'minimum-order-amount-info' => 'Pengiriman gratis hanya ditawarkan ketika subtotal keranjang mencapai jumlah ini. Kosongkan atau isi 0 untuk tanpa minimum.',
                         'page-title' => 'Pengiriman Gratis',
                         'status' => 'Status',
                         'title' => 'Judul',

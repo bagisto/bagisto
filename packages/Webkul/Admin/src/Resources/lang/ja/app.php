@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => '説明',
+                        'minimum-order-amount' => '最低注文金額',
+                        'minimum-order-amount-info' => '送料無料は、カートの小計がこの金額に達した場合にのみ提供されます。最低金額なしの場合は空欄または0にしてください。',
                         'page-title' => '無料配送',
                         'status' => 'ステータス',
                         'title' => 'タイトル',

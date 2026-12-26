@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Description',
+                        'minimum-order-amount' => 'Minimum Order Amount',
+                        'minimum-order-amount-info' => 'Free shipping is offered only when the cart subtotal reaches this amount. Leave empty or set to 0 for no minimum.',
                         'page-title' => 'Free Shipping',
                         'status' => 'Status',
                         'title' => 'Title',

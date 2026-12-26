@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'תיאור',
+                        'minimum-order-amount' => 'סכום הזמנה מינימלי',
+                        'minimum-order-amount-info' => 'משלוח חינם מוצע רק כאשר סכום הביניים של העגלה מגיע לסכום זה. השאירו ריק או הגדירו 0 ללא מינימום.',
                         'page-title' => 'משלוח חינם',
                         'status' => 'סטטוס',
                         'title' => 'כותרת',

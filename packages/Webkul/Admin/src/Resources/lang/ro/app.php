@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Description',
+                        'minimum-order-amount' => 'Valoarea minimă a comenzii',
+                        'minimum-order-amount-info' => 'Livrarea gratuită este oferită numai atunci când subtotalul coșului atinge această sumă. Lăsați gol sau setați 0 pentru niciun minim.',
                         'page-title' => 'Free Shipping',
                         'status' => 'Status',
                         'title' => 'Title',

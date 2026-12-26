@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Beschrijving',
+                        'minimum-order-amount' => 'Minimaal bestelbedrag',
+                        'minimum-order-amount-info' => 'Gratis verzending wordt alleen aangeboden wanneer het subtotaal van het winkelwagentje dit bedrag bereikt. Laat leeg of stel 0 in voor geen minimum.',
                         'page-title' => 'Gratis verzending',
                         'status' => 'Status',
                         'title' => 'Titel',
