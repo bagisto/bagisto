@@ -376,7 +376,8 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Prepare customers from current batch.
+     * Prepare customers from current batch, an existing one keyed by its id. Only a new customer is given a channel,
+     * as an existing one signs in on the channel it already belongs to.
      */
     public function prepareCustomers(array $rowData, array &$customers): void
     {
@@ -386,27 +387,15 @@ class Importer extends AbstractImporter
 
         $attributes = Arr::except($rowData, ['customer_group_code']);
 
-        /**
-         * An email is only unique within a channel, and the table's unique index
-         * spans the pair. Left null it matches nothing, since MySQL counts nulls in
-         * a unique index as distinct.
-         */
-        $channelId = core()->getCurrentChannel()->id;
-
         if ($this->isEmailExist($rowData['email'])) {
-            /**
-             * Keyed by the id the email already belongs to, not the email: the email
-             * alone is not what the table is keyed on.
-             */
             $customers['update'][$this->customerStorage->get($rowData['email'])] = array_merge($attributes, [
                 'customer_group_id' => $customerGroupId,
-                'channel_id' => $channelId,
                 'updated_at' => now(),
             ]);
         } else {
             $customers['insert'][$rowData['email']] = array_merge($attributes, [
                 'customer_group_id' => $customerGroupId,
-                'channel_id' => $channelId,
+                'channel_id' => core()->getCurrentChannel()->id,
                 'created_at' => $rowData['created_at'] ?? now(),
                 'updated_at' => $rowData['updated_at'] ?? now(),
             ]);
@@ -414,19 +403,20 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save customers from current batch.
+     * Save customers from current batch. The existing ones are updated by id, as an upsert writes a new row when it
+     * cannot match one, and are given the current channel only when they have none.
      */
     public function saveCustomers(array $customers): void
     {
         if (! empty($customers['update'])) {
             $this->updatedItemsCount += count($customers['update']);
 
-            /**
-             * By id rather than upserted: an upsert has to recognise the existing
-             * row from the values given it, and writes a new one when it cannot.
-             */
             foreach ($customers['update'] as $id => $attributes) {
-                $this->customerRepository->update($attributes, $id);
+                $customer = $this->customerRepository->update($attributes, $id);
+
+                if (! $customer->channel_id) {
+                    $this->customerRepository->update(['channel_id' => core()->getCurrentChannel()->id], $id);
+                }
             }
         }
 
