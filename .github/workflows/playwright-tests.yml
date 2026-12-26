@@ -92,6 +92,7 @@ jobs:
           php-version: ${{ matrix.php-versions }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           ini-values: error_reporting=E_ALL
+          coverage: none
           tools: composer:v2
 
       - name: Setup Server
@@ -225,6 +226,7 @@ jobs:
           php-version: ${{ matrix.php-versions }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           ini-values: error_reporting=E_ALL
+          coverage: none
           tools: composer:v2
 
       - name: Setup Server

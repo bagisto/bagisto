@@ -24,6 +24,7 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php-versions }}
+          coverage: none
           tools: composer:v2
 
       - name: Install Pint

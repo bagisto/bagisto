@@ -26,6 +26,7 @@ jobs:
           php-version: ${{ matrix.php-versions }}
           extensions: curl, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_mysql, tokenizer, zip
           ini-values: error_reporting=E_ALL
+          coverage: none
           tools: composer:v2
 
       - name: Install Composer Dependencies
