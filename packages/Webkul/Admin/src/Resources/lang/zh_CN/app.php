@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => '描述',
+                        'minimum-order-amount' => '最低订单金额',
+                        'minimum-order-amount-info' => '仅当购物车小计达到此金额时才提供免运费。留空或设为 0 表示无最低金额。',
                         'page-title' => '免费配送',
                         'status' => '状态',
                         'title' => '标题',

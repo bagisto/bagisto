@@ -888,6 +888,15 @@ return [
                 'channel_based' => true,
                 'locale_based' => true,
             ], [
+                'name' => 'minimum_order_amount',
+                'title' => 'admin::app.configuration.index.sales.shipping-methods.free-shipping.minimum-order-amount',
+                'info' => 'admin::app.configuration.index.sales.shipping-methods.free-shipping.minimum-order-amount-info',
+                'type' => 'text',
+                'depends' => 'active:1',
+                'validation' => 'nullable|numeric|min:0',
+                'channel_based' => true,
+                'locale_based' => false,
+            ], [
                 'name' => 'active',
                 'title' => 'admin::app.configuration.index.sales.shipping-methods.free-shipping.status',
                 'type' => 'boolean',

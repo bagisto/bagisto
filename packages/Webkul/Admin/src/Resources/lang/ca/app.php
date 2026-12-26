@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Descripció',
+                        'minimum-order-amount' => 'Import mínim de la comanda',
+                        'minimum-order-amount-info' => 'L\'enviament gratuït només s\'ofereix quan el subtotal del carret arriba a aquest import. Deixeu-ho buit o poseu 0 si no hi ha mínim.',
                         'page-title' => 'Enviament gratuït',
                         'status' => 'Estat',
                         'title' => 'Títol',

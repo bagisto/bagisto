@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Açıklama',
+                        'minimum-order-amount' => 'Minimum sipariş tutarı',
+                        'minimum-order-amount-info' => 'Ücretsiz kargo yalnızca sepet ara toplamı bu tutara ulaştığında sunulur. Minimum olmaması için boş bırakın veya 0 yapın.',
                         'page-title' => 'Ücretsiz Kargo',
                         'status' => 'Durum',
                         'title' => 'Başlık',

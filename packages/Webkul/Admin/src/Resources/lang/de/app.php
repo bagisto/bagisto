@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Beschreibung',
+                        'minimum-order-amount' => 'Mindestbestellwert',
+                        'minimum-order-amount-info' => 'Kostenloser Versand wird nur angeboten, wenn die Zwischensumme des Warenkorbs diesen Betrag erreicht. Leer lassen oder 0 für keinen Mindestbetrag.',
                         'page-title' => 'Kostenloser Versand',
                         'status' => 'Status',
                         'title' => 'Titel',
