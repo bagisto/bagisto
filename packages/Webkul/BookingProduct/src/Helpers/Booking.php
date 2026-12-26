@@ -487,7 +487,7 @@ class Booking
             ! empty($slots)
             && $bookingProduct->type != 'rental'
         ) {
-            usort($slots, fn ($first, $second): int => strtotime($first['from']) <=> strtotime($second['from']));
+            usort($slots, fn (array $first, array $second): int => strtotime($first['from']) <=> strtotime($second['from']));
         }
 
         return $slots;
@@ -654,7 +654,7 @@ class Booking
      */
     private function convert24To12Hours(array $slots): array
     {
-        return array_map(function ($slot): array {
+        return array_map(function (array $slot): array {
             return [
                 'from' => Carbon::createFromTimeString($slot['from'])->format('h:i a'),
                 'to' => Carbon::createFromTimeString($slot['to'])->format('h:i a'),

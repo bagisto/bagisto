@@ -28,6 +28,6 @@ class CommaSeparatedInteger implements ValidationRule
     {
         $integerValues = explode(',', (string) $value);
 
-        return array_all($integerValues, fn ($integerValue) => preg_match('/^[0-9]+$/', trim($integerValue)));
+        return array_all($integerValues, fn (string $integerValue): int|false => preg_match('/^[0-9]+$/', trim($integerValue)));
     }
 }

@@ -46,7 +46,7 @@ it('should recommend a default text model the provider itself offers', function 
     expect($model)->not->toBeNull()
         ->and($model->provider()->value)->toBe($provider)
         ->and($model->isTextModel())->toBeTrue();
-})->with(fn () => magicAiProviderValues(AiProvider::textProviders()));
+})->with(fn (): array => magicAiProviderValues(AiProvider::textProviders()));
 
 it('should recommend a default image model the provider itself offers', function (string $provider): void {
     $model = AiProvider::defaultImageModel($provider);
@@ -54,7 +54,7 @@ it('should recommend a default image model the provider itself offers', function
     expect($model)->not->toBeNull()
         ->and($model->provider()->value)->toBe($provider)
         ->and($model->isImageModel())->toBeTrue();
-})->with(fn () => magicAiProviderValues(AiProvider::imageProviders()));
+})->with(fn (): array => magicAiProviderValues(AiProvider::imageProviders()));
 
 // ============================================================================
 // Provider Resolution
