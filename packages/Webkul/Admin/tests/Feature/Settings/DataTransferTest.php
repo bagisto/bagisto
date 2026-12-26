@@ -110,6 +110,24 @@ function customerImportCsv(string $email): string
     ]);
 }
 
+/**
+ * Two customers with the same email, the one of the current channel and the one of another, registered in either order.
+ */
+function customersSharingAnEmail(bool $isCurrentFirst): array
+{
+    $email = fake()->unique()->safeEmail();
+
+    $channelIds = [core()->getCurrentChannel()->id, Channel::factory()->create()->id];
+
+    $customers = collect($isCurrentFirst ? $channelIds : array_reverse($channelIds))
+        ->map(fn (int $channelId): Customer => Customer::factory()->create([
+            'email' => $email,
+            'channel_id' => $channelId,
+        ]));
+
+    return $isCurrentFirst ? $customers->all() : $customers->reverse()->values()->all();
+}
+
 beforeEach(function (): void {
     Storage::fake('private');
 });
@@ -579,4 +597,72 @@ it('should set the current channel on an imported customer without one', functio
 })->with([
     'new customer' => [false],
     'existing customer' => [true],
+]);
+
+it('should update the customer of the current channel when the email is on two channels', function (bool $isCurrentFirst): void {
+    [$current, $other] = customersSharingAnEmail($isCurrentFirst);
+
+    $import = createImport([
+        'type' => 'customers',
+        'file_path' => 'imports/customer-on-two-channels.csv',
+        'process_in_queue' => false,
+    ]);
+
+    Storage::disk('private')->put($import->file_path, customerImportCsv($current->email));
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
+        ->assertOk()
+        ->assertJsonPath('is_valid', true);
+
+    getJson(route('admin.settings.data_transfer.imports.start', $import->id))
+        ->assertOk();
+
+    $this->assertModelWise([
+        Customer::class => [
+            [
+                'id' => $current->id,
+                'channel_id' => $current->channel_id,
+                'customer_group_id' => CustomerGroup::query()->where('code', 'wholesale')->value('id'),
+            ],
+            [
+                'id' => $other->id,
+                'channel_id' => $other->channel_id,
+                'customer_group_id' => $other->customer_group_id,
+            ],
+        ],
+    ]);
+})->with([
+    'current channel registered first' => [true],
+    'current channel registered last' => [false],
+]);
+
+it('should delete the customer of the current channel when the email is on two channels', function (bool $isCurrentFirst): void {
+    [$current, $other] = customersSharingAnEmail($isCurrentFirst);
+
+    $import = createImport([
+        'type' => 'customers',
+        'action' => 'delete',
+        'file_path' => 'imports/customer-delete-on-two-channels.csv',
+        'process_in_queue' => false,
+    ]);
+
+    Storage::disk('private')->put($import->file_path, customerImportCsv($current->email));
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
+        ->assertOk()
+        ->assertJsonPath('is_valid', true);
+
+    getJson(route('admin.settings.data_transfer.imports.start', $import->id))
+        ->assertOk();
+
+    $this->assertModelMissing($current);
+
+    $this->assertModelExists($other);
+})->with([
+    'current channel registered first' => [true],
+    'current channel registered last' => [false],
 ]);

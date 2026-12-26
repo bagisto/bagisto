@@ -4,7 +4,7 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
-- Updating existing customers through an import no longer moves them to the default channel, so they can still sign in on the channel they registered on.
+- Updating existing customers through an import no longer moves them to the default channel, so they can still sign in on the channel they registered on. When the same email is registered on several channels, the import updates or deletes the customer of the current one.
 
 - The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
 

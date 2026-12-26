@@ -17,6 +17,7 @@ class Storage
     protected array $selectColumns = [
         'id',
         'email',
+        'channel_id',
     ];
 
     /**
@@ -35,7 +36,8 @@ class Storage
     }
 
     /**
-     * Load the Emails
+     * Load the customer ids by email. An email can be registered on several channels, so the customer of the current
+     * channel is kept over the others.
      */
     public function load(array $emails = []): void
     {
@@ -45,7 +47,13 @@ class Storage
             $customers = $this->customerRepository->findWhereIn('email', $emails, $this->selectColumns);
         }
 
+        $currentChannelId = core()->getCurrentChannel()->id;
+
         foreach ($customers as $customer) {
+            if ($this->has($customer->email) && $customer->channel_id != $currentChannelId) {
+                continue;
+            }
+
             $this->set($customer->email, $customer->id);
         }
     }
