@@ -98,6 +98,11 @@ class Importer extends AbstractImporter
     protected array $phones = [];
 
     /**
+     * Ids of the existing customers a valid row has already updated.
+     */
+    protected array $updatedCustomerIds = [];
+
+    /**
      * Customers can be validated in windows — see ValidatesInChunks.
      */
     protected bool $chunkedValidationSupported = true;
@@ -158,6 +163,7 @@ class Importer extends AbstractImporter
         return [
             'emails' => $this->emails,
             'phones' => $this->phones,
+            'updated_customer_ids' => $this->updatedCustomerIds,
         ];
     }
 
@@ -169,6 +175,8 @@ class Importer extends AbstractImporter
         $this->emails = $state['emails'] ?? [];
 
         $this->phones = $state['phones'] ?? [];
+
+        $this->updatedCustomerIds = $state['updated_customer_ids'] ?? [];
     }
 
     /**
@@ -195,22 +203,17 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Validates row.
+     * Validate a row once. The delete action only needs the email of an existing customer. Any other needs valid
+     * attributes, an email and a phone that no other row uses, and a phone that no other customer has.
      */
     public function validateRow(array $rowData, int $rowNumber): bool
     {
-        /**
-         * If row is already validated than no need for further validation.
-         */
         if (isset($this->validatedRows[$rowNumber])) {
             return ! $this->errorHelper->isRowInvalid($rowNumber);
         }
 
         $this->validatedRows[$rowNumber] = true;
 
-        /**
-         * If import action is delete than no need for further validation.
-         */
         if ($this->import->action == Import::ACTION_DELETE) {
             if (! $this->isEmailExist($rowData['email'])) {
                 $this->skipRow($rowNumber, self::ERROR_EMAIL_NOT_FOUND_FOR_DELETE);
@@ -221,18 +224,12 @@ class Importer extends AbstractImporter
             return true;
         }
 
-        /**
-         * Check if customer group code exists.
-         */
         if (! $this->customerGroups->where('code', $rowData['customer_group_code'])->first()) {
             $this->skipRow($rowNumber, self::ERROR_INVALID_CUSTOMER_GROUP_CODE, 'customer_group_code');
 
             return false;
         }
 
-        /**
-         * Validate product attributes.
-         */
         $validator = Validator::make($rowData, [
             'customer_group_code' => 'required',
             'first_name' => 'required|string|max:255',
@@ -258,9 +255,6 @@ class Importer extends AbstractImporter
             }
         }
 
-        /**
-         * Check if email is unique.
-         */
         if (! in_array($rowData['email'], $this->emails)) {
             $this->emails[] = $rowData['email'];
         } else {
@@ -272,12 +266,16 @@ class Importer extends AbstractImporter
             $this->skipRow($rowNumber, self::ERROR_DUPLICATE_EMAIL, 'email', $message);
         }
 
-        /**
-         * Check if phone is unique.
-         */
         if (! in_array($rowData['phone'], $this->phones)) {
             if (! empty($rowData['phone'])) {
                 $this->phones[] = $rowData['phone'];
+
+                if (
+                    ! empty($rowData['email'])
+                    && $this->isPhoneTaken($rowData['phone'], $rowData['email'])
+                ) {
+                    $this->skipRow($rowNumber, self::ERROR_DUPLICATE_PHONE, 'phone', trans('validation.unique', ['attribute' => 'phone']));
+                }
             }
         } else {
             $message = sprintf(
@@ -288,7 +286,15 @@ class Importer extends AbstractImporter
             $this->skipRow($rowNumber, self::ERROR_DUPLICATE_PHONE, 'phone', $message);
         }
 
-        return ! $this->errorHelper->isRowInvalid($rowNumber);
+        if ($this->errorHelper->isRowInvalid($rowNumber)) {
+            return false;
+        }
+
+        if ($this->isEmailExist($rowData['email'])) {
+            $this->updatedCustomerIds[] = $this->customerStorage->get($rowData['email']);
+        }
+
+        return true;
     }
 
     /**
@@ -443,5 +449,18 @@ class Importer extends AbstractImporter
     public function isEmailExist(string $email): bool
     {
         return $this->customerStorage->has($email);
+    }
+
+    /**
+     * Check if the phone belongs to another customer, unless an earlier row of the file
+     * gave that customer a different one.
+     */
+    protected function isPhoneTaken(string $phone, string $email): bool
+    {
+        $ownerId = $this->customerStorage->getPhoneOwner($phone);
+
+        return $ownerId !== null
+            && $ownerId !== $this->customerStorage->get($email)
+            && ! in_array($ownerId, $this->updatedCustomerIds);
     }
 }
