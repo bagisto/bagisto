@@ -3,6 +3,7 @@
 namespace Webkul\Admin\Helpers\Reporting;
 
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -117,7 +118,7 @@ class Cart extends AbstractReporting
             ->resetModel()
             ->where('is_active', 1)
             ->whereIn('channel_id', $this->channelIds)
-            ->whereBetween('created_at', [$startDate, $endDate->copy()->subDays(2)])
+            ->whereBetween('created_at', [$startDate, $this->getAbandonedUntil($endDate)])
             ->count();
     }
 
@@ -150,7 +151,7 @@ class Cart extends AbstractReporting
             ->resetModel()
             ->where('is_active', 1)
             ->whereIn('channel_id', $this->channelIds)
-            ->whereBetween('created_at', [$startDate, $endDate->copy()->subDays(2)])
+            ->whereBetween('created_at', [$startDate, $this->getAbandonedUntil($endDate)])
             ->sum('base_grand_total');
     }
 
@@ -168,7 +169,7 @@ class Cart extends AbstractReporting
             ->addSelect(DB::raw('COUNT(*) as count'))
             ->where('is_active', 1)
             ->whereIn('cart.channel_id', $this->channelIds)
-            ->whereBetween('cart.created_at', [$this->startDate, $this->endDate->copy()->subDays(2)])
+            ->whereBetween('cart.created_at', [$this->startDate, $this->getAbandonedUntil($this->endDate)])
             ->groupBy('product_id', 'name')
             ->limit($limit)
             ->orderByDesc('count')
@@ -186,7 +187,7 @@ class Cart extends AbstractReporting
             ->leftJoin('cart', 'cart_items.cart_id', '=', 'cart.id')
             ->where('is_active', 1)
             ->whereIn('cart.channel_id', $this->channelIds)
-            ->whereBetween('cart.created_at', [$this->startDate, $this->endDate->copy()->subDays(2)])
+            ->whereBetween('cart.created_at', [$this->startDate, $this->getAbandonedUntil($this->endDate)])
             ->count();
     }
 
@@ -218,5 +219,17 @@ class Cart extends AbstractReporting
             ->groupBy('customer_email', 'customer_id');
 
         return $anonymousUsers + DB::query()->fromSub($identifiedUsers, 'identified_users')->count();
+    }
+
+    /**
+     * Returns the latest creation date of an abandoned cart in a period. A cart younger than two days
+     * may still be ordered, so a report that reaches into them ends two days ago, and the period it is
+     * compared with ends earlier by the same time.
+     */
+    protected function getAbandonedUntil(CarbonInterface $endDate): CarbonInterface
+    {
+        $tooYoung = (int) now()->subDays(2)->diffInSeconds($this->endDate, false);
+
+        return $endDate->copy()->subSeconds(max(0, $tooYoung));
     }
 }
