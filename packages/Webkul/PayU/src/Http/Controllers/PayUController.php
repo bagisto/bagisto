@@ -220,7 +220,7 @@ class PayUController extends Controller
                     ! $cart->is_active
                     && ! $cart->is_buy_now
                 )
-                || ($cart->payment?->method ?? null) !== $this->payU->getCode()
+                || ($cart->payment->method ?? null) !== $this->payU->getCode()
             ) {
                 return null;
             }
