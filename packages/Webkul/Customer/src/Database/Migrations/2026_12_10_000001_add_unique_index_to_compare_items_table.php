@@ -23,7 +23,7 @@ return new class extends Migration
                 ->where('id', '<>', $duplicate->kept_id)
                 ->delete());
 
-        Schema::table('compare_items', function (Blueprint $table) {
+        Schema::table('compare_items', function (Blueprint $table): void {
             $table->unique(['customer_id', 'product_id']);
         });
     }
@@ -33,7 +33,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('compare_items', function (Blueprint $table) {
+        Schema::table('compare_items', function (Blueprint $table): void {
             $table->dropForeign(['customer_id']);
 
             $table->dropUnique(['customer_id', 'product_id']);

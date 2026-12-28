@@ -30,7 +30,7 @@ class PgSqlGrammar implements DatabaseGrammar
     public function concat(string ...$parts): string
     {
         $safeParts = array_map(
-            fn (string $part) => "COALESCE({$part}, '')",
+            fn (string $part): string => "COALESCE({$part}, '')",
             $parts
         );
 
@@ -90,7 +90,7 @@ class PgSqlGrammar implements DatabaseGrammar
      */
     public function orderByField(string $column, array $values): string
     {
-        $safeValues = array_map('intval', $values);
+        $safeValues = array_map(intval(...), $values);
         $maxPos = count($safeValues) + 1;
 
         return 'COALESCE(ARRAY_POSITION(ARRAY['.implode(',', $safeValues)."], {$column}), {$maxPos})";

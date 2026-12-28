@@ -10,7 +10,7 @@ class CartItemFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<CartItem>
      */
     protected $model = CartItem::class;
 
@@ -31,7 +31,7 @@ class CartItemFactory extends Factory
      */
     public function adjustProduct(): CartItemFactory
     {
-        return $this->state(function () {
+        return $this->state(function (): array {
             $fallbackPrice = $this->faker->randomFloat(4, 0, 1000);
 
             return [

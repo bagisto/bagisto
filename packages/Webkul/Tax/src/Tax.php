@@ -6,17 +6,13 @@ class Tax
 {
     /**
      * Tax rate precision.
-     *
-     * @var int
      */
-    private const TAX_RATE_PRECISION = 4;
+    private const int TAX_RATE_PRECISION = 4;
 
     /**
      * Tax amount precision.
-     *
-     * @var int
      */
-    private const TAX_AMOUNT_PRECISION = 2;
+    private const int TAX_AMOUNT_PRECISION = 2;
 
     /**
      * Is product prices are tax inclusive.
@@ -42,7 +38,7 @@ class Tax
         $taxes = [];
 
         foreach ($that->items as $item) {
-            $taxRate = $item->applied_tax_rate.' ('.(string) round((float) $item->tax_percent, self::TAX_RATE_PRECISION).'%)';
+            $taxRate = $item->applied_tax_rate.' ('.round((float) $item->tax_percent, self::TAX_RATE_PRECISION).'%)';
 
             if (! array_key_exists($taxRate, $taxes)) {
                 $taxes[$taxRate] = 0;
@@ -55,7 +51,7 @@ class Tax
             $that->selected_shipping_rate
             && $that->selected_shipping_rate->tax_amount > 0
         ) {
-            $taxRate = $that->selected_shipping_rate->applied_tax_rate.' ('.(string) round((float) $that->selected_shipping_rate->tax_percent, self::TAX_RATE_PRECISION).'%)';
+            $taxRate = $that->selected_shipping_rate->applied_tax_rate.' ('.round((float) $that->selected_shipping_rate->tax_percent, self::TAX_RATE_PRECISION).'%)';
 
             if (! array_key_exists($taxRate, $taxes)) {
                 $taxes[$taxRate] = 0;
@@ -93,7 +89,7 @@ class Tax
                 continue;
             }
 
-            $taxRate = $item->applied_tax_rate.' ('.(string) round((float) $item->tax_percent, self::TAX_RATE_PRECISION).'%)';
+            $taxRate = $item->applied_tax_rate.' ('.round((float) $item->tax_percent, self::TAX_RATE_PRECISION).'%)';
 
             if (! isset($breakdown[$taxRate])) {
                 $breakdown[$taxRate] = ['tax_amount' => 0, 'items' => []];
@@ -120,7 +116,7 @@ class Tax
         ) {
             $shippingRate = $that->selected_shipping_rate;
 
-            $taxRate = $shippingRate->applied_tax_rate.' ('.(string) round((float) $shippingRate->tax_percent, self::TAX_RATE_PRECISION).'%)';
+            $taxRate = $shippingRate->applied_tax_rate.' ('.round((float) $shippingRate->tax_percent, self::TAX_RATE_PRECISION).'%)';
 
             if (! isset($breakdown[$taxRate])) {
                 $breakdown[$taxRate] = ['tax_amount' => 0, 'items' => []];

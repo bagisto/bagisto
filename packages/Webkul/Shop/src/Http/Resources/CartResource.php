@@ -21,11 +21,11 @@ class CartResource extends JsonResource
         });
 
         $taxBreakdown = core()->getConfigData('sales.taxes.shopping_cart.show_tax_breakdown')
-            ? collect(Tax::getTaxBreakdown($this, true))->map(function ($data, $rateLabel) {
+            ? collect(Tax::getTaxBreakdown($this, true))->map(function ($data, $rateLabel): array {
                 return [
                     'rate' => $rateLabel,
                     'tax_amount' => core()->currency($data['tax_amount']),
-                    'items' => collect($data['items'])->map(function ($item) {
+                    'items' => collect($data['items'])->map(function ($item): array {
                         return [
                             'name' => $item['name'] ?: trans('shop::app.checkout.cart.summary.delivery-charges'),
                             'tax_amount' => core()->currency($item['tax_amount']),
@@ -56,7 +56,7 @@ class CartResource extends JsonResource
             'formatted_discount_amount' => core()->formatPrice($this->discount_amount),
             'items_discount_amount' => $itemsDiscount = (float) $this->items->sum('discount_amount'),
             'formatted_items_discount_amount' => core()->formatPrice($itemsDiscount),
-            'shipping_discount_amount' => $shippingDiscount = (float) ($this->selected_shipping_rate?->discount_amount ?? 0),
+            'shipping_discount_amount' => $shippingDiscount = (float) ($this->selected_shipping_rate->discount_amount ?? 0),
             'formatted_shipping_discount_amount' => core()->formatPrice($shippingDiscount),
             'shipping_method' => $this->shipping_method,
             'shipping_amount' => $this->shipping_amount,

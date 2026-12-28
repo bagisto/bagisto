@@ -9,7 +9,7 @@ use Webkul\Checkout\Models\CartItem;
  */
 function failOnFirstChildCartItem(): void
 {
-    CartItem::creating(function (CartItem $cartItem) {
+    CartItem::creating(function (CartItem $cartItem): void {
         if ($cartItem->parent_id) {
             throw new RuntimeException('child item refused');
         }
@@ -20,7 +20,7 @@ function failOnFirstChildCartItem(): void
 // Adding A Composite Product
 // ============================================================================
 
-it('should leave no cart item behind when a composite child cannot be written', function () {
+it('should leave no cart item behind when a composite child cannot be written', function (): void {
     $product = $this->createBundleProduct();
 
     $options = $product->bundle_options->first();
@@ -40,7 +40,7 @@ it('should leave no cart item behind when a composite child cannot be written', 
     expect(CartItem::query()->where('product_id', $product->id)->count())->toBe(0);
 });
 
-it('should write the parent and its children together when nothing fails', function () {
+it('should write the parent and its children together when nothing fails', function (): void {
     $product = $this->createBundleProduct();
 
     $options = $product->bundle_options->first();

@@ -21,7 +21,7 @@ class RMA extends Model implements RMAContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'information',

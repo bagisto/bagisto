@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('imports', function (Blueprint $table) {
+        Schema::table('imports', function (Blueprint $table): void {
             $table->string('image_source')->default('directory')->after('images_directory_path');
 
             $table->string('images_archive_name')->nullable()->after('image_source');
@@ -23,7 +23,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('imports', function (Blueprint $table) {
+        Schema::table('imports', function (Blueprint $table): void {
             $table->dropColumn(['images_archive_name', 'image_source']);
         });
     }

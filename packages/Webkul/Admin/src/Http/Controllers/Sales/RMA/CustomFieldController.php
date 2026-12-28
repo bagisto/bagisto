@@ -16,8 +16,6 @@ class CustomFieldController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected RMACustomFieldRepository $rmaCustomFieldRepository,
@@ -121,9 +119,9 @@ class CustomFieldController extends Controller
             'status',
         );
 
-        $data['status'] = $data['status'] ?? 0;
+        $data['status'] ??= 0;
 
-        $data['is_required'] = $data['is_required'] ?? 0;
+        $data['is_required'] ??= 0;
 
         Event::dispatch('sales.rma.custom-field.update.before', $id);
 
@@ -163,7 +161,7 @@ class CustomFieldController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.custom-field.index.datagrid.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([
@@ -183,7 +181,7 @@ class CustomFieldController extends Controller
 
             $rmaCustomField = $this->rmaCustomFieldRepository->update([
                 'status' => request()->input('value'),
-            ], $rmaCustomFieldId, ['status']);
+            ], $rmaCustomFieldId);
 
             Event::dispatch('sales.rma.custom-field.update.after', $rmaCustomField);
         }
@@ -210,7 +208,7 @@ class CustomFieldController extends Controller
 
                 Event::dispatch('sales.rma.custom-field.delete.after', $rmaCustomFieldId);
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.attributes.delete-failed'),
             ], 500);

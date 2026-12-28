@@ -237,6 +237,7 @@
                             <x-admin::form.control-group.control
                                 type="switch"
                                 name="process_in_queue"
+                                :label="trans('admin::app.settings.data-transfer.imports.create.process-in-queue')"
                                 id="maintenance-mode-status"
                                 :checked="false"
                             />

@@ -20,7 +20,7 @@ class ProductFlat extends Model implements ProductFlatContract
     /**
      * The attributes that aren't mass assignable.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [
         'id',
@@ -31,7 +31,7 @@ class ProductFlat extends Model implements ProductFlatContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'featured' => 'boolean',

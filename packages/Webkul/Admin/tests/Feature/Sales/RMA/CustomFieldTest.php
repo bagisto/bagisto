@@ -10,7 +10,7 @@ use function Pest\Laravel\postJson;
 // Index
 // ============================================================================
 
-it('should return the RMA custom fields index page', function () {
+it('should return the RMA custom fields index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.sales.rma.custom_fields.index'))
@@ -18,7 +18,7 @@ it('should return the RMA custom fields index page', function () {
         ->assertSeeText(trans('admin::app.sales.rma.custom-field.index.title'));
 });
 
-it('should deny guest access to the RMA custom fields index page', function () {
+it('should deny guest access to the RMA custom fields index page', function (): void {
     get(route('admin.sales.rma.custom_fields.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -27,7 +27,7 @@ it('should deny guest access to the RMA custom fields index page', function () {
 // Create
 // ============================================================================
 
-it('should return the RMA custom field create page', function () {
+it('should return the RMA custom field create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.sales.rma.custom_fields.create'))
@@ -39,7 +39,7 @@ it('should return the RMA custom field create page', function () {
 // Store
 // ============================================================================
 
-it('should store a text type custom field', function () {
+it('should store a text type custom field', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.rma.custom_fields.store'), [
@@ -58,7 +58,7 @@ it('should store a text type custom field', function () {
     ]);
 });
 
-it('should store a select type custom field with options', function () {
+it('should store a select type custom field with options', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.rma.custom_fields.store'), [
@@ -78,7 +78,7 @@ it('should store a select type custom field with options', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.rma.custom_fields.store'))
@@ -93,7 +93,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return the RMA custom field edit page', function () {
+it('should return the RMA custom field edit page', function (): void {
     $field = RMACustomField::create([
         'label' => fake()->words(2, true),
         'code' => fake()->unique()->lexify('field_????'),
@@ -112,7 +112,7 @@ it('should return the RMA custom field edit page', function () {
 // Update
 // ============================================================================
 
-it('should update an existing custom field', function () {
+it('should update an existing custom field', function (): void {
     $field = RMACustomField::create([
         'label' => fake()->words(2, true),
         'code' => fake()->unique()->lexify('field_????'),
@@ -142,7 +142,7 @@ it('should update an existing custom field', function () {
 // Delete
 // ============================================================================
 
-it('should delete a custom field', function () {
+it('should delete a custom field', function (): void {
     $field = RMACustomField::create([
         'label' => fake()->words(2, true),
         'code' => fake()->unique()->lexify('field_????'),
@@ -164,7 +164,7 @@ it('should delete a custom field', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete custom fields', function () {
+it('should mass delete custom fields', function (): void {
     $fields = collect([
         RMACustomField::create(['label' => fake()->words(2, true), 'code' => fake()->unique()->lexify('f_????'), 'position' => 1, 'type' => 'text', 'status' => true]),
         RMACustomField::create(['label' => fake()->words(2, true), 'code' => fake()->unique()->lexify('f_????'), 'position' => 2, 'type' => 'text', 'status' => true]),

@@ -113,7 +113,7 @@ class URLRewriteDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'dropdown',
             'filterable_options' => core()->getAllLocales()
-                ->map(fn ($locale) => ['label' => $locale->name, 'value' => $locale->code])
+                ->map(fn ($locale): array => ['label' => $locale->name, 'value' => $locale->code])
                 ->values()
                 ->toArray(),
             'sortable' => true,

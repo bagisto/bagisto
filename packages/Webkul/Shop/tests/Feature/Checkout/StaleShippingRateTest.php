@@ -30,7 +30,7 @@ function cartShippedWithFlatRate($product)
 // A Chosen Shipping Rate Does Not Survive A Changed Cart
 // ============================================================================
 
-it('should drop the chosen shipping rate when the quantity changes', function () {
+it('should drop the chosen shipping rate when the quantity changes', function (): void {
     $product = $this->createSimpleProduct();
 
     $cart = cartShippedWithFlatRate($product);
@@ -44,7 +44,7 @@ it('should drop the chosen shipping rate when the quantity changes', function ()
     expect(Cart::getCart()->selected_shipping_rate)->toBeNull();
 });
 
-it('should drop the chosen shipping rate when an item is moved to the wishlist', function () {
+it('should drop the chosen shipping rate when an item is moved to the wishlist', function (): void {
     $this->loginAsCustomer();
 
     postJson(route('shop.api.checkout.cart.store'), [
@@ -62,7 +62,7 @@ it('should drop the chosen shipping rate when an item is moved to the wishlist',
     expect(Cart::getCart()->selected_shipping_rate)->toBeNull();
 });
 
-it('should drop the chosen shipping rate when another product is added', function () {
+it('should drop the chosen shipping rate when another product is added', function (): void {
     $product = $this->createSimpleProduct();
 
     expect(cartShippedWithFlatRate($product)->selected_shipping_rate)->not->toBeNull();

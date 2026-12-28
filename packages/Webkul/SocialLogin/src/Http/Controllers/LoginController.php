@@ -4,10 +4,12 @@ namespace Webkul\SocialLogin\Http\Controllers;
 
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Event;
 use Laravel\Socialite\Facades\Socialite;
+use Webkul\Customer\Contracts\Customer;
 use Webkul\SocialLogin\Repositories\CustomerSocialAccountRepository;
 
 class LoginController extends Controller
@@ -27,8 +29,6 @@ class LoginController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected CustomerSocialAccountRepository $customerSocialAccountRepository) {}
 
@@ -36,14 +36,14 @@ class LoginController extends Controller
      * Redirects to the social provider.
      *
      * @param  string  $provider
-     * @return Response
+     * @return Response|\Symfony\Component\HttpFoundation\RedirectResponse|RedirectResponse
      */
     public function redirectToProvider($provider)
     {
         $this->abortUnlessEnabled($provider);
 
         try {
-            return Socialite::driver($provider)->redirect('shop.customers.account.profile.index');
+            return Socialite::driver($provider)->redirect();
         } catch (\Exception $e) {
             session()->flash('error', $e->getMessage());
 
@@ -55,7 +55,7 @@ class LoginController extends Controller
      * Sign in the customer the provider identifies, unless their email belongs to another account or they are inactive.
      *
      * @param  string  $provider
-     * @return Response
+     * @return RedirectResponse
      */
     public function handleProviderCallback($provider)
     {
@@ -63,13 +63,13 @@ class LoginController extends Controller
 
         try {
             $user = Socialite::driver($provider)->user();
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return redirect()->route('shop.customer.session.index');
         }
 
         $customer = $this->customerSocialAccountRepository->findOrCreateCustomer($user, $provider);
 
-        if (! $customer) {
+        if (! $customer instanceof Customer) {
             session()->flash('error', trans('shop::app.customers.login-form.social-account-exists'));
 
             return redirect()->route('shop.customer.session.index');

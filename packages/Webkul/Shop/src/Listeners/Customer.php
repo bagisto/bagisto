@@ -3,6 +3,7 @@
 namespace Webkul\Shop\Listeners;
 
 use Illuminate\Support\Facades\Mail;
+use Webkul\Core\Contracts\SubscribersList;
 use Webkul\Customer\Models\CustomerNote;
 use Webkul\Shop\Mail\Customer\EmailVerificationNotification;
 use Webkul\Shop\Mail\Customer\NoteNotification;
@@ -13,7 +14,7 @@ use Webkul\Shop\Mail\Customer\UpdatePasswordNotification;
 class Customer extends Base
 {
     /**
-     * After customer is created
+     * After customer is created.
      *
      * @param  \Webkul\Customer\Contracts\Customer  $customer
      * @return void
@@ -22,10 +23,6 @@ class Customer extends Base
     {
         if (core()->getConfigData('customer.settings.email.verification')) {
             try {
-                if (! core()->getConfigData('customer.settings.email.verification')) {
-                    return;
-                }
-
                 Mail::queue(new EmailVerificationNotification($customer));
             } catch (\Exception $e) {
                 \Log::info('EmailVerificationNotification Error');
@@ -63,22 +60,22 @@ class Customer extends Base
     }
 
     /**
-     * Send mail on subscribe
+     * Send the subscription mail.
      *
-     * @param  \Webkul\Customer\Models\Customer  $customer
+     * @param  SubscribersList  $subscription
      * @return void
      */
-    public function afterSubscribed($customer)
+    public function afterSubscribed($subscription)
     {
         try {
-            Mail::queue(new SubscriptionNotification($customer));
+            Mail::queue(new SubscriptionNotification($subscription));
         } catch (\Exception $e) {
             report($e);
         }
     }
 
     /**
-     * Send mail on creating Note
+     * Send the mail for a new customer note.
      *
      * @param  CustomerNote  $note
      * @return void

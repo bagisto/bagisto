@@ -25,7 +25,7 @@ class ReturnRequested extends AbstractType
             'rma_id' => $rma->id,
             'order_id' => $rma->order_id,
             'increment_id' => $rma->order?->increment_id,
-            'customer_name' => trim(($rma->order?->customer_first_name ?? '').' '.($rma->order?->customer_last_name ?? '')),
+            'customer_name' => trim(($rma->order->customer_first_name ?? '').' '.($rma->order->customer_last_name ?? '')),
         ];
     }
 

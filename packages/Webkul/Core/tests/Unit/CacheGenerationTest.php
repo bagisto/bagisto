@@ -30,7 +30,7 @@ function generationKeyOf(string $repository): string
 // Tokens
 // ============================================================================
 
-it('should hand out a token and keep it for the rest of the request', function () {
+it('should hand out a token and keep it for the rest of the request', function (): void {
     $repository = probeRepository();
 
     $token = CacheGeneration::get($repository);
@@ -40,7 +40,7 @@ it('should hand out a token and keep it for the rest of the request', function (
         ->and(Cache::get(generationKeyOf($repository)))->toBe($token);
 });
 
-it('should resolve the persisted token again once the request tokens are flushed', function () {
+it('should resolve the persisted token again once the request tokens are flushed', function (): void {
     $repository = probeRepository();
 
     $token = CacheGeneration::get($repository);
@@ -50,7 +50,7 @@ it('should resolve the persisted token again once the request tokens are flushed
     expect(CacheGeneration::get($repository))->toBe($token);
 });
 
-it('should adopt a token another request has already persisted', function () {
+it('should adopt a token another request has already persisted', function (): void {
     $repository = probeRepository();
 
     Cache::forever(generationKeyOf($repository), 'persisted-token');
@@ -58,7 +58,7 @@ it('should adopt a token another request has already persisted', function () {
     expect(CacheGeneration::get($repository))->toBe('persisted-token');
 });
 
-it('should replace a persisted token that is not a string', function () {
+it('should replace a persisted token that is not a string', function (): void {
     $repository = probeRepository();
 
     Cache::forever(generationKeyOf($repository), 42);
@@ -73,7 +73,7 @@ it('should replace a persisted token that is not a string', function () {
 // Bumping
 // ============================================================================
 
-it('should move a repository on to a new token when bumped', function () {
+it('should move a repository on to a new token when bumped', function (): void {
     $repository = probeRepository();
 
     $token = CacheGeneration::get($repository);
@@ -90,7 +90,7 @@ it('should move a repository on to a new token when bumped', function () {
     expect(CacheGeneration::get($repository))->toBe($bumped);
 });
 
-it('should keep the tokens of different repositories apart', function () {
+it('should keep the tokens of different repositories apart', function (): void {
     $first = probeRepository();
 
     $second = probeRepository();
@@ -108,7 +108,7 @@ it('should keep the tokens of different repositories apart', function () {
 // Long-Running Workers
 // ============================================================================
 
-it('should read a token another process has written once the next queue job starts', function () {
+it('should read a token another process has written once the next queue job starts', function (): void {
     $repository = probeRepository();
 
     CacheGeneration::get($repository);
@@ -122,7 +122,7 @@ it('should read a token another process has written once the next queue job star
     expect(CacheGeneration::get($repository))->toBe('written-by-another-process');
 });
 
-it('should forget the remembered tokens when an Octane request, task or tick starts', function (string $event) {
+it('should forget the remembered tokens when an Octane request, task or tick starts', function (string $event): void {
     expect(app('events')->getRawListeners()[$event] ?? [])->toContain(FlushCacheGeneration::class);
 })->with([
     'request' => [RequestReceived::class],

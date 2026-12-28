@@ -10,7 +10,7 @@ class CategoryFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<Category>
      */
     protected $model = Category::class;
 
@@ -31,6 +31,6 @@ class CategoryFactory extends Factory
      */
     public function inactive(): static
     {
-        return $this->state(fn () => ['status' => 0]);
+        return $this->state(fn (): array => ['status' => 0]);
     }
 }

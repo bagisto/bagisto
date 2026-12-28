@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('rma', function (Blueprint $table) {
+        Schema::create('rma', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('order_id')->unsigned();
             $table->integer('rma_status_id')->unsigned()->nullable();

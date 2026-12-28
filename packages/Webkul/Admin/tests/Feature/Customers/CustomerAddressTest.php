@@ -47,7 +47,7 @@ function adminAddressPayload(Customer $customer, array $attributes = []): array
     ], $attributes);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->loginAsAdmin();
 });
 
@@ -55,14 +55,14 @@ beforeEach(function () {
 // Reaching The Addresses
 // ============================================================================
 
-it('should send the addresses url to the customer the addresses belong to', function () {
+it('should send the addresses url to the customer the addresses belong to', function (): void {
     $customer = Customer::factory()->create();
 
     get(route('admin.customers.customers.addresses.index', $customer->id))
         ->assertRedirect(route('admin.customers.customers.view', $customer->id));
 });
 
-it('should answer not found for the addresses of a customer that does not exist', function () {
+it('should answer not found for the addresses of a customer that does not exist', function (): void {
     get(route('admin.customers.customers.addresses.index', 999999))->assertNotFound();
 });
 
@@ -70,7 +70,7 @@ it('should answer not found for the addresses of a customer that does not exist'
 // Managing Them From The Customer Screen
 // ============================================================================
 
-it('should still record an address through the modal', function () {
+it('should still record an address through the modal', function (): void {
     $customer = Customer::factory()->create();
 
     post(route('admin.customers.customers.addresses.store', $customer->id), [
@@ -90,7 +90,7 @@ it('should still record an address through the modal', function () {
     expect(CustomerAddress::where('customer_id', $customer->id)->count())->toBe(1);
 });
 
-it('should still make an address the default through the modal', function () {
+it('should still make an address the default through the modal', function (): void {
     $customer = Customer::factory()->create();
 
     $address = CustomerAddress::factory()->create(['customer_id' => $customer->id]);
@@ -102,7 +102,7 @@ it('should still make an address the default through the modal', function () {
     expect((bool) $address->refresh()->default_address)->toBeTrue();
 });
 
-it('should answer not found when the address to default does not belong to the customer', function () {
+it('should answer not found when the address to default does not belong to the customer', function (): void {
     $customer = Customer::factory()->create();
 
     $other = CustomerAddress::factory()->create(['default_address' => 0]);
@@ -114,7 +114,7 @@ it('should answer not found when the address to default does not belong to the c
     expect((bool) $other->refresh()->default_address)->toBeFalse();
 });
 
-it('should still remove an address through the modal', function () {
+it('should still remove an address through the modal', function (): void {
     $customer = Customer::factory()->create();
 
     $address = CustomerAddress::factory()->create(['customer_id' => $customer->id]);
@@ -128,7 +128,7 @@ it('should still remove an address through the modal', function () {
 // The Owning Customer Comes From The Record, Not The Request
 // ============================================================================
 
-it('should keep an address with its own customer when the request names another', function () {
+it('should keep an address with its own customer when the request names another', function (): void {
     $customer = Customer::factory()->create();
 
     $other = Customer::factory()->create();
@@ -151,7 +151,7 @@ it('should keep an address with its own customer when the request names another'
     expect($address->refresh()->customer_id)->toBe($customer->id);
 });
 
-it('should leave another customer default address alone when updating one of its own', function () {
+it('should leave another customer default address alone when updating one of its own', function (): void {
     $customer = Customer::factory()->create();
 
     $other = Customer::factory()->create();
@@ -184,7 +184,7 @@ it('should leave another customer default address alone when updating one of its
         ->and((bool) $address->refresh()->default_address)->toBeTrue();
 });
 
-it('should leave another customer default address alone when recording one through the modal', function () {
+it('should leave another customer default address alone when recording one through the modal', function (): void {
     $customer = Customer::factory()->create();
 
     $other = Customer::factory()->create();
@@ -212,7 +212,7 @@ it('should leave another customer default address alone when recording one throu
         ->and(CustomerAddress::where('customer_id', $customer->id)->count())->toBe(1);
 });
 
-it('should answer not found when recording an address for a customer that does not exist', function () {
+it('should answer not found when recording an address for a customer that does not exist', function (): void {
     post(route('admin.customers.customers.addresses.store', 999999), [
         'first_name' => 'Demo',
         'last_name' => 'Customer',
@@ -230,7 +230,7 @@ it('should answer not found when recording an address for a customer that does n
 // Validation
 // ============================================================================
 
-it('should refuse street lines that together run past the address column', function () {
+it('should refuse street lines that together run past the address column', function (): void {
     $customer = Customer::factory()->create();
 
     postJson(route('admin.customers.customers.addresses.store', $customer->id), [
@@ -254,7 +254,7 @@ it('should refuse street lines that together run past the address column', funct
 // The Customer Channel Decides The Address Settings
 // ============================================================================
 
-it('should offer the street lines and countries of the customer channel on the address modals', function () {
+it('should offer the street lines and countries of the customer channel on the address modals', function (): void {
     $customer = customerOnChannelWith([
         'customer.address.information.street_lines' => 3,
         'customer.address.countries.allowed' => 'IN',
@@ -268,7 +268,7 @@ it('should offer the street lines and countries of the customer channel on the a
         ->assertDontSee('<option value="US">', false);
 });
 
-it('should refuse an address in a country the customer channel does not allow', function () {
+it('should refuse an address in a country the customer channel does not allow', function (): void {
     $customer = customerOnChannelWith(['customer.address.countries.allowed' => 'IN']);
 
     postJson(route('admin.customers.customers.addresses.store', $customer->id), adminAddressPayload($customer, [
@@ -281,7 +281,7 @@ it('should refuse an address in a country the customer channel does not allow', 
     expect(CustomerAddress::where('customer_id', $customer->id)->count())->toBe(0);
 });
 
-it('should refuse to move an address to a country the customer channel does not allow', function () {
+it('should refuse to move an address to a country the customer channel does not allow', function (): void {
     $customer = customerOnChannelWith(['customer.address.countries.allowed' => 'IN']);
 
     $address = CustomerAddress::factory()->create([
@@ -300,7 +300,7 @@ it('should refuse to move an address to a country the customer channel does not 
     expect($address->refresh()->country)->toBe('IN');
 });
 
-it('should check the country against the customer channel rather than the default one', function () {
+it('should check the country against the customer channel rather than the default one', function (): void {
     $this->setConfig('customer.address.countries.allowed', 'IN');
 
     $customer = customerOnChannelWith([]);

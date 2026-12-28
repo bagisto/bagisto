@@ -10,7 +10,7 @@ class CategoryTranslationFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<CategoryTranslation>
      */
     protected $model = CategoryTranslation::class;
 

@@ -90,7 +90,7 @@ class OrderTransactionDataGrid extends DataGrid
             'searchable' => true,
             'filterable' => true,
             'sortable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<a href="'.route('admin.sales.invoices.view', $row->invoice_id).'" class="text-blue-600 hover:underline" target="_blank">#'.$row->invoice_id.'</a>';
             },
         ]);
@@ -102,7 +102,7 @@ class OrderTransactionDataGrid extends DataGrid
             'searchable' => true,
             'filterable' => true,
             'sortable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<a href="'.route('admin.sales.orders.view', $row->order_id).'" class="text-blue-600 hover:underline" target="_blank">#'.$row->order_id.'</a>';
             },
         ]);

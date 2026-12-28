@@ -83,7 +83,7 @@ class ItemField
      */
     public function getTitle(): ?string
     {
-        return $this->title ?? '';
+        return $this->title;
     }
 
     /**
@@ -111,10 +111,8 @@ class ItemField
     }
 
     /**
-     * Get validation of config item.
-     *
-     * These rules are read by Vee Validate in the browser, so the ones Laravel alone understands
-     * are dropped rather than passed on for it to refuse.
+     * Get the validation rules of the config item, which Vee Validate reads in the browser.
+     * Rules only Laravel understands are dropped rather than passed on for it to refuse.
      */
     public function getValidations(): ?string
     {
@@ -123,8 +121,8 @@ class ItemField
         }
 
         $rules = collect(explode('|', $this->validation))
-            ->reject(fn ($rule) => in_array(Str::before($rule, ':'), self::SERVER_ONLY_RULES))
-            ->map(fn ($rule) => $this->toVeeValidateRule($rule))
+            ->reject(fn ($rule): bool => in_array(Str::before($rule, ':'), self::SERVER_ONLY_RULES))
+            ->map(fn ($rule): string => $this->toVeeValidateRule($rule))
             ->filter()
             ->all();
 
@@ -193,13 +191,13 @@ class ItemField
     public function getOptions(): array
     {
         if (is_array($this->options)) {
-            return collect($this->options)->map(fn ($option) => [
+            return collect($this->options)->map(fn ($option): array => [
                 'title' => trans($option['title']),
                 'value' => $option['value'],
             ])->toArray();
         }
 
-        return collect($this->getFieldOptions($this->options))->map(fn ($option) => [
+        return collect($this->getFieldOptions($this->options))->map(fn ($option): array => [
             'title' => trans($option['title']),
             'value' => $option['value'],
         ])->toArray();
@@ -295,6 +293,6 @@ class ItemField
     {
         [$class, $method] = Str::parseCallback($options);
 
-        return app($class)->$method();
+        return app($class)->{$method}();
     }
 }

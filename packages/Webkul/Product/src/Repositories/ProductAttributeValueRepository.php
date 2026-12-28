@@ -202,7 +202,7 @@ class ProductAttributeValueRepository extends Repository
             }
         }
 
-        if (! empty($attributeValuesToInsert)) {
+        if ($attributeValuesToInsert !== []) {
             $this->insert($attributeValuesToInsert);
         }
     }

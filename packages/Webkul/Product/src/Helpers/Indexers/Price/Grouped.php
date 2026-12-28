@@ -43,7 +43,7 @@ class Grouped extends AbstractType
             $minPrices[] = $variantIndexer->getMinimalPrice();
         }
 
-        return empty($minPrices) ? 0 : min($minPrices);
+        return $minPrices === [] ? 0 : min($minPrices);
     }
 
     /**
@@ -59,7 +59,7 @@ class Grouped extends AbstractType
             $minPrices[] = $groupOptionProduct->associated_product->price;
         }
 
-        return empty($minPrices) ? 0 : min($minPrices);
+        return $minPrices === [] ? 0 : min($minPrices);
     }
 
     /**
@@ -83,7 +83,7 @@ class Grouped extends AbstractType
             $maxPrices[] = $variantIndexer->getMinimalPrice();
         }
 
-        return empty($maxPrices) ? 0 : max($maxPrices);
+        return $maxPrices === [] ? 0 : max($maxPrices);
     }
 
     /**
@@ -99,6 +99,6 @@ class Grouped extends AbstractType
             $maxPrices[] = $groupOptionProduct->associated_product->price;
         }
 
-        return empty($maxPrices) ? 0 : max($maxPrices);
+        return $maxPrices === [] ? 0 : max($maxPrices);
     }
 }

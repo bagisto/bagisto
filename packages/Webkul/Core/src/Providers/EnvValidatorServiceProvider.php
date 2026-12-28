@@ -39,10 +39,8 @@ class EnvValidatorServiceProvider extends ServiceProvider
 
     /**
      * Validate environment variables.
-     *
-     * @return void
      */
-    private function validateEnvVariables()
+    private function validateEnvVariables(): void
     {
         $validator = Validator::make($_ENV, $this->rules, $this->messages);
 
@@ -59,11 +57,9 @@ class EnvValidatorServiceProvider extends ServiceProvider
     /**
      * Generate a friendly error message.
      *
-     * @param  string  $cause
      * @param  string  $subject
-     * @return string
      */
-    private function getErrorMessage($cause, $subject)
+    private function getErrorMessage(string $cause, $subject): string
     {
         return sprintf(
             'Failed to parse dotenv file due to %s. Failed at [%s].',
@@ -74,10 +70,8 @@ class EnvValidatorServiceProvider extends ServiceProvider
 
     /**
      * Write the error information to the screen and exit.
-     *
-     * @return void
      */
-    private function writeErrorAndDie(InvalidFileException $e)
+    private function writeErrorAndDie(InvalidFileException $e): void
     {
         $output = (new ConsoleOutput)->getErrorOutput();
 

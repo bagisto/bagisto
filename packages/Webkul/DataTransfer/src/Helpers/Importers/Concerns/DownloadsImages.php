@@ -87,10 +87,10 @@ trait DownloadsImages
 
         $pending = array_keys(array_filter(
             $manifest,
-            fn ($entry) => ($entry['status'] ?? 'pending') === 'pending'
+            fn ($entry): bool => ($entry['status'] ?? 'pending') === 'pending'
         ));
 
-        if (empty($pending)) {
+        if ($pending === []) {
             return $this->imageProgress($manifest);
         }
 
@@ -119,12 +119,12 @@ trait DownloadsImages
 
         $pending = array_keys(array_filter(
             $manifest,
-            fn ($entry) => ($entry['status'] ?? 'pending') === 'pending'
+            fn ($entry): bool => ($entry['status'] ?? 'pending') === 'pending'
         ));
 
         $total = count($manifest);
 
-        if (empty($pending)) {
+        if ($pending === []) {
             return 0;
         }
 
@@ -141,7 +141,7 @@ trait DownloadsImages
         $batch = Bus::batch($jobs)
             ->name('import-images-'.$importId)
             ->allowFailures()
-            ->finally(function () use ($importId) {
+            ->finally(function () use ($importId): void {
                 $import = app(ImportRepository::class)->find($importId);
 
                 if (! $import) {
@@ -235,7 +235,7 @@ trait DownloadsImages
 
         $settled = count(array_filter(
             $manifest,
-            fn ($entry) => ($entry['status'] ?? 'pending') !== 'pending'
+            fn ($entry): bool => ($entry['status'] ?? 'pending') !== 'pending'
         ));
 
         $total = count($manifest);
@@ -244,7 +244,7 @@ trait DownloadsImages
 
         $downloaded = count(array_filter(
             $manifest,
-            fn ($entry) => ($entry['status'] ?? null) === 'downloaded'
+            fn ($entry): bool => ($entry['status'] ?? null) === 'downloaded'
         ));
 
         return [
@@ -300,7 +300,7 @@ trait DownloadsImages
 
         $urls = [];
 
-        foreach (array_map('trim', explode(',', $rowData['images'])) as $image) {
+        foreach (array_map(trim(...), explode(',', $rowData['images'])) as $image) {
             if ($this->isRemoteImage($image)) {
                 $urls[] = $image;
             }
@@ -377,7 +377,7 @@ trait DownloadsImages
             }
 
             return $this->storeImage($url, $contents, $dimensions);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return [
                 'status' => 'failed',
                 'reason' => 'unreachable',
@@ -426,7 +426,7 @@ trait DownloadsImages
 
         $port = $parts['port'] ?? (strtolower($parts['scheme']) === 'https' ? 443 : 80);
 
-        return array_map(fn ($address) => $parts['host'].':'.$port.':'.$address, $addresses);
+        return array_map(fn (string $address): string => $parts['host'].':'.$port.':'.$address, $addresses);
     }
 
     /**
@@ -468,7 +468,7 @@ trait DownloadsImages
                 $this->resolveIpv6($host)
             );
 
-        if (empty($addresses)) {
+        if ($addresses === []) {
             return [];
         }
 
@@ -511,14 +511,14 @@ trait DownloadsImages
 
         $settled = array_filter(
             $manifest,
-            fn ($entry) => ($entry['status'] ?? 'pending') !== 'pending'
+            fn ($entry): bool => ($entry['status'] ?? 'pending') !== 'pending'
         );
 
         $processed = count($settled);
 
         $downloaded = count(array_filter(
             $settled,
-            fn ($entry) => ($entry['status'] ?? null) === 'downloaded'
+            fn ($entry): bool => ($entry['status'] ?? null) === 'downloaded'
         ));
 
         return [

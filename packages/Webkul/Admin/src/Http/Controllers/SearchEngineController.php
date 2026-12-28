@@ -89,10 +89,10 @@ class SearchEngineController extends Controller
         }
 
         return array_map(
-            'strval',
+            strval(...),
             array_filter(
                 array_intersect_key($settings, array_flip($names)),
-                fn ($value) => is_scalar($value)
+                fn ($value): bool => is_scalar($value)
             )
         );
     }

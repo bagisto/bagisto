@@ -17,7 +17,7 @@ class RMAMessage extends Model implements RMAMessageContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'message',
@@ -30,7 +30,7 @@ class RMAMessage extends Model implements RMAMessageContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'is_admin' => 'boolean',
@@ -39,7 +39,7 @@ class RMAMessage extends Model implements RMAMessageContract
     /**
      * The attributes appended to the model's array form.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = [
         'attachment_url',
@@ -47,9 +47,7 @@ class RMAMessage extends Model implements RMAMessageContract
 
     /**
      * The url the attachment is served from.
-     *
-     * A message records the path the file was stored at, so the disk it is
-     * configured on decides the url rather than the application's own address.
+     * The message records the stored path, so the configured disk decides the url, not the app's address.
      */
     public function getAttachmentUrlAttribute(): ?string
     {

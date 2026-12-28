@@ -25,8 +25,6 @@ class OnepageController extends APIController
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,
@@ -91,7 +89,7 @@ class OnepageController extends APIController
     /**
      * Store shipping method.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function storeShippingMethod()
     {
@@ -117,7 +115,7 @@ class OnepageController extends APIController
     /**
      * Store payment method.
      *
-     * @return array
+     * @return array|JsonResponse
      */
     public function storePaymentMethod()
     {
@@ -215,7 +213,7 @@ class OnepageController extends APIController
             ]);
         }
 
-        return Cache::lock('checkout.order.'.$cart->id, 30)->block(10, fn () => $this->placeOrderForCart($cart));
+        return Cache::lock('checkout.order.'.$cart->id, 30)->block(10, fn (): JsonResource => $this->placeOrderForCart($cart));
     }
 
     /**
@@ -284,7 +282,7 @@ class OnepageController extends APIController
      */
     protected function placeOrderForCart(CartContract $cart): JsonResource
     {
-        if ($order = $this->orderPlacedFor($cart)) {
+        if (($order = $this->orderPlacedFor($cart)) instanceof OrderContract) {
             return $this->orderPlacedResponse($order);
         }
 

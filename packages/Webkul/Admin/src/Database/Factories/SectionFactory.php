@@ -11,7 +11,7 @@ class SectionFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<SectionModel>
      */
     protected $model = SectionModel::class;
 

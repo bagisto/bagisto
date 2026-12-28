@@ -43,7 +43,7 @@ function requestOnRoute(array $middleware): Request
     return $request;
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->profile = app(FullPageCacheProfile::class);
 
     $this->request = Request::create('/');
@@ -55,23 +55,23 @@ beforeEach(function () {
 // Enablement
 // ============================================================================
 
-it('should serve pages from the cache once the deployment switch and the admin setting are both on', function () {
+it('should serve pages from the cache once the deployment switch and the admin setting are both on', function (): void {
     saveFullPageCacheSetting('enabled', '1');
 
     expect($this->profile->enabled($this->request))->toBeTrue();
 });
 
-it('should stop serving pages from the cache when the admin turns the setting off', function () {
+it('should stop serving pages from the cache when the admin turns the setting off', function (): void {
     saveFullPageCacheSetting('enabled', '0');
 
     expect($this->profile->enabled($this->request))->toBeFalse();
 });
 
-it('should serve pages from the cache when the setting has never been saved', function () {
+it('should serve pages from the cache when the setting has never been saved', function (): void {
     expect($this->profile->enabled($this->request))->toBeTrue();
 });
 
-it('should never run the page cache for a signed-in customer, so their own pages are neither served nor stored', function () {
+it('should never run the page cache for a signed-in customer, so their own pages are neither served nor stored', function (): void {
     saveFullPageCacheSetting('enabled', '1');
 
     auth()->guard('customer')->login(Customer::factory()->create());
@@ -80,7 +80,7 @@ it('should never run the page cache for a signed-in customer, so their own pages
         ->and(FullPageCache::willCache(cacheableRequest()))->toBeFalse();
 });
 
-it('should keep the deployment switch as the final word over the admin setting', function () {
+it('should keep the deployment switch as the final word over the admin setting', function (): void {
     config(['responsecache.enabled' => false]);
 
     saveFullPageCacheSetting('enabled', '1');
@@ -88,7 +88,7 @@ it('should keep the deployment switch as the final word over the admin setting',
     expect($this->profile->enabled($this->request))->toBeFalse();
 });
 
-it('should let the request through when the settings store cannot be read', function () {
+it('should let the request through when the settings store cannot be read', function (): void {
     SystemConfig::shouldReceive('getConfigData')
         ->andThrow(new RuntimeException('the database is not usable yet'));
 
@@ -99,18 +99,18 @@ it('should let the request through when the settings store cannot be read', func
 // Cache Lifetime
 // ============================================================================
 
-it('should cache a page for the number of minutes configured in the admin panel', function () {
+it('should cache a page for the number of minutes configured in the admin panel', function (): void {
     saveFullPageCacheSetting('lifetime', '15');
 
     expect($this->profile->cacheLifetimeInSeconds($this->request))->toBe(15 * 60);
 });
 
-it('should fall back to the application lifetime when no admin lifetime is set', function () {
+it('should fall back to the application lifetime when no admin lifetime is set', function (): void {
     expect($this->profile->cacheLifetimeInSeconds($this->request))
         ->toBe((int) config('responsecache.cache.lifetime_in_seconds'));
 });
 
-it('should fall back to the application lifetime when the admin lifetime is cleared', function () {
+it('should fall back to the application lifetime when the admin lifetime is cleared', function (): void {
     config(['responsecache.cache.lifetime_in_seconds' => 3600]);
 
     saveFullPageCacheSetting('lifetime', '');
@@ -118,7 +118,7 @@ it('should fall back to the application lifetime when the admin lifetime is clea
     expect($this->profile->cacheLifetimeInSeconds($this->request))->toBe(3600);
 });
 
-it('should override the lifetime method the response cache actually calls', function () {
+it('should override the lifetime method the response cache actually calls', function (): void {
     $method = new ReflectionMethod(FullPageCacheProfile::class, 'cacheLifetimeInSeconds');
 
     expect($method->getDeclaringClass()->getName())->toBe(FullPageCacheProfile::class);
@@ -128,24 +128,24 @@ it('should override the lifetime method the response cache actually calls', func
 // Cacheable Requests
 // ============================================================================
 
-it('should keep caching successful storefront GET requests', function () {
+it('should keep caching successful storefront GET requests', function (): void {
     expect($this->profile->shouldCacheRequest($this->request))->toBeTrue()
         ->and($this->profile->shouldCacheRequest(Request::create('/', 'POST')))->toBeFalse();
 });
 
-it('should report a storefront page as one the cache will serve to everyone', function () {
+it('should report a storefront page as one the cache will serve to everyone', function (): void {
     saveFullPageCacheSetting('enabled', '1');
 
     expect(FullPageCache::willCache(cacheableRequest()))->toBeTrue();
 });
 
-it('should report a page as uncached once the setting is off, so views keep the visitor\'s own state', function () {
+it('should report a page as uncached once the setting is off, so views keep the visitor\'s own state', function (): void {
     saveFullPageCacheSetting('enabled', '0');
 
     expect(FullPageCache::willCache(cacheableRequest()))->toBeFalse();
 });
 
-it('should report a route without the page cache middleware as uncached', function () {
+it('should report a route without the page cache middleware as uncached', function (): void {
     saveFullPageCacheSetting('enabled', '1');
 
     expect(FullPageCache::willCache(uncacheableRequest()))->toBeFalse();

@@ -23,8 +23,6 @@ class SystemConfig
 
     /**
      * Create a new class instance.
-     *
-     * @return void
      */
     public function __construct(protected CoreConfigRepository $coreConfigRepository) {}
 
@@ -70,7 +68,7 @@ class SystemConfig
                 fields: $configItem['fields'] ?? null,
                 icon: $configItem['icon'] ?? null,
                 icon_class: $configItem['icon_class'] ?? null,
-                info: trans($configItem['info']) ?? null,
+                info: isset($configItem['info']) ? trans($configItem['info']) : null,
                 key: $configItem['key'],
                 name: trans($configItem['name']),
                 route: $configItem['route'] ?? null,
@@ -145,7 +143,7 @@ class SystemConfig
 
         $coreConfig = $this->getCoreConfig($field, $currentChannelCode, $currentLocaleCode);
 
-        return $this->values[$currentChannelCode][$currentLocaleCode][$field] = $coreConfig
+        return $this->values[$currentChannelCode][$currentLocaleCode][$field] = $coreConfig instanceof CoreConfig
             ? $coreConfig->value
             : $this->getDefaultConfig($field);
     }
@@ -223,8 +221,8 @@ class SystemConfig
     {
         return collect($configItem)
             ->sortBy('sort')
-            ->filter(fn ($value) => is_array($value) && isset($value['name']))
-            ->map(function ($subConfigItem) {
+            ->filter(fn ($value): bool => is_array($value) && isset($value['name']))
+            ->map(function ($subConfigItem): Item {
                 $configItemChildren = $this->processSubConfigItems($subConfigItem);
 
                 return new Item(
@@ -232,7 +230,7 @@ class SystemConfig
                     fields: $subConfigItem['fields'] ?? null,
                     icon: $subConfigItem['icon'] ?? null,
                     icon_class: $subConfigItem['icon_class'] ?? null,
-                    info: trans($subConfigItem['info']) ?? null,
+                    info: isset($subConfigItem['info']) ? trans($subConfigItem['info']) : null,
                     key: $subConfigItem['key'],
                     name: trans($subConfigItem['name']),
                     route: $subConfigItem['route'] ?? null,

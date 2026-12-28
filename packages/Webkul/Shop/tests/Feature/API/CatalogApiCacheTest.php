@@ -13,7 +13,7 @@ use function Pest\Laravel\getJson;
 // Versioning
 // ============================================================================
 
-it('should increment the catalog version when flushed', function () {
+it('should increment the catalog version when flushed', function (): void {
     $cache = app(CatalogApiCache::class);
 
     $version = $cache->version();
@@ -23,7 +23,7 @@ it('should increment the catalog version when flushed', function () {
     expect($cache->version())->toBe($version + 1);
 });
 
-it('should count every flush so invalidations are not collapsed', function () {
+it('should count every flush so invalidations are not collapsed', function (): void {
     $cache = app(CatalogApiCache::class);
 
     $version = $cache->version();
@@ -35,23 +35,23 @@ it('should count every flush so invalidations are not collapsed', function () {
     expect($cache->version())->toBe($version + 3);
 });
 
-it('should cache a value until the catalog version is bumped', function () {
+it('should cache a value until the catalog version is bumped', function (): void {
     $cache = app(CatalogApiCache::class);
 
-    $first = $cache->remember('products', ['limit' => 10], fn () => 'first');
-    $second = $cache->remember('products', ['limit' => 10], fn () => 'second');
+    $first = $cache->remember('products', ['limit' => 10], fn (): string => 'first');
+    $second = $cache->remember('products', ['limit' => 10], fn (): string => 'second');
 
     expect($first)->toBe('first')
         ->and($second)->toBe('first');
 
     $cache->flush();
 
-    $third = $cache->remember('products', ['limit' => 10], fn () => 'third');
+    $third = $cache->remember('products', ['limit' => 10], fn (): string => 'third');
 
     expect($third)->toBe('third');
 });
 
-it('should not cache catalog responses for logged-in customers', function () {
+it('should not cache catalog responses for logged-in customers', function (): void {
     $cache = app(CatalogApiCache::class);
 
     expect($cache->shouldCache())->toBeTrue();
@@ -60,26 +60,26 @@ it('should not cache catalog responses for logged-in customers', function () {
 
     expect($cache->shouldCache())->toBeFalse();
 
-    $resolved = $cache->remember('products', [], fn () => 'fresh-each-time');
+    $resolved = $cache->remember('products', [], fn (): string => 'fresh-each-time');
 
     expect($resolved)->toBe('fresh-each-time');
 });
 
-it('should not cache a catalog response whose images are pinned to a theme', function () {
+it('should not cache a catalog response whose images are pinned to a theme', function (): void {
     request()->attributes->set(TemplateRegistry::PINNED_THEME, core()->getDefaultChannel()->theme);
 
     $cache = app(CatalogApiCache::class);
 
     expect($cache->shouldCache())->toBeFalse()
-        ->and($cache->remember('products', ['limit' => 10], fn () => 'first'))->toBe('first')
-        ->and($cache->remember('products', ['limit' => 10], fn () => 'second'))->toBe('second');
+        ->and($cache->remember('products', ['limit' => 10], fn (): string => 'first'))->toBe('first')
+        ->and($cache->remember('products', ['limit' => 10], fn (): string => 'second'))->toBe('second');
 });
 
 // ============================================================================
 // Invalidation
 // ============================================================================
 
-it('should invalidate the catalog cache when a product is updated', function () {
+it('should invalidate the catalog cache when a product is updated', function (): void {
     $product = $this->createSimpleProduct();
 
     $cache = app(CatalogApiCache::class);
@@ -91,7 +91,7 @@ it('should invalidate the catalog cache when a product is updated', function () 
     expect($cache->version())->toBe($version + 1);
 });
 
-it('should invalidate the catalog cache when a category is updated', function () {
+it('should invalidate the catalog cache when a category is updated', function (): void {
     $category = Category::factory()->has(CategoryTranslation::factory(), 'translations')->create();
 
     $cache = app(CatalogApiCache::class);
@@ -103,7 +103,7 @@ it('should invalidate the catalog cache when a category is updated', function ()
     expect($cache->version())->toBe($version + 1);
 });
 
-it('should wire catalog cache invalidation for every event that can change a cached listing', function (string $event) {
+it('should wire catalog cache invalidation for every event that can change a cached listing', function (string $event): void {
     $listens = (new EventServiceProvider(app()))->listens();
 
     expect($listens)->toHaveKey($event)
@@ -128,21 +128,21 @@ it('should wire catalog cache invalidation for every event that can change a cac
 // Cache Headers
 // ============================================================================
 
-it('should send a public, cookie-varying cache-control header on the products listing for guests', function () {
+it('should send a public, cookie-varying cache-control header on the products listing for guests', function (): void {
     getJson(route('shop.api.products.index'))
         ->assertOk()
         ->assertHeader('Cache-Control', 'max-age=60, public')
         ->assertHeader('Vary', 'Cookie');
 });
 
-it('should send a public, cookie-varying cache-control header on the categories listing for guests', function () {
+it('should send a public, cookie-varying cache-control header on the categories listing for guests', function (): void {
     getJson(route('shop.api.categories.index'))
         ->assertOk()
         ->assertHeader('Cache-Control', 'max-age=60, public')
         ->assertHeader('Vary', 'Cookie');
 });
 
-it('should send a private cache-control header on the products listing for customers', function () {
+it('should send a private cache-control header on the products listing for customers', function (): void {
     $this->loginAsCustomer();
 
     getJson(route('shop.api.products.index'))

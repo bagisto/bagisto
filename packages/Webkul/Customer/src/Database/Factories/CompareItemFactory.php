@@ -10,7 +10,7 @@ class CompareItemFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<CompareItem>
      */
     protected $model = CompareItem::class;
 

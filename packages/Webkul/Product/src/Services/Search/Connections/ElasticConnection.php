@@ -48,10 +48,10 @@ class ElasticConnection implements SearchEngineConnection
     {
         $settings = array_merge($this->settings(), array_filter(
             $overrides,
-            fn ($value) => $value !== null,
+            fn ($value): bool => $value !== null,
         ));
 
-        if (empty($settings)) {
+        if ($settings === []) {
             return;
         }
 
@@ -78,7 +78,7 @@ class ElasticConnection implements SearchEngineConnection
 
             config([
                 "elasticsearch.connections.{$name}.{$key}" => $setting === 'hosts'
-                    ? array_map('trim', explode(',', $settings[$setting]))
+                    ? array_map(trim(...), explode(',', $settings[$setting]))
                     : $settings[$setting],
             ]);
         }
@@ -89,7 +89,7 @@ class ElasticConnection implements SearchEngineConnection
      */
     public function probe(array $overrides = []): array
     {
-        if (! empty($overrides)) {
+        if ($overrides !== []) {
             $this->configure($overrides);
         }
 
@@ -132,13 +132,7 @@ class ElasticConnection implements SearchEngineConnection
     {
         $settings = $this->settings();
 
-        foreach ($overrides as $setting => $value) {
-            if ((string) ($settings[$setting] ?? '') !== (string) $value) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($overrides, fn ($value, $setting) => (string) ($settings[$setting] ?? '') === (string) $value);
     }
 
     /**
@@ -188,7 +182,7 @@ class ElasticConnection implements SearchEngineConnection
             return DB::table('core_config')
                 ->where('code', 'like', $prefix.'%')
                 ->pluck('value', 'code')
-                ->mapWithKeys(fn ($value, $code) => [str_replace($prefix, '', $code) => $value])
+                ->mapWithKeys(fn ($value, $code): array => [str_replace($prefix, '', $code) => $value])
                 ->all();
         } catch (\Throwable) {
             return [];

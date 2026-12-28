@@ -19,13 +19,13 @@ use function Pest\Laravel\putJson;
 // Country List
 // ============================================================================
 
-it('should offer every country while the storefront is not limited to some', function () {
+it('should offer every country while the storefront is not limited to some', function (): void {
     $codes = collect(getJson(route('shop.api.customers.addresses.allowed_countries'))->assertOk()->json('data'))->pluck('code');
 
     expect($codes)->toContain('IN', 'US', 'GB');
 });
 
-it('should offer only the allowed countries', function () {
+it('should offer only the allowed countries', function (): void {
     $this->setConfig('customer.address.countries.allowed', 'IN,US');
 
     $codes = collect(getJson(route('shop.api.customers.addresses.allowed_countries'))->assertOk()->json('data'))->pluck('code');
@@ -33,7 +33,7 @@ it('should offer only the allowed countries', function () {
     expect($codes->all())->toEqualCanonicalizing(['IN', 'US']);
 });
 
-it('should offer the states of the allowed countries only', function () {
+it('should offer the states of the allowed countries only', function (): void {
     $this->setConfig('customer.address.countries.allowed', 'IN');
 
     $states = getJson(route('shop.api.customers.addresses.allowed_states'))->assertOk()->json('data');
@@ -41,7 +41,7 @@ it('should offer the states of the allowed countries only', function () {
     expect(array_keys($states))->toBe(['IN']);
 });
 
-it('should keep listing every country and its states on the core endpoints while the storefront is limited', function () {
+it('should keep listing every country and its states on the core endpoints while the storefront is limited', function (): void {
     $this->setConfig('customer.address.countries.allowed', 'IN');
 
     $codes = collect(getJson(route('shop.api.core.countries'))->assertOk()->json('data'))->pluck('code');
@@ -52,7 +52,7 @@ it('should keep listing every country and its states on the core endpoints while
         ->and($states)->toHaveKeys(['IN', 'US']);
 });
 
-it('should not limit the storefront to the countries allowed on another channel', function () {
+it('should not limit the storefront to the countries allowed on another channel', function (): void {
     CoreConfig::query()->where('code', 'customer.address.countries.allowed')->delete();
 
     CoreConfig::factory()->create([
@@ -64,13 +64,13 @@ it('should not limit the storefront to the countries allowed on another channel'
     expect(app(AddressSettings::class)->allowedCountryCodes())->toBe([]);
 });
 
-it('should ignore the blanks and spaces of a stored list', function () {
+it('should ignore the blanks and spaces of a stored list', function (): void {
     $this->setConfig('customer.address.countries.allowed', ',IN, US');
 
     expect(app(AddressSettings::class)->allowedCountryCodes())->toBe(['IN', 'US']);
 });
 
-it('should list the countries as options of the configuration field', function () {
+it('should list the countries as options of the configuration field', function (): void {
     $options = app(CountryRepository::class)->getConfigOptions();
 
     expect($options)->toContain(['title' => 'India', 'value' => 'IN']);
@@ -80,7 +80,7 @@ it('should list the countries as options of the configuration field', function (
 // Customer Address
 // ============================================================================
 
-it('should offer only the allowed countries on the address forms', function () {
+it('should offer only the allowed countries on the address forms', function (): void {
     $customer = $this->loginAsCustomer();
 
     $address = CustomerAddress::factory()->create([
@@ -102,7 +102,7 @@ it('should offer only the allowed countries on the address forms', function () {
         ->assertDontSee('value="US"', false);
 });
 
-it('should fail the validation when the country is not allowed when storing the customer address', function () {
+it('should fail the validation when the country is not allowed when storing the customer address', function (): void {
     $this->setConfig('customer.address.countries.allowed', 'IN');
 
     $this->loginAsCustomer();
@@ -115,7 +115,7 @@ it('should fail the validation when the country is not allowed when storing the 
         ->assertJsonValidationErrors(['country' => trans('customer::app.validations.allowed-country.not-allowed')]);
 });
 
-it('should refuse to keep a saved address in a country that is no longer allowed', function () {
+it('should refuse to keep a saved address in a country that is no longer allowed', function (): void {
     $customer = $this->loginAsCustomer();
 
     $address = CustomerAddress::factory()->create([
@@ -134,7 +134,7 @@ it('should refuse to keep a saved address in a country that is no longer allowed
         ->assertJsonValidationErrors(['country' => trans('customer::app.validations.allowed-country.not-allowed')]);
 });
 
-it('should move a saved address to an allowed country', function () {
+it('should move a saved address to an allowed country', function (): void {
     $customer = $this->loginAsCustomer();
 
     $address = CustomerAddress::factory()->create([
@@ -157,14 +157,14 @@ it('should move a saved address to an allowed country', function () {
     ]);
 });
 
-it('should accept an allowed country whatever the case it is sent in', function () {
+it('should accept an allowed country whatever the case it is sent in', function (): void {
     $this->setConfig('customer.address.countries.allowed', 'IN');
 
     expect(validator(['country' => 'in'], ['country' => [new AllowedCountry]])->passes())->toBeTrue()
         ->and(validator(['country' => 'us'], ['country' => [new AllowedCountry]])->passes())->toBeFalse();
 });
 
-it('should store the customer address when the country is allowed', function () {
+it('should store the customer address when the country is allowed', function (): void {
     $this->setConfig('customer.address.countries.allowed', 'IN,US');
 
     $customer = $this->loginAsCustomer();
@@ -181,7 +181,7 @@ it('should store the customer address when the country is allowed', function () 
     ]);
 });
 
-it('should store the customer address in any country while the storefront is not limited to some', function () {
+it('should store the customer address in any country while the storefront is not limited to some', function (): void {
     $customer = $this->loginAsCustomer();
 
     postJson(route('shop.customers.account.addresses.store'), $this->storefrontAddress([
@@ -200,7 +200,7 @@ it('should store the customer address in any country while the storefront is not
 // Checkout
 // ============================================================================
 
-it('should refuse a checkout address in a country that is not allowed', function () {
+it('should refuse a checkout address in a country that is not allowed', function (): void {
     $this->setConfig('customer.address.countries.allowed', 'IN');
 
     $this->addProductToCart($this->createSimpleProduct()->id);
@@ -212,7 +212,7 @@ it('should refuse a checkout address in a country that is not allowed', function
         ->assertJsonValidationErrors(['billing.country' => trans('customer::app.validations.allowed-country.not-allowed')]);
 });
 
-it('should accept a checkout address in an allowed country', function () {
+it('should accept a checkout address in an allowed country', function (): void {
     $this->setConfig('customer.address.countries.allowed', 'IN,US');
 
     $this->addProductToCart($this->createSimpleProduct()->id);
@@ -223,7 +223,7 @@ it('should accept a checkout address in an allowed country', function () {
         ->assertOk();
 });
 
-it('should refuse a shipping estimate for a country that is not allowed', function () {
+it('should refuse a shipping estimate for a country that is not allowed', function (): void {
     $this->setConfig('customer.address.countries.allowed', 'IN');
 
     $this->addProductToCart($this->createSimpleProduct()->id);
@@ -241,7 +241,7 @@ it('should refuse a shipping estimate for a country that is not allowed', functi
 // Deprecated Core Helpers
 // ============================================================================
 
-it('should keep answering the address requirements through the deprecated core helpers', function () {
+it('should keep answering the address requirements through the deprecated core helpers', function (): void {
     $this->setConfig([
         'customer.address.requirements.country' => 1,
         'customer.address.requirements.state' => 0,
@@ -257,7 +257,7 @@ it('should keep answering the address requirements through the deprecated core h
 // Compatibility With v2.5.1
 // ============================================================================
 
-it('should build the address controller for a subclass that passes only the repository', function () {
+it('should build the address controller for a subclass that passes only the repository', function (): void {
     $controller = new class(app(CustomerAddressRepository::class)) extends AddressController
     {
         /**

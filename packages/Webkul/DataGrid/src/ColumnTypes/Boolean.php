@@ -54,7 +54,7 @@ class Boolean extends Column
      */
     public function processFilter($queryBuilder, $requestedValues): mixed
     {
-        return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues) {
+        return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues): void {
             if (is_string($requestedValues)) {
                 $scopeQueryBuilder->orWhere($this->columnName, $requestedValues);
             } elseif (is_array($requestedValues)) {

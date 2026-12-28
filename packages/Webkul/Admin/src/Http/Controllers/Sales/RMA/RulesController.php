@@ -15,8 +15,6 @@ class RulesController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected RMARuleRepository $rmaRulesRepository,
@@ -113,7 +111,7 @@ class RulesController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rules.index.datagrid.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rules.index.datagrid.reason-error'),
             ], 500);
@@ -132,7 +130,7 @@ class RulesController extends Controller
 
             $rmaRule = $this->rmaRulesRepository->update([
                 'status' => request()->input('value'),
-            ], $rmaRuleId, ['status']);
+            ], $rmaRuleId);
 
             Event::dispatch('sales.rma.rules.update.after', $rmaRule);
         }
@@ -159,7 +157,7 @@ class RulesController extends Controller
 
                 Event::dispatch('sales.rma.rules.delete.after', $rmaRuleId);
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rules.index.datagrid.reason-error'),
             ], 500);

@@ -12,7 +12,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the role index page', function () {
+it('should return the role index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.roles.index'))
@@ -21,7 +21,7 @@ it('should return the role index page', function () {
         ->assertSeeText(trans('admin::app.settings.roles.index.create-btn'));
 });
 
-it('should deny guest access to the role index page', function () {
+it('should deny guest access to the role index page', function (): void {
     get(route('admin.settings.roles.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -30,7 +30,7 @@ it('should deny guest access to the role index page', function () {
 // Create
 // ============================================================================
 
-it('should return the role create page', function () {
+it('should return the role create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.roles.create'))
@@ -42,7 +42,7 @@ it('should return the role create page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created role', function () {
+it('should store a newly created role', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.roles.store'), $data = [
@@ -61,7 +61,7 @@ it('should store a newly created role', function () {
     ]);
 });
 
-it('should fail validation when a custom role names no permissions on store', function () {
+it('should fail validation when a custom role names no permissions on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.roles.store'), [
@@ -73,7 +73,7 @@ it('should fail validation when a custom role names no permissions on store', fu
         ->assertJsonValidationErrorFor('permissions');
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.settings.roles.store'))
@@ -87,7 +87,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return the role edit page', function () {
+it('should return the role edit page', function (): void {
     $role = Role::factory()->create();
 
     $this->loginAsAdmin();
@@ -101,7 +101,7 @@ it('should return the role edit page', function () {
 // Update
 // ============================================================================
 
-it('should update an existing role', function () {
+it('should update an existing role', function (): void {
     $role = Role::factory()->create();
 
     $this->loginAsAdmin();
@@ -122,7 +122,7 @@ it('should update an existing role', function () {
     ]);
 });
 
-it('should replace the permissions of a custom role on update', function () {
+it('should replace the permissions of a custom role on update', function (): void {
     $role = Role::factory()->create([
         'permission_type' => 'custom',
         'permissions' => ['sales', 'sales.orders'],
@@ -141,7 +141,7 @@ it('should replace the permissions of a custom role on update', function () {
     expect($role->fresh()->permissions)->toBe(['catalog', 'catalog.products']);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $role = Role::factory()->create();
 
     $this->loginAsAdmin();
@@ -157,7 +157,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete a role', function () {
+it('should delete a role', function (): void {
     $role = Role::factory()->create();
 
     $this->loginAsAdmin();
@@ -169,7 +169,7 @@ it('should delete a role', function () {
     $this->assertDatabaseMissing('roles', ['id' => $role->id]);
 });
 
-it('should not delete a role that has admins assigned', function () {
+it('should not delete a role that has admins assigned', function (): void {
     $role = Role::factory()->create();
 
     $admin = Admin::factory()->create(['role_id' => $role->id]);
@@ -188,7 +188,7 @@ it('should not delete a role that has admins assigned', function () {
     ]);
 });
 
-it('should return 404 when deleting a role that does not exist', function () {
+it('should return 404 when deleting a role that does not exist', function (): void {
     $this->loginAsAdmin();
 
     deleteJson(route('admin.settings.roles.delete', 999999))

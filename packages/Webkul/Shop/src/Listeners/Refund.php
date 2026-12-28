@@ -9,8 +9,6 @@ class Refund extends Base
 {
     /**
      * Create a new listener instance.
-     *
-     * @return void
      */
     public function __construct(protected RefundRepository $refundRepository) {}
 

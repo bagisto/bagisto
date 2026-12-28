@@ -85,7 +85,7 @@ dataset('validation_types', [
 // Index
 // ============================================================================
 
-it('should return the attribute index page', function () {
+it('should return the attribute index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.attributes.index'))
@@ -94,7 +94,7 @@ it('should return the attribute index page', function () {
         ->assertSeeText(trans('admin::app.catalog.attributes.index.create-btn'));
 });
 
-it('should return attribute listing via datagrid', function () {
+it('should return attribute listing via datagrid', function (): void {
     $attribute = Attribute::factory()->create();
 
     $this->loginAsAdmin();
@@ -110,7 +110,7 @@ it('should return attribute listing via datagrid', function () {
         ->assertJsonPath('records.0.code', $attribute->code);
 });
 
-it('should deny guest access to the attribute index page', function () {
+it('should deny guest access to the attribute index page', function (): void {
     get(route('admin.catalog.attributes.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -119,7 +119,7 @@ it('should deny guest access to the attribute index page', function () {
 // Create
 // ============================================================================
 
-it('should return the attribute create page', function () {
+it('should return the attribute create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.attributes.create'))
@@ -132,7 +132,7 @@ it('should return the attribute create page', function () {
 // Store — All Attribute Types
 // ============================================================================
 
-it('should store a [type] attribute', function (string $type) {
+it('should store a [type] attribute', function (string $type): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('attr_??????????');
@@ -154,7 +154,7 @@ it('should store a [type] attribute', function (string $type) {
 // Store — Option-Based Types With Options
 // ============================================================================
 
-it('should store a [type] attribute with options', function (string $type) {
+it('should store a [type] attribute with options', function (string $type): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('attr_??????????');
@@ -177,7 +177,7 @@ it('should store a [type] attribute with options', function (string $type) {
     expect($attribute->options)->toHaveCount(3);
 })->with('option_types');
 
-it('should ignore options for non-option [type] attributes', function (string $type) {
+it('should ignore options for non-option [type] attributes', function (string $type): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('attr_??????????');
@@ -201,7 +201,7 @@ it('should ignore options for non-option [type] attributes', function (string $t
 // Store — Boolean Default Value
 // ============================================================================
 
-it('should store a boolean attribute with valid default value', function () {
+it('should store a boolean attribute with valid default value', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.attributes.store'), [
@@ -213,7 +213,7 @@ it('should store a boolean attribute with valid default value', function () {
         ->assertRedirectToRoute('admin.catalog.attributes.index');
 });
 
-it('should fail validation for invalid boolean default value on store', function () {
+it('should fail validation for invalid boolean default value on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.attributes.store'), [
@@ -230,7 +230,7 @@ it('should fail validation for invalid boolean default value on store', function
 // Store — Business Logic: Filterable, Configurable, Locale
 // ============================================================================
 
-it('should force is_filterable to 0 for non-filterable [type] attributes', function (string $type) {
+it('should force is_filterable to 0 for non-filterable [type] attributes', function (string $type): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('attr_??????????');
@@ -249,7 +249,7 @@ it('should force is_filterable to 0 for non-filterable [type] attributes', funct
     ]);
 })->with('non_filterable_types');
 
-it('should allow is_filterable for filterable [type] attributes', function (string $type) {
+it('should allow is_filterable for filterable [type] attributes', function (string $type): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('attr_??????????');
@@ -268,7 +268,7 @@ it('should allow is_filterable for filterable [type] attributes', function (stri
     ]);
 })->with('filterable_types');
 
-it('should force value_per_channel and value_per_locale to 0 when is_configurable is set', function () {
+it('should force value_per_channel and value_per_locale to 0 when is_configurable is set', function (): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('attr_??????????');
@@ -290,7 +290,7 @@ it('should force value_per_channel and value_per_locale to 0 when is_configurabl
     ]);
 });
 
-it('should unset value_per_locale for [type] attributes', function (string $type) {
+it('should unset value_per_locale for [type] attributes', function (string $type): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('attr_??????????');
@@ -312,7 +312,7 @@ it('should unset value_per_locale for [type] attributes', function (string $type
 // Store — Swatch Types
 // ============================================================================
 
-it('should store a select attribute with [swatch_type] swatch type', function (string $swatchType) {
+it('should store a select attribute with [swatch_type] swatch type', function (string $swatchType): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('attr_??????????');
@@ -335,7 +335,7 @@ it('should store a select attribute with [swatch_type] swatch type', function (s
 // Store — Validation Types
 // ============================================================================
 
-it('should store a text attribute with [validation] validation', function (string $validation) {
+it('should store a text attribute with [validation] validation', function (string $validation): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('attr_??????????');
@@ -364,7 +364,7 @@ it('should store a text attribute with [validation] validation', function (strin
 // Store — Validation Errors
 // ============================================================================
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.attributes.store'))
@@ -374,7 +374,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrorFor('type');
 });
 
-it('should fail validation when code starts with a number', function () {
+it('should fail validation when code starts with a number', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.attributes.store'), [
@@ -386,7 +386,7 @@ it('should fail validation when code starts with a number', function () {
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should fail validation when code contains special characters', function () {
+it('should fail validation when code contains special characters', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.attributes.store'), [
@@ -398,7 +398,7 @@ it('should fail validation when code contains special characters', function () {
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should fail validation when code is a reserved word', function () {
+it('should fail validation when code is a reserved word', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.attributes.store'), [
@@ -418,7 +418,7 @@ it('should fail validation when code is a reserved word', function () {
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should fail validation when code already exists on store', function () {
+it('should fail validation when code already exists on store', function (): void {
     $existing = Attribute::factory()->create();
 
     $this->loginAsAdmin();
@@ -432,7 +432,7 @@ it('should fail validation when code already exists on store', function () {
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should show an image swatch that is not an image on the page it returns to on store', function () {
+it('should show an image swatch that is not an image on the page it returns to on store', function (): void {
     $this->loginAsAdmin();
 
     $this->from(route('admin.catalog.attributes.create'))
@@ -451,7 +451,7 @@ it('should show an image swatch that is not an image on the page it returns to o
 // Store — Events
 // ============================================================================
 
-it('should dispatch create events when storing a [type] attribute', function (string $type) {
+it('should dispatch create events when storing a [type] attribute', function (string $type): void {
     Event::fake();
 
     $this->loginAsAdmin();
@@ -471,7 +471,7 @@ it('should dispatch create events when storing a [type] attribute', function (st
 // Edit
 // ============================================================================
 
-it('should return the attribute edit page', function () {
+it('should return the attribute edit page', function (): void {
     $attribute = Attribute::factory()->create();
 
     $this->loginAsAdmin();
@@ -481,7 +481,7 @@ it('should return the attribute edit page', function () {
         ->assertSeeText(trans('admin::app.catalog.attributes.edit.title'));
 });
 
-it('should return 404 for a non-existent attribute edit page', function () {
+it('should return 404 for a non-existent attribute edit page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.attributes.edit', 99999))
@@ -492,7 +492,7 @@ it('should return 404 for a non-existent attribute edit page', function () {
 // Update
 // ============================================================================
 
-it('should update an existing attribute', function () {
+it('should update an existing attribute', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'text']);
 
     $this->loginAsAdmin();
@@ -510,7 +510,7 @@ it('should update an existing attribute', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $attribute = Attribute::factory()->create();
 
     $this->loginAsAdmin();
@@ -522,7 +522,7 @@ it('should fail validation when required fields are missing on update', function
         ->assertJsonValidationErrorFor('type');
 });
 
-it('should disable boolean fields when set to zero on update', function () {
+it('should disable boolean fields when set to zero on update', function (): void {
     $attribute = Attribute::factory()->create([
         'type' => 'text',
         'is_required' => true,
@@ -552,7 +552,7 @@ it('should disable boolean fields when set to zero on update', function () {
         ->and($attribute->is_comparable)->toBeFalse();
 });
 
-it('should allow updating an attribute with its own code', function () {
+it('should allow updating an attribute with its own code', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'text']);
 
     $this->loginAsAdmin();
@@ -565,7 +565,7 @@ it('should allow updating an attribute with its own code', function () {
         ->assertRedirectToRoute('admin.catalog.attributes.index');
 });
 
-it('should fail validation when code conflicts with another attribute on update', function () {
+it('should fail validation when code conflicts with another attribute on update', function (): void {
     $attributeA = Attribute::factory()->create();
     $attributeB = Attribute::factory()->create();
 
@@ -580,7 +580,7 @@ it('should fail validation when code conflicts with another attribute on update'
         ->assertJsonValidationErrorFor('code');
 });
 
-it('should fail validation for invalid boolean default value on update', function () {
+it('should fail validation for invalid boolean default value on update', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'boolean']);
 
     $this->loginAsAdmin();
@@ -595,7 +595,7 @@ it('should fail validation for invalid boolean default value on update', functio
         ->assertJsonValidationErrorFor('default_value');
 });
 
-it('should dispatch update events for a [type] attribute', function (string $type) {
+it('should dispatch update events for a [type] attribute', function (string $type): void {
     Event::fake();
 
     $attribute = Attribute::factory()->create(['type' => $type]);
@@ -613,7 +613,7 @@ it('should dispatch update events for a [type] attribute', function (string $typ
     Event::assertDispatched('catalog.attribute.update.after');
 })->with('attribute_types');
 
-it('should show an image swatch that is not an image on the page it returns to on update', function () {
+it('should show an image swatch that is not an image on the page it returns to on update', function (): void {
     $attribute = Attribute::factory()->create([
         'type' => 'select',
         'swatch_type' => 'image',
@@ -637,7 +637,7 @@ it('should show an image swatch that is not an image on the page it returns to o
 // Destroy
 // ============================================================================
 
-it('should delete a user-defined attribute', function () {
+it('should delete a user-defined attribute', function (): void {
     $attribute = Attribute::factory()->create(['is_user_defined' => true]);
 
     $this->loginAsAdmin();
@@ -651,7 +651,7 @@ it('should delete a user-defined attribute', function () {
     ]);
 });
 
-it('should not delete a system attribute', function () {
+it('should not delete a system attribute', function (): void {
     $attribute = Attribute::factory()->create(['is_user_defined' => false]);
 
     $this->loginAsAdmin();
@@ -665,14 +665,14 @@ it('should not delete a system attribute', function () {
     ]);
 });
 
-it('should return 404 when deleting a non-existent attribute', function () {
+it('should return 404 when deleting a non-existent attribute', function (): void {
     $this->loginAsAdmin();
 
     deleteJson(route('admin.catalog.attributes.delete', 99999))
         ->assertNotFound();
 });
 
-it('should dispatch delete events for a [type] attribute', function (string $type) {
+it('should dispatch delete events for a [type] attribute', function (string $type): void {
     Event::fake();
 
     $attribute = Attribute::factory()->create([
@@ -693,7 +693,7 @@ it('should dispatch delete events for a [type] attribute', function (string $typ
 // Mass Delete
 // ============================================================================
 
-it('should mass delete user-defined attributes', function () {
+it('should mass delete user-defined attributes', function (): void {
     $attributes = Attribute::factory()->count(3)->create(['is_user_defined' => true]);
 
     $this->loginAsAdmin();
@@ -711,7 +711,7 @@ it('should mass delete user-defined attributes', function () {
     }
 });
 
-it('should reject mass delete when any attribute is not user-defined', function () {
+it('should reject mass delete when any attribute is not user-defined', function (): void {
     $userDefined = Attribute::factory()->create(['is_user_defined' => true]);
     $system = Attribute::factory()->create(['is_user_defined' => false]);
 
@@ -727,7 +727,7 @@ it('should reject mass delete when any attribute is not user-defined', function 
     $this->assertDatabaseHas('attributes', ['id' => $system->id]);
 });
 
-it('should fail mass delete validation when indices are missing', function () {
+it('should fail mass delete validation when indices are missing', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.attributes.mass_delete'))
@@ -739,7 +739,7 @@ it('should fail mass delete validation when indices are missing', function () {
 // Attribute Options
 // ============================================================================
 
-it('should return attribute options sorted by sort order', function () {
+it('should return attribute options sorted by sort order', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'select']);
 
     $optionB = AttributeOption::factory()->create([
@@ -763,7 +763,7 @@ it('should return attribute options sorted by sort order', function () {
         ->assertJsonPath('1.admin_name', 'Option B');
 });
 
-it('should return empty array for attribute without options', function () {
+it('should return empty array for attribute without options', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'text']);
 
     $this->loginAsAdmin();
@@ -773,7 +773,7 @@ it('should return empty array for attribute without options', function () {
         ->assertJsonCount(0);
 });
 
-it('should link an image swatch option to its stored file rather than to an image cache template', function () {
+it('should link an image swatch option to its stored file rather than to an image cache template', function (): void {
     $attribute = Attribute::factory()->create([
         'type' => 'select',
         'swatch_type' => 'image',
@@ -798,7 +798,7 @@ it('should link an image swatch option to its stored file rather than to an imag
 // Regex Validation
 // ============================================================================
 
-it('should refuse an attribute whose regex is not a usable pattern', function (string $pattern) {
+it('should refuse an attribute whose regex is not a usable pattern', function (string $pattern): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.attributes.store'), [
@@ -820,7 +820,7 @@ it('should refuse an attribute whose regex is not a usable pattern', function (s
     '//',
 ]);
 
-it('should accept an attribute whose regex is a usable pattern', function () {
+it('should accept an attribute whose regex is a usable pattern', function (): void {
     $this->loginAsAdmin();
 
     $code = fake()->unique()->lexify('regex_??????????');
@@ -836,7 +836,7 @@ it('should accept an attribute whose regex is a usable pattern', function () {
     $this->assertDatabaseHas('attributes', ['code' => $code, 'regex' => '/^[A-Za-z0-9]+$/']);
 });
 
-it('should keep an unusable regex out of the rules the product form is given', function (string $pattern) {
+it('should keep an unusable regex out of the rules the product form is given', function (string $pattern): void {
     $attribute = Attribute::factory()->create([
         'type' => 'text',
         'validation' => 'regex',
@@ -846,7 +846,7 @@ it('should keep an unusable regex out of the rules the product form is given', f
     expect($attribute->validations)->not->toContain('regex');
 })->with(['^[A-Za-z0-9]+$', '#^[A-Za-z0-9]+$#', '~^[A-Za-z0-9]+$~', '/^[A-Za-z0-9]+$/x', '//']);
 
-it('should write a usable regex into the rules the product form is given', function () {
+it('should write a usable regex into the rules the product form is given', function (): void {
     $attribute = Attribute::factory()->create([
         'type' => 'text',
         'validation' => 'regex',

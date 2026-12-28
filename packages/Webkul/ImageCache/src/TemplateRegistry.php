@@ -79,9 +79,9 @@ class TemplateRegistry
             return self::DEFAULTS;
         }
 
-        return $this->checkedOnce('core', $configured, fn () => array_replace(self::DEFAULTS, array_filter(
+        return $this->checkedOnce('core', $configured, fn (): array => array_replace(self::DEFAULTS, array_filter(
             $configured,
-            fn ($template, $name) => $this->isValid(null, $name, $template),
+            fn ($template, $name): bool => $this->isValid(null, $name, $template),
             ARRAY_FILTER_USE_BOTH
         )));
     }
@@ -99,9 +99,9 @@ class TemplateRegistry
             return [];
         }
 
-        return $this->checkedOnce('theme:'.$themeCode, $declared, fn () => array_filter(
+        return $this->checkedOnce('theme:'.$themeCode, $declared, fn (): array => array_filter(
             $declared,
-            fn ($template, $name) => $this->isValid($themeCode, $name, $template),
+            fn ($template, $name): bool => $this->isValid($themeCode, $name, $template),
             ARRAY_FILTER_USE_BOTH
         ));
     }
@@ -148,7 +148,7 @@ class TemplateRegistry
 
         return array_values(array_unique(array_filter(
             $declared,
-            fn ($name) => $this->isResolvable($themeCode, $key, $name, $templates)
+            fn ($name): bool => $this->isResolvable($themeCode, $key, $name, $templates)
         )));
     }
 

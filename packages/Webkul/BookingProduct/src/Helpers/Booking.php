@@ -17,14 +17,14 @@ use Webkul\Product\DataTypes\CartItemValidationResult;
 class Booking
 {
     /**
-     * Summary of typeRepositories
+     * The slot repository of each booking type, keyed by type.
      *
      * @var array
      */
     protected $typeRepositories = [];
 
     /**
-     * Summary of typeHelpers
+     * The slot helper class of each booking type, keyed by type.
      *
      * @var array
      */
@@ -37,7 +37,7 @@ class Booking
     ];
 
     /**
-     * Summary of daysOfWeek
+     * The days of the week, indexed from Sunday as Carbon's `w` format numbers them.
      *
      * @var array
      */
@@ -53,8 +53,6 @@ class Booking
 
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected BookingProductRepository $bookingProductRepository,
@@ -98,11 +96,11 @@ class Booking
             return [];
         }
 
-        $availableDays = $this->getAvailableWeekDays($bookingProduct);
+        $availableDays = $this->getAvailableWeekDays();
 
         $slotRelation = $bookingProduct->appointment_slot ?? $bookingProduct->table_slot;
 
-        $minDuration = $slotRelation?->duration ?? 0;
+        $minDuration = $slotRelation->duration ?? 0;
 
         foreach ($this->daysOfWeek as $index => $isOpen) {
             $slots = [];
@@ -117,7 +115,7 @@ class Booking
                 ? $this->convert24To12Hours($slots)
                 : [];
 
-            $filteredSlots = array_values(array_filter($convertedSlots, function ($slot) use ($minDuration) {
+            $filteredSlots = array_values(array_filter($convertedSlots, function ($slot) use ($minDuration): bool {
                 if (
                     empty($slot['from'])
                     || empty($slot['to'])
@@ -214,13 +212,7 @@ class Booking
      */
     public function isSlotAvailable(array $cartProducts): bool
     {
-        foreach ($cartProducts as $cartProduct) {
-            if (! $this->isItemHaveQuantity($cartProduct)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($cartProducts, fn ($cartProduct) => $this->isItemHaveQuantity($cartProduct));
     }
 
     /**
@@ -236,7 +228,7 @@ class Booking
 
         $slots = $typeHelper->getSlotsByDate($bookingProduct, $cartItem['additional']['booking']['date']);
 
-        $slotExists = collect($slots)->contains(function ($slot) use ($cartItem) {
+        $slotExists = collect($slots)->contains(function ($slot) use ($cartItem): bool {
             return $slot['timestamp'] == $cartItem['additional']['booking']['slot'];
         });
 
@@ -246,7 +238,7 @@ class Booking
     /**
      * Returns get booked quantity.
      *
-     * @param  array  $data
+     * @param  array|\Webkul\Checkout\Contracts\CartItem  $data
      */
     public function getBookedQuantity($data): int
     {
@@ -285,7 +277,7 @@ class Booking
             'available_every_week' => $forceDateRange ? false : (bool) $bookingProduct->available_every_week,
             'available_from' => $bookingProduct->available_from?->format('Y-m-d'),
             'available_to' => $bookingProduct->available_to?->format('Y-m-d'),
-            'prevent_scheduling_before' => (int) ($bookingProduct->table_slot?->prevent_scheduling_before ?? 0),
+            'prevent_scheduling_before' => (int) ($bookingProduct->table_slot->prevent_scheduling_before ?? 0),
             'disabled_dates' => $this->getDisabledDates($bookingProduct),
         ];
     }
@@ -348,7 +340,7 @@ class Booking
         $slots = [];
 
         if ($bookingProduct->type == 'default') {
-            [$availableFrom, $availableTo, $timeDurations] = $this->getDefaultSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate);
+            [$availableFrom, $availableTo, $timeDurations] = $this->getDefaultSlotDetails($bookingProductSlot, $requestedDate);
 
             if (! count($timeDurations)) {
                 return [];
@@ -394,7 +386,7 @@ class Booking
                             'from' => $currentTime->format('h:i A'),
                             'to' => $to->format('h:i A'),
                             'timestamp' => $currentTime->getTimestamp().'-'.$to->getTimestamp(),
-                            'qty' => $timeDuration['qty'] ?? 1,
+                            'qty' => 1,
                         ];
                     }
 
@@ -451,10 +443,8 @@ class Booking
                     && $from <= $availableTo
                     && $availableTo >= $to
                     && $to >= $startDayTime
-                    && $startDayTime <= $from
                     && $from <= $endDayTime
                     && $endDayTime >= $to
-                    && $to >= $startDayTime
                 ) {
                     $qty = $timeDuration['qty'] ?? 1;
 
@@ -497,7 +487,7 @@ class Booking
             ! empty($slots)
             && $bookingProduct->type != 'rental'
         ) {
-            usort($slots, fn ($first, $second) => strtotime($first['from']) <=> strtotime($second['from']));
+            usort($slots, fn ($first, $second): int => strtotime($first['from']) <=> strtotime($second['from']));
         }
 
         return $slots;
@@ -535,7 +525,7 @@ class Booking
 
         if (
             $bookingProduct->type === 'rental'
-            && ($bookingProduct->rental_slot?->renting_type ?? 'daily') === 'daily'
+            && ($bookingProduct->rental_slot->renting_type ?? 'daily') === 'daily'
         ) {
             return [];
         }
@@ -638,8 +628,8 @@ class Booking
                 continue;
             }
 
-            [$fromHours, $fromMinutes] = array_pad(array_map('intval', explode(':', $entry['from'])), 2, 0);
-            [$toHours, $toMinutes] = array_pad(array_map('intval', explode(':', $entry['to'])), 2, 0);
+            [$fromHours, $fromMinutes] = array_pad(array_map(intval(...), explode(':', $entry['from'])), 2, 0);
+            [$toHours, $toMinutes] = array_pad(array_map(intval(...), explode(':', $entry['to'])), 2, 0);
 
             $durationMinutes = (($toHours * 60) + $toMinutes) - (($fromHours * 60) + $fromMinutes);
 
@@ -654,17 +644,17 @@ class Booking
     /**
      * Returns the available week days.
      */
-    private function getAvailableWeekDays(BookingProduct $bookingProduct)
+    private function getAvailableWeekDays()
     {
         return $this->daysOfWeek;
     }
 
     /**
-     * Convert time from 24 to 12 hour format
+     * Convert time from 24 to 12 hour format.
      */
     private function convert24To12Hours(array $slots): array
     {
-        return array_map(function ($slot) {
+        return array_map(function ($slot): array {
             return [
                 'from' => Carbon::createFromTimeString($slot['from'])->format('h:i a'),
                 'to' => Carbon::createFromTimeString($slot['to'])->format('h:i a'),
@@ -693,7 +683,7 @@ class Booking
     /**
      * Get default slot details.
      */
-    private function getDefaultSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate): array
+    private function getDefaultSlotDetails($bookingProductSlot, $requestedDate): array
     {
         $availableFrom = $bookingProductSlot->available_from
             ? Carbon::parse($bookingProductSlot->available_from)->startOfDay()
@@ -713,10 +703,10 @@ class Booking
     /**
      * Get slot details based on booking type.
      */
-    private function getSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate): array
+    private function getSlotDetails(object $bookingProduct, object $bookingProductSlot, object $requestedDate): array
     {
         if ($bookingProduct->type == 'default') {
-            return $this->getDefaultSlotDetails($bookingProduct, $bookingProductSlot, $requestedDate);
+            return $this->getDefaultSlotDetails($bookingProductSlot, $requestedDate);
         }
 
         $availableFrom = ! $bookingProduct->available_every_week && $bookingProduct->available_from
@@ -768,7 +758,7 @@ class Booking
         $attributes[] = [
             'attribute_name' => trans('shop::app.products.booking.cart.event-ticket'),
             'option_id' => 0,
-            'option_label' => $ticket?->name ?? '',
+            'option_label' => $ticket->name ?? '',
         ];
 
         return $attributes;
@@ -911,7 +901,7 @@ class Booking
             ],
         ];
 
-        if (! empty($bookingProduct?->location)) {
+        if (! empty($bookingProduct->location)) {
             $attributes[] = [
                 'attribute_name' => trans('shop::app.products.booking.cart.booking-location'),
                 'option_id' => 0,

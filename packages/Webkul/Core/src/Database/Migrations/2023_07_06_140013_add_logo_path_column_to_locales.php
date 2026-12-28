@@ -16,7 +16,7 @@ return new class extends Migration
             Schema::dropColumns('locales', 'locale_image');
         }
 
-        Schema::table('locales', function (Blueprint $table) {
+        Schema::table('locales', function (Blueprint $table): void {
             $table->string('logo_path')->after('direction')->nullable();
         });
 

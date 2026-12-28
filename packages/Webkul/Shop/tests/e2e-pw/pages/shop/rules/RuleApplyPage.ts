@@ -29,16 +29,21 @@ export class RuleApplyPage extends CheckoutHelper {
     }
 
     private cartItem(productName: string) {
-        return this.page
-            .locator("div.grid.gap-y-6")
-            .filter({ has: this.page.getByRole("link", { name: productName, exact: true }) });
+        return this.page.locator("div.grid.gap-y-6").filter({
+            has: this.page.getByRole("link", {
+                name: productName,
+                exact: true,
+            }),
+        });
     }
 
     private summaryRow(label: string) {
         return this.page
             .locator("div.flex.justify-between")
             .filter({
-                has: this.page.locator(`xpath=./p[normalize-space()="${label}"]`),
+                has: this.page.locator(
+                    `xpath=./p[normalize-space()="${label}"]`,
+                ),
             })
             .filter({ visible: true });
     }
@@ -55,10 +60,13 @@ export class RuleApplyPage extends CheckoutHelper {
 
         const text = await this.summaryAmount(label).innerText();
 
-        return parseFloat(text.replace(/[^0-9.]/g, ""));
+        return Number.parseFloat(text.replace(/[^0-9.]/g, ""));
     }
 
-    async addSavedProductToCart(productName: string, quantity: number = 1): Promise<number> {
+    async addSavedProductToCart(
+        productName: string,
+        quantity: number = 1,
+    ): Promise<number> {
         await this.addSimpleProductToCart(productName);
         await this.visit("checkout/cart");
 
@@ -71,7 +79,9 @@ export class RuleApplyPage extends CheckoutHelper {
 
             await this.updateCartButton.click();
 
-            await expect(this.page.getByText("Quantity updated successfully").first()).toBeVisible();
+            await expect(
+                this.page.getByText("Quantity updated successfully").first(),
+            ).toBeVisible();
         }
 
         return this.readSummaryAmount("Subtotal");
@@ -102,18 +112,26 @@ export class RuleApplyPage extends CheckoutHelper {
         }
 
         if (couponType === "fixedAmmountWholeCart") {
-            return subtotal < discountValue ? 0 : round(subtotal - discountValue);
+            return subtotal < discountValue
+                ? 0
+                : round(subtotal - discountValue);
         }
 
-        return subtotal < discountValue ? 0 : round(Math.max(subtotal - quantity * discountValue, 0));
+        return subtotal < discountValue
+            ? 0
+            : round(Math.max(subtotal - quantity * discountValue, 0));
     }
 
     async expectCouponRejected(): Promise<void> {
-        await expect(this.page.getByText("Coupon code is invalid.").first()).toBeVisible();
+        await expect(
+            this.page.getByText("Coupon code is invalid.").first(),
+        ).toBeVisible();
     }
 
     async expectCouponNotApplicable(subtotal: number): Promise<void> {
-        await expect(this.page.getByText("Coupon code can't be applied.").first()).toBeVisible();
+        await expect(
+            this.page.getByText("Coupon code can't be applied.").first(),
+        ).toBeVisible();
         await expect(this.summaryRow("Discount Amount")).toHaveCount(0);
         await this.expectGrandTotal(subtotal);
     }
@@ -138,7 +156,9 @@ export class RuleApplyPage extends CheckoutHelper {
             maximumFractionDigits: 2,
         }).format(amount);
 
-        await expect(this.summaryAmount("Grand Total")).toHaveText(`$${formatted}`);
+        await expect(this.summaryAmount("Grand Total")).toHaveText(
+            `$${formatted}`,
+        );
     }
 
     async expectCouponAppliedWithGrandTotal(options: {
@@ -150,7 +170,10 @@ export class RuleApplyPage extends CheckoutHelper {
         allowShipping?: string;
     }): Promise<void> {
         const quantity = 1 + (options.incrementTimes ?? 0);
-        const subtotal = await this.addSavedProductToCart(options.productName, quantity);
+        const subtotal = await this.addSavedProductToCart(
+            options.productName,
+            quantity,
+        );
         const expected = this.expectedDiscountedTotal(
             subtotal,
             options.discountValue,
@@ -159,7 +182,9 @@ export class RuleApplyPage extends CheckoutHelper {
         );
 
         await this.proceedAsGuest();
-        await this.chooseShipping(options.allowShipping === "yes" ? "flatrate" : "free");
+        await this.chooseShipping(
+            options.allowShipping === "yes" ? "flatrate" : "free",
+        );
         await this.choosePayment("moneytransfer");
 
         const shipping =
@@ -175,7 +200,9 @@ export class RuleApplyPage extends CheckoutHelper {
             options.couponType,
         );
 
-        await this.expectGrandTotal(round(expected + shipping - shippingDiscount));
+        await this.expectGrandTotal(
+            round(expected + shipping - shippingDiscount),
+        );
     }
 
     private expectedShippingDiscount(
@@ -214,12 +241,19 @@ export class RuleApplyPage extends CheckoutHelper {
                 `$${options.price.toFixed(2)}`,
             );
         } else {
-            await expect(this.cardStruckPrice(options.productName)).toHaveCount(0);
+            await expect(this.cardStruckPrice(options.productName)).toHaveCount(
+                0,
+            );
         }
     }
 
-    async expectNoCatalogDiscount(productName: string, price: number): Promise<void> {
-        await expect(this.cardSellingPrice(productName)).toHaveText(`$${price.toFixed(2)}`);
+    async expectNoCatalogDiscount(
+        productName: string,
+        price: number,
+    ): Promise<void> {
+        await expect(this.cardSellingPrice(productName)).toHaveText(
+            `$${price.toFixed(2)}`,
+        );
         await expect(this.cardStruckPrice(productName)).toHaveCount(0);
     }
 }

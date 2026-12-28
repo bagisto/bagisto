@@ -6,7 +6,7 @@ use function Pest\Laravel\get;
 // Access Granted
 // ============================================================================
 
-it('should allow access to transactions index with sales.transactions permission', function () {
+it('should allow access to transactions index with sales.transactions permission', function (): void {
     $this->loginAsAdminWithPermissions(['sales', 'sales.transactions']);
 
     get(route('admin.sales.transactions.index'))
@@ -17,7 +17,7 @@ it('should allow access to transactions index with sales.transactions permission
 // Access Denied
 // ============================================================================
 
-it('should deny access to transactions index without sales.transactions permission', function () {
+it('should deny access to transactions index without sales.transactions permission', function (): void {
     $this->loginAsAdminWithPermissions(['dashboard']);
 
     get(route('admin.sales.transactions.index'))

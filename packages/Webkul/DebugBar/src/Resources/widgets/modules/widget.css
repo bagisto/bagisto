@@ -32,29 +32,44 @@ div.phpdebugbar-widgets-modules span.phpdebugbar-widgets-views:before,
 div.phpdebugbar-widgets-modules span.phpdebugbar-widgets-queries:before,
 div.phpdebugbar-widgets-modules span.phpdebugbar-widgets-duration:before,
 div.phpdebugbar-widgets-modules span.phpdebugbar-widgets-database:before {
-    font-family: PhpDebugbarFontAwesome;
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 12px;
     margin-right: 4px;
-    font-size: 12px;
+    vertical-align: middle;
+    -webkit-mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    background-color: currentColor;
 }
 
 div.phpdebugbar-widgets-modules span.phpdebugbar-widgets-models:before {
-    content: "\f1b3";
+    -webkit-mask-image: var(--debugbar-icon-box);
+    mask-image: var(--debugbar-icon-box);
 }
 
 div.phpdebugbar-widgets-modules span.phpdebugbar-widgets-duration:before {
-    content: "\f017";
+    -webkit-mask-image: var(--debugbar-icon-clock);
+    mask-image: var(--debugbar-icon-clock);
 }
 
 div.phpdebugbar-widgets-modules span.phpdebugbar-widgets-views:before {
-    content: "\f06c";
+    -webkit-mask-image: var(--debugbar-icon-leaf);
+    mask-image: var(--debugbar-icon-leaf);
 }
 
 div.phpdebugbar-widgets-modules span.phpdebugbar-widgets-queries:before {
-    content: "\f1c0";
+    -webkit-mask-image: var(--debugbar-icon-database);
+    mask-image: var(--debugbar-icon-database);
 }
 
 div.phpdebugbar-widgets-modules span.phpdebugbar-widgets-database:before {
-    content: "\f1c0";
+    -webkit-mask-image: var(--debugbar-icon-database);
+    mask-image: var(--debugbar-icon-database);
 }
 
 div.phpdebugbar-widgets-modules table.phpdebugbar-widgets-params td.phpdebugbar-widgets-name {

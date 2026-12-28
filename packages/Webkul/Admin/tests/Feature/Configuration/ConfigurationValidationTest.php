@@ -26,7 +26,7 @@ function overlongHeaderOfferPayload(array $extra = []): array
 // Validation
 // ============================================================================
 
-it('should validate a submitted configuration field against its own rules when the request describes none', function () {
+it('should validate a submitted configuration field against its own rules when the request describes none', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.store', ['general', 'content']), overlongHeaderOfferPayload())
@@ -39,7 +39,7 @@ it('should validate a submitted configuration field against its own rules when t
     ]);
 });
 
-it('should ignore the rules a request describes for a configuration field', function () {
+it('should ignore the rules a request describes for a configuration field', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.store', ['general', 'content']), overlongHeaderOfferPayload([
@@ -63,7 +63,7 @@ it('should ignore the rules a request describes for a configuration field', func
 // Storefront
 // ============================================================================
 
-it('should strip script from the footer copyright content on the storefront', function () {
+it('should strip script from the footer copyright content on the storefront', function (): void {
     $this->setConfig(
         'general.content.footer.copyright_content',
         '<a href="/page/about-us">About Us</a><script>alert(document.domain)</script>',
@@ -98,7 +98,7 @@ function queryLengthPayload(string $min, string $max): array
     ];
 }
 
-it('should refuse a search query length whose maximum is below its minimum', function () {
+it('should refuse a search query length whose maximum is below its minimum', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.store', ['search_engines', 'elastic']), queryLengthPayload('10000', '0'))
@@ -111,7 +111,7 @@ it('should refuse a search query length whose maximum is below its minimum', fun
     ]);
 });
 
-it('should refuse a search query length that lets no character through', function () {
+it('should refuse a search query length that lets no character through', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.store', ['search_engines', 'elastic']), queryLengthPayload('0', '0'))
@@ -119,7 +119,7 @@ it('should refuse a search query length that lets no character through', functio
         ->assertJsonValidationErrorFor('search_engines.elastic.settings.max_query_length');
 });
 
-it('should accept a search query length the storefront can use', function () {
+it('should accept a search query length the storefront can use', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.store', ['search_engines', 'elastic']), queryLengthPayload('3', '128'))

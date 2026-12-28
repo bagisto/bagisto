@@ -21,7 +21,7 @@ class StorageSynchronizer
 
         $target ??= Storage::getDefaultDriver();
 
-        $progress ??= fn () => null;
+        $progress ??= fn (): null => null;
 
         $summary = [
             'source' => $source,

@@ -18,7 +18,7 @@ class BladeCompiler extends BaseBladeCompiler
 
         if (
             config('view.tracer')
-            && strpos($this->getPath(), 'tracer/style.blade.php') === false
+            && ! str_contains($this->getPath(), 'tracer/style.blade.php')
         ) {
             $finalPath = str_replace('/Providers/..', '', str_replace(base_path(), '', $this->getPath()));
 
@@ -26,14 +26,14 @@ class BladeCompiler extends BaseBladeCompiler
 
             $contents = preg_replace_callback(
                 '/^(\s*)<([a-zA-Z][a-zA-Z0-9-]*)([\s>])/m',
-                function ($matches) use ($escapedPath) {
+                function ($matches) use ($escapedPath): string {
                     return $matches[1].'<'.$matches[2].' data-blade-path="'.$escapedPath.'"'.$matches[3];
                 },
                 $contents,
                 1
             );
 
-            if (strpos($contents, 'data-blade-path=') === false) {
+            if (! str_contains($contents, 'data-blade-path=')) {
                 $contents = '<span data-blade-path="'.$escapedPath.'">'.$contents.'</span>';
             }
         }

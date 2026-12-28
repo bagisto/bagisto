@@ -5,17 +5,17 @@ namespace Webkul\Product\DataTypes;
 class CartItemValidationResult
 {
     /**
-     * @var bool
+     * Whether the item leaves the cart invalid while staying in it.
      */
-    private $cartIsInvalid = false;
+    private bool $cartIsInvalid = false;
 
     /**
-     * @var bool
+     * Whether the item can no longer be bought, so the cart removes it.
      */
-    private $itemIsInactive = false;
+    private bool $itemIsInactive = false;
 
     /**
-     * Function to check if cart is invalid
+     * Check whether the cart is invalid.
      */
     public function isCartInvalid(): bool
     {
@@ -23,7 +23,7 @@ class CartItemValidationResult
     }
 
     /**
-     * Function to check if item is inactive
+     * Check whether the item is inactive.
      */
     public function isItemInactive(): bool
     {
@@ -31,7 +31,7 @@ class CartItemValidationResult
     }
 
     /**
-     * Function to set if item is inactive
+     * Mark the item as inactive.
      */
     public function itemIsInactive(): void
     {
@@ -39,7 +39,7 @@ class CartItemValidationResult
     }
 
     /**
-     * Function to set if cart is invalid
+     * Mark the cart as invalid.
      */
     public function cartIsInvalid(): void
     {

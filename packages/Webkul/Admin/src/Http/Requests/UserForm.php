@@ -36,7 +36,7 @@ class UserForm extends FormRequest
                 'required',
                 'integer',
                 'exists:roles,id',
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     if (! bouncer()->canGrantRole(app(RoleRepository::class)->find($value))) {
                         $fail(trans('admin::app.settings.users.role-not-grantable'));
                     }

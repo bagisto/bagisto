@@ -15,8 +15,6 @@ class ChannelRepository extends Repository
 {
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected MediaFileName $mediaFileName,

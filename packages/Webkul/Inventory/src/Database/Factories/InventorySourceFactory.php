@@ -10,7 +10,7 @@ class InventorySourceFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<InventorySource>
      */
     protected $model = InventorySource::class;
 

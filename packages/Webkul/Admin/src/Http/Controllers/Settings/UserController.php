@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\UserDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\UserForm;
@@ -22,8 +23,6 @@ class UserController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected AdminRepository $adminRepository,
@@ -33,7 +32,7 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -104,6 +103,7 @@ class UserController extends Controller
 
     /**
      * Update the specified resource in storage.
+     * A request carrying `image.image` has no new upload, so that key is dropped to keep the stored image.
      */
     public function update(UserForm $request): JsonResponse
     {
@@ -121,10 +121,6 @@ class UserController extends Controller
 
         Event::dispatch('user.admin.update.before', $id);
 
-        /**
-         * If the request has image.image, it means the request doesn't upload a new image.
-         * So we need to remove it from the data to prevent the image from being overwritten.
-         */
         if (request()->has('image.image')) {
             unset($data['image']);
         }
@@ -187,7 +183,7 @@ class UserController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.settings.users.delete-success'),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([
@@ -210,8 +206,6 @@ class UserController extends Controller
 
     /**
      * Destroy current after confirming.
-     *
-     * @return Response
      */
     public function destroySelf(): JsonResponse
     {

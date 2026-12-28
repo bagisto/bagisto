@@ -3,10 +3,11 @@
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Catalog\CategoryDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\CategoryRequest;
@@ -22,8 +23,6 @@ class CategoryController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ChannelRepository $channelRepository,
@@ -34,7 +33,7 @@ class CategoryController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -62,7 +61,7 @@ class CategoryController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store(CategoryRequest $categoryRequest)
     {
@@ -120,7 +119,7 @@ class CategoryController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function update(CategoryRequest $categoryRequest, int $id)
     {
@@ -182,7 +181,7 @@ class CategoryController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.categories.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.categories.delete-failed'),
             ], 500);
@@ -194,8 +193,6 @@ class CategoryController extends Controller
      */
     public function massDestroy(MassDestroyRequest $massDestroyRequest): JsonResponse
     {
-        $suppressFlash = true;
-
         $categoryIds = $massDestroyRequest->input('indices');
 
         foreach ($categoryIds as $categoryId) {
@@ -203,19 +200,15 @@ class CategoryController extends Controller
 
             if (isset($category)) {
                 if (! $this->isCategoryDeletable($category)) {
-                    $suppressFlash = false;
-
                     return new JsonResponse(['message' => trans('admin::app.catalog.categories.delete-category-root')], 400);
                 } else {
                     try {
-                        $suppressFlash = true;
-
                         Event::dispatch('catalog.category.delete.before', $categoryId);
 
                         $this->categoryRepository->delete($categoryId);
 
                         Event::dispatch('catalog.category.delete.after', $categoryId);
-                    } catch (\Exception $e) {
+                    } catch (\Exception) {
                         return new JsonResponse([
                             'message' => trans('admin::app.catalog.categories.delete-failed'),
                         ], 500);
@@ -224,16 +217,9 @@ class CategoryController extends Controller
             }
         }
 
-        if (
-            count($categoryIds) != 1
-            || $suppressFlash == true
-        ) {
-            return new JsonResponse([
-                'message' => trans('admin::app.catalog.categories.delete-success'),
-            ]);
-        }
-
-        return redirect()->route('admin.catalog.categories.index');
+        return new JsonResponse([
+            'message' => trans('admin::app.catalog.categories.delete-success'),
+        ]);
     }
 
     /**
@@ -269,24 +255,6 @@ class CategoryController extends Controller
     }
 
     /**
-     * Check whether the current category is deletable or not.
-     *
-     * This method will fetch all root category ids from the channel. If `id` is present,
-     * then it is not deletable.
-     *
-     * @param  Category  $category
-     * @return bool
-     */
-    private function isCategoryDeletable($category)
-    {
-        if ($category->id === 1) {
-            return false;
-        }
-
-        return ! $this->channelRepository->pluck('root_category_id')->contains($category->id);
-    }
-
-    /**
      * Get all categories in tree format.
      */
     public function tree(): JsonResource
@@ -309,5 +277,19 @@ class CategoryController extends Controller
         ]);
 
         return response()->json($categories);
+    }
+
+    /**
+     * Whether the category can be deleted, which no channel's root category can.
+     *
+     * @param  Category  $category
+     */
+    private function isCategoryDeletable($category): bool
+    {
+        if ($category->id === 1) {
+            return false;
+        }
+
+        return ! $this->channelRepository->pluck('root_category_id')->contains($category->id);
     }
 }

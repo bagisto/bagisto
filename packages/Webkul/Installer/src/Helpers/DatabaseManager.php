@@ -66,7 +66,7 @@ class DatabaseManager
             }
 
             return true;
-        } catch (Exception $e) {
+        } catch (Exception) {
             return false;
         }
     }
@@ -121,8 +121,6 @@ class DatabaseManager
 
     /**
      * Generate fake product data.
-     *
-     * @return void|string
      */
     public function seedSampleProducts($parameters): bool
     {

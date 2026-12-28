@@ -3,16 +3,19 @@
 namespace Webkul\Admin\Http\Controllers\Sales;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Sales\OrderInvoiceDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
 use Webkul\Core\Traits\PDFHandler;
+use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Repositories\InvoiceRepository;
 use Webkul\Sales\Repositories\OrderRepository;
@@ -24,8 +27,6 @@ class InvoiceController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,
@@ -36,7 +37,7 @@ class InvoiceController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -64,56 +65,14 @@ class InvoiceController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store an invoice for the order, holding its row so a second submission waits and is then checked
+     * against what the first left.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store(int $orderId)
     {
-        $order = $this->orderRepository->findOrFail($orderId);
-
-        if (! $order->canInvoice()) {
-            session()->flash('error', trans('admin::app.sales.invoices.create.creation-error'));
-
-            return redirect()->back();
-        }
-
-        $this->validate(request(), [
-            'invoice.items' => 'required|array',
-            'invoice.items.*' => 'required|numeric|min:0',
-        ]);
-
-        if (! $order->ownsItems(array_keys((array) request()->input('invoice.items', [])))) {
-            session()->flash('error', trans('admin::app.sales.invoices.create.product-error'));
-
-            return redirect()->back();
-        }
-
-        if (! $this->invoiceRepository->haveProductToInvoice(request()->all())) {
-            session()->flash('error', trans('admin::app.sales.invoices.create.product-error'));
-
-            return redirect()->back();
-        }
-
-        if (! $this->invoiceRepository->isValidQuantity(request()->all())) {
-            session()->flash('error', trans('admin::app.sales.invoices.create.invalid-qty'));
-
-            return redirect()->back();
-        }
-
-        DB::transaction(function () use ($orderId) {
-            $invoice = $this->invoiceRepository->create(array_merge(request()->all(), [
-                'order_id' => $orderId,
-            ]));
-
-            if (request()->boolean('can_create_transaction')) {
-                $this->orderTransactionRepository->createForInvoice($invoice);
-            }
-        });
-
-        session()->flash('success', trans('admin::app.sales.invoices.create.create-success'));
-
-        return redirect()->route('admin.sales.orders.view', $orderId);
+        return DB::transaction(fn () => $this->storeInvoice($this->orderRepository->findForUpdate($orderId)));
     }
 
     /**
@@ -131,7 +90,7 @@ class InvoiceController extends Controller
     /**
      * Send duplicate invoice.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function sendDuplicateEmail(Request $request, int $id)
     {
@@ -171,7 +130,7 @@ class InvoiceController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function massUpdateState(MassUpdateRequest $massUpdateRequest)
     {
@@ -187,12 +146,12 @@ class InvoiceController extends Controller
 
         $invoices = $this->invoiceRepository->findWhereIn('id', $massUpdateRequest->input('indices'));
 
-        $settled = $invoices->filter(fn ($invoice) => $invoice->state !== $state && $this->invoiceRepository->isSettled($invoice));
+        $settled = $invoices->filter(fn ($invoice): bool => $invoice->state !== $state && $this->invoiceRepository->isSettled($invoice));
 
         if ($settled->isNotEmpty()) {
             return new JsonResponse([
                 'message' => trans('admin::app.sales.invoices.index.datagrid.mass-update-settled', [
-                    'invoices' => $settled->map(fn ($invoice) => '#'.($invoice->increment_id ?? $invoice->id))->implode(', '),
+                    'invoices' => $settled->map(fn ($invoice): string => '#'.($invoice->increment_id ?? $invoice->id))->implode(', '),
                 ]),
             ], 422);
         }
@@ -206,5 +165,55 @@ class InvoiceController extends Controller
         return new JsonResponse([
             'message' => trans('admin::app.sales.invoices.index.datagrid.mass-update-success'),
         ], 200);
+    }
+
+    /**
+     * Validate and create the invoice for an order whose row the caller holds, recording a payment transaction
+     * for it when asked.
+     *
+     * @return RedirectResponse
+     */
+    protected function storeInvoice(OrderContract $order)
+    {
+        if (! $order->canInvoice()) {
+            session()->flash('error', trans('admin::app.sales.invoices.create.creation-error'));
+
+            return redirect()->back();
+        }
+
+        $this->validate(request(), [
+            'invoice.items' => 'required|array',
+            'invoice.items.*' => 'required|numeric|min:0',
+        ]);
+
+        if (! $order->ownsItems(array_keys((array) request()->input('invoice.items', [])))) {
+            session()->flash('error', trans('admin::app.sales.invoices.create.product-error'));
+
+            return redirect()->back();
+        }
+
+        if (! $this->invoiceRepository->haveProductToInvoice(request()->all())) {
+            session()->flash('error', trans('admin::app.sales.invoices.create.product-error'));
+
+            return redirect()->back();
+        }
+
+        if (! $this->invoiceRepository->isValidQuantity(request()->all())) {
+            session()->flash('error', trans('admin::app.sales.invoices.create.invalid-qty'));
+
+            return redirect()->back();
+        }
+
+        $invoice = $this->invoiceRepository->create(array_merge(request()->all(), [
+            'order_id' => $order->id,
+        ]));
+
+        if (request()->boolean('can_create_transaction')) {
+            $this->orderTransactionRepository->createForInvoice($invoice);
+        }
+
+        session()->flash('success', trans('admin::app.sales.invoices.create.create-success'));
+
+        return redirect()->route('admin.sales.orders.view', $order->id);
     }
 }

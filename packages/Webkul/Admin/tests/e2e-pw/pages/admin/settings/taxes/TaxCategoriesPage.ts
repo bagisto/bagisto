@@ -130,14 +130,16 @@ export class TaxCategoriesPage extends DatagridPage {
         await this.openEditModal(name);
 
         await expect
-            .poll(() =>
-                this.taxRatesSelect.evaluate((element) =>
-                    Array.from((element as HTMLSelectElement).selectedOptions)
-                        .map((option) => option.text.trim())
-                        .sort(),
-                ),
-            )
-            .toEqual([...rateIdentifiers].sort());
+            .poll(async () => {
+                const labels = await this.taxRatesSelect.evaluate((element) =>
+                    Array.from(
+                        (element as HTMLSelectElement).selectedOptions,
+                    ).map((option) => option.text.trim()),
+                );
+
+                return labels.sort((a, b) => a.localeCompare(b));
+            })
+            .toEqual([...rateIdentifiers].sort((a, b) => a.localeCompare(b)));
     }
 
     async expectValidationError(message: string): Promise<void> {

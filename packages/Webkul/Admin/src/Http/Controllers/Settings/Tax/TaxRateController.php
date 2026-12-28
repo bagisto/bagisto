@@ -3,9 +3,10 @@
 namespace Webkul\Admin\Http\Controllers\Settings\Tax;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\TaxRateDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\TaxRateRequest;
@@ -15,15 +16,13 @@ class TaxRateController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected TaxRateRepository $taxRateRepository) {}
 
     /**
      * Display a listing resource for the available tax rates.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -37,7 +36,7 @@ class TaxRateController extends Controller
     /**
      * Display a create form for tax rate.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function create()
     {
@@ -51,7 +50,7 @@ class TaxRateController extends Controller
     /**
      * Create the tax rate.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store(TaxRateRequest $request)
     {
@@ -90,7 +89,7 @@ class TaxRateController extends Controller
     /**
      * Edit the previous tax rate.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function update(TaxRateRequest $request, int $id)
     {
@@ -129,7 +128,7 @@ class TaxRateController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.settings.taxes.rates.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return new JsonResponse([

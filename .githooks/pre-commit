@@ -1,0 +1,136 @@
+#!/bin/sh
+
+# Runs Pint, the translation check and PHPStan on what is staged, cheapest first, before each commit.
+# Enable once per clone with `git config core.hooksPath .githooks`; skip with `git commit --no-verify`.
+
+set -eu
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    bold=$(printf '\033[1m') dim=$(printf '\033[2m') red=$(printf '\033[31m') green=$(printf '\033[32m') reset=$(printf '\033[0m') ansi=--ansi
+else
+    bold='' dim='' red='' green='' reset='' ansi=''
+fi
+
+staged() {
+    git diff --cached --name-only "$@"
+}
+
+plural() {
+    if [ "$1" -eq 1 ]; then echo "$1 $2"; else echo "$1 $2s"; fi
+}
+
+took() {
+    elapsed=$(($(date +%s) - started))
+
+    if [ "$elapsed" -gt 0 ]; then echo " · ${elapsed}s"; fi
+}
+
+passed() {
+    printf '  %s✓%s %-13s %s%s%s\n' "$green" "$reset" "$1" "$dim" "$2$(took)" "$reset"
+}
+
+skipped() {
+    printf '  %s–%s %s%-13s %s%s\n' "$dim" "$reset" "$dim" "$1" "$2" "$reset"
+}
+
+failed() {
+    printf '  %s✗ %-13s%s %s\n\n' "$red" "$1" "$reset" "$2"
+    grep -v '^Note: Using configuration file' "$log" \
+        | sed 's/[[:space:]]*$//' \
+        | awk 'NF { if (shown && gap) print ""; print "    " $0; shown = 1; gap = 0; next } { gap = 1 }'
+    printf '\n  %s%s%s\n  %sSkip this check once with: git commit --no-verify%s\n\n' "$bold" "$3" "$reset" "$dim" "$reset"
+
+    exit 1
+}
+
+pint_report() {
+    php -r '$report = json_decode((string) file_get_contents($argv[1]), true); foreach (is_array($report) ? ($report["files"] ?? []) : [] as $file) { echo $file["path"], "  ", $argv[2], implode(", ", $file["fixers"] ?? []), $argv[3], PHP_EOL; }' "$log" "$dim" "$reset" 2>/dev/null || true
+}
+
+translations_report() {
+    awk -v dim="$dim" -v reset="$reset" '
+        /📦/ { package = $2; next }
+        /\|[^|]*\|[^|]*✗/ {
+            split($0, column, "|")
+            locale = column[2]; gsub(/ /, "", locale)
+            issue = column[4]; gsub(/^ +| +$/, "", issue)
+            if (!(package in locales)) { order[++count] = package; total[package] = 0 }
+            locales[package] = (total[package]++ ? locales[package] ", " : "") locale
+            if ((package, issue) in seen) { next }
+            seen[package, issue] = 1
+            if (issues[package] == "") { issues[package] = issue } else { issues[package] = issues[package] "; " issue }
+        }
+        END {
+            for (i = 1; i <= count; i++) {
+                package = order[i]
+                printf "%s  %d locale%s: %s\n  %s%s%s\n", package, total[package], total[package] == 1 ? "" : "s", locales[package], dim, issues[package], reset
+            }
+        }
+    ' "$log"
+}
+
+php_files=$(staged --diff-filter=ACMR -- '*.php' ':!*.blade.php' | wc -l | tr -d ' ')
+lang_files=$(staged -- 'packages/Webkul/*/src/Resources/lang/*' | wc -l | tr -d ' ')
+analysed=$(staged -- 'app/*.php' 'packages/Webkul/*.php' 'database/migrations/*.php' composer.lock phpstan.neon phpstan-baseline.neon ':!packages/Webkul/*/src/Resources/*' ':!packages/Webkul/*/tests/*' | wc -l | tr -d ' ')
+
+if [ "$php_files" -eq 0 ] && [ "$lang_files" -eq 0 ] && [ "$analysed" -eq 0 ]; then
+    exit 0
+fi
+
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+
+printf '\n  %sBagisto pre-commit%s\n\n' "$bold" "$reset"
+
+started=$(date +%s)
+
+if [ "$php_files" -eq 0 ]; then
+    skipped Pint 'no PHP files staged'
+elif staged --diff-filter=ACMR -z -- '*.php' ':!*.blade.php' | xargs -0 vendor/bin/pint --test --format=agent > "$log" 2>&1; then
+    passed Pint "$(plural "$php_files" file) clean"
+else
+    report=$(pint_report)
+
+    if [ -n "$report" ]; then
+        printf '%s\n' "$report" > "$log"
+        failed Pint "$(plural "$(printf '%s\n' "$report" | wc -l | tr -d ' ')" file) to fix" 'Run vendor/bin/pint on these files, stage them and commit again.'
+    fi
+
+    failed Pint 'could not run' 'Fix what Pint reports above, then commit again.'
+fi
+
+started=$(date +%s)
+
+if [ "$lang_files" -eq 0 ]; then
+    skipped Translations 'no language files staged'
+elif php artisan bagisto:translations:check > "$log" 2>&1; then
+    passed Translations 'every locale complete'
+else
+    report=$(translations_report)
+
+    if [ -n "$report" ]; then
+        packages=$(printf '%s\n' "$report" | grep -cv '^  ')
+        details='php artisan bagisto:translations:check --details'
+
+        if [ "$packages" -eq 1 ]; then
+            details="php artisan bagisto:translations:check --package=$(printf '%s\n' "$report" | head -1 | cut -d' ' -f1) --details"
+        fi
+
+        printf '%s\n\n%sFor the exact keys: %s%s\n' "$report" "$dim" "$details" "$reset" > "$log"
+        failed Translations "keys missing in $(plural "$packages" package)" 'Add the missing keys to every locale, stage them and commit again.'
+    fi
+
+    failed Translations 'could not run' 'Fix what the translation check reports above, then commit again.'
+fi
+
+started=$(date +%s)
+
+if [ "$analysed" -eq 0 ]; then
+    skipped PHPStan 'no analysed code staged'
+elif vendor/bin/phpstan analyse --memory-limit=2G --no-progress $ansi > "$log" 2>&1; then
+    passed PHPStan 'no errors'
+else
+    failed PHPStan 'errors in the project' 'Fix what PHPStan reports above, stage the fixes and commit again.'
+fi
+
+printf '\n  %s%sAll checks passed.%s\n\n' "$green" "$bold" "$reset"

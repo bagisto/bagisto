@@ -71,8 +71,6 @@ class Bundle extends AbstractType
 
     /**
      * Create a new product type instance.
-     *
-     * @return void
      */
     public function __construct(
         CustomerRepository $customerRepository,
@@ -117,27 +115,6 @@ class Bundle extends AbstractType
         $this->productBundleOptionRepository->saveBundleOptions($data, $product);
 
         return $product;
-    }
-
-    /**
-     * Copy relationships.
-     *
-     * @param  \Webkul\Product\Models\Product  $product
-     * @return void
-     */
-    protected function copyRelationships($product)
-    {
-        parent::copyRelationships($product);
-
-        $attributesToSkip = config('products.copy.skip_attributes') ?? [];
-
-        if (in_array('bundle_options', $attributesToSkip)) {
-            return;
-        }
-
-        foreach ($this->product->bundle_options as $bundleOption) {
-            $product->bundle_options()->save($bundleOption->replicate());
-        }
     }
 
     /**
@@ -248,7 +225,7 @@ class Bundle extends AbstractType
 
         $products = parent::prepareForCart($data);
 
-        if (gettype($products) == 'string') {
+        if (gettype($products) === 'string') {
             return $products;
         }
 
@@ -259,7 +236,6 @@ class Bundle extends AbstractType
                 return trans('product::app.checkout.cart.selected-products-simple');
             }
 
-            /* need to check each individual quantity as well if don't have then show error */
             if (! $product->getTypeInstance()->haveSufficientQuantity($data['quantity'] * $bundleQuantity)) {
                 throw new InsufficientProductInventoryException(trans('product::app.checkout.cart.inventory-warning'));
             }
@@ -373,7 +349,7 @@ class Bundle extends AbstractType
 
         return array_filter(
             $bundleOptions,
-            fn ($optionId) => in_array((int) $optionId, $ownIds, true),
+            fn ($optionId): bool => in_array((int) $optionId, $ownIds, true),
             ARRAY_FILTER_USE_KEY
         );
     }
@@ -548,21 +524,18 @@ class Bundle extends AbstractType
     }
 
     /**
-     * Have sufficient quantity.
+     * Whether every required option has at least one product in stock for the quantity.
      */
     public function haveSufficientQuantity(int $qty): bool
     {
-        // to consider a bundle in stock we need to check that at least one product from each required group is available for the given quantity
         foreach ($this->product->bundle_options as $option) {
             if ($option->is_required) {
                 foreach ($option->bundle_option_products as $bundleOptionProduct) {
-                    // as long as at least one product in the required group is available we can continue checking other groups
                     if ($bundleOptionProduct->product->haveSufficientQuantity($bundleOptionProduct->qty * $qty)) {
                         continue 2;
                     }
                 }
 
-                // if any required option does not have any in-stock product option we will get here.
                 return false;
             }
         }
@@ -571,9 +544,9 @@ class Bundle extends AbstractType
     }
 
     /**
-     * Returns price indexer class for a specific product type
+     * Returns price indexer class for a specific product type.
      *
-     * @return string
+     * @return BundleIndexer
      */
     public function getPriceIndexer()
     {
@@ -588,8 +561,7 @@ class Bundle extends AbstractType
     public function getTypeValidationRules()
     {
         return [
-            'bundle_options' => 'array',
-            'bundle_options' => function ($attribute, $value, $fail) {
+            'bundle_options' => function ($attribute, $value, $fail): void {
                 $associatedProductIds = collect($value)
                     ->pluck('products')
                     ->flatten(1)
@@ -598,7 +570,7 @@ class Bundle extends AbstractType
 
                 $products = $this->productRepository->findWhereIn('id', $associatedProductIds)
                     ->pluck('type')
-                    ->filter(fn ($type) => $type !== 'simple')
+                    ->filter(fn ($type): bool => $type !== 'simple')
                     ->count();
 
                 if ($products) {
@@ -606,5 +578,26 @@ class Bundle extends AbstractType
                 }
             },
         ];
+    }
+
+    /**
+     * Copy relationships.
+     *
+     * @param  \Webkul\Product\Models\Product  $product
+     * @return void
+     */
+    protected function copyRelationships($product)
+    {
+        parent::copyRelationships($product);
+
+        $attributesToSkip = config('products.copy.skip_attributes') ?? [];
+
+        if (in_array('bundle_options', $attributesToSkip)) {
+            return;
+        }
+
+        foreach ($this->product->bundle_options as $bundleOption) {
+            $product->bundle_options()->save($bundleOption->replicate());
+        }
     }
 }

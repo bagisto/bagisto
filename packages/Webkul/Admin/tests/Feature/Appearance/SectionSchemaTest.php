@@ -10,7 +10,7 @@ use function Pest\Laravel\postJson;
 // Schema
 // ============================================================================
 
-it('should describe every section type', function () {
+it('should describe every section type', function (): void {
     $schema = app(SectionSchema::class);
 
     foreach (SectionTypeEnum::getValues() as $type) {
@@ -18,10 +18,10 @@ it('should describe every section type', function () {
     }
 });
 
-it('should give every field a key, a type and a translated label', function () {
+it('should give every field a key, a type and a translated label', function (): void {
     $schema = app(SectionSchema::class);
 
-    $walk = function ($fields) use (&$walk) {
+    $walk = function ($fields) use (&$walk): void {
         foreach ($fields as $field) {
             expect($field)->toHaveKeys(['key', 'type', 'label']);
 
@@ -38,7 +38,7 @@ it('should give every field a key, a type and a translated label', function () {
     }
 });
 
-it('should cover every key the stored sections actually use, once shaped for the editor', function () {
+it('should cover every key the stored sections actually use, once shaped for the editor', function (): void {
     $schema = app(SectionSchema::class);
 
     $sections = Section::query()->get()->unique('type');
@@ -56,11 +56,11 @@ it('should cover every key the stored sections actually use, once shaped for the
     }
 });
 
-it('should return an empty schema for an unknown type', function () {
+it('should return an empty schema for an unknown type', function (): void {
     expect(app(SectionSchema::class)->for('not-a-type'))->toBe([]);
 });
 
-it('should describe every type a section may take', function () {
+it('should describe every type a section may take', function (): void {
     expect(array_keys(app(SectionSchema::class)->all()))
         ->toEqualCanonicalizing(SectionTypeEnum::getValues());
 });
@@ -69,7 +69,7 @@ it('should describe every type a section may take', function () {
 // Type Validation
 // ============================================================================
 
-it('should accept exactly the types the model declares', function () {
+it('should accept exactly the types the model declares', function (): void {
     $this->loginAsAdmin();
 
     $channel = core()->getDefaultChannel();

@@ -79,7 +79,7 @@ function shipmentPayload(int $orderItemId, int $qty, ?int $sourceId = null): arr
 // Index
 // ============================================================================
 
-it('should return the shipments index page', function () {
+it('should return the shipments index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.sales.shipments.index'))
@@ -87,7 +87,7 @@ it('should return the shipments index page', function () {
         ->assertSeeText(trans('admin::app.sales.shipments.index.title'));
 });
 
-it('should deny guest access to the shipments index page', function () {
+it('should deny guest access to the shipments index page', function (): void {
     get(route('admin.sales.shipments.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -96,7 +96,7 @@ it('should deny guest access to the shipments index page', function () {
 // Create
 // ============================================================================
 
-it('should tell the admin when an item to ship does not manage its stock', function () {
+it('should tell the admin when an item to ship does not manage its stock', function (): void {
     $order = $this->createOrder(items: [['product' => productWithUnmanagedStock(), 'qty_ordered' => 1]]);
 
     $this->loginAsAdmin();
@@ -108,7 +108,7 @@ it('should tell the admin when an item to ship does not manage its stock', funct
         ->assertSeeText(trans('admin::app.sales.shipments.create.not-tracked'));
 });
 
-it('should not mark an item to ship that manages its stock', function () {
+it('should not mark an item to ship that manages its stock', function (): void {
     $order = $this->createOrder(items: [['product' => productInStock(10), 'qty_ordered' => 1]]);
 
     $this->loginAsAdmin();
@@ -124,7 +124,7 @@ it('should not mark an item to ship that manages its stock', function () {
 // Store
 // ============================================================================
 
-it('should ship the ordered quantity, record it on the item and take it from the inventory source', function () {
+it('should ship the ordered quantity, record it on the item and take it from the inventory source', function (): void {
     $product = productInStock(10);
 
     $order = $this->createOrder(items: [['product' => $product, 'qty_ordered' => 2]]);
@@ -177,7 +177,7 @@ it('should ship the ordered quantity, record it on the item and take it from the
     ]);
 });
 
-it('should complete the order once it is both invoiced and shipped', function () {
+it('should complete the order once it is both invoiced and shipped', function (): void {
     $order = $this->createOrder(items: [['product' => productInStock(10), 'qty_ordered' => 2]]);
 
     $this->invoiceOrder($order);
@@ -193,7 +193,7 @@ it('should complete the order once it is both invoiced and shipped', function ()
     ]);
 });
 
-it('should hold the order in pending payment when it ships against an unpaid invoice', function () {
+it('should hold the order in pending payment when it ships against an unpaid invoice', function (): void {
     $order = $this->createOrder(items: [['product' => productInStock(10), 'qty_ordered' => 1]]);
 
     $this->invoiceOrder($order, state: Invoice::STATUS_PENDING);
@@ -209,7 +209,7 @@ it('should hold the order in pending payment when it ships against an unpaid inv
     ]);
 });
 
-it('should refuse to ship more than the quantity left to ship', function () {
+it('should refuse to ship more than the quantity left to ship', function (): void {
     $order = $this->createOrder(items: [['product' => productInStock(10), 'qty_ordered' => 2]]);
 
     $this->loginAsAdmin();
@@ -226,7 +226,7 @@ it('should refuse to ship more than the quantity left to ship', function () {
     ]);
 });
 
-it('should refuse to ship more than the inventory source holds', function () {
+it('should refuse to ship more than the inventory source holds', function (): void {
     $order = $this->createOrder(items: [['product' => productInStock(1), 'qty_ordered' => 2]]);
 
     $this->loginAsAdmin();
@@ -238,7 +238,7 @@ it('should refuse to ship more than the inventory source holds', function () {
     $this->assertDatabaseMissing('shipments', ['order_id' => $order->id]);
 });
 
-it('should ship and complete an order for a product that does not manage its stock, though the source holds none', function () {
+it('should ship and complete an order for a product that does not manage its stock, though the source holds none', function (): void {
     $product = productWithUnmanagedStock();
 
     $order = $this->createOrder(items: [['product' => $product, 'qty_ordered' => 2]]);
@@ -268,7 +268,7 @@ it('should ship and complete an order for a product that does not manage its sto
     ]);
 });
 
-it('should ship a configurable variant that does not manage its stock, though the source holds none', function () {
+it('should ship a configurable variant that does not manage its stock, though the source holds none', function (): void {
     $order = configurableOrder(productWithUnmanagedStock(), 2);
 
     $this->loginAsAdmin();
@@ -283,7 +283,7 @@ it('should ship a configurable variant that does not manage its stock, though th
     ]);
 });
 
-it('should refuse to ship a configurable variant beyond what the inventory source holds', function () {
+it('should refuse to ship a configurable variant beyond what the inventory source holds', function (): void {
     $order = configurableOrder(productInStock(1), 2);
 
     $this->loginAsAdmin();
@@ -295,7 +295,7 @@ it('should refuse to ship a configurable variant beyond what the inventory sourc
     $this->assertDatabaseMissing('shipments', ['order_id' => $order->id]);
 });
 
-it('should refuse to ship from a source the order channel does not ship from', function () {
+it('should refuse to ship from a source the order channel does not ship from', function (): void {
     $order = $this->createOrder(items: [['product' => productWithUnmanagedStock(), 'qty_ordered' => 1]]);
 
     $this->loginAsAdmin();
@@ -307,7 +307,7 @@ it('should refuse to ship from a source the order channel does not ship from', f
     $this->assertDatabaseMissing('shipments', ['order_id' => $order->id]);
 });
 
-it('should refuse to ship an order with nothing left to ship', function () {
+it('should refuse to ship an order with nothing left to ship', function (): void {
     $order = $this->createOrder(items: [['product' => productInStock(10), 'qty_ordered' => 1]]);
 
     $this->shipOrder($order);
@@ -321,7 +321,7 @@ it('should refuse to ship an order with nothing left to ship', function () {
     expect(Shipment::query()->where('order_id', $order->id)->count())->toBe(1);
 });
 
-it('should refuse to ship an order made of non-stockable items', function () {
+it('should refuse to ship an order made of non-stockable items', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createVirtualProduct()]]);
 
     $this->loginAsAdmin();
@@ -333,7 +333,7 @@ it('should refuse to ship an order made of non-stockable items', function () {
     $this->assertDatabaseMissing('shipments', ['order_id' => $order->id]);
 });
 
-it('should store a shipment and send email notifications', function () {
+it('should store a shipment and send email notifications', function (): void {
     Mail::fake();
 
     $this->setConfig('emails.general.notifications.emails.general.notifications.new_shipment', 1);
@@ -350,7 +350,7 @@ it('should store a shipment and send email notifications', function () {
     Mail::assertQueued(ShippedNotification::class, fn (ShippedNotification $mail) => $mail->hasTo($order->customer_email));
 });
 
-it('should mark only the shipment it mails as emailed, leaving every other shipment as it was', function () {
+it('should mark only the shipment it mails as emailed, leaving every other shipment as it was', function (): void {
     Mail::fake();
 
     $this->setConfig('emails.general.notifications.emails.general.notifications.new_shipment', 0);
@@ -372,7 +372,7 @@ it('should mark only the shipment it mails as emailed, leaving every other shipm
         ->and((bool) $earlier->fresh()->email_sent)->toBeFalse();
 });
 
-it('should fail validation when shipment source is missing on store', function () {
+it('should fail validation when shipment source is missing on store', function (): void {
     $order = $this->createOrder(items: [['product' => productInStock(10)]]);
 
     $this->loginAsAdmin();
@@ -386,7 +386,7 @@ it('should fail validation when shipment source is missing on store', function (
 // View
 // ============================================================================
 
-it('should return the shipment view page', function () {
+it('should return the shipment view page', function (): void {
     $order = $this->createOrder(items: [['product' => productInStock(10), 'qty_ordered' => 2]]);
 
     $shipment = $this->shipOrder($order);

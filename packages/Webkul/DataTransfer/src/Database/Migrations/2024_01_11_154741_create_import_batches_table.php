@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('import_batches', function (Blueprint $table) {
+        Schema::create('import_batches', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('state')->default('pending');
             $table->jsonb('data');

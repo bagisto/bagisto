@@ -9,7 +9,7 @@ use function Pest\Laravel\postJson;
 // Configuration Page
 // ============================================================================
 
-it('should display the order note field on the checkout configuration page', function () {
+it('should display the order note field on the checkout configuration page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.configuration.index', ['sales', 'checkout']))
@@ -22,7 +22,7 @@ it('should display the order note field on the checkout configuration page', fun
 // Saving
 // ============================================================================
 
-it('should save the order note setting per channel and keep it off elsewhere', function () {
+it('should save the order note setting per channel and keep it off elsewhere', function (): void {
     $this->loginAsAdmin();
 
     $channel = Channel::factory()->create();

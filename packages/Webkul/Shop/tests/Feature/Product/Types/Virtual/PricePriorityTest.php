@@ -4,7 +4,7 @@
 // Special Price vs Catalog Rule
 // ============================================================================
 
-it('should charge a virtual product at its special price when it beats the catalog rule', function () {
+it('should charge a virtual product at its special price when it beats the catalog rule', function (): void {
     $product = $this->createVirtualProduct([
         'price' => ['float_value' => 500],
         'special_price' => ['float_value' => 350],
@@ -19,7 +19,7 @@ it('should charge a virtual product at its special price when it beats the catal
     $this->assertCartItemPrice($response, 350);
 });
 
-it('should charge a virtual product at the catalog rule price when it beats the special price', function () {
+it('should charge a virtual product at the catalog rule price when it beats the special price', function (): void {
     $product = $this->createVirtualProduct([
         'price' => ['float_value' => 500],
         'special_price' => ['float_value' => 350],
@@ -38,7 +38,7 @@ it('should charge a virtual product at the catalog rule price when it beats the 
 // Group Price As Floor
 // ============================================================================
 
-it('should charge a virtual product at its customer group price when it beats the special price', function () {
+it('should charge a virtual product at its customer group price when it beats the special price', function (): void {
     $product = $this->createVirtualProduct([
         'price' => ['float_value' => 500],
         'special_price' => ['float_value' => 350],
@@ -55,7 +55,7 @@ it('should charge a virtual product at its customer group price when it beats th
 // Cart Rule Stacking
 // ============================================================================
 
-it('should take a cart rule discount off the special price of a virtual product', function () {
+it('should take a cart rule discount off the special price of a virtual product', function (): void {
     $product = $this->createVirtualProduct([
         'price' => ['float_value' => 500],
         'special_price' => ['float_value' => 350],

@@ -16,16 +16,21 @@
             toolparamdescription="{{ trans('shop::app.components.layouts.webmcp.view-product-query') }}"
         >
 
-        <button type="submit" class="hidden" aria-hidden="true"></button>
+        <button
+            type="submit"
+            class="hidden"
+        ></button>
     </form>
 
     <form
         action="{{ route('shop.webmcp.wishlist.add') }}"
-        method="GET"
+        method="POST"
         toolname="add_to_wishlist"
         tooldescription="{{ trans('shop::app.components.layouts.webmcp.add-to-wishlist') }}"
         toolautosubmit
     >
+        @csrf
+
         <input
             type="text"
             name="query"
@@ -33,7 +38,10 @@
             toolparamdescription="{{ trans('shop::app.components.layouts.webmcp.add-to-wishlist-query') }}"
         >
 
-        <button type="submit" class="hidden" aria-hidden="true"></button>
+        <button
+            type="submit"
+            class="hidden"
+        ></button>
     </form>
 
     <form
@@ -43,7 +51,10 @@
         tooldescription="{{ trans('shop::app.components.layouts.webmcp.view-wishlist') }}"
         toolautosubmit
     >
-        <button type="submit" class="hidden" aria-hidden="true"></button>
+        <button
+            type="submit"
+            class="hidden"
+        ></button>
     </form>
 
     <form
@@ -53,7 +64,10 @@
         tooldescription="{{ trans('shop::app.components.layouts.webmcp.view-cart') }}"
         toolautosubmit
     >
-        <button type="submit" class="hidden" aria-hidden="true"></button>
+        <button
+            type="submit"
+            class="hidden"
+        ></button>
     </form>
 
     <form
@@ -63,7 +77,10 @@
         tooldescription="{{ trans('shop::app.components.layouts.webmcp.proceed-to-checkout') }}"
         toolautosubmit
     >
-        <button type="submit" class="hidden" aria-hidden="true"></button>
+        <button
+            type="submit"
+            class="hidden"
+        ></button>
     </form>
 </div>
 

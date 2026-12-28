@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Zapomniałeś hasła?',
             'password' => 'Hasło',
             'powered-by-description' => 'Napędzane przez :bagisto, projekt open-source autorstwa :webkul.',
+            'show-password' => 'Pokaż hasło',
             'submit-btn' => 'Zaloguj się',
             'title' => 'Zaloguj się',
         ],
@@ -6269,6 +6270,7 @@ return [
                 'actions' => 'Akcje',
                 'no-records-available' => 'Brak Dostępnych Rekordów.',
                 'no-records-hint' => 'Spróbuj dostosować filtry lub wróć później, gdy dane zostaną dodane.',
+                'select-all' => 'Zaznacz wszystko',
             ],
         ],
 

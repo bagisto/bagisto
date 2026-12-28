@@ -13,8 +13,6 @@ class DownloadableLinkPurchasedRepository extends Repository
 {
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductDownloadableLinkRepository $productDownloadableLinkRepository,
@@ -102,7 +100,7 @@ class DownloadableLinkPurchasedRepository extends Repository
      */
     public function consumeDownload(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        return DB::transaction(function () use ($id): bool {
             $purchasedLink = $this->getModel()
                 ->newQuery()
                 ->lockForUpdate()
@@ -174,7 +172,7 @@ class DownloadableLinkPurchasedRepository extends Repository
         $invoicedQty = 0;
 
         foreach ($orderItem->invoice_items as $invoiceItem) {
-            $invoicedQty = $invoicedQty + $invoiceItem->qty;
+            $invoicedQty += $invoiceItem->qty;
         }
 
         return $invoicedQty * ($purchasedLink->download_bought / $orderItem->qty_ordered);
@@ -195,13 +193,7 @@ class DownloadableLinkPurchasedRepository extends Repository
      */
     private function isValidDownloadableProduct($orderItem): bool
     {
-        if (
-            stristr($orderItem->type, 'downloadable') !== false
-            && isset($orderItem->additional['links'])
-        ) {
-            return true;
-        }
-
-        return false;
+        return stristr($orderItem->type, 'downloadable') !== false
+            && isset($orderItem->additional['links']);
     }
 }

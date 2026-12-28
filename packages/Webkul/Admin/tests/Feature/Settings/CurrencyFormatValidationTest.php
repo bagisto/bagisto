@@ -11,7 +11,7 @@ use function Pest\Laravel\putJson;
 // Validation
 // ============================================================================
 
-it('should refuse a currency symbol carrying markup when a currency is created', function () {
+it('should refuse a currency symbol carrying markup when a currency is created', function (): void {
     $name = 'Testing '.Str::random(10);
 
     $this->loginAsAdmin();
@@ -27,7 +27,7 @@ it('should refuse a currency symbol carrying markup when a currency is created',
     $this->assertDatabaseMissing('currencies', ['name' => $name]);
 });
 
-it('should refuse a currency format that is not one the storefront can render when a currency is updated', function () {
+it('should refuse a currency format that is not one the storefront can render when a currency is updated', function (): void {
     $currency = Currency::factory()->create();
 
     $this->loginAsAdmin();
@@ -52,7 +52,7 @@ it('should refuse a currency format that is not one the storefront can render wh
     ]);
 });
 
-it('should keep accepting an ordinary currency format', function () {
+it('should keep accepting an ordinary currency format', function (): void {
     $currency = Currency::factory()->create();
 
     $this->loginAsAdmin();
@@ -82,7 +82,7 @@ it('should keep accepting an ordinary currency format', function () {
 // Storefront
 // ============================================================================
 
-it('should escape the currency symbol in a customer group price offer line', function () {
+it('should escape the currency symbol in a customer group price offer line', function (): void {
     $product = $this->createSimpleProduct();
 
     $currency = core()->getCurrentCurrency();

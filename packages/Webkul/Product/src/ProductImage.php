@@ -13,8 +13,6 @@ class ProductImage
 {
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(protected ProductRepository $productRepository) {}
 
@@ -49,7 +47,7 @@ class ProductImage
             $images[] = $this->getFallbackImageUrls($product?->name);
         }
 
-        if (empty($images)) {
+        if ($images === []) {
             $images = $this->getGalleryImages($product->parent);
         }
 
@@ -86,7 +84,7 @@ class ProductImage
     public function getProductBaseImage($product, ?array $galleryImages = null)
     {
         if (! $product) {
-            return;
+            return null;
         }
 
         return $galleryImages

@@ -16,7 +16,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the sitemap index page', function () {
+it('should return the sitemap index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.search_seo.sitemaps.index'))
@@ -25,7 +25,7 @@ it('should return the sitemap index page', function () {
         ->assertSeeText(trans('admin::app.marketing.search-seo.sitemaps.index.create-btn'));
 });
 
-it('should list the sitemap channels by their names in the current locale', function () {
+it('should list the sitemap channels by their names in the current locale', function (): void {
     $channel = Channel::factory()->create();
 
     $channel->translations()->update(['name' => $name = 'Zeta '.fake()->unique()->lexify('??????')]);
@@ -52,7 +52,7 @@ it('should list the sitemap channels by their names in the current locale', func
         ->assertJsonPath('records.0.channel', core()->getDefaultChannel()->name.', '.$name);
 });
 
-it('should deny guest access to the sitemap index page', function () {
+it('should deny guest access to the sitemap index page', function (): void {
     get(route('admin.marketing.search_seo.sitemaps.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -61,7 +61,7 @@ it('should deny guest access to the sitemap index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created sitemap', function () {
+it('should store a newly created sitemap', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.search_seo.sitemaps.store'), [
@@ -78,7 +78,7 @@ it('should store a newly created sitemap', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.search_seo.sitemaps.store'))
@@ -92,7 +92,7 @@ it('should fail validation when required fields are missing on store', function 
 // Update
 // ============================================================================
 
-it('should update an existing sitemap', function () {
+it('should update an existing sitemap', function (): void {
     $sitemap = Sitemap::factory()->create();
 
     $this->loginAsAdmin();
@@ -112,7 +112,7 @@ it('should update an existing sitemap', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $sitemap = Sitemap::factory()->create();
 
     $this->loginAsAdmin();
@@ -127,7 +127,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete a sitemap', function () {
+it('should delete a sitemap', function (): void {
     $sitemap = Sitemap::factory()->create();
 
     $this->loginAsAdmin();
@@ -143,7 +143,7 @@ it('should delete a sitemap', function () {
 // Generated Files
 // ============================================================================
 
-it('should write a generated sitemap the web server can read', function () {
+it('should write a generated sitemap the web server can read', function (): void {
     Storage::fake('public');
 
     $this->setConfig('general.sitemap.settings.enabled', 1);

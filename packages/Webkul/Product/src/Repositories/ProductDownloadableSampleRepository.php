@@ -4,6 +4,7 @@ namespace Webkul\Product\Repositories;
 
 use Illuminate\Support\Str;
 use Webkul\Core\Eloquent\Repository;
+use Webkul\Product\Contracts\Product;
 use Webkul\Product\Contracts\ProductDownloadableSample;
 
 class ProductDownloadableSampleRepository extends Repository
@@ -38,7 +39,7 @@ class ProductDownloadableSampleRepository extends Repository
     /**
      * Save the downloadable samples of a product, removing the ones left out.
      *
-     * @param  Webkul\Product\Contracts\Product  $product
+     * @param  Product  $product
      * @return void
      */
     public function saveSamples(array $data, $product)

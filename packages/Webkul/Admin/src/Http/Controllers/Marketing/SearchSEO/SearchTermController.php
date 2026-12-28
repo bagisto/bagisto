@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Marketing\SearchSEO\SearchTermDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
@@ -15,15 +16,13 @@ class SearchTermController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(public SearchTermRepository $searchTermRepository) {}
 
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -98,7 +97,7 @@ class SearchTermController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return void
+     * @return JsonResponse
      */
     public function destroy($id)
     {
@@ -112,7 +111,7 @@ class SearchTermController extends Controller
             return response()->json([
                 'message' => trans('admin::app.marketing.search-seo.search-terms.index.edit.delete-success'),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return response()->json([

@@ -39,6 +39,17 @@ export class ProductCreatePage extends BasePage {
         return this.page.locator("p.text-red-600");
     }
 
+    private superAttributeOptions(attribute: string) {
+        return this.page
+            .locator("div.mb-2\\.5")
+            .filter({
+                has: this.page.locator("label", {
+                    hasText: new RegExp(`^\\s*${attribute}\\s*$`),
+                }),
+            })
+            .locator("p");
+    }
+
     private async openCreateModal(): Promise<void> {
         await this.visit("admin/catalog/products");
 
@@ -69,6 +80,38 @@ export class ProductCreatePage extends BasePage {
             Accept: "application/json",
             "X-XSRF-TOKEN": decodeURIComponent(token),
         };
+    }
+
+    async createConfigurableKeeping(
+        sku: string,
+        keep: Record<string, string[]>,
+    ): Promise<string> {
+        await this.submitCreateModal("configurable", "1", sku);
+
+        for (const [attribute, options] of Object.entries(keep)) {
+            const chips = this.superAttributeOptions(attribute);
+
+            await expect(chips).not.toHaveCount(0);
+
+            for (const name of await chips.allInnerTexts()) {
+                if (!options.includes(name.trim())) {
+                    await chips
+                        .filter({
+                            hasText: new RegExp(`^\\s*${name.trim()}\\s*$`),
+                        })
+                        .locator(".icon-cross")
+                        .click();
+                }
+            }
+
+            await expect(chips).toHaveCount(options.length);
+        }
+
+        await this.saveProductButton.click();
+
+        await expect(this.page).toHaveURL(/catalog\/products\/edit\/\d+/);
+
+        return this.page.url().match(/edit\/(\d+)/)![1];
     }
 
     async attemptCreateProduct(sku: string, type: string = "simple"): Promise<void> {

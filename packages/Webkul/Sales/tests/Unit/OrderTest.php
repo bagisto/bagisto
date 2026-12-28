@@ -6,7 +6,7 @@ use Webkul\Sales\Models\Order;
 // Available Actions
 // ============================================================================
 
-it('should be invoiceable, shippable and cancelable but not refundable while untouched', function () {
+it('should be invoiceable, shippable and cancelable but not refundable while untouched', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createSimpleProduct(), 'qty_ordered' => 2]]);
 
     expect($order)
@@ -16,7 +16,7 @@ it('should be invoiceable, shippable and cancelable but not refundable while unt
         ->canRefund()->toBeFalse();
 });
 
-it('should be refundable and shippable but no longer invoiceable or cancelable once fully invoiced', function () {
+it('should be refundable and shippable but no longer invoiceable or cancelable once fully invoiced', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createSimpleProduct(), 'qty_ordered' => 2]]);
 
     $this->invoiceOrder($order);
@@ -28,7 +28,7 @@ it('should be refundable and shippable but no longer invoiceable or cancelable o
         ->canRefund()->toBeTrue();
 });
 
-it('should not be shippable when it holds only non-stockable items', function () {
+it('should not be shippable when it holds only non-stockable items', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createVirtualProduct()]]);
 
     expect($order)
@@ -40,13 +40,13 @@ it('should not be shippable when it holds only non-stockable items', function ()
 // Reordering
 // ============================================================================
 
-it('should not be reorderable when it was placed by a guest', function () {
+it('should not be reorderable when it was placed by a guest', function (): void {
     $order = $this->createGuestOrder(items: [['product' => $this->createSimpleProduct()]]);
 
     expect($order->canReorder())->toBeFalse();
 });
 
-it('should be reorderable only while its products are still for sale', function () {
+it('should be reorderable only while its products are still for sale', function (): void {
     $product = $this->setProductStock($this->createSimpleProduct(), 5);
 
     $order = $this->createOrder(items: [['product' => $product]]);
@@ -62,7 +62,7 @@ it('should be reorderable only while its products are still for sale', function 
 // Amounts And Labels
 // ============================================================================
 
-it('should report the amount still due after a partial invoice', function () {
+it('should report the amount still due after a partial invoice', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createSimpleProduct(), 'qty_ordered' => 2, 'price' => 100]]);
 
     $this->invoiceOrder($order, [$order->items->first()->id => 1]);
@@ -73,7 +73,7 @@ it('should report the amount still due after a partial invoice', function () {
         ->and((float) $order->base_total_due)->toBePrice(100);
 });
 
-it('should label its status and name its customer', function () {
+it('should label its status and name its customer', function (): void {
     $order = $this->createOrder(['status' => Order::STATUS_PENDING_PAYMENT]);
 
     expect($order)

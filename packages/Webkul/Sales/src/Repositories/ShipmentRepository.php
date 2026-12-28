@@ -13,8 +13,6 @@ class ShipmentRepository extends Repository
 {
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,
@@ -46,7 +44,7 @@ class ShipmentRepository extends Repository
         try {
             Event::dispatch('sales.shipment.save.before', $data);
 
-            $order = $this->orderRepository->find($data['order_id']);
+            $order = $this->orderRepository->findForUpdate($data['order_id']);
 
             $shipment = $this->model->create([
                 'order_id' => $order->id,
@@ -60,12 +58,13 @@ class ShipmentRepository extends Repository
                 'inventory_source_id' => $data['shipment']['source'],
             ]);
 
-            $totalQty = $totalWeight = 0;
+            $totalQty = 0;
+            $totalWeight = 0;
 
             foreach ($data['shipment']['items'] as $itemId => $inventorySource) {
                 $qty = $inventorySource[$data['shipment']['source']];
 
-                $orderItem = $this->orderItemRepository->find($itemId);
+                $orderItem = $this->orderItemRepository->findForUpdate($itemId);
 
                 if ($qty > $orderItem->qty_to_ship) {
                     $qty = $orderItem->qty_to_ship;

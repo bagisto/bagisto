@@ -84,7 +84,7 @@ class RolesDataGrid extends DataGrid
                 'url' => function ($row) {
                     return route('admin.settings.roles.edit', $row->id);
                 },
-                'condition' => fn ($row) => $this->isGrantable($row),
+                'condition' => fn ($row): bool => $this->isGrantable($row),
             ]);
         }
 
@@ -96,7 +96,7 @@ class RolesDataGrid extends DataGrid
                 'url' => function ($row) {
                     return route('admin.settings.roles.delete', $row->id);
                 },
-                'condition' => fn ($row) => $this->isGrantable($row),
+                'condition' => fn ($row): bool => $this->isGrantable($row),
             ]);
         }
     }

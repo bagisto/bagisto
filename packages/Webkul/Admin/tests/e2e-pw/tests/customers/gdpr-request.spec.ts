@@ -77,6 +77,36 @@ test.describe("gdpr request management", () => {
         await gdprPage.expectRequestAbsent(requestMessage);
     });
 
+    test("should let a customer revoke a pending request only once", async ({
+        adminPage,
+    }) => {
+        const gdprPage = new CustomerGDPRPage(adminPage);
+
+        await loginAsCustomer(adminPage);
+        const requestMessage = getGdprRequestMessage("Revoke request:");
+        await gdprPage.createRequest("update", requestMessage);
+        await gdprPage.expectRevokeOffered(requestMessage, true);
+
+        await gdprPage.revokeRequest(requestMessage);
+
+        await gdprPage.expectRequestState(requestMessage, "Revoked", "Update");
+        await gdprPage.expectRevokeOffered(requestMessage, false);
+    });
+
+    test("should give a customer their own data as html and as a pdf", async ({
+        adminPage,
+    }) => {
+        const gdprPage = new CustomerGDPRPage(adminPage);
+        const customer = await loginAsCustomer(adminPage);
+
+        await gdprPage.expectHtmlExportShows([
+            customer.firstName,
+            customer.lastName,
+            customer.email,
+        ]);
+        await gdprPage.expectPdfExportDownloaded();
+    });
+
     test("should mark a gdpr request as declined", async ({ adminPage }) => {
         const gdprPage = new CustomerGDPRPage(adminPage);
 

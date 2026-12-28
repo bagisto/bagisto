@@ -1,4 +1,8 @@
-import { defineConfig, devices } from "@playwright/test";
+import {
+    defineConfig,
+    devices,
+    type ReporterDescription,
+} from "@playwright/test";
 import { env } from "./utils/env";
 
 process.env.TZ = env.timezone;
@@ -31,6 +35,17 @@ export default defineConfig({
                 outputFolder: "./playwright-report",
             },
         ],
+
+        ...(process.env.CI
+            ? [
+                  [
+                      "json",
+                      {
+                          outputFile: "./playwright-results.json",
+                      },
+                  ] satisfies ReporterDescription,
+              ]
+            : []),
     ],
 
     use: {

@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\DataGrids\Customers\View;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\DataGrid\DataGrid;
 
@@ -10,7 +11,7 @@ class InvoiceDataGrid extends DataGrid
     /**
      * Prepare query builder.
      *
-     * @return void
+     * @return Builder
      */
     public function prepareQueryBuilder()
     {

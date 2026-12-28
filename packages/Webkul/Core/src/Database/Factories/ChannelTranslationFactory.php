@@ -10,7 +10,7 @@ class ChannelTranslationFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<ChannelTranslation>
      */
     protected $model = ChannelTranslation::class;
 

@@ -38,7 +38,7 @@ function changeStockWithoutRefresh(Product $product): int
 // Refreshing The Listing After The Sale Commits
 // ============================================================================
 
-it('should refresh the listing of an order products only once the order is committed', function () {
+it('should refresh the listing of an order products only once the order is committed', function (): void {
     $product = $this->createSimpleProduct();
 
     $order = $this->createOrder(items: [['product' => $product]]);
@@ -47,7 +47,7 @@ it('should refresh the listing of an order products only once the order is commi
 
     $stock = changeStockWithoutRefresh($product);
 
-    DB::transaction(function () use ($order, $product, $listed) {
+    DB::transaction(function () use ($order, $product, $listed): void {
         app(OrderListener::class)->afterCancelOrCreate($order);
 
         expect(listedQuantities($product))->toBe($listed);
@@ -56,7 +56,7 @@ it('should refresh the listing of an order products only once the order is commi
     expect(listedQuantities($product))->toBe([$stock]);
 });
 
-it('should refresh the listing of refunded products only once the refund is committed', function () {
+it('should refresh the listing of refunded products only once the refund is committed', function (): void {
     $product = $this->createSimpleProduct();
 
     $refund = (new Refund)->setRelation('items', collect([
@@ -67,7 +67,7 @@ it('should refresh the listing of refunded products only once the refund is comm
 
     $stock = changeStockWithoutRefresh($product);
 
-    DB::transaction(function () use ($refund, $product, $listed) {
+    DB::transaction(function () use ($refund, $product, $listed): void {
         app(RefundListener::class)->afterCreate($refund);
 
         expect(listedQuantities($product))->toBe($listed);

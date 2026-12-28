@@ -122,6 +122,11 @@ export class OrderCreatePage extends BasePage {
         await this.paymentMethodOption("moneytransfer").click();
     }
 
+    async chooseFlatRateShippingAndMoneyTransfer(): Promise<void> {
+        await this.shippingMethodOption("flatrate_flatrate").click();
+        await this.paymentMethodOption("moneytransfer").click();
+    }
+
     async placeOrder(): Promise<string> {
         await this.placeOrderButton.click();
 
@@ -155,11 +160,17 @@ export class OrderCreatePage extends BasePage {
     async placeOrderForCustomer(
         email: string,
         productName: string,
+        shipping: "free" | "flatrate" = "free",
     ): Promise<string> {
         await this.startOrderForCustomer(email);
         await this.addProduct(productName);
         await this.useSavedBillingAddress();
-        await this.chooseFreeShippingAndMoneyTransfer();
+
+        if (shipping === "flatrate") {
+            await this.chooseFlatRateShippingAndMoneyTransfer();
+        } else {
+            await this.chooseFreeShippingAndMoneyTransfer();
+        }
 
         return this.placeOrder();
     }

@@ -14,7 +14,7 @@ use function Pest\Laravel\putJson;
 function createCartRule(array $attributes = []): CartRule
 {
     return CartRule::factory()
-        ->afterCreating(function (CartRule $rule) {
+        ->afterCreating(function (CartRule $rule): void {
             $rule->cart_rule_channels()->sync([1]);
             $rule->cart_rule_customer_groups()->sync([1, 2, 3]);
         })
@@ -36,7 +36,7 @@ function copiedCartRuleOf(CartRule $cartRule): CartRule
 // Index
 // ============================================================================
 
-it('should return the cart rule index page', function () {
+it('should return the cart rule index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.promotions.cart_rules.index'))
@@ -45,7 +45,7 @@ it('should return the cart rule index page', function () {
         ->assertSeeText(trans('admin::app.marketing.promotions.cart-rules.index.create-btn'));
 });
 
-it('should deny guest access to the cart rule index page', function () {
+it('should deny guest access to the cart rule index page', function (): void {
     get(route('admin.marketing.promotions.cart_rules.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -54,7 +54,7 @@ it('should deny guest access to the cart rule index page', function () {
 // Create
 // ============================================================================
 
-it('should return the cart rule create page', function () {
+it('should return the cart rule create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.promotions.cart_rules.create'))
@@ -66,7 +66,7 @@ it('should return the cart rule create page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created cart rule', function () {
+it('should store a newly created cart rule', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.promotions.cart_rules.store'), [
@@ -89,7 +89,7 @@ it('should store a newly created cart rule', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.promotions.cart_rules.store'))
@@ -106,7 +106,7 @@ it('should fail validation when required fields are missing on store', function 
 // Copy
 // ============================================================================
 
-it('should copy an existing cart rule', function () {
+it('should copy an existing cart rule', function (): void {
     $cartRule = createCartRule();
 
     $this->loginAsAdmin();
@@ -121,7 +121,7 @@ it('should copy an existing cart rule', function () {
     ]);
 });
 
-it('should copy the channels and customer groups of a cart rule along with it', function () {
+it('should copy the channels and customer groups of a cart rule along with it', function (): void {
     $cartRule = createCartRule();
 
     $this->loginAsAdmin();
@@ -135,7 +135,7 @@ it('should copy the channels and customer groups of a cart rule along with it', 
         ->and($copy->cart_rule_customer_groups->pluck('id')->all())->toEqualCanonicalizing($cartRule->cart_rule_customer_groups->pluck('id')->all());
 });
 
-it('should copy the coupon and discount settings of a cart rule and leave the copy inactive', function () {
+it('should copy the coupon and discount settings of a cart rule and leave the copy inactive', function (): void {
     $cartRule = createCartRule([
         'status' => 1,
         'coupon_type' => 1,
@@ -178,7 +178,7 @@ it('should copy the coupon and discount settings of a cart rule and leave the co
 // Edit
 // ============================================================================
 
-it('should return the cart rule edit page', function () {
+it('should return the cart rule edit page', function (): void {
     $cartRule = createCartRule();
 
     $this->loginAsAdmin();
@@ -192,7 +192,7 @@ it('should return the cart rule edit page', function () {
 // Update
 // ============================================================================
 
-it('should update an existing cart rule', function () {
+it('should update an existing cart rule', function (): void {
     $cartRule = createCartRule();
 
     $this->loginAsAdmin();
@@ -217,7 +217,7 @@ it('should update an existing cart rule', function () {
     ]);
 });
 
-it('should persist boolean fields when storing a cart rule', function () {
+it('should persist boolean fields when storing a cart rule', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.promotions.cart_rules.store'), [
@@ -244,7 +244,7 @@ it('should persist boolean fields when storing a cart rule', function () {
         ->and($cartRule->end_other_rules)->toBeTrue();
 });
 
-it('should persist disabled boolean fields when updating a cart rule', function () {
+it('should persist disabled boolean fields when updating a cart rule', function (): void {
     $cartRule = createCartRule();
 
     $this->loginAsAdmin();
@@ -273,7 +273,7 @@ it('should persist disabled boolean fields when updating a cart rule', function 
         ->and($cartRule->end_other_rules)->toBeFalse();
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $cartRule = createCartRule();
 
     $this->loginAsAdmin();
@@ -292,7 +292,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete a cart rule', function () {
+it('should delete a cart rule', function (): void {
     $cartRule = createCartRule();
 
     $this->loginAsAdmin();
@@ -308,7 +308,7 @@ it('should delete a cart rule', function () {
 // Coupon Generation
 // ============================================================================
 
-it('should generate coupon codes for a cart rule', function () {
+it('should generate coupon codes for a cart rule', function (): void {
     $cartRule = createCartRule(['coupon_type' => 1, 'use_auto_generation' => true]);
 
     $this->loginAsAdmin();
@@ -326,7 +326,7 @@ it('should generate coupon codes for a cart rule', function () {
     expect(CartRuleCoupon::query()->where('cart_rule_id', $cartRule->id)->count())->toBe(3);
 });
 
-it('should fail validation when coupon generation fields are missing', function () {
+it('should fail validation when coupon generation fields are missing', function (): void {
     $cartRule = createCartRule(['coupon_type' => 1, 'use_auto_generation' => true]);
 
     $this->loginAsAdmin();
@@ -338,7 +338,7 @@ it('should fail validation when coupon generation fields are missing', function 
         ->assertJsonValidationErrorFor('code_format');
 });
 
-it('should delete a generated coupon code', function () {
+it('should delete a generated coupon code', function (): void {
     $cartRule = createCartRule(['coupon_type' => 1, 'use_auto_generation' => true]);
 
     $coupon = CartRuleCoupon::factory()->create([
@@ -355,7 +355,7 @@ it('should delete a generated coupon code', function () {
     $this->assertDatabaseMissing('cart_rule_coupons', ['id' => $coupon->id]);
 });
 
-it('should mass delete generated coupon codes', function () {
+it('should mass delete generated coupon codes', function (): void {
     $cartRule = createCartRule(['coupon_type' => 1, 'use_auto_generation' => true]);
 
     $coupons = CartRuleCoupon::factory()->count(2)->create([

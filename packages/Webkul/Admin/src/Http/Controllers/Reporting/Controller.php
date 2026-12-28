@@ -14,7 +14,7 @@ class Controller extends BaseController
     /**
      * The file types a report may be exported as.
      */
-    private const EXPORT_FORMATS = ['csv', 'xls', 'xlsx'];
+    private const array EXPORT_FORMATS = ['csv', 'xls', 'xlsx'];
 
     /**
      * Request param functions.
@@ -25,8 +25,6 @@ class Controller extends BaseController
 
     /**
      * Create a controller instance.
-     *
-     * @return void
      */
     public function __construct(protected ReportingHelper $reportingHelper) {}
 
@@ -79,7 +77,7 @@ class Controller extends BaseController
     /**
      * Validate if the requested type is valid.
      *
-     * @return void
+     * @return bool
      */
     protected function validateRequestedType()
     {

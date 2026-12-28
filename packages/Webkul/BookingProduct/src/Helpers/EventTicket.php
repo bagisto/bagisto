@@ -113,11 +113,7 @@ class EventTicket extends Booking
             return false;
         }
 
-        if ($ticket->qty - $this->getBookedQuantity($cartItem) < $cartItem['quantity']) {
-            return false;
-        }
-
-        return true;
+        return ! ($ticket->qty - $this->getBookedQuantity($cartItem) < $cartItem['quantity']);
     }
 
     /**

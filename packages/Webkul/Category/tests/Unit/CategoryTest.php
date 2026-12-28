@@ -41,7 +41,7 @@ function categoryUnder(?int $parentId = null): Category
 // Filterable Attributes
 // ============================================================================
 
-it('should list only the filterable attributes attached to the category', function () {
+it('should list only the filterable attributes attached to the category', function (): void {
     $category = categoryUnder();
 
     $filterableIds = [selectAttribute(true)->id, selectAttribute(true)->id];
@@ -51,7 +51,7 @@ it('should list only the filterable attributes attached to the category', functi
     expect($category->filterableAttributes->pluck('id')->all())->toEqualCanonicalizing($filterableIds);
 });
 
-it('should list the options of a filterable attribute in their sort order', function () {
+it('should list the options of a filterable attribute in their sort order', function (): void {
     $category = categoryUnder();
 
     $category->filterableAttributes()->attach(selectAttribute(true, [3, 1, 2])->id);
@@ -59,7 +59,7 @@ it('should list the options of a filterable attribute in their sort order', func
     expect($category->filterableAttributes->first()->options->pluck('sort_order')->all())->toBe([1, 2, 3]);
 });
 
-it('should list no filterable attributes for a category none is attached to', function () {
+it('should list no filterable attributes for a category none is attached to', function (): void {
     expect(categoryUnder()->filterableAttributes)->toBeEmpty();
 });
 
@@ -67,20 +67,20 @@ it('should list no filterable attributes for a category none is attached to', fu
 // Channel Availability
 // ============================================================================
 
-it('should be available in the channel whose root category it sits under', function () {
+it('should be available in the channel whose root category it sits under', function (): void {
     $category = categoryUnder();
 
     expect($category->isAvailableInChannel())->toBeTrue()
         ->and($category->isAvailableInChannel(core()->getCurrentChannel()->id))->toBeTrue();
 });
 
-it('should be available in a channel as that channel root category', function () {
+it('should be available in a channel as that channel root category', function (): void {
     $channel = core()->getCurrentChannel();
 
     expect(Category::query()->findOrFail($channel->root_category_id)->isAvailableInChannel($channel->id))->toBeTrue();
 });
 
-it('should be available only in the channels whose tree it sits in', function () {
+it('should be available only in the channels whose tree it sits in', function (): void {
     $otherRoot = Category::factory()->create(['parent_id' => null]);
 
     $category = categoryUnder($otherRoot->id);
@@ -100,6 +100,6 @@ it('should be available only in the channels whose tree it sits in', function ()
         ->and($otherRoot->isAvailableInChannel($defaultChannel->id))->toBeFalse();
 });
 
-it('should not be available in a channel that does not exist', function () {
+it('should not be available in a channel that does not exist', function (): void {
     expect(categoryUnder()->isAvailableInChannel(Channel::query()->max('id') + 1000))->toBeFalse();
 });

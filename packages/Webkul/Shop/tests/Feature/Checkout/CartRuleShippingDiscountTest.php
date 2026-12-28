@@ -55,7 +55,7 @@ function taxShippingToUs(float $rate): void
 // Shipping Discount
 // ============================================================================
 
-it('should keep the discount of a cart rule that applies to shipping', function (bool $taxedShipping, float $expectedTax) {
+it('should keep the discount of a cart rule that applies to shipping', function (bool $taxedShipping, float $expectedTax): void {
     if ($taxedShipping) {
         taxShippingToUs(10);
     }
@@ -82,7 +82,7 @@ it('should keep the discount of a cart rule that applies to shipping', function 
     'taxed shipping' => [true, 0.5],
 ]);
 
-it('should leave no shipping discount once a cart rule makes shipping free', function (bool $taxedShipping) {
+it('should leave no shipping discount once a cart rule makes shipping free', function (bool $taxedShipping): void {
     if ($taxedShipping) {
         taxShippingToUs(10);
     }

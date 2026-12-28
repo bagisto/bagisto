@@ -29,7 +29,7 @@ class ProductBundleOption extends TranslatableModel implements ProductBundleOpti
     /**
      * Add fillable property to the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'type',
@@ -41,7 +41,7 @@ class ProductBundleOption extends TranslatableModel implements ProductBundleOpti
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'is_required' => 'boolean',

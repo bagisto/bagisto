@@ -26,7 +26,7 @@ trait SyncsPostgresSequences
             return;
         }
 
-        if (! empty($tables)) {
+        if ($tables !== []) {
             $this->syncSpecificTables($tables);
 
             return;

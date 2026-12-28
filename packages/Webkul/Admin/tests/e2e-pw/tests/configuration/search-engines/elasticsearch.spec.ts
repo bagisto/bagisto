@@ -35,3 +35,20 @@ test.describe("search engine query length", () => {
         await configurationPage.expectQueryLength({ min: "3", max: "128" });
     });
 });
+
+test.describe("search engine connection test", () => {
+    test("should report a host that does not answer without saving it", async ({
+        adminPage,
+    }) => {
+        const configurationPage = new SearchEngineConfigurationPage(adminPage);
+        const savedHosts = await configurationPage.readHosts();
+
+        await configurationPage.testConnectionTo("http://127.0.0.1:9");
+
+        await configurationPage.expectConnectionVerdict(
+            "Elasticsearch did not answer",
+            "http://127.0.0.1:9",
+        );
+        await configurationPage.expectHosts(savedHosts);
+    });
+});

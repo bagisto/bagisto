@@ -16,7 +16,7 @@ class Role extends Model implements RoleContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -28,7 +28,7 @@ class Role extends Model implements RoleContract
     /**
      * The attributes that are castable.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'permissions' => 'array',

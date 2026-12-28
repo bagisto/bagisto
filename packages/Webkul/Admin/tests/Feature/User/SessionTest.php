@@ -52,7 +52,7 @@ function signInThroughForm(): Admin
 // Landing Route
 // ============================================================================
 
-it('should sign in an admin whose first permission names several routes', function (array $permissions, string $route) {
+it('should sign in an admin whose first permission names several routes', function (array $permissions, string $route): void {
     $admin = adminLimitedTo($permissions);
 
     post(route('admin.session.store'), [
@@ -67,7 +67,7 @@ it('should sign in an admin whose first permission names several routes', functi
     'configuration' => [['configuration'], 'admin.configuration.index'],
 ]);
 
-it('should sign in an admin on a section their role actually grants, not the one a parent permission points at', function (array $permissions, string $route) {
+it('should sign in an admin on a section their role actually grants, not the one a parent permission points at', function (array $permissions, string $route): void {
     $admin = adminLimitedTo($permissions);
 
     post(route('admin.session.store'), [
@@ -85,7 +85,7 @@ it('should sign in an admin on a section their role actually grants, not the one
     ],
 ]);
 
-it('should fall back rather than fail when a permission has nowhere to land', function () {
+it('should fall back rather than fail when a permission has nowhere to land', function (): void {
     $admin = adminLimitedTo(['appearance.sections.create']);
 
     post(route('admin.session.store'), [
@@ -96,7 +96,7 @@ it('should fall back rather than fail when a permission has nowhere to land', fu
     $this->assertAuthenticatedAs($admin, 'admin');
 });
 
-it('should send an admin who can see the dashboard to it', function () {
+it('should send an admin who can see the dashboard to it', function (): void {
     $admin = adminLimitedTo(['dashboard']);
 
     post(route('admin.session.store'), [
@@ -111,7 +111,7 @@ it('should send an admin who can see the dashboard to it', function () {
 // Logout
 // ============================================================================
 
-it('should invalidate the session and regenerate the csrf token on logout', function () {
+it('should invalidate the session and regenerate the csrf token on logout', function (): void {
     signInThroughForm();
 
     $sessionId = session()->getId();
@@ -129,7 +129,7 @@ it('should invalidate the session and regenerate the csrf token on logout', func
         ->and(session()->has(auth()->guard('admin')->getName()))->toBeFalse();
 });
 
-it('should treat a request carrying the old session as a guest after logout', function () {
+it('should treat a request carrying the old session as a guest after logout', function (): void {
     signInThroughForm();
 
     delete(route('admin.session.destroy'))->assertRedirect(route('admin.session.create'));

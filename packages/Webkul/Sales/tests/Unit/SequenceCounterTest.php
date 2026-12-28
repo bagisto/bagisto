@@ -20,14 +20,14 @@ function lastSequenceNumber(string $code): int
 // Reserving Numbers
 // ============================================================================
 
-it('should start a new sequence at its floor', function () {
+it('should start a new sequence at its floor', function (): void {
     $code = 'test-'.Str::lower(Str::random(10));
 
     expect(app(SequenceCounterRepository::class)->reserve($code, 42))->toBe(42)
         ->and(lastSequenceNumber($code))->toBe(42);
 });
 
-it('should hand out the number after the last one while the sequence is ahead of its floor', function () {
+it('should hand out the number after the last one while the sequence is ahead of its floor', function (): void {
     $code = 'test-'.Str::lower(Str::random(10));
 
     app(SequenceCounterRepository::class)->reserve($code, 100);
@@ -35,7 +35,7 @@ it('should hand out the number after the last one while the sequence is ahead of
     expect(app(SequenceCounterRepository::class)->reserve($code, 42))->toBe(101);
 });
 
-it('should jump to the floor once the sequence has fallen behind it', function () {
+it('should jump to the floor once the sequence has fallen behind it', function (): void {
     $code = 'test-'.Str::lower(Str::random(10));
 
     app(SequenceCounterRepository::class)->reserve($code, 10);
@@ -47,7 +47,7 @@ it('should jump to the floor once the sequence has fallen behind it', function (
 // Order And Invoice Numbers
 // ============================================================================
 
-it('should give each number reserved before anything is saved a number of its own', function (string $sequencer, string $configKey, string $model) {
+it('should give each number reserved before anything is saved a number of its own', function (string $sequencer, string $configKey, string $model): void {
     $this->setConfig([
         "{$configKey}_prefix" => 'NO-',
         "{$configKey}_length" => '6',
@@ -63,7 +63,7 @@ it('should give each number reserved before anything is saved a number of its ow
     'invoices' => [InvoiceSequencer::class, 'sales.invoice_settings.invoice_number.invoice_number', Invoice::class],
 ]);
 
-it('should never hand out an order number below the one after the newest order', function () {
+it('should never hand out an order number below the one after the newest order', function (): void {
     $this->createOrder();
 
     SequenceCounter::query()->updateOrCreate(['code' => OrderSequencer::COUNTER_CODE], ['last_number' => 0]);

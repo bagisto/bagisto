@@ -51,8 +51,6 @@ class Grouped extends AbstractType
 
     /**
      * Create a new product type instance.
-     *
-     * @return void
      */
     public function __construct(
         CustomerRepository $customerRepository,
@@ -221,7 +219,7 @@ class Grouped extends AbstractType
     /**
      * Returns price indexer class for a specific product type.
      *
-     * @return string
+     * @return GroupedIndexer
      */
     public function getPriceIndexer()
     {
@@ -236,13 +234,12 @@ class Grouped extends AbstractType
     public function getTypeValidationRules()
     {
         return [
-            'links' => 'array',
-            'links' => function ($attribute, $value, $fail) {
+            'links' => function ($attribute, $value, $fail): void {
                 $associatedProductIds = collect($value)->pluck('associated_product_id')->toArray();
 
                 $products = $this->productRepository->findWhereIn('id', $associatedProductIds)
                     ->pluck('type')
-                    ->filter(fn ($type) => $type !== 'simple')
+                    ->filter(fn ($type): bool => $type !== 'simple')
                     ->count();
 
                 if ($products) {

@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Password Dimenticata?',
             'password' => 'Password',
             'powered-by-description' => 'Powered by :bagisto, un progetto open-source di :webkul.',
+            'show-password' => 'Mostra Password',
             'submit-btn' => 'Accedi',
             'title' => 'Accedi',
         ],
@@ -6079,7 +6080,7 @@ return [
         'layouts' => [
             'header' => [
                 'account-title' => 'Account',
-                'app-version' => 'Versione : :versione',
+                'app-version' => 'Versione : :version',
                 'logout' => 'Logout',
                 'my-account' => 'Il mio account',
                 'notifications' => 'Notifiche',
@@ -6269,6 +6270,7 @@ return [
                 'actions' => 'Azioni',
                 'no-records-available' => 'Nessun Record Disponibile.',
                 'no-records-hint' => 'Prova a regolare i filtri o ricontrolla più tardi una volta aggiunti i dati.',
+                'select-all' => 'Seleziona tutto',
             ],
         ],
 

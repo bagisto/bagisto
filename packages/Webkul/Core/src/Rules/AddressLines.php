@@ -31,6 +31,6 @@ class AddressLines implements ValidationRule
      */
     protected function join(array $lines): string
     {
-        return implode(PHP_EOL, array_map(fn ($line) => is_scalar($line) ? (string) $line : '', $lines));
+        return implode(PHP_EOL, array_map(fn ($line): string => is_scalar($line) ? (string) $line : '', $lines));
     }
 }

@@ -105,7 +105,7 @@ class XML extends AbstractSource
         while ($this->valid()) {
             try {
                 $rowData = $this->current();
-            } catch (\InvalidArgumentException $e) {
+            } catch (\InvalidArgumentException) {
                 $this->next();
 
                 continue;
@@ -137,8 +137,6 @@ class XML extends AbstractSource
 
     /**
      * Close file handle.
-     *
-     * @return void
      */
     public function __destruct()
     {

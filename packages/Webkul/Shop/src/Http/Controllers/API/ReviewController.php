@@ -24,8 +24,6 @@ class ReviewController extends APIController
 
     /**
      * Create a controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,
@@ -89,7 +87,7 @@ class ReviewController extends APIController
             'product_id' => $id,
         ]);
 
-        $data['name'] = auth()->guard('customer')->user()?->name ?? request()->input('name');
+        $data['name'] = auth()->guard('customer')->user()->name ?? request()->input('name');
         $data['customer_id'] = auth()->guard('customer')->id() ?? null;
 
         Event::dispatch('customer.review.create.before', $id);
@@ -129,7 +127,7 @@ class ReviewController extends APIController
             return new JsonResponse([
                 'content' => MagicAI::translate($review->comment, core()->getCurrentLocale()->name),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('shop::app.errors.500.title'),
             ], 500);
@@ -142,7 +140,7 @@ class ReviewController extends APIController
     private function censorReviewerName(string $name): string
     {
         return collect(explode(' ', $name))
-            ->map(fn ($part) => mb_substr($part, 0, 1).str_repeat('*', max(mb_strlen($part) - 1, 0)))
+            ->map(fn ($part): string => mb_substr($part, 0, 1).str_repeat('*', max(mb_strlen($part) - 1, 0)))
             ->join(' ');
     }
 }

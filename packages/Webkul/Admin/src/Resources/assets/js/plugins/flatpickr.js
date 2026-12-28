@@ -52,7 +52,7 @@ export default {
                 zh: Chinese,
             };
 
-            const locale = localeMap[lang] || null;
+            const locale = localeMap[lang] || localeMap[lang.split("-")[0]] || null;
 
             if (locale) {
                 window.Flatpickr.localize(locale);

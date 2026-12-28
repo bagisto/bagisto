@@ -17,14 +17,14 @@ class SubscribersList extends Model implements SubscribersListContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var string
      */
     protected $table = 'subscribers_list';
 
     /**
      * Fillable properties of the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'email',
@@ -37,7 +37,7 @@ class SubscribersList extends Model implements SubscribersListContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'is_subscribed' => 'boolean',
@@ -46,7 +46,7 @@ class SubscribersList extends Model implements SubscribersListContract
     /**
      * Hide the token attribute to the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $hidden = ['token'];
 

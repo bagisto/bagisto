@@ -70,7 +70,7 @@ class MySqlGrammar implements DatabaseGrammar
      */
     public function orderByField(string $column, array $values): string
     {
-        $safeValues = array_map('intval', $values);
+        $safeValues = array_map(intval(...), $values);
 
         return 'FIELD('.$column.', '.implode(',', $safeValues).')';
     }

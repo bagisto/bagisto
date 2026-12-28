@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('attributes', function (Blueprint $table) {
+        Schema::table('attributes', function (Blueprint $table): void {
             if (Schema::hasIndex('attributes', DB::getTablePrefix().'attributes_code_index')) {
                 $table->dropIndex(['code']);
             }
@@ -24,7 +24,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('attributes', function (Blueprint $table) {
+        Schema::table('attributes', function (Blueprint $table): void {
             if (! Schema::hasIndex('attributes', DB::getTablePrefix().'attributes_code_index')) {
                 $table->index('code');
             }

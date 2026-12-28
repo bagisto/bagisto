@@ -120,7 +120,7 @@ trait ValidatesInChunks
         ) {
             try {
                 $rowData = $source->current();
-            } catch (\InvalidArgumentException $e) {
+            } catch (\InvalidArgumentException) {
                 $source->next();
 
                 continue;
@@ -216,7 +216,7 @@ trait ValidatesInChunks
         Bus::batch($jobs)
             ->name('import-validate-'.$importId)
             ->allowFailures()
-            ->finally(function (Batch $batch) use ($importId) {
+            ->finally(function (Batch $batch) use ($importId): void {
                 $import = app(ImportRepository::class)->find($importId);
 
                 if (! $import) {
@@ -270,7 +270,7 @@ trait ValidatesInChunks
         ) {
             try {
                 $rowData = $source->current();
-            } catch (\InvalidArgumentException $e) {
+            } catch (\InvalidArgumentException) {
                 $source->next();
 
                 continue;
@@ -373,7 +373,7 @@ trait ValidatesInChunks
          * Process in file order so the first occurrence of a value wins and it is
          * the later row reusing it that gets flagged — matching a single pass.
          */
-        usort($fragments, fn ($a, $b) => ($a['offset'] ?? 0) <=> ($b['offset'] ?? 0));
+        usort($fragments, fn ($a, $b): int => ($a['offset'] ?? 0) <=> ($b['offset'] ?? 0));
 
         /**
          * Seed with any column/header errors captured before the windows ran.
@@ -427,7 +427,7 @@ trait ValidatesInChunks
             }
         }
 
-        if (! empty($batchCarry)) {
+        if ($batchCarry !== []) {
             $this->importBatchRepository->create([
                 'import_id' => $this->import->id,
                 'data' => $batchCarry,
@@ -660,7 +660,7 @@ trait ValidatesInChunks
 
         if (
             $flush
-            && ! empty($batchCarry)
+            && $batchCarry !== []
         ) {
             $this->importBatchRepository->create([
                 'import_id' => $this->import->id,

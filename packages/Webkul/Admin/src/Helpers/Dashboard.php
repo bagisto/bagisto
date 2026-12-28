@@ -13,8 +13,6 @@ class Dashboard
 {
     /**
      * Create a helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected Sale $saleReporting,
@@ -46,7 +44,7 @@ class Dashboard
     {
         $orders = $this->saleReporting->getTodayOrders();
 
-        $orders = $orders->map(function ($order) {
+        $orders = $orders->map(function ($order): array {
             return [
                 'id' => $order->id,
                 'increment_id' => $order->increment_id,
@@ -81,7 +79,7 @@ class Dashboard
     {
         $products = $this->productReporting->getStockThresholdProducts(5);
 
-        $products = $products->map(function ($product) {
+        $products = $products->map(function ($product): array {
             return [
                 'id' => $product->id,
                 'sku' => $product->sku,
@@ -124,7 +122,7 @@ class Dashboard
     {
         $customers = $this->customerReporting->getCustomersWithMostSales(5);
 
-        $customers->map(function ($customer) {
+        $customers->map(function ($customer): void {
             $customer->formatted_total = core()->formatBasePrice($customer->total);
         });
 
@@ -133,8 +131,6 @@ class Dashboard
 
     /**
      * Get the start date.
-     *
-     * @return \Carbon\Carbon
      */
     public function getStartDate(): Carbon
     {
@@ -143,8 +139,6 @@ class Dashboard
 
     /**
      * Get the end date.
-     *
-     * @return \Carbon\Carbon
      */
     public function getEndDate(): Carbon
     {

@@ -108,7 +108,7 @@ class ProcessSitemap implements ShouldQueue
             ->whereHas('channels', fn ($query) => $query->where('channel_id', $channel->id))
             ->chunk(100, fn ($items) => $this->processItems($channel, $items));
 
-        if (! empty($this->itemsToBeProcessed)) {
+        if ($this->itemsToBeProcessed !== []) {
             $this->generateSitemap($channel);
         }
 

@@ -20,11 +20,8 @@ class CSV extends AbstractSource
             throw new \RuntimeException("Unable to read the file: '{$this->filePath}'");
         }
 
-        $columnNames = fgetcsv($this->reader, 4096, $this->delimiter);
+        $columnNames = fgetcsv($this->reader, null, $this->delimiter, escape: '\\');
 
-        /**
-         * An empty file has no header row to read, which `fgetcsv` reports by returning false.
-         */
         if ($columnNames === false) {
             throw new \RuntimeException("The file carries no header row: '{$this->filePath}'");
         }
@@ -32,28 +29,6 @@ class CSV extends AbstractSource
         $this->columnNames = $columnNames;
 
         $this->totalColumns = count($this->columnNames);
-    }
-
-    /**
-     * Read next line from csv.
-     */
-    protected function getNextRow(): array
-    {
-        $parsed = fgetcsv($this->reader, 4096, $this->delimiter);
-
-        if (is_array($parsed) && count($parsed) != $this->totalColumns) {
-            foreach ($parsed as $element) {
-                if ($element && strpos($element, "'") !== false) {
-                    $this->foundWrongQuoteFlag = true;
-
-                    break;
-                }
-            }
-        } else {
-            $this->foundWrongQuoteFlag = false;
-        }
-
-        return is_array($parsed) ? $parsed : [];
     }
 
     /**
@@ -77,9 +52,6 @@ class CSV extends AbstractSource
 
         $sheet = $spreadsheet->getActiveSheet();
 
-        /**
-         * Add headers with extra error column.
-         */
         $sheet->fromArray(
             [array_merge($this->getColumnNames(), [
                 'errors',
@@ -93,7 +65,7 @@ class CSV extends AbstractSource
         while ($this->valid()) {
             try {
                 $rowData = $this->current();
-            } catch (\InvalidArgumentException $e) {
+            } catch (\InvalidArgumentException) {
                 $this->next();
 
                 continue;
@@ -123,8 +95,6 @@ class CSV extends AbstractSource
 
     /**
      * Close file handle.
-     *
-     * @return void
      */
     public function __destruct()
     {
@@ -133,5 +103,33 @@ class CSV extends AbstractSource
         }
 
         $this->reader->close();
+    }
+
+    /**
+     * Read next line from csv.
+     */
+    protected function getNextRow(): array
+    {
+        $parsed = fgetcsv($this->reader, null, $this->delimiter, escape: '\\');
+
+        if (
+            is_array($parsed)
+            && count($parsed) !== $this->totalColumns
+        ) {
+            foreach ($parsed as $element) {
+                if (
+                    $element
+                    && str_contains($element, "'")
+                ) {
+                    $this->foundWrongQuoteFlag = true;
+
+                    break;
+                }
+            }
+        } else {
+            $this->foundWrongQuoteFlag = false;
+        }
+
+        return is_array($parsed) ? $parsed : [];
     }
 }

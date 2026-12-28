@@ -12,7 +12,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the email template index page', function () {
+it('should return the email template index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.communications.email_templates.index'))
@@ -21,7 +21,7 @@ it('should return the email template index page', function () {
         ->assertSeeText(trans('admin::app.marketing.communications.templates.index.create-btn'));
 });
 
-it('should deny guest access to the email template index page', function () {
+it('should deny guest access to the email template index page', function (): void {
     get(route('admin.marketing.communications.email_templates.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -30,7 +30,7 @@ it('should deny guest access to the email template index page', function () {
 // Create
 // ============================================================================
 
-it('should return the email template create page', function () {
+it('should return the email template create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.communications.email_templates.create'))
@@ -42,7 +42,7 @@ it('should return the email template create page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created email template', function () {
+it('should store a newly created email template', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.communications.email_templates.store'), [
@@ -58,7 +58,7 @@ it('should store a newly created email template', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.communications.email_templates.store'))
@@ -68,7 +68,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrorFor('content');
 });
 
-it('should fail validation when status is invalid on store', function () {
+it('should fail validation when status is invalid on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.communications.email_templates.store'), [
@@ -84,7 +84,7 @@ it('should fail validation when status is invalid on store', function () {
 // Edit
 // ============================================================================
 
-it('should return the email template edit page', function () {
+it('should return the email template edit page', function (): void {
     $template = Template::factory()->create();
 
     $this->loginAsAdmin();
@@ -98,7 +98,7 @@ it('should return the email template edit page', function () {
 // Update
 // ============================================================================
 
-it('should update an existing email template', function () {
+it('should update an existing email template', function (): void {
     $template = Template::factory()->create();
 
     $this->loginAsAdmin();
@@ -117,7 +117,7 @@ it('should update an existing email template', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $template = Template::factory()->create();
 
     $this->loginAsAdmin();
@@ -133,7 +133,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete an email template', function () {
+it('should delete an email template', function (): void {
     $template = Template::factory()->create();
 
     $this->loginAsAdmin();
@@ -145,7 +145,7 @@ it('should delete an email template', function () {
     $this->assertDatabaseMissing('marketing_templates', ['id' => $template->id]);
 });
 
-it('should refuse to delete an email template a campaign is using', function () {
+it('should refuse to delete an email template a campaign is using', function (): void {
     $template = Template::factory()->create();
 
     Campaign::factory()->create(['marketing_template_id' => $template->id]);

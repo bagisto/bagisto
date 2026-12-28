@@ -19,7 +19,7 @@ class Notification extends Model implements NotificationContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'type',
@@ -34,7 +34,7 @@ class Notification extends Model implements NotificationContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'data' => 'array',
@@ -74,7 +74,7 @@ class Notification extends Model implements NotificationContract
      */
     protected static function booted(): void
     {
-        static::creating(function (self $notification) {
+        static::creating(function (self $notification): void {
             if ($notification->type === self::ORDER_PLACED) {
                 $notification->order_id ??= $notification->data['order_id'] ?? null;
             }

@@ -4,7 +4,7 @@
 // Channel Themes
 // ============================================================================
 
-it('should build each storefront theme with the views namespace and vite build it registers', function () {
+it('should build each storefront theme with the views namespace and vite build it registers', function (): void {
     config(['themes.shop.namespaced' => array_merge(config('themes.shop.default'), [
         'name' => 'Namespaced',
         'views_namespace' => 'namespaced',

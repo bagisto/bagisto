@@ -24,7 +24,7 @@ class OrderShipmentDataGrid extends DataGrid
     public function prepareQueryBuilder()
     {
         $queryBuilder = DB::table('shipments')
-            ->leftJoin('addresses as order_address_shipping', function ($leftJoin) {
+            ->leftJoin('addresses as order_address_shipping', function ($leftJoin): void {
                 $leftJoin->on('order_address_shipping.order_id', '=', 'shipments.order_id')
                     ->where('order_address_shipping.address_type', OrderAddress::ADDRESS_TYPE_SHIPPING);
             })

@@ -683,9 +683,9 @@ return [
 
         'datagrid' => [
             'toolbar' => [
-                'length-of' => ':طول',
-                'results' => ':إجمالي النتائج',
-                'selected' => ':محددة النتائج',
+                'length-of' => ':length من',
+                'results' => ':total النتائج',
+                'selected' => ':total محدد',
 
                 'mass-actions' => [
                     'must-select-a-mass-action' => 'يجب عليك تحديد إجراء جماعي.',
@@ -732,7 +732,7 @@ return [
                 'actions' => 'الإجراءات',
                 'next-page' => 'الصفحة التالية',
                 'no-records-available' => 'لا توجد سجلات متاحة.',
-                'of' => 'من :إجمالي الإدخالات',
+                'of' => 'من :total الإدخالات',
                 'page-navigation' => 'تنقل الصفحة',
                 'page-number' => 'رقم الصفحة',
                 'previous-page' => 'الصفحة السابقة',
@@ -1824,7 +1824,7 @@ return [
             'rma-disabled' => 'تم تعطيل RMA لهذا المنتج',
             'reopen-not-allowed' => 'غير مسموح بإعادة فتح طلب RMA هذا.',
             'send-message' => 'تم إرسال :name بنجاح.',
-            'update-success' => 'تم تحديث :name بنجاح.',
+            'update-success' => 'تم تحديث الحالة بنجاح.',
         ],
     ],
 

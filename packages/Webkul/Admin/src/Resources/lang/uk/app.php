@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Забули пароль?',
             'password' => 'Пароль',
             'powered-by-description' => 'Працює на платформі :bagisto, спільний проект :webkul.',
+            'show-password' => 'Показати пароль',
             'submit-btn' => 'Увійти',
             'title' => 'Увійти',
         ],
@@ -6269,6 +6270,7 @@ return [
                 'actions' => 'Дії',
                 'no-records-available' => 'Записи відсутні.',
                 'no-records-hint' => 'Спробуйте налаштувати фільтри або поверніться пізніше, коли будуть додані дані.',
+                'select-all' => 'Вибрати все',
             ],
         ],
 

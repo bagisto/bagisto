@@ -24,7 +24,7 @@ function passesRule(ValidationRule $rule, mixed $value): bool
 // Code
 // ============================================================================
 
-it('should accept a well formed code', function (string $value) {
+it('should accept a well formed code', function (string $value): void {
     expect(passesRule(new Code, $value))->toBeTrue();
 })->with([
     'letters only' => 'color',
@@ -32,7 +32,7 @@ it('should accept a well formed code', function (string $value) {
     'letters and underscores' => 'shoe_size',
 ]);
 
-it('should reject a malformed code', function (string $value) {
+it('should reject a malformed code', function (string $value): void {
     expect(passesRule(new Code, $value))->toBeFalse();
 })->with([
     'starting with a digit' => '2size',
@@ -46,7 +46,7 @@ it('should reject a malformed code', function (string $value) {
 // Decimal
 // ============================================================================
 
-it('should accept a decimal with up to four decimal places', function (string $value) {
+it('should accept a decimal with up to four decimal places', function (string $value): void {
     expect(passesRule(new Decimal, $value))->toBeTrue();
 })->with([
     'an integer' => '10',
@@ -54,7 +54,7 @@ it('should accept a decimal with up to four decimal places', function (string $v
     'four decimal places' => '10.1234',
 ]);
 
-it('should reject a value that is not a decimal', function (string $value) {
+it('should reject a value that is not a decimal', function (string $value): void {
     expect(passesRule(new Decimal, $value))->toBeFalse();
 })->with([
     'five decimal places' => '10.12345',
@@ -67,14 +67,14 @@ it('should reject a value that is not a decimal', function (string $value) {
 // Phone Number
 // ============================================================================
 
-it('should accept a phone number made of digits with an optional leading plus', function (string $value) {
+it('should accept a phone number made of digits with an optional leading plus', function (string $value): void {
     expect(passesRule(new PhoneNumber, $value))->toBeTrue();
 })->with([
     'digits only' => '9876543210',
     'leading plus' => '+919876543210',
 ]);
 
-it('should accept a phone number written with the separators people use', function (string $value) {
+it('should accept a phone number written with the separators people use', function (string $value): void {
     expect(passesRule(new PhoneNumber, $value))->toBeTrue();
 })->with([
     'spaces' => '0412 345 678',
@@ -84,7 +84,7 @@ it('should accept a phone number written with the separators people use', functi
     'a country code and brackets' => '+49 (0) 30 901820',
 ]);
 
-it('should reject a value that is not a phone number', function (string $value) {
+it('should reject a value that is not a phone number', function (string $value): void {
     expect(passesRule(new PhoneNumber, $value))->toBeFalse();
 })->with([
     'letters' => 'CALL-ME',
@@ -98,7 +98,7 @@ it('should reject a value that is not a phone number', function (string $value) 
 // Post Code
 // ============================================================================
 
-it('should accept a post code of letters and digits, with spaces or hyphens inside', function (string $value) {
+it('should accept a post code of letters and digits, with spaces or hyphens inside', function (string $value): void {
     expect(passesRule(new PostCode, $value))->toBeTrue();
 })->with([
     'digits' => '110001',
@@ -107,7 +107,7 @@ it('should accept a post code of letters and digits, with spaces or hyphens insi
     'inner hyphen' => '12345-6789',
 ]);
 
-it('should reject a post code that starts or ends with a separator or holds other characters', function (string $value) {
+it('should reject a post code that starts or ends with a separator or holds other characters', function (string $value): void {
     expect(passesRule(new PostCode, $value))->toBeFalse();
 })->with([
     'leading space' => ' 110001',
@@ -120,7 +120,7 @@ it('should reject a post code that starts or ends with a separator or holds othe
 // Slug
 // ============================================================================
 
-it('should accept a slug of unicode letters and digits joined by single hyphens', function (string $value) {
+it('should accept a slug of unicode letters and digits joined by single hyphens', function (string $value): void {
     expect(passesRule(new Slug, $value))->toBeTrue();
 })->with([
     'ascii words' => 'running-shoes',
@@ -129,7 +129,7 @@ it('should accept a slug of unicode letters and digits joined by single hyphens'
     'devanagari letters' => 'जूते',
 ]);
 
-it('should reject a slug with a separator in the wrong place or an unsupported character', function (string $value) {
+it('should reject a slug with a separator in the wrong place or an unsupported character', function (string $value): void {
     expect(passesRule(new Slug, $value))->toBeFalse();
 })->with([
     'leading hyphen' => '-shoes',
@@ -144,7 +144,7 @@ it('should reject a slug with a separator in the wrong place or an unsupported c
 // Address
 // ============================================================================
 
-it('should accept a street address in any supported script', function (string $value) {
+it('should accept a street address in any supported script', function (string $value): void {
     expect(passesRule(new Address, $value))->toBeTrue();
 })->with([
     'latin' => '221B Baker Street, Marylebone',
@@ -165,7 +165,7 @@ it('should accept a street address in any supported script', function (string $v
     'typographic apostrophe' => 'Rue de l’Église 4',
 ]);
 
-it('should reject a street address that is too long or holds unsupported characters', function (string $value) {
+it('should reject a street address that is too long or holds unsupported characters', function (string $value): void {
     expect(passesRule(new Address, $value))->toBeFalse();
 })->with([
     'sixty-one characters' => str_repeat('a', 61),
@@ -181,7 +181,7 @@ it('should reject a street address that is too long or holds unsupported charact
 // Address Lines
 // ============================================================================
 
-it('should accept street lines that fit the address column once joined', function (array $value) {
+it('should accept street lines that fit the address column once joined', function (array $value): void {
     expect(passesRule(new AddressLines, $value))->toBeTrue();
 })->with([
     'one short line' => [['221B Baker Street']],
@@ -189,7 +189,7 @@ it('should accept street lines that fit the address column once joined', functio
     'multibyte characters counted as characters' => [[str_repeat('न', 255)]],
 ]);
 
-it('should reject street lines that run past the address column once joined', function (array $value) {
+it('should reject street lines that run past the address column once joined', function (array $value): void {
     expect(passesRule(new AddressLines, $value))->toBeFalse();
 })->with([
     'one over-long line' => [[str_repeat('a', 256)]],
@@ -200,7 +200,7 @@ it('should reject street lines that run past the address column once joined', fu
 // Comma Separated Integer
 // ============================================================================
 
-it('should accept a comma separated list of integers', function (string $value) {
+it('should accept a comma separated list of integers', function (string $value): void {
     expect(passesRule(new CommaSeparatedInteger, $value))->toBeTrue();
 })->with([
     'a single integer' => '12',
@@ -208,7 +208,7 @@ it('should accept a comma separated list of integers', function (string $value) 
     'a list with spaces after the commas' => '12, 24, 36',
 ]);
 
-it('should reject a comma separated list holding anything but integers', function (string $value) {
+it('should reject a comma separated list holding anything but integers', function (string $value): void {
     expect(passesRule(new CommaSeparatedInteger, $value))->toBeFalse();
 })->with([
     'a decimal' => '12,24.5',
@@ -221,7 +221,7 @@ it('should reject a comma separated list holding anything but integers', functio
 // Regex
 // ============================================================================
 
-it('should accept a regular expression both the server and the browser can compile', function (string $value) {
+it('should accept a regular expression both the server and the browser can compile', function (string $value): void {
     expect(passesRule(new Regex, $value))->toBeTrue()
         ->and(Regex::isUsable($value))->toBeTrue();
 })->with([
@@ -229,7 +229,7 @@ it('should accept a regular expression both the server and the browser can compi
     'shared modifiers' => '/^[a-z]+$/imsu',
 ]);
 
-it('should reject a regular expression the browser could not compile', function (mixed $value) {
+it('should reject a regular expression the browser could not compile', function (mixed $value): void {
     expect(passesRule(new Regex, $value))->toBeFalse()
         ->and(Regex::isUsable($value))->toBeFalse();
 })->with([

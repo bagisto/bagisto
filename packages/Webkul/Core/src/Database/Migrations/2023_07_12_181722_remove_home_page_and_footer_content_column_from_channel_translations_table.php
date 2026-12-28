@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('channel_translations', function (Blueprint $table) {
+        Schema::table('channel_translations', function (Blueprint $table): void {
             $table->dropColumn(['home_page_content', 'footer_content']);
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('channel_translations', function (Blueprint $table) {
+        Schema::table('channel_translations', function (Blueprint $table): void {
             $table->text('home_page_content')->nullable()->after('description');
             $table->text('footer_content')->nullable()->after('home_page_content');
         });

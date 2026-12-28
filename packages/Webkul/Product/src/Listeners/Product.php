@@ -16,8 +16,6 @@ class Product
 {
     /**
      * Create a new listener instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,
@@ -81,7 +79,7 @@ class Product
 
         $reindexIds = array_values(array_diff($this->getAllRelatedProductIds($product), $deletedIds));
 
-        if (! empty($reindexIds)) {
+        if ($reindexIds !== []) {
             IndexSearchJob::dispatch($reindexIds);
         }
     }

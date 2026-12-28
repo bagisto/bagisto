@@ -2,11 +2,11 @@
 
 use function Pest\Laravel\postJson;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->addProductToCart($this->createSimpleProduct()->id);
 });
 
-it('should fail the validation when the billing state belongs to another country', function () {
+it('should fail the validation when the billing state belongs to another country', function (): void {
     postJson(route('shop.checkout.onepage.addresses.store'), [
         'billing' => $this->storefrontAddress([
             'country' => 'IN',
@@ -18,7 +18,7 @@ it('should fail the validation when the billing state belongs to another country
         ->assertJsonValidationErrors(['billing.state' => trans('validation.in', ['attribute' => 'billing.state'])]);
 });
 
-it('should fail the validation when the shipping state belongs to another country', function () {
+it('should fail the validation when the shipping state belongs to another country', function (): void {
     postJson(route('shop.checkout.onepage.addresses.store'), [
         'billing' => $this->storefrontAddress([
             'country' => 'US',
@@ -35,7 +35,7 @@ it('should fail the validation when the shipping state belongs to another countr
         ->assertJsonMissingValidationErrors('billing.state');
 });
 
-it('should fail the validation when the state is not in the state list of the selected country', function () {
+it('should fail the validation when the state is not in the state list of the selected country', function (): void {
     postJson(route('shop.checkout.onepage.addresses.store'), [
         'billing' => $this->storefrontAddress([
             'country' => 'IN',
@@ -47,7 +47,7 @@ it('should fail the validation when the state is not in the state list of the se
         ->assertJsonValidationErrorFor('billing.state');
 });
 
-it('should store the address when the state belongs to the selected country or the country has no state list', function (string $country, string $state) {
+it('should store the address when the state belongs to the selected country or the country has no state list', function (string $country, string $state): void {
     postJson(route('shop.checkout.onepage.addresses.store'), [
         'billing' => $this->storefrontAddress([
             'country' => $country,

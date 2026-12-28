@@ -19,7 +19,7 @@ class ProductBundleOptionTranslation extends Model implements ProductBundleOptio
     /**
      * Set fillable property to the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = ['label'];
 

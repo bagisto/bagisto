@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Contracts\Attribute;
-use Webkul\Attribute\Contracts\Group;
+use Webkul\Attribute\Contracts\AttributeGroup;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Models\CartItem;
@@ -60,7 +60,7 @@ abstract class AbstractType
     /**
      * Product instance.
      *
-     * @var Product
+     * @var \Webkul\Product\Contracts\Product
      */
     protected $product;
 
@@ -150,8 +150,6 @@ abstract class AbstractType
 
     /**
      * Create a new product type instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerRepository $customerRepository,
@@ -207,9 +205,7 @@ abstract class AbstractType
 
         $product->channels()->sync($data['channels']);
 
-        if (! isset($data['categories'])) {
-            $data['categories'] = [];
-        }
+        $data['categories'] ??= [];
 
         $product->categories()->sync($data['categories']);
 
@@ -325,11 +321,7 @@ abstract class AbstractType
             return false;
         }
 
-        if (! $this->haveSufficientQuantity(1)) {
-            return false;
-        }
-
-        return true;
+        return (bool) $this->haveSufficientQuantity(1);
     }
 
     /**
@@ -456,7 +448,7 @@ abstract class AbstractType
     /**
      * Retrieve product attributes.
      *
-     * @param  Group  $group
+     * @param  AttributeGroup  $group
      * @param  bool  $skipSuperAttribute
      * @return Collection
      */
@@ -483,7 +475,7 @@ abstract class AbstractType
                 'attribute_translations.locale',
             )
             ->whereNotIn('code', $this->skipAttributes)
-            ->leftJoin('attribute_translations', function ($join) {
+            ->leftJoin('attribute_translations', function ($join): void {
                 $join->on('attributes.id', '=', 'attribute_translations.attribute_id')
                     ->where('attribute_translations.locale', '=', app()->getLocale());
             })
@@ -600,13 +592,11 @@ abstract class AbstractType
     {
         $customerGroup = $this->customerRepository->getCurrentGroup();
 
-        $indices = $this->product
+        return $this->product
             ->price_indices
             ->where('channel_id', core()->getCurrentChannel()->id)
             ->where('customer_group_id', $customerGroup->id)
             ->first();
-
-        return $indices;
     }
 
     /**
@@ -616,12 +606,10 @@ abstract class AbstractType
      */
     public function getInventoryIndex()
     {
-        $indices = $this->product
+        return $this->product
             ->inventory_indices
             ->where('channel_id', core()->getCurrentChannel()->id)
             ->first();
-
-        return $indices;
     }
 
     /**
@@ -679,7 +667,7 @@ abstract class AbstractType
      */
     public function getTaxCategory()
     {
-        $taxCategoryId = $this->product->parent?->tax_category_id ?? $this->product->tax_category_id;
+        $taxCategoryId = $this->product->parent->tax_category_id ?? $this->product->tax_category_id;
 
         return core()->getTaxCategoryById($taxCategoryId);
     }
@@ -704,7 +692,7 @@ abstract class AbstractType
 
         $price = $this->getFinalPrice();
 
-        $products = [
+        return [
             [
                 'product_id' => $this->product->id,
                 'sku' => $this->product->sku,
@@ -725,8 +713,6 @@ abstract class AbstractType
                 'additional' => $this->getAdditionalOptions($data),
             ],
         ];
-
-        return $products;
     }
 
     /**
@@ -810,7 +796,7 @@ abstract class AbstractType
     /**
      * Get product base image.
      *
-     * @param  \Webkul\Customer\Contracts\CartItem|\Webkul\Checkout\Contracts\CartItem  $item
+     * @param  \Webkul\Checkout\Contracts\CartItem  $item
      * @return array
      */
     public function getBaseImage($item)
@@ -904,7 +890,7 @@ abstract class AbstractType
 
         $customerGroupPrices = $this->product->customer_group_prices()
             ->select('qty', 'value', 'value_type', 'customer_group_id')
-            ->where(function ($query) use ($customerGroup) {
+            ->where(function ($query) use ($customerGroup): void {
                 $query->where('customer_group_id', $customerGroup->id)
                     ->orWhereNull('customer_group_id');
             })
@@ -921,7 +907,7 @@ abstract class AbstractType
                 continue;
             }
 
-            array_push($offerLines, $this->getOfferLines($customerGroupPrice));
+            $offerLines[] = $this->getOfferLines($customerGroupPrice);
         }
 
         return $offerLines;
@@ -944,13 +930,11 @@ abstract class AbstractType
             2
         );
 
-        $offerLines = trans('product::app.type.abstract.offers', [
+        return trans('product::app.type.abstract.offers', [
             'qty' => $customerGroupPrice->qty,
             'price' => e(core()->currency($price)),
             'discount' => '<span>'.$discount.'%</span>',
         ]);
-
-        return $offerLines;
     }
 
     /**
@@ -960,9 +944,7 @@ abstract class AbstractType
      */
     public function getCustomerGroupPrice($product, $qty)
     {
-        if (is_null($qty)) {
-            $qty = 1;
-        }
+        $qty ??= 1;
 
         $customerGroup = $this->customerRepository->getCurrentGroup();
 
@@ -1163,8 +1145,8 @@ abstract class AbstractType
             return false;
         }
 
-        return empty($supportedExtensions)
-            || in_array($extension, array_map(fn ($supported) => ltrim(strtolower($supported), '.'), $supportedExtensions));
+        return $supportedExtensions === []
+            || in_array($extension, array_map(fn ($supported): string => ltrim(strtolower($supported), '.'), $supportedExtensions));
     }
 
     /**

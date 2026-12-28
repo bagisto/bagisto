@@ -15,7 +15,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('theme_section_translations', function (Blueprint $table) {
+        Schema::table('theme_section_translations', function (Blueprint $table): void {
             $table->jsonb('options')->nullable()->change();
         });
     }
@@ -29,7 +29,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('theme_section_translations', function (Blueprint $table) {
+        Schema::table('theme_section_translations', function (Blueprint $table): void {
             $table->jsonb('options')->nullable(false)->change();
         });
     }

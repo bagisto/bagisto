@@ -6,6 +6,52 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - A PayU callback is now refused unless the store has saved its own merchant key and salt and PayU is active, and the payment is confirmed with PayU itself before an order is placed. The package no longer ships placeholder credentials, so a store that relied on them has to enter its own, test credentials included.
 
+- The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
+
+- The total of the unpaid invoices on the dashboard is now added up in the base currency it is shown in, and counts the invoices awaiting payment or overdue as well.
+
+- The reports and the dashboard now compare a date range with the whole period before it, so a single-day report no longer always shows a 100% change.
+
+- A CSV import now reads a row longer than 4096 bytes as one row, so a product with a long unquoted description no longer fails validation.
+
+- #11677 [enhancement] - The test suite reuses the loaded configuration across tests, so each test boots faster.
+
+- #11720 [fixed] - Removing the logo of a locale, or replacing it with an image of another type, now deletes the previous file from the storage.
+
+- #11719 [fixed] - Canceling the rest of a partly invoiced order no longer lowers the stock of its products or frees the stock reserved for its invoiced units.
+
+- #11718 [fixed] - Refunding a shipped item no longer frees stock reserved by other open orders, and a partial refund of a configurable product returns only the refunded units to stock.
+
+- #11717 [fixed] - A rental can no longer be booked inside a period that is already taken, and an hourly rental can be booked right before or after another booking.
+
+- #11700 [fixed] - Messages, emails and labels in several languages no longer show raw placeholders such as `:name` or `:total` instead of the value.
+
+## **v2.5.3 (21st of December 2026)** - *Release*
+
+- The graph of the sold quantities now counts the sold units, like the total above it, instead of the order lines.
+
+- The graphs and tables of the reports now count every order, customer and product of the selected dates exactly once, also for ranges that cross a new year or start in the middle of a month.
+
+- A refund of a discounted shipping amount is limited to what the customer paid for it and returns all of its tax.
+
+- A coupon that only makes the shipping free now counts its usage, so its limits apply.
+
+- A refund can again carry an adjustment on top of its items, up to what is left of the invoiced amount, and a fee can no longer turn a refund negative.
+
+- The unit price including tax on an invoice no longer contains the tax of the whole invoiced quantity.
+
+- Checking whether a customer has active orders no longer loads their entire order history before deletion.
+
+- An order with a shipping discount that is invoiced in three or more parts no longer adds up to more than the order.
+
+- A fixed discount to the whole cart no longer breaks the cart when all of its items are free.
+
+- A cart rule with a maximum quantity no longer reduces the discount that earlier cart rules gave to the rest of the item's quantity.
+
+- Pages and emails from a payment gateway's return, such as the order and invoice emails after a Stripe payment, now use the store's theme, locale and currency.
+
+- Invoice and other PDFs no longer raise a PHP deprecation for each document generated, and render the same characters as before.
+
 - Reading a product attribute now finds the attribute by its code directly instead of searching the product family's attribute list each time.
 
 - A product attribute with no value is now worked out once per product, like any other value, instead of again on every read.
@@ -42,6 +88,12 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11482 [enhancement] - The admin exchange rate list now shows each rate as `1 USD = 90.56 INR` instead of `90.560000000000`, and filtering by a decimal rate such as `90.56` finds it.
 
+- #11672 [fixed] - The WebMCP add-to-wishlist tool now posts its form, so a link on another site can no longer add products to a signed-in customer's wishlist.
+
+- #11669 [fixed] - Changing a return request's status in the admin can no longer move the request onto another order.
+
+- #11668 [fixed] - The page cache no longer serves one guest's chosen sort, page size or view on a category page to every guest after them.
+
 - #11653 [fixed] - Rejecting the cookie notice is now remembered, so the notice no longer comes back on the next page.
 
 - #11652 [fixed] - Canceling an order while orders for the same products are being placed no longer fails with a server error on MySQL.
@@ -52,7 +104,7 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11632 [fixed] - The invoice list's Update Status no longer moves a refunded invoice, or one paid through its transactions, back to Pending or Overdue.
 
-- #11628 [fixed] - Requests arriving at the same moment no longer give two orders one number, place an order twice, oversell stock or a booking, or store a cart line, coupon use, wishlist item, subscriber or compare item twice.
+- #11628 [fixed] - Requests arriving at the same moment no longer give two orders one number, place an order twice, oversell stock or a booking, raise an invoice, shipment or refund twice, or store a cart line, coupon use, wishlist item, subscriber or compare item twice.
 
 - #11627 [fixed] - The admin order view page now shows "Pending Payment" as the status of an order awaiting payment, instead of the raw translation key.
 

@@ -61,7 +61,7 @@ function manageStockForBundleOption(Product $product, bool $enabled): Product
 // Reserving A Bundle's Inventory
 // ============================================================================
 
-it('should reserve each bundle option against its own product for its own quantity', function () {
+it('should reserve each bundle option against its own product for its own quantity', function (): void {
     [, $parentItem, $children] = bundleOrder(parentQuantity: 2, childQuantities: [2, 4]);
 
     app(OrderItemRepository::class)->manageInventory($parentItem);
@@ -70,7 +70,7 @@ it('should reserve each bundle option against its own product for its own quanti
         ->and(reservedForBundle($children[1]->product))->toBe(4);
 });
 
-it('should reserve nothing against the bundle itself, which holds no stock of its own', function () {
+it('should reserve nothing against the bundle itself, which holds no stock of its own', function (): void {
     [, $parentItem] = bundleOrder();
 
     app(OrderItemRepository::class)->manageInventory($parentItem);
@@ -78,7 +78,7 @@ it('should reserve nothing against the bundle itself, which holds no stock of it
     expect(reservedForBundle($parentItem->product))->toBe(0);
 });
 
-it('should fall back to the bundle quantity for an option carrying none of its own', function () {
+it('should fall back to the bundle quantity for an option carrying none of its own', function (): void {
     [, $parentItem, $children] = bundleOrder(parentQuantity: 3, childQuantities: [0, 0]);
 
     app(OrderItemRepository::class)->manageInventory($parentItem);
@@ -87,7 +87,7 @@ it('should fall back to the bundle quantity for an option carrying none of its o
         ->and(reservedForBundle($children[1]->product))->toBe(3);
 });
 
-it('should reserve nothing for a bundle option that does not manage stock', function () {
+it('should reserve nothing for a bundle option that does not manage stock', function (): void {
     [, $parentItem, $children] = bundleOrder(parentQuantity: 2, childQuantities: [2, 4]);
 
     manageStockForBundleOption($children[0]->product, false);
@@ -102,7 +102,7 @@ it('should reserve nothing for a bundle option that does not manage stock', func
 // Releasing It Again
 // ============================================================================
 
-it('should release what a bundle option reserved once nothing was shipped', function () {
+it('should release what a bundle option reserved once nothing was shipped', function (): void {
     [, $parentItem, $children] = bundleOrder(parentQuantity: 2, childQuantities: [2, 4]);
 
     $repository = app(OrderItemRepository::class);

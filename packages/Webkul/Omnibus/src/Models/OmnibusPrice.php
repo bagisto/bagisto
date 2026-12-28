@@ -18,7 +18,7 @@ class OmnibusPrice extends Model implements OmnibusPriceContract
     /**
      * Fillable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'product_id',
@@ -31,7 +31,7 @@ class OmnibusPrice extends Model implements OmnibusPriceContract
     /**
      * Casts.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'recorded_at' => 'datetime',

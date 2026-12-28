@@ -62,14 +62,14 @@ class Order extends Model implements OrderContract
     /**
      * The accessors to append to the model's array form.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = ['datetime'];
 
     /**
      * The attributes that aren't mass assignable.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [
         'id',
@@ -86,7 +86,7 @@ class Order extends Model implements OrderContract
     /**
      * Attribute casting.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'total_item_count' => 'integer',
@@ -320,9 +320,7 @@ class Order extends Model implements OrderContract
             ->orWhere('state', Invoice::STATUS_PENDING_PAYMENT)
             ->first();
 
-        return $pendingInvoice
-            ? true
-            : false;
+        return (bool) $pendingInvoice;
     }
 
     /**
@@ -406,11 +404,15 @@ class Order extends Model implements OrderContract
             }
         }
 
-        if ($this->base_grand_total_invoiced - $this->base_grand_total_refunded - $this->refunds()->sum('base_adjustment_fee') > 0) {
-            return true;
-        }
+        return $this->baseRefundableAmount() > 0;
+    }
 
-        return false;
+    /**
+     * What is left to refund of the invoiced amount, without the fees kept from earlier refunds.
+     */
+    public function baseRefundableAmount(): float
+    {
+        return $this->base_grand_total_invoiced - $this->base_grand_total_refunded - $this->refunds()->sum('base_adjustment_fee');
     }
 
     /**
@@ -419,9 +421,33 @@ class Order extends Model implements OrderContract
     public function ownsItems(array $itemIds): bool
     {
         return ! array_diff(
-            array_map('intval', $itemIds),
+            array_map(intval(...), $itemIds),
             $this->items->pluck('id')->map('intval')->all()
         );
+    }
+
+    /**
+     * The invoiced shipping amount less the discount on it, in the order currency.
+     */
+    public function paidShippingAmount(): float
+    {
+        return $this->shipping_invoiced - $this->shipping_discount_amount;
+    }
+
+    /**
+     * The invoiced shipping amount less the discount on it, in the base currency.
+     */
+    public function basePaidShippingAmount(): float
+    {
+        return $this->base_shipping_invoiced - $this->base_shipping_discount_amount;
+    }
+
+    /**
+     * What is left to refund of the paid shipping amount, in the base currency.
+     */
+    public function baseRefundableShippingAmount(): float
+    {
+        return max(0, $this->basePaidShippingAmount() - $this->base_shipping_refunded);
     }
 
     /**

@@ -91,10 +91,7 @@ class Bouncer
             return false;
         }
 
-        if (
-            $role->permission_type !== 'all'
-            && empty($role->permissions)
-        ) {
+        if (empty($role->permissions)) {
             return true;
         }
 
@@ -105,8 +102,6 @@ class Bouncer
 
     /**
      * Check authorization.
-     *
-     * @return null
      */
     public function checkIfAuthorized()
     {

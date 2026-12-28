@@ -33,7 +33,7 @@ function assertNoneCached(array $requests): void
     }
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useIsolatedPageCache();
 
     $this->otherHostScope = $this->addChannelOnHost('shop-two.test');
@@ -49,7 +49,7 @@ beforeEach(function () {
 // Reviews And Url Rewrites
 // ============================================================================
 
-it('should drop a product page everywhere when a review of it is updated or deleted', function () {
+it('should drop a product page everywhere when a review of it is updated or deleted', function (): void {
     $review = ProductReview::factory()->create(['product_id' => $this->product->id]);
 
     $copies = cachedEverywhere($this->productPath);
@@ -65,7 +65,7 @@ it('should drop a product page everywhere when a review of it is updated or dele
     assertNoneCached($copies);
 });
 
-it('should drop a rewritten path everywhere when its url rewrite is updated or deleted', function () {
+it('should drop a rewritten path everywhere when its url rewrite is updated or deleted', function (): void {
     $urlRewrite = URLRewrite::factory()->create(['request_path' => 'old-summer-sale']);
 
     $copies = cachedEverywhere('/old-summer-sale');
@@ -85,7 +85,7 @@ it('should drop a rewritten path everywhere when its url rewrite is updated or d
 // Orders And Refunds
 // ============================================================================
 
-it('should drop the pages of the ordered products everywhere when an order is placed or canceled', function () {
+it('should drop the pages of the ordered products everywhere when an order is placed or canceled', function (): void {
     $order = (new Order)->setRelation('all_items', collect([
         (new OrderItem)->setRelation('product', $this->product),
     ]));
@@ -97,7 +97,7 @@ it('should drop the pages of the ordered products everywhere when an order is pl
     assertNoneCached($copies);
 });
 
-it('should drop the pages of the refunded products everywhere when a refund is created', function () {
+it('should drop the pages of the refunded products everywhere when a refund is created', function (): void {
     $refund = (new Refund)->setRelation('items', collect([
         (new RefundItem)->setRelation('product', $this->product),
     ]));

@@ -14,8 +14,6 @@ class CustomerSocialAccountRepository extends Repository
 {
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerRepository $customerRepository,
@@ -91,7 +89,7 @@ class CustomerSocialAccountRepository extends Repository
     {
         $name = trim($name);
 
-        $lastName = (strpos($name, ' ') === false) ? '' : preg_replace('#.*\s([\w-]*)$#', '$1', $name);
+        $lastName = (! str_contains($name, ' ')) ? '' : preg_replace('#.*\s([\w-]*)$#', '$1', $name);
 
         $firstName = trim(preg_replace('#'.$lastName.'#', '', $name));
 
@@ -106,7 +104,7 @@ class CustomerSocialAccountRepository extends Repository
      */
     protected function belongsToChannel(?Customer $customer, int $channelId): bool
     {
-        return $customer
+        return $customer instanceof Customer
             && (
                 is_null($customer->channel_id)
                 || (int) $customer->channel_id === $channelId

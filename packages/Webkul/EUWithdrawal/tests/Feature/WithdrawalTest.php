@@ -51,20 +51,20 @@ function createWithdrawalRecord(Order $order, string $locale = 'en'): Withdrawal
 // Observer (Append-Only)
 // ============================================================================
 
-it('should reject the deletion of a withdrawal record', function () {
+it('should reject the deletion of a withdrawal record', function (): void {
     $withdrawal = createWithdrawalRecord($this->createOrder());
 
     expect(fn () => $withdrawal->delete())->toThrow(RuntimeException::class);
 });
 
-it('should reject a change to an evidence column after insert', function () {
+it('should reject a change to an evidence column after insert', function (): void {
     $withdrawal = createWithdrawalRecord($this->createOrder());
 
     expect(fn () => $withdrawal->update(['customer_email' => 'changed@example.test']))
         ->toThrow(RuntimeException::class);
 });
 
-it('should allow a change to an operational column', function () {
+it('should allow a change to an operational column', function (): void {
     $withdrawal = createWithdrawalRecord($this->createOrder());
 
     $withdrawal->update([
@@ -80,7 +80,7 @@ it('should allow a change to an operational column', function () {
 // Auth Flow
 // ============================================================================
 
-it('should answer not found on the create route when the channel toggle is off', function () {
+it('should answer not found on the create route when the channel toggle is off', function (): void {
     disableEuWithdrawal();
 
     $order = $this->createOrder(customer: $this->loginAsCustomer());
@@ -89,7 +89,7 @@ it('should answer not found on the create route when the channel toggle is off',
         ->assertNotFound();
 });
 
-it('should create a withdrawal record and send the confirmation email for a signed-in customer', function () {
+it('should create a withdrawal record and send the confirmation email for a signed-in customer', function (): void {
     Mail::fake();
 
     enableEuWithdrawal();
@@ -115,7 +115,7 @@ it('should create a withdrawal record and send the confirmation email for a sign
     Mail::assertSent(WithdrawalConfirmation::class);
 });
 
-it('should accept a withdrawal without a reason, since a reason is legally optional', function () {
+it('should accept a withdrawal without a reason, since a reason is legally optional', function (): void {
     Mail::fake();
 
     enableEuWithdrawal();
@@ -129,7 +129,7 @@ it('should accept a withdrawal without a reason, since a reason is legally optio
         ->toBeNull();
 });
 
-it('should keep the first withdrawal record when the declaration is submitted twice', function () {
+it('should keep the first withdrawal record when the declaration is submitted twice', function (): void {
     Mail::fake();
 
     enableEuWithdrawal();
@@ -147,7 +147,7 @@ it('should keep the first withdrawal record when the declaration is submitted tw
 // Guest Flow
 // ============================================================================
 
-it('should email a magic link when a guest lookup matches an order', function () {
+it('should email a magic link when a guest lookup matches an order', function (): void {
     Mail::fake();
 
     enableEuWithdrawal();
@@ -170,10 +170,10 @@ it('should email a magic link when a guest lookup matches an order', function ()
         'email' => $order->customer_email,
     ])->assertRedirect()->assertSessionHas('lookup_sent', true);
 
-    Mail::assertQueued(GuestWithdrawalLink::class, fn ($mail) => $mail->toEmail === $order->customer_email);
+    Mail::assertQueued(GuestWithdrawalLink::class, fn ($mail): bool => $mail->toEmail === $order->customer_email);
 });
 
-it('should not reveal whether a guest order exists when a lookup misses', function () {
+it('should not reveal whether a guest order exists when a lookup misses', function (): void {
     Mail::fake();
 
     enableEuWithdrawal();
@@ -186,7 +186,7 @@ it('should not reveal whether a guest order exists when a lookup misses', functi
     Mail::assertNothingSent();
 });
 
-it('should complete a guest withdrawal through a signed url', function () {
+it('should complete a guest withdrawal through a signed url', function (): void {
     Mail::fake();
 
     enableEuWithdrawal();
@@ -212,7 +212,7 @@ it('should complete a guest withdrawal through a signed url', function () {
     Mail::assertSent(WithdrawalConfirmation::class);
 });
 
-it('should reject the guest store endpoint without a valid signature', function () {
+it('should reject the guest store endpoint without a valid signature', function (): void {
     enableEuWithdrawal();
 
     $order = $this->createGuestOrder();
@@ -225,7 +225,7 @@ it('should reject the guest store endpoint without a valid signature', function 
 // Admin
 // ============================================================================
 
-it('should tell the admin the confirmation was resent in the admin\'s own language', function () {
+it('should tell the admin the confirmation was resent in the admin\'s own language', function (): void {
     Mail::fake();
 
     $withdrawal = createWithdrawalRecord($this->createOrder(), 'ar');

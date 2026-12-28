@@ -29,7 +29,7 @@ function saveAllowedCountries(Channel $channel, array $countries): void
 // Configuration Page
 // ============================================================================
 
-it('should display the allowed countries field on the address configuration page', function () {
+it('should display the allowed countries field on the address configuration page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.configuration.index', ['customer', 'address', 'countries']))
@@ -43,7 +43,7 @@ it('should display the allowed countries field on the address configuration page
 // Saving
 // ============================================================================
 
-it('should save the selected countries as a comma separated list', function () {
+it('should save the selected countries as a comma separated list', function (): void {
     $this->loginAsAdmin();
 
     $channel = Channel::factory()->create();
@@ -57,7 +57,7 @@ it('should save the selected countries as a comma separated list', function () {
     ]);
 });
 
-it('should lift the limit of a channel when every country is deselected', function () {
+it('should lift the limit of a channel when every country is deselected', function (): void {
     $this->loginAsAdmin();
 
     $channel = Channel::factory()->create();
@@ -79,7 +79,7 @@ it('should lift the limit of a channel when every country is deselected', functi
     ]);
 });
 
-it('should keep the limit of one channel apart from another', function () {
+it('should keep the limit of one channel apart from another', function (): void {
     $this->loginAsAdmin();
 
     $limited = Channel::factory()->create();

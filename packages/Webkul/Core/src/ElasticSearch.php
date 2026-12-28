@@ -29,19 +29,19 @@ class ElasticSearch
 
         $clientBuilder = ClientBuilder::create();
 
-        if ($connection == 'default') {
+        if ($connection === 'default') {
             /**
              * Build default connection.
              */
             $clientBuilder->setHosts($config['hosts'])
                 ->setBasicAuthentication($config['user'] ?: '', $config['pass'] ?: '');
-        } elseif ($connection == 'api') {
+        } elseif ($connection === 'api') {
             /**
              * Build API key connection.
              */
             $clientBuilder->setHosts($config['hosts'])
                 ->setApiKey($config['key']);
-        } elseif ($connection == 'cloud') {
+        } elseif ($connection === 'cloud') {
             /**
              * Build elastic cloud connection.
              */
@@ -61,7 +61,7 @@ class ElasticSearch
             $value = Arr::get(config('elasticsearch'), $key);
 
             if (! is_null($value)) {
-                $clientBuilder->$method($value);
+                $clientBuilder->{$method}($value);
             }
         }
 

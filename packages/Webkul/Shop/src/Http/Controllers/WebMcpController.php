@@ -12,8 +12,6 @@ class WebMcpController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,
@@ -27,7 +25,10 @@ class WebMcpController extends Controller
     {
         $query = trim((string) request('query'));
 
-        if ($query !== '' && $product = $this->resolveProduct($query)) {
+        if (
+            $query !== ''
+            && $product = $this->resolveProduct($query)
+        ) {
             return redirect()->route('shop.product_or_category.index', $product->url_key);
         }
 
@@ -35,7 +36,8 @@ class WebMcpController extends Controller
     }
 
     /**
-     * Resolve a product by name/url-key and add it to the customer's wishlist.
+     * Resolve a product by name/url-key and add it to the customer's wishlist, from a posted form only, so a
+     * link opened on another site cannot change the wishlist.
      */
     public function addToWishlist(): RedirectResponse
     {
@@ -59,7 +61,7 @@ class WebMcpController extends Controller
             'customer_id' => auth()->guard('customer')->user()->id,
         ];
 
-        $this->wishlistRepository->withCustomerLock($data['customer_id'], function () use ($data) {
+        $this->wishlistRepository->withCustomerLock($data['customer_id'], function () use ($data): void {
             if (! $this->wishlistRepository->findOneWhere($data)) {
                 Event::dispatch('customer.wishlist.create.before', $data['product_id']);
 

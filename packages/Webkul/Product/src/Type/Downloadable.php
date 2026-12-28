@@ -53,8 +53,6 @@ class Downloadable extends AbstractType
 
     /**
      * Create a new product type instance.
-     *
-     * @return void
      */
     public function __construct(
         CustomerRepository $customerRepository,
@@ -113,11 +111,7 @@ class Downloadable extends AbstractType
             return false;
         }
 
-        if ($this->product->downloadable_links()->count()) {
-            return true;
-        }
-
-        return false;
+        return (bool) $this->product->downloadable_links()->count();
     }
 
     /**
@@ -193,7 +187,7 @@ class Downloadable extends AbstractType
      *
      * @param  array  $options1
      * @param  array  $options2
-     * @return bool
+     * @return bool|null
      */
     public function compareOptions($options1, $options2)
     {
@@ -215,6 +209,8 @@ class Downloadable extends AbstractType
         if (! isset($options2['links'])) {
             return false;
         }
+
+        return null;
     }
 
     /**
@@ -307,7 +303,7 @@ class Downloadable extends AbstractType
     /**
      * Returns price indexer class for a specific product type.
      *
-     * @return string
+     * @return DownloadableIndexer
      */
     public function getPriceIndexer()
     {

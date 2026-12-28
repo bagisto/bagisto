@@ -131,9 +131,9 @@
                     @if ($categories->count())
                         <div>
                             <!-- Parent category -->
-                            <label class="mb-2.5 block text-xs font-medium leading-6 text-gray-800 dark:text-white">
+                            <div class="mb-2.5 block text-xs font-medium leading-6 text-gray-800 dark:text-white">
                                 @lang('admin::app.catalog.categories.edit.select-parent-category')
-                            </label>
+                            </div>
 
                             <!-- Radio select button -->
                             <div class="flex flex-col gap-3">

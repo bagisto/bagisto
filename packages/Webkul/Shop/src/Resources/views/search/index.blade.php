@@ -40,16 +40,14 @@
                 role="search"
             >
                 <input
-                    type="text"
+                    type="hidden"
                     name="query"
-                    class="hidden"
                     value="{{ $searchInstead }}"
                 >
 
                 <input
-                    type="text"
+                    type="hidden"
                     name="suggest"
-                    class="hidden"
                     value="0"
                 >
 

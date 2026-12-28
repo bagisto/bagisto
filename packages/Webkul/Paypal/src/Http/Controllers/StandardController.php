@@ -22,8 +22,6 @@ class StandardController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,
@@ -52,7 +50,7 @@ class StandardController extends Controller
     /**
      * Cancel payment from paypal.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function cancel()
     {
@@ -64,7 +62,7 @@ class StandardController extends Controller
     /**
      * Success payment.
      *
-     * @return Response
+     * @return Response|RedirectResponse
      */
     public function success()
     {
@@ -113,7 +111,7 @@ class StandardController extends Controller
      * Send the customer to the order they came back to, whether it was just placed or already was.
      *
      * @param  Order  $order
-     * @return Response
+     * @return RedirectResponse
      */
     protected function orderPlaced($order)
     {
@@ -125,7 +123,7 @@ class StandardController extends Controller
     /**
      * Turn away a return this session never started a payment for, so the endpoint cannot place an order on its own.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     protected function paymentNotStarted()
     {

@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Marketing\SearchSEO\URLRewriteDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
@@ -15,15 +16,13 @@ class URLRewriteController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(public URLRewriteRepository $urlRewriteRepository) {}
 
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -100,7 +99,7 @@ class URLRewriteController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return void
+     * @return JsonResponse
      */
     public function destroy($id)
     {
@@ -114,7 +113,7 @@ class URLRewriteController extends Controller
             return response()->json([
                 'message' => trans('admin::app.marketing.search-seo.url-rewrites.index.edit.delete-success'),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return response()->json([

@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
+use Webkul\Customer\Contracts\CompareItem;
 use Webkul\Customer\Repositories\CompareItemRepository;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Shop\Http\Resources\CompareItemResource;
@@ -14,8 +15,6 @@ class CompareController extends APIController
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CompareItemRepository $compareItemRepository,
@@ -75,7 +74,7 @@ class CompareController extends APIController
             $compareProduct = $this->compareItemRepository->addIfMissing($customerId, $productId);
         }
 
-        if (! $compareProduct) {
+        if (! $compareProduct instanceof CompareItem) {
             return (new JsonResource([
                 'message' => trans('shop::app.compare.already-added'),
             ]))->response()->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);

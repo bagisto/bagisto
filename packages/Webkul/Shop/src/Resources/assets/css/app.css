@@ -417,7 +417,7 @@
         inset: 0;
         display: grid;
         place-content: center;
-        font-family: 'DM Serif Display';
+        font-family: 'DM Serif Display', serif;
         overflow: hidden;
         letter-spacing: 24px;
     }

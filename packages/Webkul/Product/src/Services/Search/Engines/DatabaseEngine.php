@@ -72,7 +72,7 @@ class DatabaseEngine implements SearchEngine
         }
 
         $query = $this->productRepository
-            ->leftJoin('product_attribute_values as attr_pav', function ($join) use ($attribute) {
+            ->leftJoin('product_attribute_values as attr_pav', function ($join) use ($attribute): void {
                 $join->on('products.id', '=', 'attr_pav.product_id')
                     ->where('attr_pav.attribute_id', $attribute->id);
             });

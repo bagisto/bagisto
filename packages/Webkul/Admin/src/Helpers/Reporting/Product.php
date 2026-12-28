@@ -19,8 +19,6 @@ class Product extends AbstractReporting
 {
     /**
      * Create a helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,
@@ -81,6 +79,7 @@ class Product extends AbstractReporting
             ->resetModel()
             ->leftJoin('orders', 'order_items.order_id', '=', 'orders.id')
             ->whereIn('orders.channel_id', $this->channelIds)
+            ->whereNull('order_items.parent_id')
             ->whereBetween('order_items.created_at', [$startDate, $endDate])
             ->sum(DB::raw('qty_invoiced - qty_refunded'));
     }
@@ -177,7 +176,7 @@ class Product extends AbstractReporting
                 'product_inventories.inventory_source_id',
                 DB::raw('SUM(qty) as total_qty'),
             )
-            ->whereExists(function (Builder $query) {
+            ->whereExists(function (Builder $query): void {
                 $query->select(DB::raw(1))
                     ->from('product_channels')
                     ->whereColumn('product_channels.product_id', 'product_inventories.product_id')
@@ -195,11 +194,11 @@ class Product extends AbstractReporting
                 'attribute_values',
                 'images:id,product_id,path',
             ])
-            ->joinSub($productInventoryCountsQuery, 'product_inventory_counts', function (JoinClause $join) {
+            ->joinSub($productInventoryCountsQuery, 'product_inventory_counts', function (JoinClause $join): void {
                 $join->on('products.id', '=', 'product_inventory_counts.product_id');
             })
             ->join('inventory_sources', 'inventory_sources.id', '=', 'product_inventory_counts.inventory_source_id')
-            ->whereExists(function (Builder $query) {
+            ->whereExists(function (Builder $query): void {
                 $query->select(DB::raw(1))
                     ->from('product_flat')
                     ->join('channels', 'channels.code', '=', 'product_flat.channel')
@@ -250,7 +249,7 @@ class Product extends AbstractReporting
             ->limit($limit)
             ->get();
 
-        $items = $items->map(function ($item) {
+        $items = $items->map(function ($item): array {
             return [
                 'id' => $item->product_id,
                 'name' => $item->name,
@@ -295,7 +294,7 @@ class Product extends AbstractReporting
             ->limit($limit)
             ->get();
 
-        $items = $items->map(function ($item) {
+        $items = $items->map(function ($item): array {
             return [
                 'id' => $item->product_id,
                 'name' => $item->name,
@@ -334,7 +333,7 @@ class Product extends AbstractReporting
             ->limit($limit)
             ->get();
 
-        $products->map(function ($product) {
+        $products->map(function ($product): void {
             $product->product_name = $product->product->name;
         });
 
@@ -392,9 +391,10 @@ class Product extends AbstractReporting
             ->leftJoin('orders', 'order_items.order_id', '=', 'orders.id')
             ->select(
                 DB::raw("$groupColumn AS date"),
-                DB::raw('COUNT(*) AS total')
+                DB::raw('SUM(qty_invoiced - qty_refunded) AS total')
             )
             ->whereIn('channel_id', $this->channelIds)
+            ->whereNull('order_items.parent_id')
             ->whereBetween('order_items.created_at', [$startDate, $endDate])
             ->groupBy('date')
             ->get();
@@ -406,7 +406,7 @@ class Product extends AbstractReporting
 
             $stats[] = [
                 'label' => $interval['start'],
-                'total' => $total?->total ?? 0,
+                'total' => $total->total ?? 0,
             ];
         }
 
@@ -444,7 +444,7 @@ class Product extends AbstractReporting
 
             $stats[] = [
                 'label' => $interval['start'],
-                'total' => $total?->total ?? 0,
+                'total' => $total->total ?? 0,
             ];
         }
 

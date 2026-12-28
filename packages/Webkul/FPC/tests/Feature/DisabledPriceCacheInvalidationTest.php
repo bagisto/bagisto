@@ -15,7 +15,7 @@ function assertPagesSurvived(array $requests): void
     }
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useIsolatedPageCache();
 
     $this->product = $this->createSimpleProduct();
@@ -31,13 +31,13 @@ beforeEach(function () {
 // Price Reindex With The Page Cache Disabled
 // ============================================================================
 
-it('should keep every cached page when a full price reindex is announced while the page cache is disabled', function () {
+it('should keep every cached page when a full price reindex is announced while the page cache is disabled', function (): void {
     Event::dispatch('catalog.product.price.reindex.after');
 
     assertPagesSurvived([$this->productPage, $this->homePage]);
 });
 
-it('should keep the pages of reindexed products, without looking them up, when a price reindex is announced while the page cache is disabled', function (string $event) {
+it('should keep the pages of reindexed products, without looking them up, when a price reindex is announced while the page cache is disabled', function (string $event): void {
     $products = $this->spy(ProductRepository::class);
 
     Event::dispatch($event, [[$this->product->id]]);

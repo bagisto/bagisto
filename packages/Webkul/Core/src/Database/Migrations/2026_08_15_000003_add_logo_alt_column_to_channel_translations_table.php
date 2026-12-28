@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('channel_translations', function (Blueprint $table) {
+        Schema::table('channel_translations', function (Blueprint $table): void {
             if (! Schema::hasColumn('channel_translations', 'logo_alt')) {
                 $table->text('logo_alt')->nullable()->after('maintenance_mode_text');
             }
@@ -23,7 +23,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('channel_translations', function (Blueprint $table) {
+        Schema::table('channel_translations', function (Blueprint $table): void {
             if (Schema::hasColumn('channel_translations', 'logo_alt')) {
                 $table->dropColumn('logo_alt');
             }

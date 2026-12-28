@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('customer_notes', function (Blueprint $table) {
+        Schema::create('customer_notes', function (Blueprint $table): void {
             $table->id();
             $table->integer('customer_id')->unsigned()->nullable();
             $table->text('note');

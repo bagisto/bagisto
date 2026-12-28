@@ -21,7 +21,7 @@ class CountryRepository extends Repository
     public function getConfigOptions(): array
     {
         return core()->countries()
-            ->map(fn ($country) => [
+            ->map(fn ($country): array => [
                 'title' => $country->name,
                 'value' => $country->code,
             ])

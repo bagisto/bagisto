@@ -1,6 +1,6 @@
 <?php
 
-it('should apply a fixed customer group price to a simple product', function (array $priceGroups, ?int $customerGroupId) {
+it('should apply a fixed customer group price to a simple product', function (array $priceGroups, ?int $customerGroupId): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 1000]]);
 
     $this->setCustomerGroupPrice($product, $priceGroups, 'fixed', 700);
@@ -12,7 +12,7 @@ it('should apply a fixed customer group price to a simple product', function (ar
     $this->assertCartItemPrice($response, 700);
 })->with('customer groups');
 
-it('should apply a percentage customer group discount to a simple product', function (array $priceGroups, ?int $customerGroupId) {
+it('should apply a percentage customer group discount to a simple product', function (array $priceGroups, ?int $customerGroupId): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 1000]]);
 
     $this->setCustomerGroupPrice($product, $priceGroups, 'discount', 20);
@@ -24,7 +24,7 @@ it('should apply a percentage customer group discount to a simple product', func
     $this->assertCartItemPrice($response, 800);
 })->with('customer groups');
 
-it('should not apply a customer group price set for another group to a simple product', function () {
+it('should not apply a customer group price set for another group to a simple product', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 1000]]);
 
     $this->setCustomerGroupPrice($product, 3, 'fixed', 700);

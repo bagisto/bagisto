@@ -11,7 +11,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the RMA statuses index page', function () {
+it('should return the RMA statuses index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.sales.rma.statuses.index'))
@@ -19,7 +19,7 @@ it('should return the RMA statuses index page', function () {
         ->assertSeeText(trans('admin::app.sales.rma.rma-status.index.title'));
 });
 
-it('should deny guest access to the RMA statuses index page', function () {
+it('should deny guest access to the RMA statuses index page', function (): void {
     get(route('admin.sales.rma.statuses.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -28,7 +28,7 @@ it('should deny guest access to the RMA statuses index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created RMA status', function () {
+it('should store a newly created RMA status', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.rma.statuses.store'), [
@@ -44,7 +44,7 @@ it('should store a newly created RMA status', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.sales.rma.statuses.store'))
@@ -57,7 +57,7 @@ it('should fail validation when required fields are missing on store', function 
 // Edit
 // ============================================================================
 
-it('should return RMA status details for edit', function () {
+it('should return RMA status details for edit', function (): void {
     $status = RMAStatus::create([
         'title' => fake()->unique()->words(3, true),
         'status' => true,
@@ -73,7 +73,7 @@ it('should return RMA status details for edit', function () {
 // Update
 // ============================================================================
 
-it('should update an existing RMA status', function () {
+it('should update an existing RMA status', function (): void {
     $status = RMAStatus::create([
         'title' => fake()->unique()->words(3, true),
         'status' => true,
@@ -99,7 +99,7 @@ it('should update an existing RMA status', function () {
 // Delete
 // ============================================================================
 
-it('should delete a non-default RMA status', function () {
+it('should delete a non-default RMA status', function (): void {
     $status = RMAStatus::create([
         'title' => fake()->unique()->words(3, true),
         'status' => true,
@@ -119,7 +119,7 @@ it('should delete a non-default RMA status', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete non-default RMA statuses', function () {
+it('should mass delete non-default RMA statuses', function (): void {
     $statuses = collect([
         RMAStatus::create(['title' => fake()->unique()->words(3, true), 'status' => true, 'default' => 0]),
         RMAStatus::create(['title' => fake()->unique()->words(3, true), 'status' => true, 'default' => 0]),

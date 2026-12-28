@@ -4,7 +4,7 @@ use Webkul\Customer\Models\Customer;
 
 use function Pest\Laravel\post;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config([
         'broadcasting.default' => 'pusher',
         'broadcasting.connections.pusher.key' => 'test-key',
@@ -24,17 +24,17 @@ beforeEach(function () {
 // Notification Channel
 // ============================================================================
 
-it('should refuse a guest listening to the admin notification channel', function () {
+it('should refuse a guest listening to the admin notification channel', function (): void {
     post('broadcasting/auth', $this->payload)->assertForbidden();
 });
 
-it('should refuse a signed in customer listening to the admin notification channel', function () {
+it('should refuse a signed in customer listening to the admin notification channel', function (): void {
     auth()->guard('customer')->login(Customer::factory()->create());
 
     post('broadcasting/auth', $this->payload)->assertForbidden();
 });
 
-it('should let a signed in admin listen to the admin notification channel', function () {
+it('should let a signed in admin listen to the admin notification channel', function (): void {
     $this->loginAsAdmin();
 
     post('broadcasting/auth', $this->payload)

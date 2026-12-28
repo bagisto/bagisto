@@ -8,8 +8,6 @@ class MenuItem
 {
     /**
      * Create a new MenuItem instance.
-     *
-     * @return void
      */
     public function __construct(
         public string $key,

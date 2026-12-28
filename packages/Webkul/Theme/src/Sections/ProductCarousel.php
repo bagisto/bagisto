@@ -49,7 +49,7 @@ class ProductCarousel extends SectionType
                 'value' => 'sort',
                 'label' => $this->label('sort'),
                 'options' => product_toolbar()->getAvailableOrders()
-                    ->map(fn ($order) => ['value' => $order['value'], 'label' => $order['title']])
+                    ->map(fn ($order): array => ['value' => $order['value'], 'label' => $order['title']])
                     ->values()
                     ->all(),
             ],

@@ -15,10 +15,8 @@ class SecureHeaders
 
     /**
      * Unwanted header list.
-     *
-     * @var array
      */
-    private $unwantedHeaderList = [];
+    private array $unwantedHeaderList = [];
 
     /**
      * Handle an incoming request.
@@ -42,9 +40,8 @@ class SecureHeaders
      *
      * @param  Response  $response
      * @param  Request  $request
-     * @return void
      */
-    private function setHeaders($response, $request = null)
+    private function setHeaders($response, $request = null): void
     {
         $response->headers->set('Referrer-Policy', 'no-referrer-when-downgrade');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
@@ -65,10 +62,8 @@ class SecureHeaders
 
     /**
      * Remove unwanted headers.
-     *
-     * @return void
      */
-    private function removeUnwantedHeaders()
+    private function removeUnwantedHeaders(): void
     {
         if (headers_sent()) {
             return;

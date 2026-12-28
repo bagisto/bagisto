@@ -23,7 +23,7 @@ function brokerRefusingToSend(string $name): void
 // A Mail Server That Cannot Be Reached
 // ============================================================================
 
-it('should not show the visitor what the mail server said when it cannot be reached', function () {
+it('should not show the visitor what the mail server said when it cannot be reached', function (): void {
     $customer = Customer::factory()->create();
 
     brokerRefusingToSend('customers');

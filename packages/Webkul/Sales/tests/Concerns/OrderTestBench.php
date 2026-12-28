@@ -95,10 +95,10 @@ trait OrderTestBench
      */
     public function invoiceOrder(Order $order, array $itemQuantities = [], ?string $state = null, ?string $orderState = null): Invoice
     {
-        if (! $itemQuantities) {
+        if ($itemQuantities === []) {
             $itemQuantities = $order->items()
                 ->get()
-                ->mapWithKeys(fn (OrderItem $item) => [$item->id => $item->qty_to_invoice])
+                ->mapWithKeys(fn (OrderItem $item): array => [$item->id => $item->qty_to_invoice])
                 ->all();
         }
 
@@ -117,10 +117,10 @@ trait OrderTestBench
     {
         $inventorySourceId ??= $this->defaultInventorySourceId();
 
-        if (! $itemQuantities) {
+        if ($itemQuantities === []) {
             $itemQuantities = $order->items()
                 ->get()
-                ->mapWithKeys(fn (OrderItem $item) => [$item->id => $item->qty_to_ship])
+                ->mapWithKeys(fn (OrderItem $item): array => [$item->id => $item->qty_to_ship])
                 ->all();
         }
 
@@ -131,7 +131,7 @@ trait OrderTestBench
                 'carrier_title' => 'Free Shipping',
                 'track_number' => fake()->uuid(),
                 'items' => collect($itemQuantities)
-                    ->map(fn (int $qty) => [$inventorySourceId => $qty])
+                    ->map(fn (int $qty): array => [$inventorySourceId => $qty])
                     ->all(),
             ],
         ]);

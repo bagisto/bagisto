@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('theme_customizations', function (Blueprint $table) {
+        Schema::table('theme_customizations', function (Blueprint $table): void {
             $table->string('theme_code')->nullable()->after('id')->default('default');
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('theme_customizations', function (Blueprint $table) {
+        Schema::table('theme_customizations', function (Blueprint $table): void {
             $table->dropColumn('theme_code');
         });
     }

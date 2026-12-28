@@ -10,7 +10,7 @@ class ShipmentFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<Shipment>
      */
     protected $model = Shipment::class;
 

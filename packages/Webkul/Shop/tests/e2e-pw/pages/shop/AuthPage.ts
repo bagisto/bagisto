@@ -36,11 +36,25 @@ export class AuthPage extends BasePage {
     }
 
     private get agreementLabel() {
-        return this.page.locator('label[for="agreement"]').filter({ hasText: /\S/ });
+        return this.page
+            .locator('label[for="agreement"]')
+            .filter({ hasText: /\S/ });
     }
 
     private get registerButton() {
         return this.page.getByRole("button", { name: "Register" });
+    }
+
+    private get signInForm() {
+        return this.page.locator('form[action$="/customer/login"]');
+    }
+
+    private get signInFormErrors() {
+        return this.signInForm.locator("[data-field-error]");
+    }
+
+    private get signInFormSubmit() {
+        return this.signInForm.locator('button[type="submit"]');
     }
 
     private get signInButton() {
@@ -60,7 +74,9 @@ export class AuthPage extends BasePage {
     }
 
     private passwordField(field: PasswordField) {
-        return field === "password" ? this.passwordInput : this.confirmPasswordInput;
+        return field === "password"
+            ? this.passwordInput
+            : this.confirmPasswordInput;
     }
 
     private passwordVisibilityToggle(field: PasswordField) {
@@ -92,7 +108,9 @@ export class AuthPage extends BasePage {
 
         await this.registerButton.click();
 
-        await expect(this.page.getByText(expectedMessage).first()).toBeVisible();
+        await expect(
+            this.page.getByText(expectedMessage).first(),
+        ).toBeVisible();
     }
 
     async attemptRegister(
@@ -124,6 +142,17 @@ export class AuthPage extends BasePage {
         await this.waitForBackgroundRequestsToSettle();
     }
 
+    async openSignInFormIn(localeCode: string): Promise<void> {
+        await this.visit(`customer/login?locale=${localeCode}`);
+        await this.waitForVueMount();
+
+        await expect(this.signInFormSubmit).toBeVisible();
+    }
+
+    async submitEmptySignInForm(): Promise<void> {
+        await this.signInFormSubmit.click();
+    }
+
     async fillSignInForm(email: string, password: string): Promise<void> {
         await this.emailInput.fill(email);
         await this.passwordInput.fill(password);
@@ -152,7 +181,7 @@ export class AuthPage extends BasePage {
         await this.profileMenu.click();
         await this.logoutLink.click();
 
-        await expect(this.page).toHaveURL(/customer\/login|\/$/);
+        await expect(this.page).toHaveURL(/customer\/login|(?:\/$)/);
 
         await this.waitForBackgroundRequestsToSettle();
     }
@@ -165,6 +194,17 @@ export class AuthPage extends BasePage {
         await this.passwordVisibilityToggle(field).click();
     }
 
+    async expectPageLanguage(languageTag: string): Promise<void> {
+        await expect(this.page.locator("html")).toHaveAttribute(
+            "lang",
+            languageTag,
+        );
+    }
+
+    async expectEverySignInFieldRequired(message: RegExp): Promise<void> {
+        await expect(this.signInFormErrors).toHaveText([message, message]);
+    }
+
     async expectLoginAccepted(): Promise<void> {
         await expect(this.page).not.toHaveURL(/customer\/login/);
     }
@@ -175,7 +215,9 @@ export class AuthPage extends BasePage {
         await expect(this.page).toHaveURL(/customer\/account\/profile/);
 
         for (const part of fullName.split(" ")) {
-            await expect(this.page.getByText(part, { exact: true })).toBeVisible();
+            await expect(
+                this.page.getByText(part, { exact: true }),
+            ).toBeVisible();
         }
     }
 
@@ -195,7 +237,9 @@ export class AuthPage extends BasePage {
     async expectLoginRefused(): Promise<void> {
         await expect(this.page).toHaveURL(/customer\/login/);
         await expect(
-            this.page.getByText("Please check your credentials and try again.").first(),
+            this.page
+                .getByText("Please check your credentials and try again.")
+                .first(),
         ).toBeVisible();
     }
 
@@ -215,12 +259,24 @@ export class AuthPage extends BasePage {
     }
 
     async expectPasswordMasked(field: PasswordField): Promise<void> {
-        await expect(this.passwordVisibilityToggle(field)).toHaveAttribute("aria-pressed", "false");
-        await expect(this.passwordField(field)).toHaveAttribute("type", "password");
+        await expect(this.passwordVisibilityToggle(field)).toHaveAttribute(
+            "aria-pressed",
+            "false",
+        );
+        await expect(this.passwordField(field)).toHaveAttribute(
+            "type",
+            "password",
+        );
     }
 
-    async expectPasswordRevealed(field: PasswordField, value: string): Promise<void> {
-        await expect(this.passwordVisibilityToggle(field)).toHaveAttribute("aria-pressed", "true");
+    async expectPasswordRevealed(
+        field: PasswordField,
+        value: string,
+    ): Promise<void> {
+        await expect(this.passwordVisibilityToggle(field)).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
         await expect(this.passwordField(field)).toHaveAttribute("type", "text");
         await expect(this.passwordField(field)).toHaveValue(value);
     }

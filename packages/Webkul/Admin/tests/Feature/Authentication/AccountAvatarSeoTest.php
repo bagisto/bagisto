@@ -45,7 +45,7 @@ function accountUpdatePayload(Admin $admin, array $extra = []): array
 // Avatar
 // ============================================================================
 
-it('should name the avatar by its label when it is not an image', function () {
+it('should name the avatar by its label when it is not an image', function (): void {
     $admin = makeAdminWithAvatar(false);
 
     $this->loginAsAdmin($admin);
@@ -57,7 +57,7 @@ it('should name the avatar by its label when it is not an image', function () {
         ->assertJsonValidationErrors(['image.image_0' => 'The Image field']);
 });
 
-it('should render the SEO drawer on the account page', function () {
+it('should render the SEO drawer on the account page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.account.edit'))
@@ -65,7 +65,7 @@ it('should render the SEO drawer on the account page', function () {
         ->assertSee('image_meta');
 });
 
-it('should rename the admin avatar while keeping its extension', function () {
+it('should rename the admin avatar while keeping its extension', function (): void {
     Storage::fake();
 
     $admin = makeAdminWithAvatar();
@@ -84,7 +84,7 @@ it('should rename the admin avatar while keeping its extension', function () {
     Storage::assertExists($expected);
 });
 
-it('should name a newly uploaded avatar after the requested file name', function () {
+it('should name a newly uploaded avatar after the requested file name', function (): void {
     Storage::fake();
 
     $admin = makeAdminWithAvatar(withImage: false);
@@ -101,7 +101,7 @@ it('should name a newly uploaded avatar after the requested file name', function
     Storage::assertExists($admin->fresh()->image);
 });
 
-it('should delete the avatar file when the image is removed', function () {
+it('should delete the avatar file when the image is removed', function (): void {
     Storage::fake();
 
     $admin = makeAdminWithAvatar();

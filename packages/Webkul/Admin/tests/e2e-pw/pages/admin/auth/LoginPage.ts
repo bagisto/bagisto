@@ -24,8 +24,26 @@ export class LoginPage extends BasePage {
             .filter({ visible: true });
     }
 
+    private get resetEmailInput() {
+        return this.page.getByPlaceholder("Registered Email");
+    }
+
+    private get resetButton() {
+        return this.page.getByRole("button", { name: "Reset", exact: true });
+    }
+
+    private get resetLinkSentNotice() {
+        return this.page.getByText("Reset Password link sent");
+    }
+
     private get logoutLink() {
         return this.page.getByRole("link", { name: "Logout" });
+    }
+
+    async requestPasswordReset(email: string) {
+        await super.visit("admin/forget-password");
+        await this.resetEmailInput.fill(email);
+        await this.resetButton.click();
     }
 
     async visit() {
@@ -54,6 +72,11 @@ export class LoginPage extends BasePage {
         await this.logoutLink.click();
         await this.page.waitForURL("**/admin/login");
         await expect(this.passwordInput).toBeVisible();
+    }
+
+    async expectResetLinkSent() {
+        await expect(this.resetLinkSentNotice).toBeVisible();
+        await expect(this.page).toHaveURL(/admin\/forget-password/);
     }
 
     async expectSignedIn() {

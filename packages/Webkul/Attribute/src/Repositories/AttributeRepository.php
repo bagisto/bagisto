@@ -27,8 +27,6 @@ class AttributeRepository extends Repository
 
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected AttributeOptionRepository $attributeOptionRepository,
@@ -161,7 +159,7 @@ class AttributeRepository extends Repository
     /**
      * Get filter attributes.
      *
-     * @return array
+     * @return Collection
      */
     public function getFilterableAttributes()
     {
@@ -257,13 +255,13 @@ class AttributeRepository extends Repository
                     || $attribute->code == 'sku'
                 )
             ) {
-                array_push($trimmed, [
+                $trimmed[] = [
                     'id' => $attribute->id,
                     'name' => $attribute->admin_name,
                     'type' => $attribute->type,
                     'code' => $attribute->code,
                     'options' => $attribute->options,
-                ]);
+                ];
             }
         }
 

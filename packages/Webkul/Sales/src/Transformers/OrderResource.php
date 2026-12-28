@@ -17,7 +17,7 @@ class OrderResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  Request
+     * @param  Request  $request
      * @return array
      */
     public function toArray($request)
@@ -43,13 +43,13 @@ class OrderResource extends JsonResource
             'cart_id' => $this->id,
             'is_guest' => $this->is_guest,
             'customer_id' => $this->customer_id,
-            'customer_type' => $this->customer ? get_class($this->customer) : null,
+            'customer_type' => $this->customer ? $this->customer::class : null,
             'customer_email' => $this->customer_email,
             'customer_first_name' => $this->customer_first_name,
             'customer_last_name' => $this->customer_last_name,
             'channel_id' => $this->channel_id,
             'channel_name' => $this->channel->name,
-            'channel_type' => get_class($this->channel),
+            'channel_type' => $this->channel::class,
             'total_item_count' => (int) $this->items_count,
             'total_qty_ordered' => (int) $this->items_qty,
             'base_currency_code' => $this->base_currency_code,
@@ -63,8 +63,8 @@ class OrderResource extends JsonResource
             'base_sub_total_incl_tax' => $this->base_sub_total_incl_tax,
             'tax_amount' => $this->tax_total,
             'base_tax_amount' => $this->base_tax_total,
-            'shipping_tax_amount' => $this->selected_shipping_rate?->tax_amount ?? 0,
-            'base_shipping_tax_amount' => $this->selected_shipping_rate?->base_tax_amount ?? 0,
+            'shipping_tax_amount' => $this->selected_shipping_rate->tax_amount ?? 0,
+            'base_shipping_tax_amount' => $this->selected_shipping_rate->base_tax_amount ?? 0,
             'coupon_code' => $this->coupon_code,
             'order_note' => $this->order_note,
             'applied_cart_rule_ids' => $this->applied_cart_rule_ids,

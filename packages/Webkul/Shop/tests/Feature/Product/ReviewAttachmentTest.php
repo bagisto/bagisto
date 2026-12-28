@@ -70,7 +70,7 @@ beforeEach(fn () => Storage::fake());
 // Recording A Readable Batch
 // ============================================================================
 
-it('should record every attachment when all of them can be sanitized', function () {
+it('should record every attachment when all of them can be sanitized', function (): void {
     $review = reviewForAttachments();
 
     app(ProductReviewAttachmentRepository::class)->upload([
@@ -86,7 +86,7 @@ it('should record every attachment when all of them can be sanitized', function 
 // Refusing A Batch Holding An Unreadable File
 // ============================================================================
 
-it('should record nothing and leave no file when one attachment cannot be sanitized', function () {
+it('should record nothing and leave no file when one attachment cannot be sanitized', function (): void {
     $review = reviewForAttachments();
 
     $upload = fn () => app(ProductReviewAttachmentRepository::class)->upload([
@@ -99,7 +99,7 @@ it('should record nothing and leave no file when one attachment cannot be saniti
         ->and(Storage::files('reviews/'.$review->id))->toBeEmpty();
 });
 
-it('should leave no review behind when an attachment cannot be sanitized', function () {
+it('should leave no review behind when an attachment cannot be sanitized', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = Customer::factory()->create();
@@ -123,7 +123,7 @@ it('should leave no review behind when an attachment cannot be sanitized', funct
 // Taking Attachments With A Review
 // ============================================================================
 
-it('should take an SVG attachment with a review and store it without its script', function () {
+it('should take an SVG attachment with a review and store it without its script', function (): void {
     $product = $this->createSimpleProduct();
 
     postReviewWithAttachments($product->id, [
@@ -136,7 +136,7 @@ it('should take an SVG attachment with a review and store it without its script'
         ->and(Storage::get($attachment->path))->not->toContain('<script');
 });
 
-it('should take a video attachment with a review', function () {
+it('should take a video attachment with a review', function (): void {
     $product = $this->createSimpleProduct();
 
     postReviewWithAttachments($product->id, [
@@ -146,7 +146,7 @@ it('should take a video attachment with a review', function () {
     expect(soleAttachmentOf($product->id)->type)->toBe('video');
 });
 
-it('should refuse an image type a review does not take and name the field attachments', function () {
+it('should refuse an image type a review does not take and name the field attachments', function (): void {
     $product = $this->createSimpleProduct();
 
     postReviewWithAttachments($product->id, [
@@ -158,7 +158,7 @@ it('should refuse an image type a review does not take and name the field attach
     expect(ProductReview::where('product_id', $product->id)->exists())->toBeFalse();
 });
 
-it('should refuse an HTML page named as an SVG attachment', function () {
+it('should refuse an HTML page named as an SVG attachment', function (): void {
     $product = $this->createSimpleProduct();
 
     postReviewWithAttachments($product->id, [

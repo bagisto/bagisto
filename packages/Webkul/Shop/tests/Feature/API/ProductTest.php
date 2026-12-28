@@ -8,7 +8,7 @@ use function Pest\Laravel\getJson;
 // Product Listing API
 // ============================================================================
 
-it('should list only new products when asked for them', function () {
+it('should list only new products when asked for them', function (): void {
     $product = $this->createSimpleProduct();
 
     $response = getJson(route('shop.api.products.index', ['new' => 1, 'sort' => 'created_at-desc']))
@@ -21,7 +21,7 @@ it('should list only new products when asked for them', function () {
     });
 });
 
-it('should list only featured products when asked for them', function () {
+it('should list only featured products when asked for them', function (): void {
     $product = $this->createSimpleProduct();
 
     $response = getJson(route('shop.api.products.index', ['featured' => 1, 'sort' => 'created_at-desc']))
@@ -34,7 +34,7 @@ it('should list only featured products when asked for them', function () {
     });
 });
 
-it('should list the newest product first when sorted by creation date', function () {
+it('should list the newest product first when sorted by creation date', function (): void {
     $product = $this->createSimpleProduct();
 
     getJson(route('shop.api.products.index', ['sort' => 'created_at-desc']))
@@ -44,7 +44,7 @@ it('should list the newest product first when sorted by creation date', function
         ->assertJsonPath('data.0.sku', $product->sku);
 });
 
-it('should leave inactive products out of the listing', function () {
+it('should leave inactive products out of the listing', function (): void {
     $product = $this->createSimpleProduct([
         'status' => ['boolean_value' => false, 'channel' => core()->getCurrentChannelCode()],
     ]);

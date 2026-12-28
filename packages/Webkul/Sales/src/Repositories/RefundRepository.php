@@ -44,9 +44,14 @@ class RefundRepository extends Repository
         try {
             Event::dispatch('sales.refund.save.before', $data);
 
-            $order = $this->orderRepository->find($data['order_id']);
+            $order = $this->orderRepository->findForUpdate($data['order_id']);
 
-            $totalQty = array_sum($data['refund']['items'] ?? []) ?? 0;
+            $data['refund']['shipping'] = max(0, min(
+                (float) ($data['refund']['shipping'] ?? 0),
+                $order->baseRefundableShippingAmount(),
+            ));
+
+            $totalQty = array_sum($data['refund']['items'] ?? []);
 
             $refund = parent::create([
                 'order_id' => $order->id,
@@ -68,7 +73,7 @@ class RefundRepository extends Repository
                     continue;
                 }
 
-                $orderItem = $this->orderItemRepository->find($itemId);
+                $orderItem = $this->orderItemRepository->findForUpdate($itemId);
 
                 if ($qty > $orderItem->qty_to_refund) {
                     $qty = $orderItem->qty_to_refund;
@@ -179,11 +184,16 @@ class RefundRepository extends Repository
      */
     public function collectTotals($refund)
     {
-        $refund->sub_total = $refund->base_sub_total = 0;
-        $refund->sub_total_incl_tax = $refund->base_sub_total_incl_tax = 0;
-        $refund->tax_amount = $refund->base_tax_amount = 0;
-        $refund->shipping_tax_amount = $refund->base_shipping_tax_amount = 0;
-        $refund->discount_amount = $refund->base_discount_amount = 0;
+        $refund->sub_total = 0;
+        $refund->base_sub_total = 0;
+        $refund->sub_total_incl_tax = 0;
+        $refund->base_sub_total_incl_tax = 0;
+        $refund->tax_amount = 0;
+        $refund->base_tax_amount = 0;
+        $refund->shipping_tax_amount = 0;
+        $refund->base_shipping_tax_amount = 0;
+        $refund->discount_amount = 0;
+        $refund->base_discount_amount = 0;
 
         foreach ($refund->items as $item) {
             $refund->tax_amount += $item->tax_amount;
@@ -199,9 +209,9 @@ class RefundRepository extends Repository
             $refund->base_sub_total_incl_tax = (float) $refund->base_sub_total_incl_tax + $item->base_total_incl_tax;
         }
 
-        if ((float) $refund->order->shipping_invoiced) {
-            $refund->shipping_tax_amount = ($refund->order->shipping_tax_amount / $refund->order->shipping_invoiced) * $refund->shipping_amount;
-            $refund->base_shipping_tax_amount = ($refund->order->base_shipping_tax_amount / $refund->order->base_shipping_invoiced) * $refund->base_shipping_amount;
+        if ($refund->order->basePaidShippingAmount() > 0) {
+            $refund->shipping_tax_amount = ($refund->order->shipping_tax_amount / $refund->order->paidShippingAmount()) * $refund->shipping_amount;
+            $refund->base_shipping_tax_amount = ($refund->order->base_shipping_tax_amount / $refund->order->basePaidShippingAmount()) * $refund->base_shipping_amount;
         }
 
         $refund->shipping_amount_incl_tax = $refund->shipping_amount + $refund->shipping_tax_amount;
@@ -255,20 +265,18 @@ class RefundRepository extends Repository
             $totals['tax']['price'] += ($orderItem->base_tax_amount / $orderItem->qty_ordered) * $qty;
         }
 
-        if ((float) $order->base_shipping_invoiced) {
-            $totals['tax']['price'] += ($order->base_shipping_tax_amount / $order->base_shipping_invoiced) * $data['shipping'];
+        if ($order->basePaidShippingAmount() > 0) {
+            $totals['tax']['price'] += ($order->base_shipping_tax_amount / $order->basePaidShippingAmount()) * $data['shipping'];
         }
 
         $totals['shipping']['price'] += $data['shipping'];
 
         $totals['grand_total']['price'] += $totals['subtotal']['price'] + $totals['tax']['price'] + $totals['shipping']['price'] + $data['adjustment_refund'] - $data['adjustment_fee'] - $totals['discount']['price'];
 
-        $totals = array_map(function ($item) {
+        return array_map(function ($item) {
             $item['formatted_price'] = core()->formatBasePrice($item['price']);
 
             return $item;
         }, $totals);
-
-        return $totals;
     }
 }

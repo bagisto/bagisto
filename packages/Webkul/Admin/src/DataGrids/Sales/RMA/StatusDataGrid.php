@@ -11,8 +11,6 @@ class StatusDataGrid extends DataGrid
 {
     /**
      * Constructor for the class.
-     *
-     * @return void
      */
     public function __construct(
         protected RMAStatusRepository $rmaStatusRepository,
@@ -23,7 +21,7 @@ class StatusDataGrid extends DataGrid
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('rma_statuses')
+        return DB::table('rma_statuses')
             ->addSelect(
                 'id',
                 'title',
@@ -31,8 +29,6 @@ class StatusDataGrid extends DataGrid
                 'status',
                 'default',
             );
-
-        return $queryBuilder;
     }
 
     /**
@@ -91,7 +87,7 @@ class StatusDataGrid extends DataGrid
                     'value' => 0,
                 ],
             ],
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 if ($row->status) {
                     return '<p class="label-active">'.trans('admin::app.sales.rma.rma-status.index.datagrid.enabled').'</p>';
                 }

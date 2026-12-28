@@ -169,7 +169,7 @@ class CartAddress
      */
     protected function shippingParamsFromRequest(Contracts\Cart $cart, array $params): ?array
     {
-        if (empty($params)) {
+        if ($params === []) {
             return null;
         }
 

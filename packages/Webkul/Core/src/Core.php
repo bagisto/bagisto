@@ -49,7 +49,7 @@ class Core
     /**
      * Currency.
      *
-     * @var Currency
+     * @var Contracts\Currency
      */
     protected $currentCurrency;
 
@@ -97,8 +97,6 @@ class Core
 
     /**
      * Create a new instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ChannelRepository $channelRepository,
@@ -177,8 +175,6 @@ class Core
 
     /**
      * Returns default channel models.
-     *
-     * @return Contracts\Channel
      */
     public function getDefaultChannel(): ?Channel
     {
@@ -535,9 +531,7 @@ class Core
      */
     public function currency($amount = 0)
     {
-        if (is_null($amount)) {
-            $amount = 0;
-        }
+        $amount ??= 0;
 
         return $this->formatPrice($this->convertPrice($amount));
     }
@@ -547,9 +541,7 @@ class Core
      */
     public function formatPrice(?float $price, ?string $currencyCode = null): string
     {
-        if (is_null($price)) {
-            $price = 0;
-        }
+        $price ??= 0;
 
         $currency = $currencyCode
             ? $this->getAllCurrencies()->where('code', $currencyCode)->first()
@@ -563,9 +555,7 @@ class Core
      */
     public function formatBasePrice(?float $price): string
     {
-        if (is_null($price)) {
-            $price = 0;
-        }
+        $price ??= 0;
 
         $currency = $this->getBaseCurrency();
 
@@ -641,9 +631,7 @@ class Core
     {
         $channel = $this->getCurrentChannel();
 
-        if (is_null($date)) {
-            $date = Carbon::now();
-        }
+        $date ??= Carbon::now();
 
         if (is_string($date)) {
             $date = Carbon::parse($date);
@@ -754,8 +742,6 @@ class Core
      */
     public function findStateByCountryCode($countryCode = null, $stateCode = null)
     {
-        $collection = [];
-
         $collection = $this->countryStateRepository->findByField(['country_code' => $countryCode, 'code' => $stateCode]);
 
         if (count($collection)) {
@@ -862,12 +848,12 @@ class Core
      * Get the tax category of the given id.
      *
      * @param  int  $id
-     * @return object
+     * @return object|null
      */
     public function getTaxCategoryById($id)
     {
         if (empty($id)) {
-            return;
+            return null;
         }
 
         if (array_key_exists($id, $this->taxCategoriesById)) {
@@ -961,12 +947,12 @@ class Core
 
             $prerenderIgnoreUrls = array_filter(
                 explode('|', $this->getConfigData($configPath.'prerender_ignore_urls')),
-                fn ($url) => trim($url) !== ''
+                fn (string $url): bool => trim($url) !== ''
             );
 
             $prerenderIgnoreParams = array_filter(
                 explode('|', $this->getConfigData($configPath.'prerender_ignore_url_params')),
-                fn ($param) => trim($param) !== ''
+                fn (string $param): bool => trim($param) !== ''
             );
 
             $conditions = [['href_matches' => '/*']];
@@ -992,12 +978,12 @@ class Core
 
             $prefetchIgnoreUrls = array_filter(
                 explode('|', $this->getConfigData($configPath.'prefetch_ignore_urls')),
-                fn ($url) => trim($url) !== ''
+                fn (string $url): bool => trim($url) !== ''
             );
 
             $prefetchIgnoreParams = array_filter(
                 explode('|', $this->getConfigData($configPath.'prefetch_ignore_url_params')),
-                fn ($param) => trim($param) !== ''
+                fn (string $param): bool => trim($param) !== ''
             );
 
             $conditions = [['href_matches' => '/*']];

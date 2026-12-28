@@ -3,8 +3,8 @@
 namespace Webkul\Shop\Http\Controllers\Customer\Account;
 
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
+use Illuminate\View\View;
 use Webkul\Customer\Repositories\CustomerAddressRepository;
 use Webkul\Shop\Http\Controllers\Controller;
 use Webkul\Shop\Http\Requests\Customer\AddressRequest;
@@ -13,15 +13,13 @@ class AddressController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected CustomerAddressRepository $customerAddressRepository) {}
 
     /**
      * Address route index page.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function index()
     {
@@ -31,7 +29,7 @@ class AddressController extends Controller
     /**
      * Show the address create form.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function create()
     {
@@ -41,7 +39,7 @@ class AddressController extends Controller
     /**
      * Create a new address for customer.
      *
-     * @return view
+     * @return RedirectResponse
      */
     public function store(AddressRequest $request)
     {
@@ -85,7 +83,7 @@ class AddressController extends Controller
     /**
      * For editing the existing addresses of current logged in customer.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function edit(int $id)
     {
@@ -148,7 +146,7 @@ class AddressController extends Controller
      * To change the default address or make the default address,
      * by default when first address is created will be the default address.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function makeDefault(int $id)
     {
@@ -158,7 +156,10 @@ class AddressController extends Controller
 
         $addressToSetDefault = $customer->addresses()->find($id);
 
-        if ($defaultAddress && $defaultAddress->id !== $id) {
+        if (
+            $defaultAddress
+            && $defaultAddress->id !== $id
+        ) {
             $defaultAddress->update(['default_address' => 0]);
         }
 
@@ -174,7 +175,7 @@ class AddressController extends Controller
     /**
      * Delete address of the current customer.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function destroy(int $id)
     {

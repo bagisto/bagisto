@@ -25,7 +25,7 @@ function categorise(Product $product, string $slug, string $locale = 'en'): Cate
     return $category;
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useIsolatedPageCache();
 
     $this->listener = app(ProductListener::class);
@@ -35,7 +35,7 @@ beforeEach(function () {
 // Created And Updated Products
 // ============================================================================
 
-it('should drop the product page and the home page when a product is created', function () {
+it('should drop the product page and the home page when a product is created', function (): void {
     $product = $this->createSimpleProduct();
 
     $home = $this->cachePage('/');
@@ -49,7 +49,7 @@ it('should drop the product page and the home page when a product is created', f
     $this->assertPageNotCached($home, 'A new product is drawn in the home page carousels.');
 });
 
-it('should drop the listing pages a product appears on when it is updated', function () {
+it('should drop the listing pages a product appears on when it is updated', function (): void {
     $product = $this->createSimpleProduct();
 
     categorise($product, 'summer-sale');
@@ -65,7 +65,7 @@ it('should drop the listing pages a product appears on when it is updated', func
 // Deleted Products
 // ============================================================================
 
-it('should drop the product pages before the product is deleted', function () {
+it('should drop the product pages before the product is deleted', function (): void {
     $product = $this->createSimpleProduct();
 
     $home = $this->cachePage('/');
@@ -79,7 +79,7 @@ it('should drop the product pages before the product is deleted', function () {
     $this->assertPageNotCached($home);
 });
 
-it('should do nothing when the product being deleted is already gone', function () {
+it('should do nothing when the product being deleted is already gone', function (): void {
     $home = $this->cachePage('/');
 
     $this->listener->beforeDelete(0);
@@ -91,7 +91,7 @@ it('should do nothing when the product being deleted is already gone', function 
 // Forgettable Urls
 // ============================================================================
 
-it('should list the home page and every listing the product is on as forgettable', function () {
+it('should list the home page and every listing the product is on as forgettable', function (): void {
     $product = $this->createSimpleProduct();
 
     categorise($product, 'summer-sale');

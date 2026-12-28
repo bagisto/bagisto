@@ -27,7 +27,7 @@ enum CurrencyPositionEnum: string
     /**
      * Options.
      *
-     * @return void
+     * @return array
      */
     public static function options()
     {

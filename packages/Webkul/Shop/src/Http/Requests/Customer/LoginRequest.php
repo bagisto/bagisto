@@ -9,10 +9,8 @@ class LoginRequest extends FormRequest
 {
     /**
      * Define your rules.
-     *
-     * @var array
      */
-    private $rules = [
+    private array $rules = [
         'email' => 'required|email',
         'password' => 'required|min:6',
     ];

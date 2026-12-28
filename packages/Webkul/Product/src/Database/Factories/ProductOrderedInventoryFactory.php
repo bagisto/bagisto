@@ -10,7 +10,7 @@ class ProductOrderedInventoryFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<ProductOrderedInventory>
      */
     protected $model = ProductOrderedInventory::class;
 

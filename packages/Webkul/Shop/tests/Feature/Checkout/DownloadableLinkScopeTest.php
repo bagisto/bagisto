@@ -10,7 +10,7 @@ use function Pest\Laravel\postJson;
 // Cart
 // ============================================================================
 
-it('should keep only the product\'s own links when a downloadable product is added to the cart', function () {
+it('should keep only the product\'s own links when a downloadable product is added to the cart', function (): void {
     $product = $this->createDownloadableProduct();
 
     $otherProduct = $this->createDownloadableProduct();
@@ -26,7 +26,7 @@ it('should keep only the product\'s own links when a downloadable product is add
     expect(Cart::getCart()->items->first()->additional['links'])->toBe($ownLinkIds);
 });
 
-it('should refuse a downloadable product whose requested links all belong to another product', function () {
+it('should refuse a downloadable product whose requested links all belong to another product', function (): void {
     $product = $this->createDownloadableProduct();
 
     $otherProduct = $this->createDownloadableProduct();
@@ -46,7 +46,7 @@ it('should refuse a downloadable product whose requested links all belong to ano
 // Purchased Links
 // ============================================================================
 
-it('should only grant the links of an ordered item\'s own product', function () {
+it('should only grant the links of an ordered item\'s own product', function (): void {
     $product = $this->createDownloadableProduct();
 
     $otherProduct = $this->createDownloadableProduct();

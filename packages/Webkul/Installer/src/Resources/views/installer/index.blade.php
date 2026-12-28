@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html
-    lang="{{ app()->getLocale() }}"
+    lang="{{ str_replace('_', '-', app()->getLocale()) }}"
     dir="{{ \Webkul\Core\Helpers\SupportedLocales::direction(app()->getLocale()) }}"
 >
     <head>

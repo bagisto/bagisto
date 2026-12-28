@@ -4,7 +4,7 @@
 // Automatic Discounts
 // ============================================================================
 
-it('should apply a fixed cart rule discount to a virtual product', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a fixed cart rule discount to a virtual product', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createVirtualProduct(['price' => ['float_value' => 500]]);
 
     $this->createCartRuleForPricing(['action_type' => 'by_fixed', 'discount_amount' => 50], $ruleGroups);
@@ -16,7 +16,7 @@ it('should apply a fixed cart rule discount to a virtual product', function (arr
     $this->assertCartDiscount($response, 50);
 })->with('customer groups');
 
-it('should apply a percentage cart rule discount to a virtual product', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a percentage cart rule discount to a virtual product', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createVirtualProduct(['price' => ['float_value' => 1000]]);
 
     $this->createCartRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 15], $ruleGroups);
@@ -28,7 +28,7 @@ it('should apply a percentage cart rule discount to a virtual product', function
     $this->assertCartDiscount($response, 150);
 })->with('customer groups');
 
-it('should not apply a cart rule limited to another customer group to a virtual product', function () {
+it('should not apply a cart rule limited to another customer group to a virtual product', function (): void {
     $product = $this->createVirtualProduct(['price' => ['float_value' => 500]]);
 
     $this->createCartRuleForPricing(['action_type' => 'by_fixed', 'discount_amount' => 50], [3]);
@@ -44,7 +44,7 @@ it('should not apply a cart rule limited to another customer group to a virtual 
 // Coupons
 // ============================================================================
 
-it('should apply a fixed coupon discount to a virtual product', function (array $ruleGroups, ?int $customerGroupId) {
+it('should apply a fixed coupon discount to a virtual product', function (array $ruleGroups, ?int $customerGroupId): void {
     $product = $this->createVirtualProduct(['price' => ['float_value' => 500]]);
 
     $this->createCouponCartRule('VSAVE75', ['action_type' => 'by_fixed', 'discount_amount' => 75], $ruleGroups);
@@ -60,7 +60,7 @@ it('should apply a fixed coupon discount to a virtual product', function (array 
     $this->assertCartDiscount($response, 75);
 })->with('customer groups');
 
-it('should apply a percentage coupon discount to a virtual product', function () {
+it('should apply a percentage coupon discount to a virtual product', function (): void {
     $product = $this->createVirtualProduct(['price' => ['float_value' => 1000]]);
 
     $this->createCouponCartRule('VSAVE20', ['action_type' => 'by_percent', 'discount_amount' => 20]);

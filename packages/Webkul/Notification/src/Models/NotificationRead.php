@@ -19,7 +19,7 @@ class NotificationRead extends Model implements NotificationReadContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'notification_id',
@@ -31,7 +31,7 @@ class NotificationRead extends Model implements NotificationReadContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'read_at' => 'datetime',

@@ -145,7 +145,7 @@ class Stripe extends Payment
             ],
         ];
 
-        if ($coupon = $this->prepareDiscount($cart)) {
+        if (($coupon = $this->prepareDiscount($cart)) instanceof Coupon) {
             $parameters['discounts'] = [['coupon' => $coupon->id]];
         }
 
@@ -222,7 +222,7 @@ class Stripe extends Payment
     {
         $currency = core()->getAllCurrencies()->firstWhere('code', strtoupper($currencyCode));
 
-        return $amount / (10 ** ($currency?->decimal ?? 2));
+        return $amount / (10 ** ($currency->decimal ?? 2));
     }
 
     /**
@@ -264,10 +264,8 @@ class Stripe extends Payment
 
     /**
      * Prepare line items for Stripe Checkout.
-     *
-     * @return array
      */
-    private function prepareLineItems($cart)
+    private function prepareLineItems($cart): array
     {
         $lineItems = [];
 

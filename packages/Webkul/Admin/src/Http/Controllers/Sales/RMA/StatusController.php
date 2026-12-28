@@ -15,8 +15,6 @@ class StatusController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected RMAStatusRepository $rmaStatusRepository,
@@ -88,8 +86,6 @@ class StatusController extends Controller
 
     /**
      * Remove the specified resource from storage.
-     *
-     * @param  string  $id
      */
     public function destroy(int $id): JsonResponse
     {
@@ -103,7 +99,7 @@ class StatusController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rma-status.index.datagrid.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rma-status.index.datagrid.reason-error'),
             ], 500);
@@ -122,7 +118,7 @@ class StatusController extends Controller
 
             $rmaStatus = $this->rmaStatusRepository->update([
                 'status' => request()->input('value'),
-            ], $rmaStatusId, ['status']);
+            ], $rmaStatusId);
 
             Event::dispatch('sales.rma.rma-status.update.after', $rmaStatus);
         }
@@ -151,7 +147,7 @@ class StatusController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rma-status.index.datagrid.mass-delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.sales.rma.rma-status.index.datagrid.reason-error'),
             ], 500);

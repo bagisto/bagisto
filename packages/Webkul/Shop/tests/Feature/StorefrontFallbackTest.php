@@ -11,10 +11,10 @@ use function Pest\Laravel\getJson;
 // Paths Under The Admin URL
 // ============================================================================
 
-it('should answer a path under the admin URL that no admin route matches as not found, showing no storefront page', function (string $path) {
+it('should answer a path under the admin URL that no admin route matches as not found, showing no storefront page', function (string $path): void {
     $shown = false;
 
-    View::composer(['shop::home.index', 'shop::categories.view', 'shop::products.view'], function () use (&$shown) {
+    View::composer(['shop::home.index', 'shop::categories.view', 'shop::products.view'], function () use (&$shown): void {
         $shown = true;
     });
 
@@ -31,10 +31,10 @@ it('should answer a path under the admin URL that no admin route matches as not 
 // Malformed Ids On The Storefront's Own Routes
 // ============================================================================
 
-it('should answer a URL template a storefront page prints as not found, showing no storefront page', function (string $path) {
+it('should answer a URL template a storefront page prints as not found, showing no storefront page', function (string $path): void {
     $shown = false;
 
-    View::composer(['shop::home.index', 'shop::categories.view', 'shop::products.view'], function () use (&$shown) {
+    View::composer(['shop::home.index', 'shop::categories.view', 'shop::products.view'], function () use (&$shown): void {
         $shown = true;
     });
 
@@ -46,7 +46,7 @@ it('should answer a URL template a storefront page prints as not found, showing 
     'booking slots' => ['booking-slots/:id'],
 ]);
 
-it('should answer a non-numeric product, review, attribute or booking product id as not found', function (string $path) {
+it('should answer a non-numeric product, review, attribute or booking product id as not found', function (string $path): void {
     getJson($path)->assertNotFound();
 })->with([
     'review list' => ['api/product/abc/reviews'],
@@ -55,7 +55,7 @@ it('should answer a non-numeric product, review, attribute or booking product id
     'booking slots' => ['booking-slots/abc'],
 ]);
 
-it('should still answer a numeric product or attribute id', function () {
+it('should still answer a numeric product or attribute id', function (): void {
     getJson(route('shop.api.products.reviews.index', $this->createSimpleProduct()->id))
         ->assertOk()
         ->assertJsonStructure(['data']);
@@ -69,10 +69,10 @@ it('should still answer a numeric product or attribute id', function () {
 // Paths That Are No Slug
 // ============================================================================
 
-it('should answer a path the slug pattern rejects as not found, showing no home page', function (string $path) {
+it('should answer a path the slug pattern rejects as not found, showing no home page', function (string $path): void {
     $shown = false;
 
-    View::composer('shop::home.index', function () use (&$shown) {
+    View::composer('shop::home.index', function () use (&$shown): void {
         $shown = true;
     });
 
@@ -85,6 +85,6 @@ it('should answer a path the slug pattern rejects as not found, showing no home 
     'url template placeholder' => ['product/:slug'],
 ]);
 
-it('should still show the home page at the root', function () {
+it('should still show the home page at the root', function (): void {
     get(route('shop.home.index'))->assertOk();
 });

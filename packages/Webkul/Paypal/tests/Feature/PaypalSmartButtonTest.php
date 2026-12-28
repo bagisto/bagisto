@@ -49,7 +49,7 @@ function capturedPaypalOrder(array $order): array
  */
 function fakeSmartButton(array $order, bool $captures): void
 {
-    test()->partialMock(SmartButton::class, function ($mock) use ($order, $captures) {
+    test()->partialMock(SmartButton::class, function ($mock) use ($order, $captures): void {
         if (! $captures) {
             $mock->shouldReceive('getOrder')->andReturn($order);
 
@@ -86,7 +86,7 @@ function captureSmartButtonOrder()
 // Nothing Is Captured For An Amount That Is Not The Cart's
 // ============================================================================
 
-it('should not capture when PayPal approved less than the cart comes to', function () {
+it('should not capture when PayPal approved less than the cart comes to', function (): void {
     $cart = $this->createCartWithItems('paypal_smart_button');
 
     fakeSmartButton(paypalOrder($cart, 1.00), captures: false);
@@ -98,7 +98,7 @@ it('should not capture when PayPal approved less than the cart comes to', functi
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should not capture an order the shopper has not approved', function () {
+it('should not capture an order the shopper has not approved', function (): void {
     $cart = $this->createCartWithItems('paypal_smart_button');
 
     fakeSmartButton(paypalOrder($cart, status: 'CREATED'), captures: false);
@@ -108,7 +108,7 @@ it('should not capture an order the shopper has not approved', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should not capture an order carrying more than one purchase unit', function () {
+it('should not capture an order carrying more than one purchase unit', function (): void {
     $cart = $this->createCartWithItems('paypal_smart_button');
 
     fakeSmartButton(paypalOrder($cart, units: 2), captures: false);
@@ -118,7 +118,7 @@ it('should not capture an order carrying more than one purchase unit', function 
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should not capture when PayPal approved another currency', function () {
+it('should not capture when PayPal approved another currency', function (): void {
     $cart = $this->createCartWithItems('paypal_smart_button');
 
     $order = paypalOrder($cart);
@@ -136,7 +136,7 @@ it('should not capture when PayPal approved another currency', function () {
 // Nothing Is Captured For A Guest Who Has To Sign In
 // ============================================================================
 
-it('should not capture for a guest while guest checkout is off', function () {
+it('should not capture for a guest while guest checkout is off', function (): void {
     $this->setConfig('sales.checkout.shopping_cart.allow_guest_checkout', '0');
 
     $cart = $this->createCartWithItems('paypal_smart_button');
@@ -154,7 +154,7 @@ it('should not capture for a guest while guest checkout is off', function () {
 // A Matching Approval Still Places The Order
 // ============================================================================
 
-it('should capture and place the order when the approved amount is the cart total', function () {
+it('should capture and place the order when the approved amount is the cart total', function (): void {
     $cart = $this->createCartWithItems('paypal_smart_button');
 
     fakeSmartButton(paypalOrder($cart), captures: true);
@@ -170,10 +170,10 @@ it('should capture and place the order when the approved amount is the cart tota
 // A Failed Call Says Why
 // ============================================================================
 
-it('should report our own failure message rather than an empty body', function () {
+it('should report our own failure message rather than an empty body', function (): void {
     $this->createCartWithItems('paypal_smart_button');
 
-    test()->partialMock(SmartButton::class, function ($mock) {
+    test()->partialMock(SmartButton::class, function ($mock): void {
         $mock->shouldReceive('getOrder')->andThrow(new Exception('Please specify a payment method'));
     });
 
@@ -182,10 +182,10 @@ it('should report our own failure message rather than an empty body', function (
         ->assertJsonPath('message', 'Please specify a payment method');
 });
 
-it('should pass a gateway failure through as the gateway reported it', function () {
+it('should pass a gateway failure through as the gateway reported it', function (): void {
     $this->createCartWithItems('paypal_smart_button');
 
-    test()->partialMock(SmartButton::class, function ($mock) {
+    test()->partialMock(SmartButton::class, function ($mock): void {
         $mock->shouldReceive('getOrder')->andThrow(new Exception('{"error":"invalid_client"}'));
     });
 
@@ -194,10 +194,10 @@ it('should pass a gateway failure through as the gateway reported it', function 
         ->assertJsonPath('error', 'invalid_client');
 });
 
-it('should not leak a database or runtime error to the shopper', function () {
+it('should not leak a database or runtime error to the shopper', function (): void {
     $this->createCartWithItems('paypal_smart_button');
 
-    test()->partialMock(SmartButton::class, function ($mock) {
+    test()->partialMock(SmartButton::class, function ($mock): void {
         $mock->shouldReceive('getOrder')->andThrow(new ErrorException('Undefined array key "token" in /var/www/secret.php'));
     });
 
@@ -211,7 +211,7 @@ it('should not leak a database or runtime error to the shopper', function () {
 // A Switched Off Smart Button Serves Nothing
 // ============================================================================
 
-it('should not create or capture a PayPal order while the smart button is disabled', function () {
+it('should not create or capture a PayPal order while the smart button is disabled', function (): void {
     $cart = $this->createCartWithItems('paypal_smart_button');
 
     $this->setConfig('sales.payment_methods.paypal_smart_button.active', 0);

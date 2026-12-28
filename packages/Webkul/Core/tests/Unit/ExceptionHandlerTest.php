@@ -32,20 +32,20 @@ function adminLoginRequest(bool $json = false): Request
 // Client Errors Keep Their Status
 // ============================================================================
 
-it('should keep the 419 of a CSRF token mismatch', function () {
+it('should keep the 419 of a CSRF token mismatch', function (): void {
     $response = productionExceptionHandler()->render(adminLoginRequest(), new TokenMismatchException('CSRF token mismatch.'));
 
     expect($response->getStatusCode())->toBe(419);
 });
 
-it('should keep the 419 of a CSRF token mismatch for a JSON request', function () {
+it('should keep the 419 of a CSRF token mismatch for a JSON request', function (): void {
     $response = productionExceptionHandler()->render(adminLoginRequest(json: true), new TokenMismatchException('CSRF token mismatch.'));
 
     expect($response->getStatusCode())->toBe(419)
         ->and($response->getData(true)['message'])->toBe('CSRF token mismatch.');
 });
 
-it('should keep the 429 of a throttled request', function () {
+it('should keep the 429 of a throttled request', function (): void {
     $response = productionExceptionHandler()->render(adminLoginRequest(json: true), new TooManyRequestsHttpException);
 
     expect($response->getStatusCode())->toBe(429);
@@ -55,14 +55,14 @@ it('should keep the 429 of a throttled request', function () {
 // Bagisto's Own Error Pages
 // ============================================================================
 
-it('should still answer a missing page with the 404 error', function () {
+it('should still answer a missing page with the 404 error', function (): void {
     $response = productionExceptionHandler()->render(adminLoginRequest(json: true), new NotFoundHttpException);
 
     expect($response->getStatusCode())->toBe(404)
         ->and($response->getData(true)['error'])->toBe(trans('admin::app.errors.404.title'));
 });
 
-it('should still answer any other exception with the 500 error', function () {
+it('should still answer any other exception with the 500 error', function (): void {
     $response = productionExceptionHandler()->render(adminLoginRequest(json: true), new RuntimeException('Something broke.'));
 
     expect($response->getStatusCode())->toBe(500)

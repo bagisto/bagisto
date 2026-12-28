@@ -31,7 +31,7 @@ function channelUnderMaintenance(): Channel
     ]);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     maintenanceModeForThisTestOnly();
 
     $this->channel = channelUnderMaintenance();
@@ -45,12 +45,12 @@ beforeEach(function () {
 // Storefront
 // ============================================================================
 
-it('should hold back the storefront while its channel is under maintenance', function () {
+it('should hold back the storefront while its channel is under maintenance', function (): void {
     get($this->channel->hostname)
         ->assertServiceUnavailable();
 });
 
-it('should hold back a storefront page whose path only begins with the admin url letters', function () {
+it('should hold back a storefront page whose path only begins with the admin url letters', function (): void {
     get($this->channel->hostname.'/'.$this->adminUrl.'-desk')
         ->assertServiceUnavailable();
 });
@@ -59,7 +59,7 @@ it('should hold back a storefront page whose path only begins with the admin url
 // Maintenance Payload
 // ============================================================================
 
-it('should let a visitor holding the bypass secret through and remember them', function () {
+it('should let a visitor holding the bypass secret through and remember them', function (): void {
     app()->maintenanceMode()->activate(['secret' => 'let-me-in']);
 
     get($this->channel->hostname.'/let-me-in')
@@ -67,14 +67,14 @@ it('should let a visitor holding the bypass secret through and remember them', f
         ->assertCookie('laravel_maintenance');
 });
 
-it('should send a page request to the redirect the maintenance names', function () {
+it('should send a page request to the redirect the maintenance names', function (): void {
     app()->maintenanceMode()->activate(['redirect' => '/']);
 
     get($this->channel->hostname.'/contact-us')
         ->assertRedirect('/');
 });
 
-it('should answer a json request with a 503 rather than the redirect or page a browser gets', function (array $payload) {
+it('should answer a json request with a 503 rather than the redirect or page a browser gets', function (array $payload): void {
     app()->maintenanceMode()->activate($payload);
 
     getJson($this->channel->hostname.'/api/products')
@@ -85,7 +85,7 @@ it('should answer a json request with a 503 rather than the redirect or page a b
     'page' => [['template' => '<html>Back soon</html>']],
 ]);
 
-it('should tell a client when to try again, whether it asked for a page or for json', function (bool $json) {
+it('should tell a client when to try again, whether it asked for a page or for json', function (bool $json): void {
     config(['app.debug' => false]);
 
     app()->maintenanceMode()->activate(['retry' => 60]);
@@ -104,12 +104,12 @@ it('should tell a client when to try again, whether it asked for a page or for j
 // Admin Panel
 // ============================================================================
 
-it('should keep the admin panel open while the channel is under maintenance', function () {
+it('should keep the admin panel open while the channel is under maintenance', function (): void {
     get($this->channel->hostname.'/'.$this->adminUrl.'/login')
         ->assertOk();
 });
 
-it('should answer a path under the admin url that no admin route matches as not found, rather than a storefront page', function () {
+it('should answer a path under the admin url that no admin route matches as not found, rather than a storefront page', function (): void {
     $category = Category::factory()->has(CategoryTranslation::factory(), 'translations')->create();
 
     get($this->channel->hostname.'/'.$this->adminUrl.'/'.$category->slug)

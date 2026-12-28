@@ -178,8 +178,6 @@ class Import
 
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ImportRepository $importRepository,
@@ -312,9 +310,7 @@ class Import
          * Count the source's data rows once, on the first window, so the screen
          * has a denominator. A cheap forward parse — no validation.
          */
-        if (! isset($state['total'])) {
-            $state['total'] = $this->countSourceRows();
-        }
+        $state['total'] ??= $this->countSourceRows();
 
         $total = (int) $state['total'];
 
@@ -586,11 +582,7 @@ class Import
             return false;
         }
 
-        if ($this->import->processed_rows_count <= $this->import->invalid_rows_count) {
-            return false;
-        }
-
-        return true;
+        return ! ($this->import->processed_rows_count <= $this->import->invalid_rows_count);
     }
 
     /**
@@ -598,14 +590,8 @@ class Import
      */
     public function isErrorLimitExceeded(): bool
     {
-        if (
-            $this->import->validation_strategy == self::VALIDATION_STRATEGY_STOP_ON_ERROR
-            && $this->import->errors_count > $this->import->allowed_errors
-        ) {
-            return true;
-        }
-
-        return false;
+        return $this->import->validation_strategy == self::VALIDATION_STRATEGY_STOP_ON_ERROR
+            && $this->import->errors_count > $this->import->allowed_errors;
     }
 
     /**
@@ -1027,7 +1013,7 @@ class Import
     {
         return count(array_filter(
             array_keys($errorItems),
-            fn ($rowNumber) => is_numeric($rowNumber)
+            fn (int|string $rowNumber): bool => is_numeric($rowNumber)
         ));
     }
 

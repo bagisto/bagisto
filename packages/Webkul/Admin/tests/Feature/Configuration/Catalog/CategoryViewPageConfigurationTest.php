@@ -9,7 +9,7 @@ use function Pest\Laravel\postJson;
 // Configuration Page
 // ============================================================================
 
-it('should display the category view page fields on the products configuration page', function () {
+it('should display the category view page fields on the products configuration page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.configuration.index', ['catalog', 'products']))
@@ -23,7 +23,7 @@ it('should display the category view page fields on the products configuration p
 // Saving
 // ============================================================================
 
-it('should save the description position and the collapsible description per channel', function () {
+it('should save the description position and the collapsible description per channel', function (): void {
     $this->loginAsAdmin();
 
     $channel = Channel::factory()->create();

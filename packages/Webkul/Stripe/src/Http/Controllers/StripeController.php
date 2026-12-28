@@ -6,7 +6,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Stripe\Charge;
+use Stripe\Checkout\Session;
 use Stripe\Dispute;
+use Stripe\Event;
 use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartRepository;
@@ -25,8 +27,6 @@ class StripeController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CartRepository $cartRepository,
@@ -104,7 +104,7 @@ class StripeController extends Controller
 
             $order = $this->placeOrder($session);
 
-            if (! $order) {
+            if (! $order instanceof OrderContract) {
                 session()->flash('error', $this->cartRepository->find($cartId)?->is_active
                     ? trans('stripe::app.response.cart-changed')
                     : trans('stripe::app.response.cart-processed'));
@@ -141,7 +141,7 @@ class StripeController extends Controller
     {
         $event = $this->stripe->constructWebhookEvent(request()->getContent(), request()->header('Stripe-Signature'));
 
-        if (! $event) {
+        if (! $event instanceof Event) {
             return response()->json(['status' => 'invalid_signature'], 400);
         }
 
@@ -170,7 +170,7 @@ class StripeController extends Controller
             return 'payment_not_confirmed';
         }
 
-        return $this->placeOrder($session) ? 'order_placed' : 'order_not_placed';
+        return $this->placeOrder($session) instanceof OrderContract ? 'order_placed' : 'order_not_placed';
     }
 
     /**
@@ -270,11 +270,11 @@ class StripeController extends Controller
     {
         $order = $this->resolveOrder($charge->payment_intent);
 
-        if (! $order) {
+        if (! $order instanceof OrderContract) {
             return 'order_not_found';
         }
 
-        return Cache::lock('stripe.refund.'.$order->id, 30)->block(10, function () use ($order, $charge) {
+        return Cache::lock('stripe.refund.'.$order->id, 30)->block(10, function () use ($order, $charge): string {
             $order = $this->orderRepository->find($order->id);
 
             $refunded = $this->stripe->fromStripeAmount((int) $charge->amount_refunded, $charge->currency);
@@ -317,10 +317,10 @@ class StripeController extends Controller
     {
         $data = [
             'items' => $order->items
-                ->filter(fn ($item) => $item->qty_to_refund > 0)
-                ->mapWithKeys(fn ($item) => [$item->id => $item->qty_to_refund])
+                ->filter(fn ($item): bool => $item->qty_to_refund > 0)
+                ->mapWithKeys(fn ($item): array => [$item->id => $item->qty_to_refund])
                 ->all(),
-            'shipping' => max(0, (float) $order->base_shipping_invoiced - (float) $order->base_shipping_refunded),
+            'shipping' => $order->baseRefundableShippingAmount(),
             'adjustment_refund' => 0,
             'adjustment_fee' => 0,
         ];
@@ -340,7 +340,7 @@ class StripeController extends Controller
     {
         $order = $this->resolveOrder($dispute->payment_intent);
 
-        if (! $order) {
+        if (! $order instanceof OrderContract) {
             return 'order_not_found';
         }
 
@@ -368,14 +368,14 @@ class StripeController extends Controller
             return null;
         }
 
-        if ($order = $this->findOrderByPaymentIntent($paymentIntentId)) {
+        if (($order = $this->findOrderByPaymentIntent($paymentIntentId)) instanceof OrderContract) {
             return $order;
         }
 
         $session = $this->stripe->findCheckoutSession($paymentIntentId);
 
         if (
-            ! $session
+            ! $session instanceof Session
             || $session->payment_status !== 'paid'
         ) {
             return null;

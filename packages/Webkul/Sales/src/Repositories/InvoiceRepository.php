@@ -14,8 +14,6 @@ class InvoiceRepository extends Repository
 {
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,
@@ -49,7 +47,7 @@ class InvoiceRepository extends Repository
         try {
             Event::dispatch('sales.invoice.save.before', $data);
 
-            $order = $this->orderRepository->find($data['order_id']);
+            $order = $this->orderRepository->findForUpdate($data['order_id']);
 
             $totalQty = array_sum($data['invoice']['items']);
 
@@ -75,7 +73,7 @@ class InvoiceRepository extends Repository
                     continue;
                 }
 
-                $orderItem = $this->orderItemRepository->find($itemId);
+                $orderItem = $this->orderItemRepository->findForUpdate($itemId);
 
                 if ($qty > $orderItem->qty_to_invoice) {
                     $qty = $orderItem->qty_to_invoice;
@@ -92,9 +90,9 @@ class InvoiceRepository extends Repository
                     'sku' => $orderItem->sku,
                     'qty' => $qty,
                     'price' => $orderItem->price,
-                    'price_incl_tax' => $orderItem->price + $taxAmount,
+                    'price_incl_tax' => $orderItem->price_incl_tax,
                     'base_price' => $orderItem->base_price,
-                    'base_price_incl_tax' => $orderItem->base_price + $baseTaxAmount,
+                    'base_price_incl_tax' => $orderItem->base_price_incl_tax,
                     'total_incl_tax' => ($orderItem->price * $qty) + $taxAmount,
                     'total' => $orderItem->price * $qty,
                     'base_total' => $orderItem->base_price * $qty,
@@ -222,7 +220,7 @@ class InvoiceRepository extends Repository
     /**
      * Generate increment id.
      *
-     * @return int
+     * @return string
      */
     public function generateIncrementId()
     {
@@ -237,11 +235,16 @@ class InvoiceRepository extends Repository
      */
     public function collectTotals($invoice)
     {
-        $invoice->sub_total = $invoice->base_sub_total = 0;
-        $invoice->sub_total_incl_tax = $invoice->base_sub_total_incl_tax = 0;
-        $invoice->tax_amount = $invoice->base_tax_amount = 0;
-        $invoice->shipping_tax_amount = $invoice->shipping_tax_amount = 0;
-        $invoice->discount_amount = $invoice->base_discount_amount = 0;
+        $invoice->sub_total = 0;
+        $invoice->base_sub_total = 0;
+        $invoice->sub_total_incl_tax = 0;
+        $invoice->base_sub_total_incl_tax = 0;
+        $invoice->tax_amount = 0;
+        $invoice->base_tax_amount = 0;
+        $invoice->shipping_tax_amount = 0;
+        $invoice->base_shipping_tax_amount = 0;
+        $invoice->discount_amount = 0;
+        $invoice->base_discount_amount = 0;
 
         foreach ($invoice->items as $item) {
             $invoice->tax_amount += $item->tax_amount;
@@ -263,8 +266,10 @@ class InvoiceRepository extends Repository
         $invoice->base_shipping_amount = $invoice->order->base_shipping_amount;
         $invoice->base_shipping_amount_incl_tax = $invoice->order->base_shipping_amount_incl_tax;
 
-        $invoice->discount_amount += $invoice->order->shipping_discount_amount;
-        $invoice->base_discount_amount += $invoice->order->base_shipping_discount_amount;
+        if (! $invoice->order->invoices->contains(fn ($prevInvoice): bool => $prevInvoice->id != $invoice->id)) {
+            $invoice->discount_amount += $invoice->order->shipping_discount_amount;
+            $invoice->base_discount_amount += $invoice->order->base_shipping_discount_amount;
+        }
 
         if ($invoice->order->shipping_tax_amount) {
             $invoice->shipping_tax_amount = $invoice->order->shipping_tax_amount;
@@ -277,7 +282,8 @@ class InvoiceRepository extends Repository
 
             foreach ($invoice->order->invoices as $prevInvoice) {
                 if ((float) $prevInvoice->shipping_tax_amount) {
-                    $invoice->shipping_tax_amount = $invoice->base_shipping_tax_amount = 0;
+                    $invoice->shipping_tax_amount = 0;
+                    $invoice->base_shipping_tax_amount = 0;
 
                     $invoice->tax_amount -= $invoice->order->shipping_tax_amount;
 
@@ -289,13 +295,10 @@ class InvoiceRepository extends Repository
         if ($invoice->order->shipping_amount) {
             foreach ($invoice->order->invoices as $prevInvoice) {
                 if ((float) $prevInvoice->shipping_amount) {
-                    $invoice->shipping_amount = $invoice->base_shipping_amount = 0;
-                    $invoice->shipping_amount_incl_tax = $invoice->base_shipping_amount_incl_tax = 0;
-                }
-
-                if ($prevInvoice->id != $invoice->id) {
-                    $invoice->discount_amount -= $invoice->order->shipping_discount_amount;
-                    $invoice->base_discount_amount -= $invoice->order->base_shipping_discount_amount;
+                    $invoice->shipping_amount = 0;
+                    $invoice->base_shipping_amount = 0;
+                    $invoice->shipping_amount_incl_tax = 0;
+                    $invoice->base_shipping_amount_incl_tax = 0;
                 }
             }
         }
@@ -345,10 +348,14 @@ class InvoiceRepository extends Repository
     }
 
     /**
-     * Get total amount of pending invoices.
+     * Get the total of the unpaid invoices, pending, awaiting payment or overdue, in the base currency.
      */
     public function getTotalPendingInvoicesAmount(): float
     {
-        return $this->where('state', 'pending')->sum('grand_total');
+        return $this->whereIn('state', [
+            Invoice::STATUS_PENDING,
+            Invoice::STATUS_PENDING_PAYMENT,
+            Invoice::STATUS_OVERDUE,
+        ])->sum('base_grand_total');
     }
 }

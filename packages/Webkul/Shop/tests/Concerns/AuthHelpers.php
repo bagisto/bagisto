@@ -13,7 +13,7 @@ trait AuthHelpers
      */
     public function loginAsCustomer(?CustomerContract $customer = null): CustomerContract
     {
-        $customer = $customer ?? Customer::factory()->create();
+        $customer ??= Customer::factory()->create();
 
         $this->actingAs($customer);
 

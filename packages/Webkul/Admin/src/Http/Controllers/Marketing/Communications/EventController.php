@@ -5,6 +5,7 @@ namespace Webkul\Admin\Http\Controllers\Marketing\Communications;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Marketing\Communications\EventDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Marketing\Repositories\EventRepository;
@@ -13,15 +14,13 @@ class EventController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected EventRepository $eventRepository) {}
 
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -61,11 +60,11 @@ class EventController extends Controller
     }
 
     /**
-     * Event Details
+     * Get the event to edit.
      */
     public function edit(int $id): JsonResponse
     {
-        if ($id == 1) {
+        if ($id === 1) {
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.communications.events.edit-error'),
             ]);
@@ -131,7 +130,7 @@ class EventController extends Controller
             return response()->json([
                 'message' => trans('admin::app.marketing.communications.events.delete-success'),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
         }
 
         return response()->json([

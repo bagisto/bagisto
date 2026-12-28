@@ -231,7 +231,7 @@ class NotificationController extends Controller
     protected function groups(array $unreadCounts): array
     {
         return collect($this->adminNotifications->groups())
-            ->map(fn (array $group, string $key) => [
+            ->map(fn (array $group, string $key): array => [
                 'key' => $key,
                 'name' => trans($group['name']),
                 'icon' => $group['icon'] ?? 'icon-notification',
@@ -259,6 +259,6 @@ class NotificationController extends Controller
         return new JsonResponse(array_filter([
             'unread' => array_sum($this->unreadCounts()),
             'message' => $message,
-        ], fn ($value) => ! is_null($value)));
+        ], fn ($value): bool => ! is_null($value)));
     }
 }

@@ -12,8 +12,6 @@ class InvoicedNotification extends Mailable
 {
     /**
      * Create a new message instance.
-     *
-     * @return void
      */
     public function __construct(public Invoice $invoice) {}
 
@@ -22,8 +20,6 @@ class InvoicedNotification extends Mailable
      */
     public function envelope(): Envelope
     {
-        $order = $this->invoice->order;
-
         return new Envelope(
             to: [
                 new Address(

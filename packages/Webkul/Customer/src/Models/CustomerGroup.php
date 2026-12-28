@@ -23,7 +23,7 @@ class CustomerGroup extends Model implements CustomerGroupContract
     /**
      * Fillable property for the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -34,7 +34,7 @@ class CustomerGroup extends Model implements CustomerGroupContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'is_user_defined' => 'boolean',
@@ -49,7 +49,7 @@ class CustomerGroup extends Model implements CustomerGroupContract
     }
 
     /**
-     * Create a new factory instance for the model
+     * Create a new factory instance for the model.
      */
     protected static function newFactory(): Factory
     {

@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\Http\Controllers\Customer;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
@@ -11,7 +12,6 @@ use Illuminate\View\View;
 use Webkul\Core\Repositories\SubscribersListRepository;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Product\Repositories\ProductReviewRepository;
-use Webkul\Sales\Models\Order;
 use Webkul\Shop\Http\Controllers\Controller;
 use Webkul\Shop\Http\Requests\Customer\ProfileRequest;
 
@@ -19,8 +19,6 @@ class CustomerController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerRepository $customerRepository,
@@ -55,7 +53,7 @@ class CustomerController extends Controller
     /**
      * Edit function for editing customer profile.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function update(ProfileRequest $profileRequest)
     {
@@ -141,13 +139,13 @@ class CustomerController extends Controller
 
         session()->flash('success', trans('shop::app.customer.account.profile.edit-fail'));
 
-        return redirect()->back('shop.customers.account.profile.edit');
+        return redirect()->back();
     }
 
     /**
      * Remove the specified resource from storage.
      *
-     * @return Response
+     * @return Response|RedirectResponse
      */
     public function destroy()
     {
@@ -159,7 +157,7 @@ class CustomerController extends Controller
 
         try {
             if (Hash::check(request()->input('password'), $customerRepository->password)) {
-                if ($customerRepository->orders->whereIn('status', [Order::STATUS_PENDING, Order::STATUS_PROCESSING])->first()) {
+                if ($this->customerRepository->haveActiveOrders($customerRepository)) {
                     session()->flash('error', trans('shop::app.customers.account.profile.index.order-pending'));
 
                     return redirect()->route('shop.customers.account.profile.index');

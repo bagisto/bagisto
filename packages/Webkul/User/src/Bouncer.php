@@ -99,8 +99,8 @@ class Bouncer
     protected function filterAclItems(Collection $items, array $permissions): Collection
     {
         return $items
-            ->filter(fn (AclItem $item) => in_array($item->key, $permissions))
-            ->map(fn (AclItem $item) => new AclItem(
+            ->filter(fn (AclItem $item): bool => in_array($item->key, $permissions))
+            ->map(fn (AclItem $item): AclItem => new AclItem(
                 key: $item->key,
                 name: $item->name,
                 route: $item->route,

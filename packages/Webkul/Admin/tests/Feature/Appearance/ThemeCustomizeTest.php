@@ -133,7 +133,7 @@ function previewedCatalog(Channel $channel): Collection
 // Inactive Themes
 // ============================================================================
 
-it('should send an installed theme no channel runs back to the gallery', function () {
+it('should send an installed theme no channel runs back to the gallery', function (): void {
     $code = installGalleryTheme();
 
     $this->loginAsAdmin();
@@ -143,7 +143,7 @@ it('should send an installed theme no channel runs back to the gallery', functio
         ->assertSessionHas('warning', trans('admin::app.appearance.sections.index.inactive-theme'));
 });
 
-it('should refuse every theme wide write for a theme no channel runs', function (string $route) {
+it('should refuse every theme wide write for a theme no channel runs', function (string $route): void {
     $code = installGalleryTheme();
 
     $this->loginAsAdmin();
@@ -162,7 +162,7 @@ it('should refuse every theme wide write for a theme no channel runs', function 
     'discard' => ['admin.appearance.sections.discard'],
 ]);
 
-it('should refuse to act on a section whose theme its channel no longer runs', function (string $action) {
+it('should refuse to act on a section whose theme its channel no longer runs', function (string $action): void {
     $code = installGalleryTheme();
 
     $channel = core()->getDefaultChannel();
@@ -198,7 +198,7 @@ it('should refuse to act on a section whose theme its channel no longer runs', f
 // Active Channels
 // ============================================================================
 
-it('should open the editor on a channel that runs the theme rather than the default one', function () {
+it('should open the editor on a channel that runs the theme rather than the default one', function (): void {
     $code = installGalleryTheme();
 
     $channel = Channel::factory()->create(['theme' => $code]);
@@ -210,7 +210,7 @@ it('should open the editor on a channel that runs the theme rather than the defa
         ->assertSee(route('admin.appearance.sections.store', ['code' => $code, 'channel' => $channel->code]), false);
 });
 
-it('should open the editor on the channel of the current host when no channel is requested', function () {
+it('should open the editor on the channel of the current host when no channel is requested', function (): void {
     $code = core()->getDefaultChannel()->theme;
 
     $channel = Channel::factory()->create([
@@ -225,7 +225,7 @@ it('should open the editor on the channel of the current host when no channel is
         ->assertSee(route('admin.appearance.sections.store', ['code' => $code, 'channel' => $channel->code], false), false);
 });
 
-it('should refuse to create on a channel that runs a different theme', function () {
+it('should refuse to create on a channel that runs a different theme', function (): void {
     $code = installGalleryTheme();
 
     Channel::factory()->create(['theme' => $code]);
@@ -240,7 +240,7 @@ it('should refuse to create on a channel that runs a different theme', function 
     ])->assertForbidden();
 });
 
-it('should report a theme active only on the channels that run it', function () {
+it('should report a theme active only on the channels that run it', function (): void {
     $code = installGalleryTheme();
 
     $idle = installGalleryTheme('atelier');
@@ -262,7 +262,7 @@ it('should report a theme active only on the channels that run it', function () 
 // Gallery Actions
 // ============================================================================
 
-it('should offer customize only to an active theme and leave previewing to the editor', function () {
+it('should offer customize only to an active theme and leave previewing to the editor', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.appearance.themes.index'))
@@ -275,7 +275,7 @@ it('should offer customize only to an active theme and leave previewing to the e
 // Preview
 // ============================================================================
 
-it('should preview the requested theme with that theme own sections', function () {
+it('should preview the requested theme with that theme own sections', function (): void {
     $code = installGalleryTheme();
 
     $channel = core()->getDefaultChannel();
@@ -294,7 +294,7 @@ it('should preview the requested theme with that theme own sections', function (
     expect(themes()->current()->code)->toBe($code);
 });
 
-it('should hand the layout the previewed theme footer rather than the channel own', function () {
+it('should hand the layout the previewed theme footer rather than the channel own', function (): void {
     $code = installGalleryTheme();
 
     $channel = core()->getDefaultChannel();
@@ -319,7 +319,7 @@ it('should hand the layout the previewed theme footer rather than the channel ow
     expect($channel->fresh()->theme)->not->toBe($code);
 });
 
-it('should preview an installed theme no channel runs yet', function () {
+it('should preview an installed theme no channel runs yet', function (): void {
     $code = installGalleryTheme();
 
     $this->loginAsAdmin();
@@ -332,7 +332,7 @@ it('should preview an installed theme no channel runs yet', function () {
         ])), false);
 });
 
-it('should not preview a theme this installation does not have', function (mixed $theme) {
+it('should not preview a theme this installation does not have', function (mixed $theme): void {
     $this->loginAsAdmin();
 
     get(route('shop.appearance.preview').'?'.http_build_query(['theme' => $theme]))->assertNotFound();
@@ -341,11 +341,11 @@ it('should not preview a theme this installation does not have', function (mixed
     'list' => [['default']],
 ]);
 
-it('should keep the preview of any theme off limits to guests', function () {
+it('should keep the preview of any theme off limits to guests', function (): void {
     get(route('shop.appearance.preview', ['theme' => core()->getDefaultChannel()->theme]))->assertForbidden();
 });
 
-it('should name the previewed theme in every resized image url of the preview', function () {
+it('should name the previewed theme in every resized image url of the preview', function (): void {
     $code = installGalleryTheme();
 
     $channel = core()->getDefaultChannel();
@@ -368,7 +368,7 @@ it('should name the previewed theme in every resized image url of the preview', 
     }
 });
 
-it('should ask the catalog for the preview carousels with the previewed theme, channel and locale named', function () {
+it('should ask the catalog for the preview carousels with the previewed theme, channel and locale named', function (): void {
     $code = installGalleryTheme();
 
     $channel = core()->getDefaultChannel();
@@ -401,7 +401,7 @@ it('should ask the catalog for the preview carousels with the previewed theme, c
         ]));
 });
 
-it('should preview a channel in a locale it offers that the host channel does not', function () {
+it('should preview a channel in a locale it offers that the host channel does not', function (): void {
     $locale = Locale::factory()->create();
 
     $channel = Channel::factory()->create([
@@ -425,7 +425,7 @@ it('should preview a channel in a locale it offers that the host channel does no
         ->assertSee('Written for that locale', false);
 });
 
-it('should render a carousel whose stored filters are a single value rather than a list', function () {
+it('should render a carousel whose stored filters are a single value rather than a list', function (): void {
     $code = installGalleryTheme();
 
     $channel = core()->getDefaultChannel();
@@ -442,7 +442,7 @@ it('should render a carousel whose stored filters are a single value rather than
         ->assertSee(PreviewImageTheme::PARAMETER.'='.$code, false);
 });
 
-it('should name the previewed theme in the catalog image urls the preview lists, without caching them', function () {
+it('should name the previewed theme in the catalog image urls the preview lists, without caching them', function (): void {
     $code = installGalleryTheme();
 
     [$product, $path] = previewCatalogProduct($code);
@@ -463,7 +463,7 @@ it('should name the previewed theme in the catalog image urls the preview lists,
         ->and($image['original_image_url'])->toEndWith('/cache/original/'.$path);
 });
 
-it('should not let a visitor or an admin who cannot edit sections pin the catalog images to a theme', function (?array $permissions) {
+it('should not let a visitor or an admin who cannot edit sections pin the catalog images to a theme', function (?array $permissions): void {
     $code = installGalleryTheme();
 
     [$product, $path] = previewCatalogProduct($code);
@@ -485,7 +485,7 @@ it('should not let a visitor or an admin who cannot edit sections pin the catalo
         ->and($image['small_image_url'])->toEndWith('/cache/small/'.$path);
 })->with('visitors who cannot edit sections');
 
-it('should list the products of the previewed channel for an admin who may edit sections', function () {
+it('should list the products of the previewed channel for an admin who may edit sections', function (): void {
     $channel = Channel::factory()->create();
 
     $listed = productOnChannel($channel);
@@ -498,7 +498,7 @@ it('should list the products of the previewed channel for an admin who may edit 
         ->not->toContain($elsewhere->id);
 });
 
-it('should not let a visitor or an admin who cannot edit sections switch the catalog channel', function (?array $permissions) {
+it('should not let a visitor or an admin who cannot edit sections switch the catalog channel', function (?array $permissions): void {
     $channel = Channel::factory()->create();
 
     $listed = $this->createSimpleProduct();
@@ -510,7 +510,7 @@ it('should not let a visitor or an admin who cannot edit sections switch the cat
     expect(previewedCatalog($channel)->pluck('id'))->toContain($listed->id);
 })->with('visitors who cannot edit sections');
 
-it('should price the products of the previewed channel in a currency that channel offers', function () {
+it('should price the products of the previewed channel in a currency that channel offers', function (): void {
     $currency = Currency::factory()->create(['symbol' => 'PRV']);
 
     $channel = Channel::factory()->create(['base_currency_id' => $currency->id]);
@@ -524,7 +524,7 @@ it('should price the products of the previewed channel in a currency that channe
     expect(previewedCatalog($channel)->firstWhere('id', $product->id)['min_price'])->toContain('PRV');
 });
 
-it('should hand the editor a preview of the theme being customized', function () {
+it('should hand the editor a preview of the theme being customized', function (): void {
     $channel = core()->getDefaultChannel();
 
     $this->loginAsAdmin();
@@ -534,7 +534,7 @@ it('should hand the editor a preview of the theme being customized', function ()
         ->assertSee('theme='.$channel->theme, false);
 });
 
-it('should name the channel by code in every url the editor hands out', function () {
+it('should name the channel by code in every url the editor hands out', function (): void {
     $other = Channel::factory()->create(['theme' => core()->getDefaultChannel()->theme]);
 
     $this->loginAsAdmin();

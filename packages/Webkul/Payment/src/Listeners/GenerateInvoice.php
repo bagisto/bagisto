@@ -12,8 +12,6 @@ class GenerateInvoice
 {
     /**
      * Create the event listener.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,

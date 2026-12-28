@@ -29,7 +29,7 @@ class RazorpayController extends Controller
     /**
      * The Razorpay payment states that count as money taken.
      */
-    private const PAID_STATUSES = ['captured', 'authorized'];
+    private const array PAID_STATUSES = ['captured', 'authorized'];
 
     /**
      * Create a new controller instance.
@@ -134,7 +134,7 @@ class RazorpayController extends Controller
             $order = null;
         }
 
-        if (! $order) {
+        if (! $order instanceof OrderContract) {
             session()->flash('error', trans('razorpay::app.response.something-went-wrong'));
 
             return redirect()->route('shop.checkout.cart.index');
@@ -182,7 +182,7 @@ class RazorpayController extends Controller
         }
 
         try {
-            $status = $this->placeOrder($razorpayOrderId, $razorpayPaymentId) ? 'order_placed' : 'order_not_placed';
+            $status = $this->placeOrder($razorpayOrderId, $razorpayPaymentId) instanceof OrderContract ? 'order_placed' : 'order_not_placed';
         } catch (\Throwable $e) {
             report($e);
 
@@ -249,13 +249,12 @@ class RazorpayController extends Controller
     }
 
     /**
-     * Handle payment error.
+     * Send the shopper back to the cart with the store's own error, never text from the request, which anyone
+     * could put in a link to show their words as the store's message.
      */
     protected function handlePaymentError(Request $request): RedirectResponse
     {
-        $errorDescription = $request->input('error.description', trans('razorpay::app.response.something-went-wrong'));
-
-        session()->flash('error', $errorDescription);
+        session()->flash('error', trans('razorpay::app.response.something-went-wrong'));
 
         return redirect()->route('shop.checkout.cart.index');
     }
@@ -403,7 +402,7 @@ class RazorpayController extends Controller
                 }
             }
 
-            if (empty($invoiceItems)) {
+            if ($invoiceItems === []) {
                 return [];
             }
 

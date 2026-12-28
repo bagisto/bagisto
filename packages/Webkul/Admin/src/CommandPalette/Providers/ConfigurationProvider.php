@@ -126,7 +126,7 @@ class ConfigurationProvider implements Provider
         foreach (['getTitle', 'getName'] as $method) {
             if (
                 method_exists($entry, $method)
-                && ! is_null($value = $entry->$method())
+                && ! is_null($value = $entry->{$method}())
             ) {
                 return trans($value);
             }
@@ -161,7 +161,7 @@ class ConfigurationProvider implements Provider
         $key = method_exists($entry, 'getKey') ? $entry->getKey() : ($entry->getName() ?? '');
 
         $segments = array_map(
-            fn ($segment) => str_replace('_', ' ', $segment),
+            fn (string $segment): string => str_replace('_', ' ', $segment),
             explode('.', (string) $key)
         );
 

@@ -25,7 +25,7 @@ class Attribute extends TranslatableModel implements AttributeContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'code',
@@ -51,7 +51,7 @@ class Attribute extends TranslatableModel implements AttributeContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'is_required' => 'boolean',
@@ -162,9 +162,7 @@ class Attribute extends TranslatableModel implements AttributeContract
             $validations[] = $this->validation.': true';
         }
 
-        $validations = '{ '.implode(', ', array_filter($validations)).' }';
-
-        return $validations;
+        return '{ '.implode(', ', array_filter($validations)).' }';
     }
 
     /**

@@ -66,8 +66,6 @@ class Ipn
 
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected Standard $paypalStandard,
@@ -177,7 +175,7 @@ class Ipn
             $this->order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])
                 ?: $this->placeOrder($cartId);
 
-            if (! $this->order) {
+            if (! $this->order instanceof OrderContract) {
                 return IpnStatus::ORDER_NOT_PLACED;
             }
 
@@ -249,7 +247,7 @@ class Ipn
             return self::DEFAULT_CURRENCY_DECIMAL;
         }
 
-        return core()->getAllCurrencies()->firstWhere('code', strtoupper($currencyCode))?->decimal
+        return core()->getAllCurrencies()->firstWhere('code', strtoupper($currencyCode))->decimal
             ?? self::DEFAULT_CURRENCY_DECIMAL;
     }
 

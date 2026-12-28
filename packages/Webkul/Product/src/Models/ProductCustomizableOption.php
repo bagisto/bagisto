@@ -24,7 +24,7 @@ class ProductCustomizableOption extends TranslatableModel implements ProductCust
     /**
      * Add fillable property to the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'is_required',
@@ -38,7 +38,7 @@ class ProductCustomizableOption extends TranslatableModel implements ProductCust
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'is_required' => 'boolean',

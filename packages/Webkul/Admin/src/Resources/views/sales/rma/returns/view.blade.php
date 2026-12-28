@@ -289,8 +289,8 @@
                                                         <x-admin::form.control-group.control
                                                             type="text"
                                                             name="shipping"
-                                                            :rules="'required|min_value:0|max_value:' . ($rma->order->base_shipping_invoiced - $rma->order->base_shipping_refunded)"
-                                                            :value="$rma->order->base_shipping_invoiced - $rma->order->base_shipping_refunded"
+                                                            :rules="'required|min_value:0|max_value:' . $rma->order->baseRefundableShippingAmount()"
+                                                            :value="$rma->order->baseRefundableShippingAmount()"
                                                             :label="trans('admin::app.sales.refunds.create.refund-shipping')"
                                                         />
 

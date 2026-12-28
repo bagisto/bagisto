@@ -10,7 +10,7 @@ use function Pest\Laravel\get;
 // Index
 // ============================================================================
 
-it('should return the customer reporting index page', function () {
+it('should return the customer reporting index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.reporting.customers.index'))
@@ -23,7 +23,7 @@ it('should return the customer reporting index page', function () {
         ->assertSeeText(trans('admin::app.reporting.customers.index.total-customers'));
 });
 
-it('should deny guest access to the customer reporting page', function () {
+it('should deny guest access to the customer reporting page', function (): void {
     get(route('admin.reporting.customers.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -32,7 +32,7 @@ it('should deny guest access to the customer reporting page', function () {
 // Stats
 // ============================================================================
 
-it('should return total customers stats', function () {
+it('should return total customers stats', function (): void {
     $channel = Channel::factory()->create();
 
     Customer::factory()->count(2)->create(['channel_id' => $channel->id]);
@@ -48,7 +48,7 @@ it('should return total customers stats', function () {
     expect(collect($response->json('statistics.over_time.current'))->sum('total'))->toBe(2);
 });
 
-it('should return customers with most reviews stats', function () {
+it('should return customers with most reviews stats', function (): void {
     $channel = Channel::factory()->create();
 
     $product = $this->createSimpleProduct();
@@ -74,7 +74,7 @@ it('should return customers with most reviews stats', function () {
         ->assertJsonPath('statistics.0.reviews', 2);
 });
 
-it('should return top customer groups stats', function () {
+it('should return top customer groups stats', function (): void {
     $channel = Channel::factory()->create();
 
     $customer = Customer::factory()->create(['channel_id' => $channel->id]);
@@ -89,7 +89,7 @@ it('should return top customer groups stats', function () {
         ->assertJsonPath('statistics.0.total', 1);
 });
 
-it('should return customers with most orders stats', function () {
+it('should return customers with most orders stats', function (): void {
     $channel = Channel::factory()->create();
 
     $customer = Customer::factory()->create();
@@ -109,7 +109,7 @@ it('should return customers with most orders stats', function () {
         ->assertJsonPath('statistics.0.orders', 2);
 });
 
-it('should return customers with most sales stats', function () {
+it('should return customers with most sales stats', function (): void {
     $channel = Channel::factory()->create();
 
     $customer = Customer::factory()->create();

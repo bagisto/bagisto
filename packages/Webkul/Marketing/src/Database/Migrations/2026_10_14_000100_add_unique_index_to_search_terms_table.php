@@ -19,7 +19,7 @@ return new class extends Migration
     {
         $this->mergeDuplicates();
 
-        Schema::table('search_terms', function (Blueprint $table) {
+        Schema::table('search_terms', function (Blueprint $table): void {
             if (! Schema::hasIndex('search_terms', self::INDEX)) {
                 $table->unique(['term', 'channel_id', 'locale'], self::INDEX);
             }
@@ -31,7 +31,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('search_terms', function (Blueprint $table) {
+        Schema::table('search_terms', function (Blueprint $table): void {
             if (Schema::hasIndex('search_terms', self::INDEX)) {
                 $table->dropUnique(self::INDEX);
             }
@@ -60,14 +60,14 @@ return new class extends Migration
 
             $survivor = $rows->first();
 
-            $latest = $rows->sortByDesc(fn ($row) => [$row->updated_at, $row->id])->first();
+            $latest = $rows->sortByDesc(fn ($row): array => [$row->updated_at, $row->id])->first();
 
             DB::table('search_terms')
                 ->where('id', $survivor->id)
                 ->update([
                     'uses' => $rows->sum('uses'),
                     'results' => $latest->results,
-                    'redirect_url' => $rows->firstWhere(fn ($row) => ! empty($row->redirect_url))?->redirect_url,
+                    'redirect_url' => $rows->firstWhere(fn ($row): bool => ! empty($row->redirect_url))?->redirect_url,
                     'display_in_suggested_terms' => $rows->max('display_in_suggested_terms'),
                 ]);
 

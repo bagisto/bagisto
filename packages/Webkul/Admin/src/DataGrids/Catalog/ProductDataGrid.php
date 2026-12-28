@@ -32,8 +32,6 @@ class ProductDataGrid extends DataGrid
 
     /**
      * Create a new datagrid instance.
-     *
-     * @return void
      */
     public function __construct(
         protected AttributeFamilyRepository $attributeFamilyRepository,
@@ -90,7 +88,7 @@ class ProductDataGrid extends DataGrid
                 'filterable' => true,
                 'filterable_type' => 'dropdown',
                 'filterable_options' => collect($channels)
-                    ->map(fn ($channel) => ['label' => $channel->name, 'value' => $channel->code])
+                    ->map(fn ($channel): array => ['label' => $channel->name, 'value' => $channel->code])
                     ->values()
                     ->toArray(),
                 'sortable' => true,
@@ -193,7 +191,7 @@ class ProductDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'dropdown',
             'filterable_options' => collect(config('product_types'))
-                ->map(fn ($type) => ['label' => trans($type['name']), 'value' => $type['key']])
+                ->map(fn ($type): array => ['label' => trans($type['name']), 'value' => $type['key']])
                 ->values()
                 ->toArray(),
             'sortable' => true,
@@ -329,7 +327,7 @@ class ProductDataGrid extends DataGrid
 
         $channelCodes = (array) request()->input('filters.channel') ?: $channels->pluck('code')->toArray();
 
-        $indexNames = collect($channelCodes)->map(function ($channelCode) use ($channels) {
+        $indexNames = collect($channelCodes)->map(function ($channelCode) use ($channels): string {
             $localeCode = $channels->firstWhere('code', $channelCode)?->resolveLocaleCode(app()->getLocale()) ?? app()->getLocale();
 
             return ElasticSearchEngine::formatIndexName($channelCode, $localeCode);
@@ -362,7 +360,7 @@ class ProductDataGrid extends DataGrid
 
         $ids = collect($results['hits']['hits'])
             ->pluck('_id')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn ($id): int => (int) $id)
             ->all();
 
         $this->queryBuilder

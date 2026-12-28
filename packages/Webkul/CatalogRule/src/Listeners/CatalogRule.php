@@ -11,8 +11,6 @@ class CatalogRule
 {
     /**
      * Create a new listener instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CatalogRuleRepository $catalogRuleRepository,

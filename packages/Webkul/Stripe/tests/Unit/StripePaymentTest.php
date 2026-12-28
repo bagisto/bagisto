@@ -2,7 +2,7 @@
 
 use Webkul\Stripe\Payment\Stripe;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->stripe = app(Stripe::class);
 });
 
@@ -10,13 +10,13 @@ beforeEach(function () {
 // Configuration
 // ============================================================================
 
-it('should return the correct payment method code', function () {
+it('should return the correct payment method code', function (): void {
     $code = $this->stripe->getCode();
 
     expect($code)->toBe('stripe');
 });
 
-it('should return the payment method title from configuration', function () {
+it('should return the payment method title from configuration', function (): void {
     $this->setConfig('sales.payment_methods.stripe.title', 'Stripe Payment Gateway');
 
     $title = $this->stripe->getTitle();
@@ -24,7 +24,7 @@ it('should return the payment method title from configuration', function () {
     expect($title)->toBe('Stripe Payment Gateway');
 });
 
-it('should return the payment method description from configuration', function () {
+it('should return the payment method description from configuration', function (): void {
     $this->setConfig('sales.payment_methods.stripe.description', 'Pay securely using Stripe');
 
     $description = $this->stripe->getDescription();
@@ -32,7 +32,7 @@ it('should return the payment method description from configuration', function (
     expect($description)->toBe('Pay securely using Stripe');
 });
 
-it('should return the payment method image from configuration', function () {
+it('should return the payment method image from configuration', function (): void {
     $this->setConfig('sales.payment_methods.stripe.image', 'stripe/custom-logo.png');
 
     $image = $this->stripe->getImage();
@@ -40,14 +40,14 @@ it('should return the payment method image from configuration', function () {
     expect($image)->toContain('stripe/custom-logo.png');
 });
 
-it('should return the default payment method image when not configured', function () {
+it('should return the default payment method image when not configured', function (): void {
     $image = $this->stripe->getImage();
 
     expect($image)->toContain('stripe')
         ->and($image)->toContain('.png');
 });
 
-it('should return the correct redirect URL', function () {
+it('should return the correct redirect URL', function (): void {
     $url = $this->stripe->getRedirectUrl();
 
     expect($url)->toBe(route('stripe.standard.redirect'));
@@ -57,7 +57,7 @@ it('should return the correct redirect URL', function () {
 // Keys
 // ============================================================================
 
-it('should return the test API key when sandbox mode is enabled', function () {
+it('should return the test API key when sandbox mode is enabled', function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.sandbox' => '1',
         'sales.payment_methods.stripe.api_test_key' => 'test_key',
@@ -69,7 +69,7 @@ it('should return the test API key when sandbox mode is enabled', function () {
     expect($apiKey)->toBe('test_key');
 });
 
-it('should return the live API key when sandbox mode is disabled', function () {
+it('should return the live API key when sandbox mode is disabled', function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.sandbox' => '0',
         'sales.payment_methods.stripe.api_test_key' => 'test_key',
@@ -81,7 +81,7 @@ it('should return the live API key when sandbox mode is disabled', function () {
     expect($apiKey)->toBe('live_key');
 });
 
-it('should return the test publishable key when sandbox mode is enabled', function () {
+it('should return the test publishable key when sandbox mode is enabled', function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.sandbox' => '1',
         'sales.payment_methods.stripe.api_test_publishable_key' => 'test_pub_key',
@@ -93,7 +93,7 @@ it('should return the test publishable key when sandbox mode is enabled', functi
     expect($publishableKey)->toBe('test_pub_key');
 });
 
-it('should return the live publishable key when sandbox mode is disabled', function () {
+it('should return the live publishable key when sandbox mode is disabled', function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.sandbox' => '0',
         'sales.payment_methods.stripe.api_test_publishable_key' => 'test_pub_key',
@@ -109,7 +109,7 @@ it('should return the live publishable key when sandbox mode is disabled', funct
 // Credentials
 // ============================================================================
 
-it('should report the credentials valid in sandbox mode', function () {
+it('should report the credentials valid in sandbox mode', function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.sandbox' => '1',
         'sales.payment_methods.stripe.api_test_key' => 'test_key',
@@ -121,7 +121,7 @@ it('should report the credentials valid in sandbox mode', function () {
     expect($hasValidCredentials)->toBeTrue();
 });
 
-it('should report the credentials valid in production mode', function () {
+it('should report the credentials valid in production mode', function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.sandbox' => '0',
         'sales.payment_methods.stripe.api_key' => 'live_key',
@@ -133,7 +133,7 @@ it('should report the credentials valid in production mode', function () {
     expect($hasValidCredentials)->toBeTrue();
 });
 
-it('should report the credentials invalid when the sandbox credentials are missing', function () {
+it('should report the credentials invalid when the sandbox credentials are missing', function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.sandbox' => '1',
         'sales.payment_methods.stripe.api_test_key' => '',
@@ -145,7 +145,7 @@ it('should report the credentials invalid when the sandbox credentials are missi
     expect($hasValidCredentials)->toBeFalse();
 });
 
-it('should report the credentials invalid when the production credentials are missing', function () {
+it('should report the credentials invalid when the production credentials are missing', function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.sandbox' => '0',
         'sales.payment_methods.stripe.api_key' => 'live_key',
@@ -157,7 +157,7 @@ it('should report the credentials invalid when the production credentials are mi
     expect($hasValidCredentials)->toBeFalse();
 });
 
-it('should not be available when the credentials are invalid', function () {
+it('should not be available when the credentials are invalid', function (): void {
     $this->setConfig([
         'sales.payment_methods.stripe.active' => '1',
         'sales.payment_methods.stripe.sandbox' => '1',

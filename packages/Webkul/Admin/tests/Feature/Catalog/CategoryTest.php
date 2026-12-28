@@ -51,7 +51,7 @@ function categoryTreeHas(array $nodes, int $id): bool
 // Index
 // ============================================================================
 
-it('should return the category index page', function () {
+it('should return the category index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.categories.index'))
@@ -59,7 +59,7 @@ it('should return the category index page', function () {
         ->assertSeeText(trans('admin::app.catalog.categories.index.title'));
 });
 
-it('should return category listing via datagrid', function () {
+it('should return category listing via datagrid', function (): void {
     $category = createCategory();
 
     $this->loginAsAdmin();
@@ -71,12 +71,12 @@ it('should return category listing via datagrid', function () {
         ->assertJsonPath('records.0.category_id', $category->id);
 });
 
-it('should deny guest access to the category index page', function () {
+it('should deny guest access to the category index page', function (): void {
     get(route('admin.catalog.categories.index'))
         ->assertRedirect(route('admin.session.create'));
 });
 
-it('should show the parent category of each category in the listing', function () {
+it('should show the parent category of each category in the listing', function (): void {
     $parent = createCategory();
 
     $category = createCategory(['parent_id' => $parent->id]);
@@ -93,7 +93,7 @@ it('should show the parent category of each category in the listing', function (
         ->assertJsonPath('records.0.parent_name', $parent->name);
 });
 
-it('should leave the parent category empty for the root category in the listing', function () {
+it('should leave the parent category empty for the root category in the listing', function (): void {
     $this->loginAsAdmin();
 
     getJson(route('admin.catalog.categories.index', [
@@ -106,7 +106,7 @@ it('should leave the parent category empty for the root category in the listing'
         ->assertJsonPath('records.0.parent_name', null);
 });
 
-it('should offer only parent categories as options in the parent category filter', function () {
+it('should offer only parent categories as options in the parent category filter', function (): void {
     $parent = createCategory();
 
     $category = createCategory(['parent_id' => $parent->id]);
@@ -126,7 +126,7 @@ it('should offer only parent categories as options in the parent category filter
         ->and($values)->not->toContain($category->name);
 });
 
-it('should search and filter the category listing by [column]', function (string $column) {
+it('should search and filter the category listing by [column]', function (string $column): void {
     $parent = createCategory();
 
     $category = createCategory([
@@ -162,7 +162,7 @@ it('should search and filter the category listing by [column]', function (string
 // Create
 // ============================================================================
 
-it('should return the category create page', function () {
+it('should return the category create page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.categories.create'))
@@ -174,7 +174,7 @@ it('should return the category create page', function () {
 // Store
 // ============================================================================
 
-it('should store a new category', function () {
+it('should store a new category', function (): void {
     $this->loginAsAdmin();
 
     $slug = fake()->unique()->slug();
@@ -196,7 +196,7 @@ it('should store a new category', function () {
     ]);
 });
 
-it('should store a category without images', function () {
+it('should store a category without images', function (): void {
     $this->loginAsAdmin();
 
     $slug = fake()->unique()->slug();
@@ -215,7 +215,7 @@ it('should store a category without images', function () {
     ]);
 });
 
-it('should store a category with display_mode products_only without requiring description', function () {
+it('should store a category with display_mode products_only without requiring description', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.store'), [
@@ -228,7 +228,7 @@ it('should store a category with display_mode products_only without requiring de
         ->assertRedirect(route('admin.catalog.categories.index'));
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.store'))
@@ -239,7 +239,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrorFor('attributes');
 });
 
-it('should fail validation when description is missing for products_and_description display mode', function () {
+it('should fail validation when description is missing for products_and_description display mode', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.store'), [
@@ -249,7 +249,7 @@ it('should fail validation when description is missing for products_and_descript
         ->assertJsonValidationErrorFor('description');
 });
 
-it('should fail validation when description is missing for description_only display mode', function () {
+it('should fail validation when description is missing for description_only display mode', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.store'), [
@@ -259,7 +259,7 @@ it('should fail validation when description is missing for description_only disp
         ->assertJsonValidationErrorFor('description');
 });
 
-it('should fail validation when slug is already taken', function () {
+it('should fail validation when slug is already taken', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.store'), [
@@ -272,7 +272,7 @@ it('should fail validation when slug is already taken', function () {
         ->assertJsonValidationErrorFor('slug');
 });
 
-it('should refuse a slug longer than the slug column holds on store', function () {
+it('should refuse a slug longer than the slug column holds on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.store'), [
@@ -285,7 +285,7 @@ it('should refuse a slug longer than the slug column holds on store', function (
         ->assertOnlyJsonValidationErrors(['slug']);
 });
 
-it('should refuse a slug that is not a slug on store', function () {
+it('should refuse a slug that is not a slug on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.store'), [
@@ -300,7 +300,7 @@ it('should refuse a slug that is not a slug on store', function () {
     $this->assertDatabaseMissing('category_translations', ['slug' => 'casual wear/sale']);
 });
 
-it('should fail validation when logo_path is not an array of images', function () {
+it('should fail validation when logo_path is not an array of images', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.store'), [
@@ -310,7 +310,7 @@ it('should fail validation when logo_path is not an array of images', function (
         ->assertJsonValidationErrorFor('logo_path');
 });
 
-it('should name the logo and banner by their labels when they are not images', function () {
+it('should name the logo and banner by their labels when they are not images', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.store'), [
@@ -324,7 +324,7 @@ it('should name the logo and banner by their labels when they are not images', f
         ]);
 });
 
-it('should fail validation when image files have invalid extensions', function () {
+it('should fail validation when image files have invalid extensions', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.store'), [
@@ -340,7 +340,7 @@ it('should fail validation when image files have invalid extensions', function (
         ->assertJsonValidationErrorFor('banner_path.0');
 });
 
-it('should dispatch events when storing a category', function () {
+it('should dispatch events when storing a category', function (): void {
     Event::fake();
 
     $this->loginAsAdmin();
@@ -361,7 +361,7 @@ it('should dispatch events when storing a category', function () {
 // Edit
 // ============================================================================
 
-it('should return the category edit page', function () {
+it('should return the category edit page', function (): void {
     $category = createCategory();
 
     $this->loginAsAdmin();
@@ -371,7 +371,7 @@ it('should return the category edit page', function () {
         ->assertSeeText(trans('admin::app.catalog.categories.edit.title'));
 });
 
-it('should return 404 for a non-existent category edit page', function () {
+it('should return 404 for a non-existent category edit page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.catalog.categories.edit', 99999))
@@ -382,7 +382,7 @@ it('should return 404 for a non-existent category edit page', function () {
 // Update
 // ============================================================================
 
-it('should update a category', function () {
+it('should update a category', function (): void {
     $category = createCategory();
 
     $localeCode = core()->getRequestedLocaleCode();
@@ -410,7 +410,7 @@ it('should update a category', function () {
     ]);
 });
 
-it('should disable visible in menu when status is set to zero on update', function () {
+it('should disable visible in menu when status is set to zero on update', function (): void {
     $category = createCategory();
 
     $localeCode = core()->getRequestedLocaleCode();
@@ -433,7 +433,7 @@ it('should disable visible in menu when status is set to zero on update', functi
     expect($category->refresh()->status)->toBeFalse();
 });
 
-it('should enable visible in menu when status is set to one on update', function () {
+it('should enable visible in menu when status is set to one on update', function (): void {
     $category = createCategory();
 
     $category->update(['status' => false]);
@@ -458,7 +458,7 @@ it('should enable visible in menu when status is set to one on update', function
     expect($category->refresh()->status)->toBeTrue();
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $category = createCategory();
 
     $localeCode = core()->getRequestedLocaleCode();
@@ -473,7 +473,7 @@ it('should fail validation when required fields are missing on update', function
         ->assertJsonValidationErrorFor('attributes');
 });
 
-it('should refuse a slug longer than the slug column holds on update', function () {
+it('should refuse a slug longer than the slug column holds on update', function (): void {
     $category = createCategory();
 
     $localeCode = core()->getRequestedLocaleCode();
@@ -499,7 +499,7 @@ it('should refuse a slug longer than the slug column holds on update', function 
         ]);
 });
 
-it('should keep a name longer than 255 characters in full, since the name column is text', function () {
+it('should keep a name longer than 255 characters in full, since the name column is text', function (): void {
     $category = createCategory();
 
     $localeCode = core()->getRequestedLocaleCode();
@@ -526,7 +526,7 @@ it('should keep a name longer than 255 characters in full, since the name column
     ]);
 });
 
-it('should fail validation when description is missing for products_and_description on update', function () {
+it('should fail validation when description is missing for products_and_description on update', function (): void {
     $category = createCategory();
 
     $localeCode = core()->getRequestedLocaleCode();
@@ -540,7 +540,7 @@ it('should fail validation when description is missing for products_and_descript
         ->assertJsonValidationErrorFor($localeCode.'.description');
 });
 
-it('should fail validation when image files have invalid extensions on update', function () {
+it('should fail validation when image files have invalid extensions on update', function (): void {
     $category = createCategory();
 
     $localeCode = core()->getRequestedLocaleCode();
@@ -563,7 +563,7 @@ it('should fail validation when image files have invalid extensions on update', 
         ->assertJsonValidationErrorFor('banner_path.0');
 });
 
-it('should dispatch events when updating a category', function () {
+it('should dispatch events when updating a category', function (): void {
     Event::fake();
 
     $category = createCategory();
@@ -591,7 +591,7 @@ it('should dispatch events when updating a category', function () {
 // Destroy
 // ============================================================================
 
-it('should delete a category', function () {
+it('should delete a category', function (): void {
     $category = createCategory();
 
     $this->loginAsAdmin();
@@ -603,7 +603,7 @@ it('should delete a category', function () {
     $this->assertDatabaseMissing('categories', ['id' => $category->id]);
 });
 
-it('should not delete the root category', function () {
+it('should not delete the root category', function (): void {
     $this->loginAsAdmin();
 
     deleteJson(route('admin.catalog.categories.delete', 1))
@@ -613,7 +613,7 @@ it('should not delete the root category', function () {
     $this->assertDatabaseHas('categories', ['id' => 1]);
 });
 
-it('should not delete a channel root category', function () {
+it('should not delete a channel root category', function (): void {
     $rootCategory = Category::factory()->hasTranslations()->create(['parent_id' => null]);
 
     Channel::factory()->create(['root_category_id' => $rootCategory->id]);
@@ -627,14 +627,14 @@ it('should not delete a channel root category', function () {
     $this->assertDatabaseHas('categories', ['id' => $rootCategory->id]);
 });
 
-it('should return 404 when deleting a non-existent category', function () {
+it('should return 404 when deleting a non-existent category', function (): void {
     $this->loginAsAdmin();
 
     deleteJson(route('admin.catalog.categories.delete', 99999))
         ->assertNotFound();
 });
 
-it('should dispatch events when deleting a category', function () {
+it('should dispatch events when deleting a category', function (): void {
     Event::fake();
 
     $category = createCategory();
@@ -652,7 +652,7 @@ it('should dispatch events when deleting a category', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete categories', function () {
+it('should mass delete categories', function (): void {
     $categories = Category::factory()->count(3)->hasTranslations()->create();
 
     $this->loginAsAdmin();
@@ -668,7 +668,7 @@ it('should mass delete categories', function () {
     }
 });
 
-it('should reject mass delete when root category is included', function () {
+it('should reject mass delete when root category is included', function (): void {
     $category = createCategory();
 
     $this->loginAsAdmin();
@@ -683,7 +683,7 @@ it('should reject mass delete when root category is included', function () {
     $this->assertDatabaseHas('categories', ['id' => $category->id]);
 });
 
-it('should fail mass delete validation when indices are missing', function () {
+it('should fail mass delete validation when indices are missing', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.mass_delete'))
@@ -695,7 +695,7 @@ it('should fail mass delete validation when indices are missing', function () {
 // Mass Update
 // ============================================================================
 
-it('should mass update category status to active', function () {
+it('should mass update category status to active', function (): void {
     $categories = Category::factory()->count(3)->inactive()->hasTranslations()->create();
 
     $this->loginAsAdmin();
@@ -715,7 +715,7 @@ it('should mass update category status to active', function () {
     }
 });
 
-it('should mass update category status to inactive', function () {
+it('should mass update category status to inactive', function (): void {
     $categories = Category::factory()->count(3)->hasTranslations()->create(['status' => 1]);
 
     $this->loginAsAdmin();
@@ -735,7 +735,7 @@ it('should mass update category status to inactive', function () {
     }
 });
 
-it('should fail mass update validation when indices or value are missing', function () {
+it('should fail mass update validation when indices or value are missing', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.catalog.categories.mass_update'))
@@ -748,7 +748,7 @@ it('should fail mass update validation when indices or value are missing', funct
 // Search
 // ============================================================================
 
-it('should search categories by name', function () {
+it('should search categories by name', function (): void {
     $category = createCategory();
 
     $this->loginAsAdmin();
@@ -762,7 +762,7 @@ it('should search categories by name', function () {
     expect($ids)->toContain($category->id);
 });
 
-it('should find a category by name when another one matches the same query', function () {
+it('should find a category by name when another one matches the same query', function (): void {
     $category = createCategory();
 
     $sameName = createCategory();
@@ -781,7 +781,7 @@ it('should find a category by name when another one matches the same query', fun
         ->and($ids)->toContain($sameName->id);
 });
 
-it('should return empty results for non-matching search query', function () {
+it('should return empty results for non-matching search query', function (): void {
     $this->loginAsAdmin();
 
     getJson(route('admin.catalog.categories.search', [
@@ -795,7 +795,7 @@ it('should return empty results for non-matching search query', function () {
 // Tree
 // ============================================================================
 
-it('should return the category tree', function () {
+it('should return the category tree', function (): void {
     $parent = createCategory();
 
     $child = createCategory(['parent_id' => $parent->id]);

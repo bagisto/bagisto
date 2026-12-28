@@ -69,10 +69,9 @@ class BookingProductEventTicketRepository extends Repository
     /**
      * Summary of sanitize Input.
      *
-     * @param  string  $fieldName
      * @param  array  $inputs
      */
-    private function sanitizeInput($fieldName, &$inputs)
+    private function sanitizeInput(string $fieldName, &$inputs): void
     {
         $fieldValue = $inputs[$fieldName] ?? null;
 

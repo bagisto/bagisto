@@ -8,7 +8,7 @@ use function Pest\Laravel\getJson;
 // Attribute Escaping
 // ============================================================================
 
-it('should escape a quote in a grid value that a closure puts inside an html attribute', function () {
+it('should escape a quote in a grid value that a closure puts inside an html attribute', function (): void {
     $status = RMAStatus::query()->create([
         'title' => 'Breakout',
         'status' => 1,

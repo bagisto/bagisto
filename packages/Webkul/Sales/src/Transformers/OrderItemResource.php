@@ -18,14 +18,14 @@ class OrderItemResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  Request
+     * @param  Request  $request
      * @return array
      */
     public function toArray($request)
     {
         return [
             'product_id' => $this->product_id,
-            'product_type' => get_class($this->product),
+            'product_type' => $this->product::class,
             'sku' => $this->sku,
             'type' => $this->type,
             'name' => $this->name,
@@ -54,13 +54,8 @@ class OrderItemResource extends JsonResource
     }
 
     /**
-     * Resolve the RMA return period for this cart item at checkout time.
-     *
-     * Snapshots the effective return window so that future changes to RMA
-     * rules or global configuration do not affect already placed orders.
-     *
-     * Returns null if the product does not have allow_rma explicitly enabled
-     * or its type is not in the allowed product types for RMA.
+     * Resolve the RMA return period for this cart item, snapshotted so later rule changes do not apply.
+     * It is null unless the product enables `allow_rma` and its type is one RMA allows.
      */
     protected function resolveRmaReturnPeriod(): ?int
     {
@@ -68,16 +63,16 @@ class OrderItemResource extends JsonResource
             return null;
         }
 
-        $allowedProductTypes = once(function () {
+        $allowedProductTypes = once(function (): array {
             $config = core()->getConfigData('sales.rma.setting.select_allowed_product_type');
 
-            return $config ? array_map('trim', explode(',', $config)) : [];
+            return $config ? array_map(trim(...), explode(',', $config)) : [];
         });
 
-        /**
-         * If allowed product types is configured, only products with types in the allowed list are eligible for RMA.
-         */
-        if (empty($allowedProductTypes) || ! in_array($this->type, $allowedProductTypes)) {
+        if (
+            empty($allowedProductTypes)
+            || ! in_array($this->type, $allowedProductTypes)
+        ) {
             return null;
         }
 
@@ -85,11 +80,10 @@ class OrderItemResource extends JsonResource
 
         $rmaRuleAttrId = once(fn () => DB::table('attributes')->where('code', 'rma_rule_id')->value('id'));
 
-        /**
-         * If the product does not have the necessary RMA attributes, it is not eligible for RMA. This also avoids
-         * potential errors when trying to fetch attribute values later.
-         */
-        if (! $allowRmaAttrId || ! $rmaRuleAttrId) {
+        if (
+            ! $allowRmaAttrId
+            || ! $rmaRuleAttrId
+        ) {
             return null;
         }
 
@@ -98,20 +92,14 @@ class OrderItemResource extends JsonResource
             ->where('attribute_id', $allowRmaAttrId)
             ->value('boolean_value');
 
-        /**
-         * RMA is only applicable when allow_rma is explicitly set to 1.
-         */
         if ($allowRma != 1) {
             return null;
         }
 
-        /**
-         * Check for a product-specific active RMA rule.
-         */
         $returnPeriod = DB::table('product_attribute_values')
             ->where('product_id', $this->product_id)
             ->where('attribute_id', $rmaRuleAttrId)
-            ->join('rma_rules', function ($join) {
+            ->join('rma_rules', function ($join): void {
                 $join->on('product_attribute_values.integer_value', '=', 'rma_rules.id')
                     ->where('rma_rules.status', 1);
             })

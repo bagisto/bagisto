@@ -5,9 +5,9 @@ use Illuminate\Support\Facades\Route;
 use Webkul\Razorpay\Http\Controllers\RazorpayController;
 
 Route::controller(RazorpayController::class)
-    ->middleware(['web', 'cart.buy_now'])
+    ->middleware(['web', 'shop'])
     ->prefix('razorpay/payment')
-    ->group(function () {
+    ->group(function (): void {
         Route::get('redirect', 'redirect')->name('razorpay.payment.redirect');
 
         Route::get('success', 'paymentSuccess')->name('razorpay.payment.success');

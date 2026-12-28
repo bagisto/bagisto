@@ -5,7 +5,7 @@ use Webkul\Customer\Models\Customer;
 
 use function Pest\Laravel\get;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useIsolatedPageCache();
 
     $page = Page::factory()->hasTranslations()->create();
@@ -19,13 +19,13 @@ beforeEach(function () {
 // Guest And Customer Pages
 // ============================================================================
 
-it('should store a storefront page for a guest', function () {
+it('should store a storefront page for a guest', function (): void {
     get($this->cmsPath)->assertOk();
 
     $this->assertPageCached($this->pageRequest($this->cmsPath));
 });
 
-it('should never store a storefront page for a signed-in customer', function () {
+it('should never store a storefront page for a signed-in customer', function (): void {
     $customer = Customer::factory()->create();
 
     $this->actingAs($customer, 'customer');
@@ -37,7 +37,7 @@ it('should never store a storefront page for a signed-in customer', function () 
     $this->assertPageNotCached($this->pageRequest($this->cmsPath));
 });
 
-it('should never serve a signed-in customer a page cached for them before', function () {
+it('should never serve a signed-in customer a page cached for them before', function (): void {
     $customer = Customer::factory()->create();
 
     $this->cachePage($this->cmsPath, $this->currentScope().$customer->id);

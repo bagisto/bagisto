@@ -72,11 +72,11 @@ trait PDFHandler
     }
 
     /**
-     * Prepare HTML for PDF rendering: encode and adjust Arabic/Persian glyphs.
+     * Prepare HTML for PDF rendering: encode non-ASCII characters as entities and adjust Arabic/Persian glyphs.
      */
     private function preparePdfHtml(string $html): string
     {
-        $html = mb_convert_encoding($html, 'HTML-ENTITIES', 'UTF-8');
+        $html = mb_encode_numericentity($html, [0x80, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8');
 
         return $this->adjustArabicAndPersianContent($html);
     }

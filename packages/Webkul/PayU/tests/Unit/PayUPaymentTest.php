@@ -2,7 +2,7 @@
 
 use Webkul\PayU\Payment\PayU;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->payU = app(PayU::class);
 });
 
@@ -10,13 +10,13 @@ beforeEach(function () {
 // Configuration
 // ============================================================================
 
-it('should return the correct payment method code', function () {
+it('should return the correct payment method code', function (): void {
     $code = $this->payU->getCode();
 
     expect($code)->toBe('payu');
 });
 
-it('should return the payment method title from configuration', function () {
+it('should return the payment method title from configuration', function (): void {
     $this->setConfig('sales.payment_methods.payu.title', 'PayU Payment Gateway');
 
     $title = $this->payU->getTitle();
@@ -24,7 +24,7 @@ it('should return the payment method title from configuration', function () {
     expect($title)->toBe('PayU Payment Gateway');
 });
 
-it('should return the payment method description from configuration', function () {
+it('should return the payment method description from configuration', function (): void {
     $this->setConfig('sales.payment_methods.payu.description', 'Pay securely using PayU');
 
     $description = $this->payU->getDescription();
@@ -32,7 +32,7 @@ it('should return the payment method description from configuration', function (
     expect($description)->toBe('Pay securely using PayU');
 });
 
-it('should return the merchant key from configuration', function () {
+it('should return the merchant key from configuration', function (): void {
     $this->setConfig('sales.payment_methods.payu.merchant_key', 'test_merchant_key_123');
 
     $merchantKey = $this->payU->getMerchantKey();
@@ -40,7 +40,7 @@ it('should return the merchant key from configuration', function () {
     expect($merchantKey)->toBe('test_merchant_key_123');
 });
 
-it('should return the merchant salt from configuration', function () {
+it('should return the merchant salt from configuration', function (): void {
     $this->setConfig('sales.payment_methods.payu.merchant_salt', 'test_merchant_salt_456');
 
     $merchantSalt = $this->payU->getMerchantSalt();
@@ -48,7 +48,7 @@ it('should return the merchant salt from configuration', function () {
     expect($merchantSalt)->toBe('test_merchant_salt_456');
 });
 
-it('should return the payment method image from configuration', function () {
+it('should return the payment method image from configuration', function (): void {
     $this->setConfig('sales.payment_methods.payu.image', 'payu/custom-logo.png');
 
     $image = $this->payU->getImage();
@@ -56,14 +56,14 @@ it('should return the payment method image from configuration', function () {
     expect($image)->toContain('payu/custom-logo.png');
 });
 
-it('should return the default payment method image when not configured', function () {
+it('should return the default payment method image when not configured', function (): void {
     $image = $this->payU->getImage();
 
     expect($image)->toContain('payu')
         ->and($image)->toContain('.png');
 });
 
-it('should return the redirect URL for the payment', function () {
+it('should return the redirect URL for the payment', function (): void {
     $redirectUrl = $this->payU->getRedirectUrl();
 
     expect($redirectUrl)->toBe(route('payu.redirect'));
@@ -73,7 +73,7 @@ it('should return the redirect URL for the payment', function () {
 // Sandbox Mode
 // ============================================================================
 
-it('should report sandbox mode as enabled', function () {
+it('should report sandbox mode as enabled', function (): void {
     $this->setConfig('sales.payment_methods.payu.sandbox', '1');
 
     $isSandbox = $this->payU->isSandbox();
@@ -81,7 +81,7 @@ it('should report sandbox mode as enabled', function () {
     expect($isSandbox)->toBeTrue();
 });
 
-it('should report sandbox mode as disabled', function () {
+it('should report sandbox mode as disabled', function (): void {
     $this->setConfig('sales.payment_methods.payu.sandbox', '0');
 
     $isSandbox = $this->payU->isSandbox();
@@ -89,7 +89,7 @@ it('should report sandbox mode as disabled', function () {
     expect($isSandbox)->toBeFalse();
 });
 
-it('should return the sandbox payment URL when sandbox is enabled', function () {
+it('should return the sandbox payment URL when sandbox is enabled', function (): void {
     $this->setConfig('sales.payment_methods.payu.sandbox', '1');
 
     $paymentUrl = $this->payU->getPaymentUrl();
@@ -97,7 +97,7 @@ it('should return the sandbox payment URL when sandbox is enabled', function () 
     expect($paymentUrl)->toBe('https://test.payu.in/_payment');
 });
 
-it('should return the production payment URL when sandbox is disabled', function () {
+it('should return the production payment URL when sandbox is disabled', function (): void {
     $this->setConfig('sales.payment_methods.payu.sandbox', '0');
 
     $paymentUrl = $this->payU->getPaymentUrl();
@@ -109,7 +109,7 @@ it('should return the production payment URL when sandbox is disabled', function
 // Credentials
 // ============================================================================
 
-it('should report the credentials as valid', function () {
+it('should report the credentials as valid', function (): void {
     $this->setConfig([
         'sales.payment_methods.payu.merchant_key' => 'test_key',
         'sales.payment_methods.payu.merchant_salt' => 'test_salt',
@@ -120,7 +120,7 @@ it('should report the credentials as valid', function () {
     expect($hasValidCredentials)->toBeTrue();
 });
 
-it('should report the credentials invalid when the merchant key is missing', function () {
+it('should report the credentials invalid when the merchant key is missing', function (): void {
     $this->setConfig([
         'sales.payment_methods.payu.merchant_key' => '',
         'sales.payment_methods.payu.merchant_salt' => 'test_salt',
@@ -131,7 +131,7 @@ it('should report the credentials invalid when the merchant key is missing', fun
     expect($hasValidCredentials)->toBeFalse();
 });
 
-it('should report the credentials invalid when the merchant salt is missing', function () {
+it('should report the credentials invalid when the merchant salt is missing', function (): void {
     $this->setConfig([
         'sales.payment_methods.payu.merchant_key' => 'test_key',
         'sales.payment_methods.payu.merchant_salt' => '',
@@ -142,7 +142,7 @@ it('should report the credentials invalid when the merchant salt is missing', fu
     expect($hasValidCredentials)->toBeFalse();
 });
 
-it('should not be available when the credentials are invalid', function () {
+it('should not be available when the credentials are invalid', function (): void {
     $this->setConfig([
         'sales.payment_methods.payu.active' => '1',
         'sales.payment_methods.payu.merchant_key' => '',
@@ -153,12 +153,12 @@ it('should not be available when the credentials are invalid', function () {
     expect($isAvailable)->toBeFalse();
 });
 
-it('should ship with no merchant credentials', function () {
+it('should ship with no merchant credentials', function (): void {
     expect(config('payment_methods.payu.merchant_key'))->toBe('')
         ->and(config('payment_methods.payu.merchant_salt'))->toBe('');
 });
 
-it('should report the placeholder words as invalid credentials', function (string $key, string $salt) {
+it('should report the placeholder words as invalid credentials', function (string $key, string $salt): void {
     $this->setConfig([
         'sales.payment_methods.payu.merchant_key' => $key,
         'sales.payment_methods.payu.merchant_salt' => $salt,
@@ -177,7 +177,7 @@ it('should report the placeholder words as invalid credentials', function (strin
 // Verification URL
 // ============================================================================
 
-it('should return the verification URL of the selected environment', function (string $sandbox, string $url) {
+it('should return the verification URL of the selected environment', function (string $sandbox, string $url): void {
     $this->setConfig('sales.payment_methods.payu.sandbox', $sandbox);
 
     expect($this->payU->getVerificationUrl())->toBe($url);
@@ -190,7 +190,7 @@ it('should return the verification URL of the selected environment', function (s
 // Hashing
 // ============================================================================
 
-it('should generate the correct payment hash', function () {
+it('should generate the correct payment hash', function (): void {
     $this->setConfig([
         'sales.payment_methods.payu.merchant_key' => 'TEST_KEY',
         'sales.payment_methods.payu.merchant_salt' => 'TEST_SALT',
@@ -212,7 +212,7 @@ it('should generate the correct payment hash', function () {
     expect($hash)->toBe($expectedHash);
 });
 
-it('should verify the hash of a PayU response', function () {
+it('should verify the hash of a PayU response', function (): void {
     $this->setConfig([
         'sales.payment_methods.payu.merchant_key' => 'TEST_KEY',
         'sales.payment_methods.payu.merchant_salt' => 'TEST_SALT',
@@ -238,7 +238,7 @@ it('should verify the hash of a PayU response', function () {
     expect($isValid)->toBeTrue();
 });
 
-it('should reject an invalid hash in a PayU response', function () {
+it('should reject an invalid hash in a PayU response', function (): void {
     $this->setConfig([
         'sales.payment_methods.payu.merchant_key' => 'TEST_KEY',
         'sales.payment_methods.payu.merchant_salt' => 'TEST_SALT',
@@ -261,7 +261,7 @@ it('should reject an invalid hash in a PayU response', function () {
     expect($isValid)->toBeFalse();
 });
 
-it('should reject a correctly hashed response carrying another merchant key', function () {
+it('should reject a correctly hashed response carrying another merchant key', function (): void {
     $this->setConfig([
         'sales.payment_methods.payu.merchant_key' => 'TEST_KEY',
         'sales.payment_methods.payu.merchant_salt' => 'TEST_SALT',

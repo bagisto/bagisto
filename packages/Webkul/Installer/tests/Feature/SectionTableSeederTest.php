@@ -50,20 +50,20 @@ function seededMediaOwnership(): array
 // Media Ownership
 // ============================================================================
 
-it('should file every seeded upload under the section that owns it', function () {
+it('should file every seeded upload under the section that owns it', function (): void {
     Storage::fake();
 
     (new SectionTableSeeder)->run(['default_locale' => 'en', 'allowed_locales' => ['en']]);
 
     $misfiled = array_values(array_filter(
         seededMediaOwnership(),
-        fn (string $entry) => ! preg_match('#^section (\d+) -> sections/\1$#', $entry),
+        fn (string $entry): bool => ! preg_match('#^section (\d+) -> sections/\1$#', $entry),
     ));
 
     expect($misfiled)->toBeEmpty();
 });
 
-it('should store every seeded upload it records a path for', function () {
+it('should store every seeded upload it records a path for', function (): void {
     Storage::fake();
 
     (new SectionTableSeeder)->run(['default_locale' => 'en', 'allowed_locales' => ['en']]);

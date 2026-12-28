@@ -23,7 +23,7 @@ class TaxCategory extends Model implements TaxCategoryContract
     /**
      * Fillable property for the model.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'code',

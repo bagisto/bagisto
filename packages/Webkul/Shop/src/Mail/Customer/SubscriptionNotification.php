@@ -12,8 +12,6 @@ class SubscriptionNotification extends Mailable
 {
     /**
      * Create a mailable instance
-     *
-     * @return void
      */
     public function __construct(public SubscribersList $subscribersList) {}
 

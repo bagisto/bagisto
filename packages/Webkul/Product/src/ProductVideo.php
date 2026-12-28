@@ -24,7 +24,7 @@ class ProductVideo
     {
         return collect(self::FORMATS)
             ->keys()
-            ->map(fn (string $extension) => '.'.$extension);
+            ->map(fn (string $extension): string => '.'.$extension);
     }
 
     /**
@@ -53,7 +53,7 @@ class ProductVideo
      */
     public function getVideos(?Product $product): array
     {
-        if (! $product) {
+        if (! $product instanceof Product) {
             return [];
         }
 

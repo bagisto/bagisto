@@ -449,7 +449,7 @@ abstract class DataGrid
     /**
      * Process requested filters.
      *
-     * @return Builder
+     * @return void
      */
     protected function processRequestedFilters(array $requestedFilters)
     {
@@ -457,10 +457,10 @@ abstract class DataGrid
 
         foreach ($requestedFilters as $requestedColumn => $requestedValues) {
             if ($requestedColumn === 'all') {
-                $this->queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues) {
+                $this->queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues): void {
                     foreach ((array) $requestedValues as $value) {
                         collect($this->columns)
-                            ->filter(fn ($column) => $column->getSearchable() && ! in_array($column->getType(), [
+                            ->filter(fn ($column): bool => $column->getSearchable() && ! in_array($column->getType(), [
                                 ColumnTypeEnum::BOOLEAN->value,
                                 ColumnTypeEnum::AGGREGATE->value,
                             ]))
@@ -472,7 +472,7 @@ abstract class DataGrid
             }
 
             $column = collect($this->columns)
-                ->first(fn ($column) => $column->getIndex() === $requestedColumn);
+                ->first(fn ($column): bool => $column->getIndex() === $requestedColumn);
 
             if (! $column) {
                 continue;
@@ -487,7 +487,7 @@ abstract class DataGrid
     /**
      * Process requested sorting.
      *
-     * @return Builder
+     * @return void
      */
     protected function processRequestedSorting($requestedSort)
     {
@@ -501,7 +501,7 @@ abstract class DataGrid
 
         if (isset($requestedSort['column'])) {
             $column = collect($this->columns)
-                ->first(fn ($column) => $column->getIndex() === $requestedSort['column'] && $column->getSortable());
+                ->first(fn ($column): bool => $column->getIndex() === $requestedSort['column'] && $column->getSortable());
 
             if ($column) {
                 $sortColumn = $column->getColumnName();
@@ -683,7 +683,7 @@ abstract class DataGrid
         $paginator = $this->paginator->toArray();
 
         return [
-            'id' => Crypt::encryptString(get_called_class()),
+            'id' => Crypt::encryptString(static::class),
             'columns' => $this->formatColumns(),
             'actions' => $this->formatActions(),
             'mass_actions' => $this->formatMassActions(),

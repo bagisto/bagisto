@@ -25,6 +25,15 @@
 </p>
 
 <p align="center">
+    <a href="https://sonarcloud.io/summary/new_code?id=bagisto_bagisto"><img src="https://sonarcloud.io/api/project_badges/measure?project=bagisto_bagisto&metric=alert_status" alt="Quality Gate Status"></a>
+    <a href="https://sonarcloud.io/summary/new_code?id=bagisto_bagisto"><img src="https://sonarcloud.io/api/project_badges/measure?project=bagisto_bagisto&metric=security_rating" alt="Security Rating"></a>
+    <a href="https://sonarcloud.io/summary/new_code?id=bagisto_bagisto"><img src="https://sonarcloud.io/api/project_badges/measure?project=bagisto_bagisto&metric=reliability_rating" alt="Reliability Rating"></a>
+    <a href="https://sonarcloud.io/summary/new_code?id=bagisto_bagisto"><img src="https://sonarcloud.io/api/project_badges/measure?project=bagisto_bagisto&metric=sqale_rating" alt="Maintainability Rating"></a>
+    <a href="https://sonarcloud.io/summary/new_code?id=bagisto_bagisto"><img src="https://sonarcloud.io/api/project_badges/measure?project=bagisto_bagisto&metric=bugs" alt="Bugs"></a>
+    <a href="https://sonarcloud.io/summary/new_code?id=bagisto_bagisto"><img src="https://sonarcloud.io/api/project_badges/measure?project=bagisto_bagisto&metric=code_smells" alt="Code Smells"></a>
+</p>
+
+<p align="center">
     <a href="https://x.com/bagistoshop"><img src="https://img.shields.io/badge/Follow-%40bagistoshop-000000?style=social&logo=x" alt="Follow Bagisto on X"></a>
     <a href="https://www.youtube.com/@Bagisto"><img src="https://img.shields.io/badge/YouTube-Subscribe-FF0000?style=social&logo=youtube" alt="Subscribe to Bagisto on YouTube"></a>
 </p>

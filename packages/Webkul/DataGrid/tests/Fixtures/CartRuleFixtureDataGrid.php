@@ -52,7 +52,7 @@ class CartRuleFixtureDataGrid extends DataGrid
     /**
      * Prepare columns.
      */
-    public function prepareColumns()
+    public function prepareColumns(): void
     {
         $this->addColumn([
             'index' => 'rule_id',
@@ -104,7 +104,7 @@ class CartRuleFixtureDataGrid extends DataGrid
             'label' => 'Status',
             'type' => 'boolean',
             'filterable' => true,
-            'closure' => fn ($row) => $row->status ? 'active' : 'inactive',
+            'closure' => fn ($row): string => $row->status ? 'active' : 'inactive',
         ]);
 
         $this->addColumn([
@@ -128,29 +128,29 @@ class CartRuleFixtureDataGrid extends DataGrid
     /**
      * Prepare actions.
      */
-    public function prepareActions()
+    public function prepareActions(): void
     {
         $this->addAction([
             'index' => 'edit',
             'icon' => 'icon-edit',
             'title' => 'Edit',
             'method' => 'GET',
-            'url' => fn ($row) => '/rules/'.$row->rule_id.'/edit',
+            'url' => fn ($row): string => '/rules/'.$row->rule_id.'/edit',
         ]);
 
         $this->addAction([
             'icon' => 'icon-delete',
-            'title' => fn ($row) => 'Delete '.$row->name,
+            'title' => fn ($row): string => 'Delete '.$row->name,
             'method' => 'DELETE',
-            'url' => fn ($row) => '/rules/'.$row->rule_id,
-            'condition' => fn ($row) => $row->status === 'inactive',
+            'url' => fn ($row): string => '/rules/'.$row->rule_id,
+            'condition' => fn ($row): bool => $row->status === 'inactive',
         ]);
     }
 
     /**
      * Prepare mass actions.
      */
-    public function prepareMassActions()
+    public function prepareMassActions(): void
     {
         $this->addMassAction([
             'icon' => 'icon-delete',

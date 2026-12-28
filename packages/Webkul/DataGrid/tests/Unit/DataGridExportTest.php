@@ -20,7 +20,7 @@ function fixtureRecord(array $overrides = []): object
     ], $overrides);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $grid = new CartRuleFixtureDataGrid;
 
     $grid->prepareColumns();
@@ -32,12 +32,12 @@ beforeEach(function () {
 // Headings And Mapping
 // ============================================================================
 
-it('should build the headings from the exportable columns only', function () {
+it('should build the headings from the exportable columns only', function (): void {
     expect($this->export)->toBeInstanceOf(DataGridExport::class)
         ->and($this->export->headings())->toBe(['ID', 'Name', 'Action Type', 'Discount', 'Priority', 'Status', 'Starts From']);
 });
 
-it('should map a record onto the exportable column values', function () {
+it('should map a record onto the exportable column values', function (): void {
     $record = fixtureRecord(['rule_id' => 7, 'name' => 'Spring sale', 'starts_from' => '2024-03-01 00:00:00']);
 
     expect($this->export->map($record))->toBe([7, 'Spring sale', 'by_percent', '10.0000', 1, 1, '2024-03-01 00:00:00']);
@@ -47,7 +47,7 @@ it('should map a record onto the exportable column values', function () {
 // Formula Injection
 // ============================================================================
 
-it('should neutralise a value a spreadsheet would evaluate as a formula', function (string $value) {
+it('should neutralise a value a spreadsheet would evaluate as a formula', function (string $value): void {
     expect($this->export->map(fixtureRecord(['name' => $value]))[1])->toBe("'".$value);
 })->with([
     'equals' => '=SUM(A1:A2)',
@@ -60,7 +60,7 @@ it('should neutralise a value a spreadsheet would evaluate as a formula', functi
     'leading spaces' => '  =x',
 ]);
 
-it('should leave harmless values untouched', function (mixed $value) {
+it('should leave harmless values untouched', function (mixed $value): void {
     expect($this->export->map(fixtureRecord(['name' => $value]))[1])->toBe($value);
 })->with([
     'plain text' => 'Spring sale',

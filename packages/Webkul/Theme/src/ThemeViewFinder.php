@@ -87,12 +87,16 @@ class ThemeViewFinder extends FileViewFinder
 
     /**
      * Set base paths and clear cache.
+     *
+     * @return $this
      */
     public function setPaths($paths)
     {
         $this->paths = $paths;
 
         $this->flush();
+
+        return $this;
     }
 
     /**
@@ -113,7 +117,7 @@ class ThemeViewFinder extends FileViewFinder
 
         try {
             return $this->findInPaths($view, $paths);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $view = $this->getThemedViewName($namespace, $view, $isAdmin);
 
             return $this->findInPaths($view, $paths);

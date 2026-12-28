@@ -55,8 +55,6 @@ class Virtual extends AbstractType
 
     /**
      * Create a new product type instance.
-     *
-     * @return void
      */
     public function __construct(
         CustomerRepository $customerRepository,
@@ -138,11 +136,7 @@ class Virtual extends AbstractType
 
         $associatedWithBundleProduct = $this->productBundleOptionProductRepository->firstWhere('product_id', $this->product->id);
 
-        if ($associatedWithBundleProduct) {
-            return false;
-        }
-
-        return true;
+        return ! $associatedWithBundleProduct;
     }
 
     /**
@@ -156,11 +150,7 @@ class Virtual extends AbstractType
             return false;
         }
 
-        if ($this->haveSufficientQuantity(1)) {
-            return true;
-        }
-
-        return false;
+        return (bool) $this->haveSufficientQuantity(1);
     }
 
     /**
@@ -188,7 +178,7 @@ class Virtual extends AbstractType
     /**
      * Returns price indexer class for a specific product type.
      *
-     * @return string
+     * @return VirtualIndexer
      */
     public function getPriceIndexer()
     {
@@ -284,7 +274,8 @@ class Virtual extends AbstractType
     }
 
     /**
-     * Validate cart item product price and other things.
+     * Validate the cart item's price and options, re-reading the options by their request keys.
+     * File options get their stored paths back, as the uploaded file is lost when the item is serialized.
      */
     public function validateCartItem(CartItem $item): CartItemValidationResult
     {
@@ -298,18 +289,9 @@ class Virtual extends AbstractType
 
         $basePrice = round($this->getFinalPrice($item->quantity), 4);
 
-        /**
-         * Here, we will not check for the formatted customizable option key directly. Instead, we will use the original request keys
-         * and retrieve the formatted options from the database again, similar to how we handled the base price above.
-         */
         if (! empty($item->additional['customizable_options'])) {
             $customizableOptions = $item->additional['customizable_options'];
 
-            /**
-             * For file type options, the UploadedFile object is lost after JSON serialization/deserialization.
-             * We restore the file paths from the stored formatted customizable options so that the emptiness
-             * check in formatRequestedCustomizableOptions does not incorrectly skip non-required file options.
-             */
             if (! empty($item->additional['formatted_customizable_options'])) {
                 foreach ($item->additional['formatted_customizable_options'] as $formattedOption) {
                     if (
@@ -358,7 +340,7 @@ class Virtual extends AbstractType
         return [
             'customizable_options' => [
                 'array',
-                function ($attribute, $value, $fail) {
+                function ($attribute, $value, $fail): void {
                     if (! $this->isCustomizable()) {
                         $fail(trans('admin::app.catalog.products.edit.types.simple.customizable-options.validations.associated-product'));
                     }
@@ -438,8 +420,8 @@ class Virtual extends AbstractType
     }
 
     /**
-     * Format the requested customizable options. This is a cleaned and formatted version of the customizable options
-     * requested by the user.
+     * Format the customizable options the customer requested, cleaned of empty choices.
+     * A file option keeps its upload in the label, as the file is stored only once the cart exists.
      */
     protected function formatRequestedCustomizableOptions(array $requestedCustomizableOptions): Collection
     {
@@ -458,7 +440,10 @@ class Virtual extends AbstractType
                 case 'date':
                 case 'datetime':
                 case 'time':
-                    if (! $customizableOption->is_required && empty($requestedCustomizableOptions[$customizableOption->id][0])) {
+                    if (
+                        ! $customizableOption->is_required
+                        && empty($requestedCustomizableOptions[$customizableOption->id][0])
+                    ) {
                         continue 2;
                     }
 
@@ -482,13 +467,13 @@ class Virtual extends AbstractType
                 case 'radio':
                 case 'select':
                 case 'multiselect':
-                    if (! $customizableOption->is_required && empty($requestedCustomizableOptions[$customizableOption->id])) {
+                    if (
+                        ! $customizableOption->is_required
+                        && empty($requestedCustomizableOptions[$customizableOption->id])
+                    ) {
                         continue 2;
                     }
 
-                    /**
-                     * If the option is not required and the user has selected the `None` option, then we will skip this option.
-                     */
                     if (in_array(0, $requestedCustomizableOptions[$customizableOption->id])) {
                         continue 2;
                     }
@@ -500,7 +485,7 @@ class Virtual extends AbstractType
                         'id' => $customizableOption->id,
                         'type' => $customizableOption->type,
                         'label' => $customizableOption->translations->pluck('label', 'locale')->toArray(),
-                        'prices' => $optionPrices->map(fn ($price) => [
+                        'prices' => $optionPrices->map(fn ($price): array => [
                             'id' => $price->id,
                             'label' => $price->label,
                             'price' => $price->price,
@@ -511,24 +496,22 @@ class Virtual extends AbstractType
                     break;
 
                 case 'file':
-                    if (! $customizableOption->is_required && empty($requestedCustomizableOptions[$customizableOption->id][0])) {
+                    if (
+                        ! $customizableOption->is_required
+                        && empty($requestedCustomizableOptions[$customizableOption->id][0])
+                    ) {
                         continue 2;
                     }
 
                     $optionPrice = $customizableOption->customizable_option_prices->first();
 
-                    /**
-                     * The file object is present in the label key here. We will not store the file at this moment because we do not have
-                     * the cart ID yet. The file will be stored when the cart is created. Then, we will update the label key with the
-                     * file path.
-                     */
                     $formattedCustomizableOptions[] = [
                         'id' => $customizableOption->id,
                         'type' => $customizableOption->type,
                         'label' => $customizableOption->translations->pluck('label', 'locale')->toArray(),
                         'supported_file_extensions' => collect(explode(',', $customizableOption->supported_file_extensions))
-                            ->map(fn ($extension) => trim($extension))
-                            ->filter(fn ($extension) => ! empty($extension))
+                            ->map(fn ($extension): string => trim($extension))
+                            ->filter(fn ($extension): bool => ! empty($extension))
                             ->toArray(),
                         'prices' => [[
                             'id' => $optionPrice->id,

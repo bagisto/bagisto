@@ -17,12 +17,8 @@ class Completed implements ShouldQueue
      * Create a new job instance.
      *
      * @param  mixed  $import
-     * @return void
      */
-    public function __construct(protected $import)
-    {
-        $this->import = $import;
-    }
+    public function __construct(protected $import) {}
 
     /**
      * Execute the job.

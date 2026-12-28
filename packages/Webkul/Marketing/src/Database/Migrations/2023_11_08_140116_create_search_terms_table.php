@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('search_terms', function (Blueprint $table) {
+        Schema::create('search_terms', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('term');
             $table->integer('results')->default(0);

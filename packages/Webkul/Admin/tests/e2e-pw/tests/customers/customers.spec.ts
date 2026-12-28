@@ -265,3 +265,56 @@ test.describe("customer management", () => {
         );
     });
 });
+
+test.describe("customer grid saved filters and export", () => {
+    let customersPage: CustomersPage;
+    let kept: CustomerData;
+    let filteredOut: CustomerData;
+    let filterName: string;
+
+    test.beforeEach(async ({ adminPage }) => {
+        customersPage = new CustomersPage(adminPage);
+        kept = buildCustomer();
+        filteredOut = buildCustomer();
+        filterName = `Only ${kept.email}`;
+
+        await customersPage.createCustomer(kept);
+        await customersPage.createCustomer(filteredOut);
+    });
+
+    test.afterEach(async () => {
+        try {
+            await customersPage.deleteSavedFilterIfPresent(filterName);
+        } finally {
+            await customersPage.deleteCustomersIfPresent([
+                kept.email,
+                filteredOut.email,
+            ]);
+        }
+    });
+
+    test("should reapply a saved filter from the quick filters and forget it once deleted", async () => {
+        await customersPage.filterByEmail(kept.email);
+        await customersPage.saveFilterAs(filterName);
+
+        await customersPage.applySavedFilter(filterName);
+
+        await customersPage.expectOnlyCustomerShown(
+            kept.email,
+            filteredOut.email,
+        );
+
+        await customersPage.deleteSavedFilter(filterName);
+
+        await customersPage.expectSavedFilterOffered(filterName, false);
+    });
+
+    test("should export only the customers the grid is filtered to", async () => {
+        await customersPage.filterByEmail(kept.email);
+
+        await customersPage.expectExportListsOnly(
+            kept.email,
+            filteredOut.email,
+        );
+    });
+});

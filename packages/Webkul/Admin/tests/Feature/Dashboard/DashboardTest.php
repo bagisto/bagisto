@@ -5,6 +5,7 @@ use Webkul\Admin\Helpers\Reporting\Product as ProductReporting;
 use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
 use Webkul\Inventory\Repositories\InventorySourceRepository;
+use Webkul\Sales\Models\Invoice;
 
 use function Pest\Laravel\get;
 
@@ -12,7 +13,7 @@ use function Pest\Laravel\get;
 // Index
 // ============================================================================
 
-it('should return the dashboard index page', function () {
+it('should return the dashboard index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.dashboard.index'))
@@ -23,7 +24,7 @@ it('should return the dashboard index page', function () {
         ->assertSeeText(trans('admin::app.dashboard.index.today-sales'));
 });
 
-it('should deny guest access to the dashboard', function () {
+it('should deny guest access to the dashboard', function (): void {
     get(route('admin.dashboard.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -32,7 +33,7 @@ it('should deny guest access to the dashboard', function () {
 // Stats
 // ============================================================================
 
-it('should return the overall dashboard stats', function () {
+it('should return the overall dashboard stats', function (): void {
     $channel = Channel::factory()->create();
 
     $customer = Customer::factory()->create(['channel_id' => $channel->id]);
@@ -54,7 +55,48 @@ it('should return the overall dashboard stats', function () {
         ->and($response->json('statistics.avg_sales.current'))->toBePrice(100);
 });
 
-it('should return the today dashboard stats', function () {
+it('should add up the unpaid invoices in the base currency', function (): void {
+    $this->loginAsAdmin();
+
+    $before = get(route('admin.dashboard.stats', ['type' => 'over-all']))
+        ->assertOk()
+        ->json('statistics.total_unpaid_invoices.total');
+
+    $this->invoiceOrder(
+        $this->createOrder(['order_currency_code' => 'INR'], [['price' => 8300, 'base_price' => 100]]),
+        state: 'pending',
+    );
+
+    $this->invoiceOrder($this->createOrder([], [['price' => 50]]), state: 'pending');
+
+    $this->invoiceOrder($this->createOrder([], [['price' => 10]]));
+
+    $response = get(route('admin.dashboard.stats', ['type' => 'over-all']))
+        ->assertOk()
+        ->assertJsonPath('statistics.total_unpaid_invoices.formatted_total', core()->formatBasePrice($before + 150));
+
+    expect($response->json('statistics.total_unpaid_invoices.total') - $before)->toBePrice(150);
+});
+
+it('should count the invoices awaiting payment or overdue as unpaid', function (): void {
+    $this->loginAsAdmin();
+
+    $before = get(route('admin.dashboard.stats', ['type' => 'over-all']))
+        ->assertOk()
+        ->json('statistics.total_unpaid_invoices.total');
+
+    $this->invoiceOrder($this->createOrder([], [['price' => 20]]), state: Invoice::STATUS_PENDING_PAYMENT);
+
+    $this->invoiceOrder($this->createOrder([], [['price' => 30]]), state: Invoice::STATUS_OVERDUE);
+
+    $total = get(route('admin.dashboard.stats', ['type' => 'over-all']))
+        ->assertOk()
+        ->json('statistics.total_unpaid_invoices.total');
+
+    expect($total - $before)->toBePrice(50);
+});
+
+it('should return the today dashboard stats', function (): void {
     $channel = Channel::factory()->create();
 
     $order = $this->createOrder(['channel_id' => $channel->id], [['price' => 100]]);
@@ -73,7 +115,7 @@ it('should return the today dashboard stats', function () {
         ->assertJsonPath('statistics.orders.0.formatted_base_grand_total', core()->formatBasePrice(100));
 });
 
-it('should number today\'s orders by their increment id and name their status in the admin language', function () {
+it('should number today\'s orders by their increment id and name their status in the admin language', function (): void {
     $channel = Channel::factory()->create();
 
     $order = $this->createOrder(['channel_id' => $channel->id], [['price' => 100]]);
@@ -92,7 +134,7 @@ it('should number today\'s orders by their increment id and name their status in
         ->assertJsonPath('statistics.orders.0.status_label', trans('admin::app.sales.orders.view.processing'));
 });
 
-it('should return only products with active stock management', function () {
+it('should return only products with active stock management', function (): void {
     $channel = Channel::factory()->create();
 
     $createProduct = function (bool $manageStock) use ($channel) {
@@ -138,7 +180,7 @@ it('should return only products with active stock management', function () {
     }
 });
 
-it('should return empty statistics when all products have inactive stock management', function () {
+it('should return empty statistics when all products have inactive stock management', function (): void {
     $channel = Channel::factory()->create();
 
     foreach (range(1, 2) as $ignored) {
@@ -160,7 +202,7 @@ it('should return empty statistics when all products have inactive stock managem
         ->assertJsonCount(0, 'statistics');
 });
 
-it('should list a product that relies on the default stock management value', function () {
+it('should list a product that relies on the default stock management value', function (): void {
     $channel = Channel::factory()->create();
 
     $product = $this->createSimpleProduct([
@@ -187,7 +229,7 @@ it('should list a product that relies on the default stock management value', fu
         ->assertJsonPath('statistics.0.id', $product->id);
 });
 
-it('should return only products belonging to the requested channel', function () {
+it('should return only products belonging to the requested channel', function (): void {
     $channelA = Channel::factory()->create();
     $channelB = Channel::factory()->create();
 
@@ -216,7 +258,7 @@ it('should return only products belonging to the requested channel', function ()
         ->assertJsonPath('statistics.0.id', $productA->id);
 });
 
-it('should list a product only in the channels its stock management is on in', function (bool $managedInRequestedChannel) {
+it('should list a product only in the channels its stock management is on in', function (bool $managedInRequestedChannel): void {
     $channelA = Channel::factory()->create();
     $channelB = Channel::factory()->create();
 
@@ -253,7 +295,7 @@ it('should list a product only in the channels its stock management is on in', f
     'the channel it is on in' => [true],
 ]);
 
-it('should list a product once for each inventory source, naming the source, when every channel is shown', function () {
+it('should list a product once for each inventory source, naming the source, when every channel is shown', function (): void {
     $channel = Channel::factory()->create();
 
     $product = $this->createSimpleProduct([
@@ -274,7 +316,7 @@ it('should list a product once for each inventory source, naming the source, whe
         ->toBe(app(InventorySourceRepository::class)->find($product->inventories()->value('inventory_source_id'))->name);
 });
 
-it('should return the total sales stats', function () {
+it('should return the total sales stats', function (): void {
     $channel = Channel::factory()->create();
 
     $order = $this->createOrder(['channel_id' => $channel->id], [['price' => 100]]);
@@ -292,7 +334,7 @@ it('should return the total sales stats', function () {
         ->and(collect($response->json('statistics.over_time'))->sum('total'))->toBePrice(100);
 });
 
-it('should return the top selling products stats', function () {
+it('should return the top selling products stats', function (): void {
     $channel = Channel::factory()->create();
 
     $product = $this->createSimpleProduct();
@@ -313,7 +355,7 @@ it('should return the top selling products stats', function () {
     expect($response->json('statistics.0.revenue'))->toBePrice(100);
 });
 
-it('should return the top customers stats', function () {
+it('should return the top customers stats', function (): void {
     $channel = Channel::factory()->create();
 
     $customer = Customer::factory()->create();
@@ -340,7 +382,7 @@ it('should return the top customers stats', function () {
 // Bagisto Logo
 // ============================================================================
 
-it('should preload and show the Bagisto logo through the image cache route the store configures', function () {
+it('should preload and show the Bagisto logo through the image cache route the store configures', function (): void {
     config(['imagecache.route' => 'img/cache']);
 
     $this->loginAsAdmin();
@@ -354,7 +396,7 @@ it('should preload and show the Bagisto logo through the image cache route the s
         ->assertDontSee(url('cache/logo/bagisto.png'), false);
 });
 
-it('should leave the Bagisto logo out of the admin panel when the image cache route is off', function () {
+it('should leave the Bagisto logo out of the admin panel when the image cache route is off', function (): void {
     config(['imagecache.route' => null]);
 
     $this->loginAsAdmin();

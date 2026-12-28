@@ -33,7 +33,7 @@ function nestedWheres(Builder $queryBuilder): array
 // Value Parsing
 // ============================================================================
 
-it('should translate an integer filter into the matching where clause', function (string $filter, array $expectedWhere) {
+it('should translate an integer filter into the matching where clause', function (string $filter, array $expectedWhere): void {
     $queryBuilder = DB::table('cart_rules');
 
     filterColumn('integer', 'sort_order')->processFilter($queryBuilder, $filter);
@@ -47,7 +47,7 @@ it('should translate an integer filter into the matching where clause', function
     'non numeric' => ['abc', ['type' => 'Basic', 'column' => 'sort_order', 'operator' => '=', 'value' => 0, 'boolean' => 'or']],
 ]);
 
-it('should translate a decimal filter into the matching where clause', function (string $filter, array $expectedWhere) {
+it('should translate a decimal filter into the matching where clause', function (string $filter, array $expectedWhere): void {
     $queryBuilder = DB::table('cart_rules');
 
     filterColumn('decimal', 'discount_amount')->processFilter($queryBuilder, $filter);
@@ -60,7 +60,7 @@ it('should translate a decimal filter into the matching where clause', function 
     'range' => ['1.5 - 2.5', ['type' => 'between', 'column' => 'discount_amount', 'values' => [1.5, 2.5], 'boolean' => 'or']],
 ]);
 
-it('should combine several text values with a like clause each', function () {
+it('should combine several text values with a like clause each', function (): void {
     $queryBuilder = DB::table('cart_rules');
 
     $column = filterColumn('string', 'name');
@@ -72,7 +72,7 @@ it('should combine several text values with a like clause each', function () {
         ->and(nestedWheres($queryBuilder)[1])->toMatchArray(['column' => 'name', 'operator' => $column->likeOperator(), 'value' => '%beta%', 'boolean' => 'or']);
 });
 
-it('should reject a filter value that is neither a string nor an array', function (string $type, ?string $filterableType) {
+it('should reject a filter value that is neither a string nor an array', function (string $type, ?string $filterableType): void {
     filterColumn($type, 'field', $filterableType)->processFilter(DB::table('cart_rules'), 5);
 })->with([
     'string' => ['string', null],
@@ -90,7 +90,7 @@ it('should reject a filter value that is neither a string nor an array', functio
 // Aggregate
 // ============================================================================
 
-it('should filter a grouped query through a having clause on an aggregate column', function () {
+it('should filter a grouped query through a having clause on an aggregate column', function (): void {
     $pair = Str::uuid()->toString();
 
     $single = Str::uuid()->toString();
@@ -113,7 +113,7 @@ it('should filter a grouped query through a having clause on an aggregate column
     expect($queryBuilder->pluck('description')->all())->toBe([$pair]);
 });
 
-it('should match an aggregate text filter with a like on the having clause', function () {
+it('should match an aggregate text filter with a like on the having clause', function (): void {
     $queryBuilder = DB::table('cart_rules');
 
     $column = filterColumn('aggregate', 'rule_count');

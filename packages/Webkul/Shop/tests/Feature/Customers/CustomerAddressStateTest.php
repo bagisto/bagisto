@@ -2,7 +2,7 @@
 
 use function Pest\Laravel\postJson;
 
-it('should fail the validation when the state does not belong to the selected country when storing the customer address', function (string $state) {
+it('should fail the validation when the state does not belong to the selected country when storing the customer address', function (string $state): void {
     $this->loginAsCustomer();
 
     postJson(route('shop.customers.account.addresses.store'), $this->storefrontAddress([
@@ -16,7 +16,7 @@ it('should fail the validation when the state does not belong to the selected co
     'unknown state code' => 'XX',
 ]);
 
-it('should store the customer address when the state belongs to the selected country or the country has no state list', function (string $country, string $state) {
+it('should store the customer address when the state belongs to the selected country or the country has no state list', function (string $country, string $state): void {
     $customer = $this->loginAsCustomer();
 
     postJson(route('shop.customers.account.addresses.store'), $this->storefrontAddress([

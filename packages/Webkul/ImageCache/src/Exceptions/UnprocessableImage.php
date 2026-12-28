@@ -32,7 +32,7 @@ class UnprocessableImage extends \Exception
             $this->template,
             (string) $this->themeCode,
             $this->mime,
-            get_class($this->getPrevious()),
+            $this->getPrevious()::class,
         ]);
     }
 

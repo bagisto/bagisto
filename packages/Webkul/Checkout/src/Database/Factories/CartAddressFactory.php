@@ -11,7 +11,7 @@ class CartAddressFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var CartAddress
+     * @var class-string<CartAddress>
      */
     protected $model = CartAddress::class;
 

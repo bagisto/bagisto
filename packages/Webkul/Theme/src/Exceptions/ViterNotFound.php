@@ -8,7 +8,6 @@ class ViterNotFound extends \Exception
      * Create an instance.
      *
      * @param  string  $namespace
-     * @return void
      */
     public function __construct($namespace)
     {

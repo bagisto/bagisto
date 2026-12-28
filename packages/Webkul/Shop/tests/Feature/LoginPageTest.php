@@ -19,13 +19,13 @@ function customerWithPassword(string $password, array $attributes = []): Custome
 // Login Page
 // ============================================================================
 
-it('should return the customer login page', function () {
+it('should return the customer login page', function (): void {
     get(route('shop.customer.session.index'))
         ->assertOk()
         ->assertSeeText(trans('shop::app.customers.login-form.page-title'));
 });
 
-it('should send a signed-in customer from the login page to the home page', function () {
+it('should send a signed-in customer from the login page to the home page', function (): void {
     $this->loginAsCustomer();
 
     get(route('shop.customer.session.index'))
@@ -36,7 +36,7 @@ it('should send a signed-in customer from the login page to the home page', func
 // Login
 // ============================================================================
 
-it('should login a customer with valid credentials', function () {
+it('should login a customer with valid credentials', function (): void {
     $customer = customerWithPassword('admin123');
 
     post(route('shop.customer.session.create'), [
@@ -49,7 +49,7 @@ it('should login a customer with valid credentials', function () {
     $this->assertAuthenticatedAs($customer, 'customer');
 });
 
-it('should land on the account page after login when the store is set up that way', function () {
+it('should land on the account page after login when the store is set up that way', function (): void {
     $this->setConfig('customer.settings.login_options.redirected_to_page', 'account');
 
     $customer = customerWithPassword('admin123');
@@ -61,7 +61,7 @@ it('should land on the account page after login when the store is set up that wa
         ->assertRedirectToRoute('shop.customers.account.profile.index');
 });
 
-it('should prefer the page the customer was turned away from over the configured landing page', function () {
+it('should prefer the page the customer was turned away from over the configured landing page', function (): void {
     $this->setConfig('customer.settings.login_options.redirected_to_page', 'account');
 
     $customer = customerWithPassword('admin123');
@@ -75,7 +75,7 @@ it('should prefer the page the customer was turned away from over the configured
         ->assertSessionMissing('shop.url.intended');
 });
 
-it('should fail login with invalid email', function () {
+it('should fail login with invalid email', function (): void {
     customerWithPassword('admin123');
 
     post(route('shop.customer.session.create'), [
@@ -88,7 +88,7 @@ it('should fail login with invalid email', function () {
     $this->assertGuest('customer');
 });
 
-it('should fail login with invalid password', function () {
+it('should fail login with invalid password', function (): void {
     $customer = customerWithPassword('admin123');
 
     post(route('shop.customer.session.create'), [
@@ -101,7 +101,7 @@ it('should fail login with invalid password', function () {
     $this->assertGuest('customer');
 });
 
-it('should not sign in a customer whose account is deactivated', function () {
+it('should not sign in a customer whose account is deactivated', function (): void {
     $customer = customerWithPassword('admin123', ['status' => 0]);
 
     post(route('shop.customer.session.create'), [
@@ -114,7 +114,7 @@ it('should not sign in a customer whose account is deactivated', function () {
     $this->assertGuest('customer');
 });
 
-it('should not sign in a customer who has not verified their email yet', function () {
+it('should not sign in a customer who has not verified their email yet', function (): void {
     $customer = customerWithPassword('admin123', ['is_verified' => 0]);
 
     post(route('shop.customer.session.create'), [
@@ -128,14 +128,14 @@ it('should not sign in a customer who has not verified their email yet', functio
     $this->assertGuest('customer');
 });
 
-it('should fail validation when credentials are missing', function () {
+it('should fail validation when credentials are missing', function (): void {
     postJson(route('shop.customer.session.create'))
         ->assertUnprocessable()
         ->assertJsonValidationErrorFor('email')
         ->assertJsonValidationErrorFor('password');
 });
 
-it('should fail validation with invalid email format', function () {
+it('should fail validation with invalid email format', function (): void {
     postJson(route('shop.customer.session.create'), [
         'email' => 'not-an-email',
         'password' => 'admin123',
@@ -144,7 +144,7 @@ it('should fail validation with invalid email format', function () {
         ->assertJsonValidationErrorFor('email');
 });
 
-it('should fail validation when password is too short', function () {
+it('should fail validation when password is too short', function (): void {
     postJson(route('shop.customer.session.create'), [
         'email' => fake()->email(),
         'password' => 'shop',
@@ -157,7 +157,7 @@ it('should fail validation when password is too short', function () {
 // Logout
 // ============================================================================
 
-it('should sign the customer out and destroy the whole session', function () {
+it('should sign the customer out and destroy the whole session', function (): void {
     $this->loginAsCustomer();
 
     $this->withSession(['probe' => 'still-here'])

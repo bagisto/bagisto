@@ -4,10 +4,11 @@ namespace Webkul\Admin\Http\Controllers\Marketing\Promotions;
 
 use Exception;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Marketing\Promotions\CartRuleDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\CartRuleRequest;
@@ -17,15 +18,13 @@ class CartRuleController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected CartRuleRepository $cartRuleRepository) {}
 
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -79,7 +78,7 @@ class CartRuleController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store(CartRuleRequest $cartRuleRequest)
     {
@@ -117,7 +116,7 @@ class CartRuleController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function update(CartRuleRequest $cartRuleRequest, int $id)
     {
@@ -128,7 +127,7 @@ class CartRuleController extends Controller
                 $primaryCoupon = $cartRule->cart_rule_coupon()->where('is_primary', 1)->first();
 
                 $this->validate(request(), [
-                    'coupon_code' => 'required_if:use_auto_generation,==,0|max:255|unique:cart_rule_coupons,code,'.($primaryCoupon?->id ?? 'NULL'),
+                    'coupon_code' => 'required_if:use_auto_generation,==,0|max:255|unique:cart_rule_coupons,code,'.($primaryCoupon->id ?? 'NULL'),
                 ]);
             }
 
@@ -167,7 +166,7 @@ class CartRuleController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.promotions.cart-rules.delete-success'
                 )]);
-        } catch (Exception $e) {
+        } catch (Exception) {
         }
 
         return new JsonResponse([

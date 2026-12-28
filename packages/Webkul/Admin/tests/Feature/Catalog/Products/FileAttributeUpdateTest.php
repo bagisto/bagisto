@@ -20,7 +20,7 @@ function storedMediaPath(string $code): ?string
         ->value('text_value');
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->product = $this->createSimpleProduct();
 
     $group = $this->product->attribute_family->attribute_groups()->first();
@@ -83,7 +83,7 @@ beforeEach(function () {
 // Stored Media Kept
 // ============================================================================
 
-it('should keep the stored files when the form sends nothing for them', function () {
+it('should keep the stored files when the form sends nothing for them', function (): void {
     putJson(route('admin.catalog.products.update', $this->product->id), $this->payload)
         ->assertRedirect(route('admin.catalog.products.index'));
 
@@ -91,7 +91,7 @@ it('should keep the stored files when the form sends nothing for them', function
         ->and(storedMediaPath('qa_file_attribute'))->toBe($this->storedPaths['qa_file_attribute']);
 });
 
-it('should ignore a path posted for a media attribute rather than storing it', function () {
+it('should ignore a path posted for a media attribute rather than storing it', function (): void {
     putJson(route('admin.catalog.products.update', $this->product->id), array_merge($this->payload, [
         'qa_image_attribute' => 'products/1/somebody-elses.png',
     ]))->assertRedirect(route('admin.catalog.products.index'));
@@ -103,7 +103,7 @@ it('should ignore a path posted for a media attribute rather than storing it', f
 // Fresh Uploads
 // ============================================================================
 
-it('should replace the stored file when a fresh image is uploaded', function () {
+it('should replace the stored file when a fresh image is uploaded', function (): void {
     Storage::fake();
 
     put(route('admin.catalog.products.update', $this->product->id), array_merge($this->payload, [
@@ -119,7 +119,7 @@ it('should replace the stored file when a fresh image is uploaded', function () 
     Storage::assertExists($stored);
 });
 
-it('should replace the stored file when a fresh file is uploaded', function () {
+it('should replace the stored file when a fresh file is uploaded', function (): void {
     Storage::fake();
 
     put(route('admin.catalog.products.update', $this->product->id), array_merge($this->payload, [
@@ -139,7 +139,7 @@ it('should replace the stored file when a fresh file is uploaded', function () {
 // Removal
 // ============================================================================
 
-it('should clear the stored file when the attribute is removed', function () {
+it('should clear the stored file when the attribute is removed', function (): void {
     putJson(route('admin.catalog.products.update', $this->product->id), array_merge($this->payload, [
         'qa_image_attribute' => ['delete' => 1],
         'qa_file_attribute' => ['delete' => 1],
@@ -153,7 +153,7 @@ it('should clear the stored file when the attribute is removed', function () {
 // Rejected Uploads
 // ============================================================================
 
-it('should reject an image attribute uploaded with a disallowed type', function () {
+it('should reject an image attribute uploaded with a disallowed type', function (): void {
     put(route('admin.catalog.products.update', $this->product->id), array_merge($this->payload, [
         'qa_image_attribute' => UploadedFile::fake()->create('payload.php', 10, 'text/x-php'),
     ]))->assertSessionHasErrors('qa_image_attribute');
@@ -161,7 +161,7 @@ it('should reject an image attribute uploaded with a disallowed type', function 
     expect(storedMediaPath('qa_image_attribute'))->toBe($this->storedPaths['qa_image_attribute']);
 });
 
-it('should reject a file attribute larger than the allowed upload size', function () {
+it('should reject a file attribute larger than the allowed upload size', function (): void {
     put(route('admin.catalog.products.update', $this->product->id), array_merge($this->payload, [
         'qa_file_attribute' => UploadedFile::fake()->create('too-big.pdf', 999999, 'application/pdf'),
     ]))->assertSessionHasErrors('qa_file_attribute');

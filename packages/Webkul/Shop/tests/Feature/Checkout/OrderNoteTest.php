@@ -19,7 +19,7 @@ function allowOrderNote(bool $allowed): void
 // Checkout Page
 // ============================================================================
 
-it('should offer the order note field at checkout when order notes are on', function () {
+it('should offer the order note field at checkout when order notes are on', function (): void {
     allowOrderNote(true);
 
     $this->loginAsCustomer();
@@ -32,7 +32,7 @@ it('should offer the order note field at checkout when order notes are on', func
         ->assertSeeText(trans('shop::app.checkout.onepage.order-note.title'));
 });
 
-it('should not offer the order note field at checkout when order notes are off', function () {
+it('should not offer the order note field at checkout when order notes are off', function (): void {
     allowOrderNote(false);
 
     $this->loginAsCustomer();
@@ -48,7 +48,7 @@ it('should not offer the order note field at checkout when order notes are off',
 // Store Order Note
 // ============================================================================
 
-it('should save the note on the cart and return it with the checkout summary', function (bool $signedIn) {
+it('should save the note on the cart and return it with the checkout summary', function (bool $signedIn): void {
     allowOrderNote(true);
 
     if ($signedIn) {
@@ -73,7 +73,7 @@ it('should save the note on the cart and return it with the checkout summary', f
         ->assertJsonPath('data.order_note', $note);
 })->with('shoppers');
 
-it('should replace the note on the cart with the one saved last', function () {
+it('should replace the note on the cart with the one saved last', function (): void {
     allowOrderNote(true);
 
     $cartId = $this->addProductToCart($this->createSimpleProduct()->id)->json('data.id');
@@ -90,7 +90,7 @@ it('should replace the note on the cart with the one saved last', function () {
     ]);
 });
 
-it('should clear the note on the cart when a blank one is saved', function (string $blank) {
+it('should clear the note on the cart when a blank one is saved', function (string $blank): void {
     allowOrderNote(true);
 
     $cartId = $this->addProductToCart($this->createSimpleProduct()->id)->json('data.id');
@@ -111,7 +111,7 @@ it('should clear the note on the cart when a blank one is saved', function (stri
     'whitespace' => '   ',
 ]);
 
-it('should refuse a note longer than the limit', function () {
+it('should refuse a note longer than the limit', function (): void {
     allowOrderNote(true);
 
     $cartId = $this->addProductToCart($this->createSimpleProduct()->id)->json('data.id');
@@ -128,7 +128,7 @@ it('should refuse a note longer than the limit', function () {
     ]);
 });
 
-it('should accept a note as long as the limit', function () {
+it('should accept a note as long as the limit', function (): void {
     allowOrderNote(true);
 
     $cartId = $this->addProductToCart($this->createSimpleProduct()->id)->json('data.id');
@@ -144,7 +144,7 @@ it('should accept a note as long as the limit', function () {
     ]);
 });
 
-it('should refuse a request that carries no note', function () {
+it('should refuse a request that carries no note', function (): void {
     allowOrderNote(true);
 
     $this->addProductToCart($this->createSimpleProduct()->id);
@@ -154,7 +154,7 @@ it('should refuse a request that carries no note', function () {
         ->assertJsonValidationErrorFor('order_note');
 });
 
-it('should refuse to save a note while order notes are off', function () {
+it('should refuse to save a note while order notes are off', function (): void {
     allowOrderNote(false);
 
     $cartId = $this->addProductToCart($this->createSimpleProduct()->id)->json('data.id');
@@ -168,7 +168,7 @@ it('should refuse to save a note while order notes are off', function () {
     ]);
 });
 
-it('should send the shopper back to the cart when there is no cart to leave a note on', function () {
+it('should send the shopper back to the cart when there is no cart to leave a note on', function (): void {
     allowOrderNote(true);
 
     postJson(route('shop.checkout.onepage.order_note.store'), ['order_note' => 'Leave it at the door.'])
@@ -176,7 +176,7 @@ it('should send the shopper back to the cart when there is no cart to leave a no
         ->assertJsonPath('redirect_url', route('shop.checkout.cart.index'));
 });
 
-it('should send the shopper back to the cart when the cart cannot be checked out', function () {
+it('should send the shopper back to the cart when the cart cannot be checked out', function (): void {
     allowOrderNote(true);
 
     $this->setConfig([
@@ -201,7 +201,7 @@ it('should send the shopper back to the cart when the cart cannot be checked out
 // Place Order
 // ============================================================================
 
-it('should place the order with the note left on the cart', function (bool $signedIn) {
+it('should place the order with the note left on the cart', function (bool $signedIn): void {
     allowOrderNote(true);
 
     if ($signedIn) {
@@ -218,7 +218,7 @@ it('should place the order with the note left on the cart', function (bool $sign
     expect($order->order_note)->toBe('Leave it at the door.');
 })->with('shoppers');
 
-it('should keep a buy now note on the buy now cart and place the buy now order with it', function () {
+it('should keep a buy now note on the buy now cart and place the buy now order with it', function (): void {
     allowOrderNote(true);
 
     $basketCartId = $this->addProductToCart($this->createSimpleProduct()->id)->json('data.id');
@@ -258,7 +258,7 @@ it('should keep a buy now note on the buy now cart and place the buy now order w
         ->and($order->order_note)->toBe('Leave it at the door.');
 });
 
-it('should place the order without a note when none was left', function () {
+it('should place the order without a note when none was left', function (): void {
     allowOrderNote(true);
 
     $order = $this->assertOrderPlaced($this->placeOrder($this->createSimpleProduct()->id));

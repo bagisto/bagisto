@@ -33,7 +33,7 @@ class CoreConfigRepository extends Repository
     {
         Event::dispatch('core.configuration.save.before');
 
-        DB::transaction(function () use ($data) {
+        DB::transaction(function () use ($data): void {
             $locale = Arr::pull($data, 'locale') ?: core()->getRequestedLocaleCode();
 
             $channel = Arr::pull($data, 'channel') ?: core()->getRequestedChannelCode();
@@ -57,7 +57,7 @@ class CoreConfigRepository extends Repository
                     $localeBased = ! empty($field['locale_based']);
 
                     if (
-                        gettype($value) == 'array'
+                        gettype($value) === 'array'
                         && ! isset($value['delete'])
                     ) {
                         $value = implode(',', $value);

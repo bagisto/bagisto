@@ -16,7 +16,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the customers index page', function () {
+it('should return the customers index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.customers.customers.index'))
@@ -25,7 +25,7 @@ it('should return the customers index page', function () {
         ->assertSeeText(trans('admin::app.customers.customers.index.create.create-btn'));
 });
 
-it('should return customer listing via datagrid', function () {
+it('should return customer listing via datagrid', function (): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -41,7 +41,7 @@ it('should return customer listing via datagrid', function () {
         ->assertJsonPath('records.0.email', $customer->email);
 });
 
-it('should deny guest access to the customers index page', function () {
+it('should deny guest access to the customers index page', function (): void {
     get(route('admin.customers.customers.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -50,7 +50,7 @@ it('should deny guest access to the customers index page', function () {
 // View
 // ============================================================================
 
-it('should return the customer view page', function () {
+it('should return the customer view page', function (): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -63,14 +63,14 @@ it('should return the customer view page', function () {
         ->assertSeeText(trans('admin::app.customers.customers.view.title'));
 });
 
-it('should return 404 for a non-existent customer view page', function () {
+it('should return 404 for a non-existent customer view page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.customers.customers.view', 99999))
         ->assertNotFound();
 });
 
-it('should point the action of a review on the customer reviews tab at the product it was written about', function () {
+it('should point the action of a review on the customer reviews tab at the product it was written about', function (): void {
     $customer = Customer::factory()->create();
 
     $product = $this->createSimpleProduct();
@@ -101,7 +101,7 @@ it('should point the action of a review on the customer reviews tab at the produ
 // Store
 // ============================================================================
 
-it('should create a new customer', function () {
+it('should create a new customer', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.customers.customers.store'), $data = [
@@ -122,7 +122,7 @@ it('should create a new customer', function () {
     ]);
 });
 
-it('should create a customer and send notification email', function () {
+it('should create a customer and send notification email', function (): void {
     Mail::fake();
 
     $this->setConfig('emails.general.notifications.emails.general.notifications.customer_account_credentials', 1);
@@ -141,7 +141,7 @@ it('should create a customer and send notification email', function () {
     Mail::assertQueued(NewCustomerNotification::class);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.customers.customers.store'))
@@ -152,7 +152,7 @@ it('should fail validation when required fields are missing on store', function 
         ->assertJsonValidationErrorFor('email');
 });
 
-it('should fail validation when email already exists on store', function () {
+it('should fail validation when email already exists on store', function (): void {
     $existing = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -168,7 +168,7 @@ it('should fail validation when email already exists on store', function () {
         ->assertJsonValidationErrorFor('email');
 });
 
-it('should refuse an email, name or phone longer than the customer record holds rather than cutting it short', function () {
+it('should refuse an email, name or phone longer than the customer record holds rather than cutting it short', function (): void {
     $email = str_repeat('x', 244).'@example.com';
 
     $this->loginAsAdmin();
@@ -194,7 +194,7 @@ it('should refuse an email, name or phone longer than the customer record holds 
 // Update
 // ============================================================================
 
-it('should update an existing customer', function () {
+it('should update an existing customer', function (): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -216,7 +216,7 @@ it('should update an existing customer', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -229,7 +229,7 @@ it('should fail validation when required fields are missing on update', function
         ->assertJsonValidationErrorFor('email');
 });
 
-it('should refuse an email longer than the customer record holds and keep the one it has', function () {
+it('should refuse an email longer than the customer record holds and keep the one it has', function (): void {
     $customer = Customer::factory()->create();
 
     $email = $customer->email;
@@ -252,7 +252,7 @@ it('should refuse an email longer than the customer record holds and keep the on
 // Search
 // ============================================================================
 
-it('should search customers by name', function () {
+it('should search customers by name', function (): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -269,7 +269,7 @@ it('should search customers by name', function () {
 // Login as Customer
 // ============================================================================
 
-it('should login as customer from the admin panel', function () {
+it('should login as customer from the admin panel', function (): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -282,7 +282,7 @@ it('should login as customer from the admin panel', function () {
 // Notes
 // ============================================================================
 
-it('should store a note for a customer', function () {
+it('should store a note for a customer', function (): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -298,7 +298,7 @@ it('should store a note for a customer', function () {
     ]);
 });
 
-it('should store a note and send email notification to the customer', function () {
+it('should store a note and send email notification to the customer', function (): void {
     Mail::fake();
 
     $customer = Customer::factory()->create();
@@ -314,7 +314,7 @@ it('should store a note and send email notification to the customer', function (
     Mail::assertQueued(NoteNotification::class);
 });
 
-it('should fail validation when note is missing', function () {
+it('should fail validation when note is missing', function (): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -328,7 +328,7 @@ it('should fail validation when note is missing', function () {
 // Delete
 // ============================================================================
 
-it('should delete a specific customer', function () {
+it('should delete a specific customer', function (): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -340,7 +340,7 @@ it('should delete a specific customer', function () {
     $this->assertDatabaseMissing('customers', ['id' => $customer->id]);
 });
 
-it('should refuse to delete a customer who has a [status] order', function (string $status) {
+it('should refuse to delete a customer who has a [status] order', function (string $status): void {
     $customer = Customer::factory()->create();
 
     $this->createOrder(['status' => $status], [[]], $customer);
@@ -357,7 +357,7 @@ it('should refuse to delete a customer who has a [status] order', function (stri
     'processing' => [Order::STATUS_PROCESSING],
 ]);
 
-it('should delete a customer whose orders are all closed', function () {
+it('should delete a customer whose orders are all closed', function (): void {
     $customer = Customer::factory()->create();
 
     $this->createOrder(['status' => Order::STATUS_COMPLETED], [[]], $customer);
@@ -371,7 +371,7 @@ it('should delete a customer whose orders are all closed', function () {
     $this->assertDatabaseMissing('customers', ['id' => $customer->id]);
 });
 
-it('should return 404 when deleting a customer that does not exist', function () {
+it('should return 404 when deleting a customer that does not exist', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.customers.customers.delete', 999999))
@@ -382,7 +382,7 @@ it('should return 404 when deleting a customer that does not exist', function ()
 // Mass Update
 // ============================================================================
 
-it('should mass update customer status to active', function () {
+it('should mass update customer status to active', function (): void {
     $customers = Customer::factory()->count(2)->create(['status' => 0]);
 
     $this->loginAsAdmin();
@@ -402,7 +402,7 @@ it('should mass update customer status to active', function () {
     }
 });
 
-it('should mass update customer status to inactive', function () {
+it('should mass update customer status to inactive', function (): void {
     $customers = Customer::factory()->count(2)->create(['status' => 1]);
 
     $this->loginAsAdmin();
@@ -426,7 +426,7 @@ it('should mass update customer status to inactive', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete customers', function () {
+it('should mass delete customers', function (): void {
     $customers = Customer::factory()->count(2)->create();
 
     $this->loginAsAdmin();
@@ -442,7 +442,7 @@ it('should mass delete customers', function () {
     }
 });
 
-it('should refuse the whole mass delete when any customer has a pending order', function () {
+it('should refuse the whole mass delete when any customer has a pending order', function (): void {
     $free = Customer::factory()->create();
 
     $busy = Customer::factory()->create();
@@ -462,7 +462,7 @@ it('should refuse the whole mass delete when any customer has a pending order', 
     $this->assertDatabaseHas('customers', ['id' => $busy->id]);
 });
 
-it('should fail mass delete validation when indices are missing', function () {
+it('should fail mass delete validation when indices are missing', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.customers.customers.mass_delete'))

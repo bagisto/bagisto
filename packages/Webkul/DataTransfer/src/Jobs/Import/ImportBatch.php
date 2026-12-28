@@ -19,12 +19,8 @@ class ImportBatch implements ShouldQueue
      * Create a new job instance.
      *
      * @param  mixed  $importBatch
-     * @return void
      */
-    public function __construct(protected $importBatch)
-    {
-        $this->importBatch = $importBatch;
-    }
+    public function __construct(protected $importBatch) {}
 
     /**
      * Execute the job. Batches write to the same tables side by side, so one is eventually a
@@ -39,7 +35,7 @@ class ImportBatch implements ShouldQueue
             ->getTypeImporter();
 
         try {
-            $this->retryOnDeadlock(function () use ($typeImported) {
+            $this->retryOnDeadlock(function () use ($typeImported): void {
                 $typeImported->resetItemCounts();
 
                 $typeImported->importBatch($this->importBatch);

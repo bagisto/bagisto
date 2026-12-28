@@ -16,7 +16,7 @@ class Locale extends Model implements LocaleContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'code',
@@ -27,17 +27,9 @@ class Locale extends Model implements LocaleContract
     /**
      * The accessors to append to the model's array form.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = ['logo_url'];
-
-    /**
-     * Create a new factory instance for the model.
-     */
-    protected static function newFactory(): Factory
-    {
-        return LocaleFactory::new();
-    }
 
     /**
      * Get the logo full path of the locale.
@@ -61,5 +53,13 @@ class Locale extends Model implements LocaleContract
         }
 
         return Storage::url($this->logo_path);
+    }
+
+    /**
+     * Create a new factory instance for the model.
+     */
+    protected static function newFactory(): Factory
+    {
+        return LocaleFactory::new();
     }
 }

@@ -55,7 +55,7 @@ function indexedMinPriceOf(Product $product): float
 // Reindexing Given Products
 // ============================================================================
 
-it('should reindex every set of products handed to the same indexer', function () {
+it('should reindex every set of products handed to the same indexer', function (): void {
     $first = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     $second = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
@@ -78,14 +78,14 @@ it('should reindex every set of products handed to the same indexer', function (
 // Selective Reindexing
 // ============================================================================
 
-it('should reindex the composite parent of a product whose special price starts today', function (string $type) {
+it('should reindex the composite parent of a product whose special price starts today', function (string $type): void {
     [$parent, $child] = compositeProductWithChild($type);
 
     startSpecialPriceToday($child, 60);
 
     $announced = [];
 
-    Event::listen('catalog.product.price.reindex.after', function (array $productIds = []) use (&$announced) {
+    Event::listen('catalog.product.price.reindex.after', function (array $productIds = []) use (&$announced): void {
         $announced = $productIds;
     });
 

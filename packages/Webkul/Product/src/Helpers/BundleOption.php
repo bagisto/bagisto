@@ -2,20 +2,20 @@
 
 namespace Webkul\Product\Helpers;
 
-use Product\Product\Contracts\ProductBundleOption;
 use Webkul\Product\Contracts\Product;
+use Webkul\Product\Contracts\ProductBundleOption;
 
 class BundleOption
 {
     /**
-     * Product
+     * The bundle product.
      *
      * @var Product
      */
     protected $product;
 
     /**
-     * Returns bundle option config
+     * Returns bundle option config.
      *
      * @param  Product  $product
      * @return array
@@ -30,7 +30,7 @@ class BundleOption
     }
 
     /**
-     * Returns bundle options
+     * Returns bundle options.
      *
      * @return array
      */
@@ -38,7 +38,6 @@ class BundleOption
     {
         $options = [];
 
-        // eager load all inventories for bundle options
         $this->product->bundle_options->load('bundle_option_products.product.inventories');
 
         foreach ($this->product->bundle_options as $option) {
@@ -54,24 +53,19 @@ class BundleOption
             $options[$option->id] = $data;
         }
 
-        usort($options, function ($a, $b) {
-            if ($a['sort_order'] == $b['sort_order']) {
-                return 0;
-            }
-
-            return ($a['sort_order'] < $b['sort_order']) ? -1 : 1;
+        usort($options, function ($a, $b): int {
+            return $a['sort_order'] <=> $b['sort_order'];
         });
 
         return $options;
     }
 
     /**
-     * Get formed data from bundle option
+     * Get formed data from bundle option.
      *
      * @param  ProductBundleOption  $option
-     * @return array
      */
-    private function getOptionItemData($option)
+    private function getOptionItemData($option): array
     {
         return [
             'id' => $option->id,
@@ -84,16 +78,15 @@ class BundleOption
     }
 
     /**
-     * Get formed data from bundle option product
+     * Get formed data from bundle option product.
      *
      * @param  ProductBundleOption  $option
-     * @return array
      */
-    private function getOptionProducts($option)
+    private function getOptionProducts($option): array
     {
         $products = [];
 
-        foreach ($option->bundle_option_products as $index => $bundleOptionProduct) {
+        foreach ($option->bundle_option_products as $bundleOptionProduct) {
             if (! $bundleOptionProduct->product->getTypeInstance()->isSaleable()) {
                 continue;
             }
@@ -111,12 +104,8 @@ class BundleOption
             ];
         }
 
-        usort($products, function ($a, $b) {
-            if ($a['sort_order'] == $b['sort_order']) {
-                return 0;
-            }
-
-            return ($a['sort_order'] < $b['sort_order']) ? -1 : 1;
+        usort($products, function ($a, $b): int {
+            return $a['sort_order'] <=> $b['sort_order'];
         });
 
         return $products;

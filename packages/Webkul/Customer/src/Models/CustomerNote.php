@@ -7,6 +7,11 @@ use Webkul\Customer\Contracts\CustomerNote as CustomerNoteContract;
 
 class CustomerNote extends Model implements CustomerNoteContract
 {
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'note',
         'customer_id',
@@ -16,7 +21,7 @@ class CustomerNote extends Model implements CustomerNoteContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'customer_notified' => 'boolean',

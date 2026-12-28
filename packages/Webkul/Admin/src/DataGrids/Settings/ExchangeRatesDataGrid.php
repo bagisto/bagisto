@@ -69,7 +69,7 @@ class ExchangeRatesDataGrid extends DataGrid
             'searchable' => true,
             'filterable' => true,
             'sortable' => true,
-            'closure' => fn ($row) => '1 '.core()->getBaseCurrencyCode().' = '.$this->formatRate((string) $row->currency_rate).' '.$row->currency_code,
+            'closure' => fn ($row): string => '1 '.core()->getBaseCurrencyCode().' = '.$this->formatRate((string) $row->currency_rate).' '.$row->currency_code,
         ]);
     }
 

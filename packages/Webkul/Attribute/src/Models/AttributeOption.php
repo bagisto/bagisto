@@ -31,7 +31,7 @@ class AttributeOption extends TranslatableModel implements AttributeOptionContra
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'admin_name',
@@ -43,7 +43,7 @@ class AttributeOption extends TranslatableModel implements AttributeOptionContra
     /**
      * The accessors to append to the model's array form.
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = [
         'swatch_value_url',

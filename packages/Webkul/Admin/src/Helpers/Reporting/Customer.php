@@ -13,8 +13,6 @@ class Customer extends AbstractReporting
 {
     /**
      * Create a helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerRepository $customerRepository,
@@ -246,7 +244,7 @@ class Customer extends AbstractReporting
 
             $stats[] = [
                 'label' => $interval['start'],
-                'total' => $total?->total ?? 0,
+                'total' => $total->total ?? 0,
             ];
         }
 

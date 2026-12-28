@@ -7,7 +7,7 @@ use Webkul\Core\Menu\MenuItem;
 /**
  * Create config for menu items.
  */
-beforeEach(function () {
+beforeEach(function (): void {
     config()->set('menu.admin', [
         [
             'key' => 'dashboard',
@@ -31,7 +31,7 @@ beforeEach(function () {
     ]);
 });
 
-it('should add and get menu items', function () {
+it('should add and get menu items', function (): void {
     $menu = new Menu;
 
     foreach (config('menu.admin') as $menuItem) {
@@ -60,7 +60,7 @@ it('should add and get menu items', function () {
     expect($menuItems->last()->key)->toBe('sales');
 });
 
-it('should process sub menu items', function () {
+it('should process sub menu items', function (): void {
     $menu = new Menu;
 
     $class = new ReflectionClass(Menu::class);

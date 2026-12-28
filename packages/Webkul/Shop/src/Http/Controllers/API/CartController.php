@@ -288,7 +288,7 @@ class CartController extends APIController
                     'message' => trans('shop::app.checkout.coupon.apply-issue'),
                 ]))->response()->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return (new JsonResource([
                 'data' => new CartResource(Cart::getCart()),
                 'message' => trans('shop::app.checkout.coupon.error'),

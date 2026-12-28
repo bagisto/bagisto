@@ -30,6 +30,18 @@ export class ProductPage extends BasePage {
         });
     }
 
+    private sampleLink(title: string) {
+        return this.page
+            .locator("div.sample-list")
+            .getByRole("link", { name: title, exact: true });
+    }
+
+    private carousel(title: string) {
+        return this.page.locator("div.container").filter({
+            has: this.page.getByRole("heading", { name: title, exact: true }),
+        });
+    }
+
     async search(productName: string): Promise<void> {
         await this.visit("");
         await this.searchInput.fill(productName);
@@ -54,6 +66,31 @@ export class ProductPage extends BasePage {
 
         await expect(this.productCard(productName)).toHaveCount(1);
         await expect(this.cardAddToCartButton(productName)).toBeDisabled();
+    }
+
+    async expectCarouselListing(
+        title: string,
+        productName: string,
+    ): Promise<void> {
+        await this.page.locator("footer").scrollIntoViewIfNeeded();
+
+        await expect(
+            this.carousel(title).getByText(productName, { exact: true }),
+        ).toBeVisible();
+    }
+
+    async expectSampleDownloads(
+        title: string,
+        fileName: string,
+    ): Promise<void> {
+        await expect(this.sampleLink(title)).toBeVisible();
+
+        const href = await this.sampleLink(title).getAttribute("href");
+        const response = await this.page.request.get(href!);
+
+        expect(response.status()).toBe(200);
+        expect(response.headers()["content-disposition"]).toContain(fileName);
+        expect((await response.body()).length).toBeGreaterThan(0);
     }
 
     async expectAddToCartDisabled(): Promise<void> {

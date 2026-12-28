@@ -66,7 +66,7 @@ enum ElasticAuthEnum: string
     {
         return array_values(array_map(
             fn (self $auth) => $auth->value,
-            array_filter(self::cases(), fn (self $auth) => in_array($setting, $auth->settings()))
+            array_filter(self::cases(), fn (self $auth): bool => in_array($setting, $auth->settings()))
         ));
     }
 }

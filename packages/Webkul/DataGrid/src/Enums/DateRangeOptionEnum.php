@@ -60,7 +60,7 @@ enum DateRangeOptionEnum: string
                 'name' => self::YESTERDAY->value,
                 'label' => trans('admin::app.components.datagrid.filters.date-options.yesterday'),
                 'from' => now()->yesterday()->format($format),
-                'to' => now()->today()->subSecond(1)->format($format),
+                'to' => now()->today()->subSecond()->format($format),
             ],
             [
                 'name' => self::THIS_WEEK->value,
@@ -77,20 +77,20 @@ enum DateRangeOptionEnum: string
             [
                 'name' => self::LAST_MONTH->value,
                 'label' => trans('admin::app.components.datagrid.filters.date-options.last-month'),
-                'from' => now()->subMonth(1)->startOfMonth()->format($format),
-                'to' => now()->subMonth(1)->endOfMonth()->format($format),
+                'from' => now()->subMonth()->startOfMonth()->format($format),
+                'to' => now()->subMonth()->endOfMonth()->format($format),
             ],
             [
                 'name' => self::LAST_THREE_MONTHS->value,
                 'label' => trans('admin::app.components.datagrid.filters.date-options.last-three-months'),
-                'from' => now()->subMonth(3)->startOfMonth()->format($format),
-                'to' => now()->subMonth(1)->endOfMonth()->format($format),
+                'from' => now()->subMonths(3)->startOfMonth()->format($format),
+                'to' => now()->subMonth()->endOfMonth()->format($format),
             ],
             [
                 'name' => self::LAST_SIX_MONTHS->value,
                 'label' => trans('admin::app.components.datagrid.filters.date-options.last-six-months'),
-                'from' => now()->subMonth(6)->startOfMonth()->format($format),
-                'to' => now()->subMonth(1)->endOfMonth()->format($format),
+                'from' => now()->subMonths(6)->startOfMonth()->format($format),
+                'to' => now()->subMonth()->endOfMonth()->format($format),
             ],
             [
                 'name' => self::THIS_YEAR->value,

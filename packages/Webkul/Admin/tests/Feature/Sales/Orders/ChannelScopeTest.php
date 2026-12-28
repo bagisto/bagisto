@@ -3,7 +3,7 @@
 use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
 
-it('should create the order cart on the customer channel rather than the admin host channel', function () {
+it('should create the order cart on the customer channel rather than the admin host channel', function (): void {
     $this->loginAsAdmin();
 
     $channel = Channel::factory()->create();
@@ -20,7 +20,7 @@ it('should create the order cart on the customer channel rather than the admin h
     ]);
 });
 
-it('should let an admin add a product belonging to the customer channel', function () {
+it('should let an admin add a product belonging to the customer channel', function (): void {
     $this->loginAsAdmin();
 
     $channel = Channel::factory()->create();
@@ -43,7 +43,7 @@ it('should let an admin add a product belonging to the customer channel', functi
         ->assertJsonPath('data.items_count', 1);
 });
 
-it('should not let an admin add a product outside the customer channel', function () {
+it('should not let an admin add a product outside the customer channel', function (): void {
     $this->loginAsAdmin();
 
     $channel = Channel::factory()->create();

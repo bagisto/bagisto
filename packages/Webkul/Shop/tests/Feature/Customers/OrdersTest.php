@@ -11,7 +11,7 @@ use function Pest\Laravel\post;
 // Index
 // ============================================================================
 
-it('should return the customer orders page', function () {
+it('should return the customer orders page', function (): void {
     $this->loginAsCustomer();
 
     get(route('shop.customers.account.orders.index'))
@@ -19,7 +19,7 @@ it('should return the customer orders page', function () {
         ->assertSeeText(trans('shop::app.customers.account.orders.title'));
 });
 
-it('should list only the orders of the signed-in customer', function () {
+it('should list only the orders of the signed-in customer', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(customer: $customer);
@@ -39,7 +39,7 @@ it('should list only the orders of the signed-in customer', function () {
 // View
 // ============================================================================
 
-it('should show an order to the customer who placed it', function () {
+it('should show an order to the customer who placed it', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(customer: $customer);
@@ -52,7 +52,7 @@ it('should show an order to the customer who placed it', function () {
         ->assertSeeText($order->items->first()->name);
 });
 
-it('should name the status of an order awaiting payment by its label', function () {
+it('should name the status of an order awaiting payment by its label', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(['status' => Order::STATUS_PENDING_PAYMENT], customer: $customer);
@@ -65,7 +65,7 @@ it('should name the status of an order awaiting payment by its label', function 
         ->assertDontSeeText('Pending_payment');
 });
 
-it('should not show the order of another customer', function () {
+it('should not show the order of another customer', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsCustomer();
@@ -74,7 +74,7 @@ it('should not show the order of another customer', function () {
         ->assertNotFound();
 });
 
-it('should show the customer the note they left for the order', function () {
+it('should show the customer the note they left for the order', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(['order_note' => 'Leave it at the door.'], customer: $customer);
@@ -87,7 +87,7 @@ it('should show the customer the note they left for the order', function () {
         ->assertSeeText('Leave it at the door.');
 });
 
-it('should not show an order note for an order placed without one', function () {
+it('should not show an order note for an order placed without one', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(customer: $customer);
@@ -103,7 +103,7 @@ it('should not show an order note for an order placed without one', function () 
 // Cancel
 // ============================================================================
 
-it('should cancel a pending order and mark its items canceled', function () {
+it('should cancel a pending order and mark its items canceled', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(customer: $customer, items: [['product' => $this->createSimpleProduct(), 'qty_ordered' => 2]]);
@@ -125,7 +125,7 @@ it('should cancel a pending order and mark its items canceled', function () {
     ]);
 });
 
-it('should refuse to cancel an order that has already been invoiced', function () {
+it('should refuse to cancel an order that has already been invoiced', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(customer: $customer, items: [['product' => $this->createSimpleProduct()]]);
@@ -144,7 +144,7 @@ it('should refuse to cancel an order that has already been invoiced', function (
     ]);
 });
 
-it('should not cancel the order of another customer', function () {
+it('should not cancel the order of another customer', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsCustomer();
@@ -162,7 +162,7 @@ it('should not cancel the order of another customer', function () {
 // Reorder
 // ============================================================================
 
-it('should put the items of a previous order back into the cart', function () {
+it('should put the items of a previous order back into the cart', function (): void {
     $customer = Customer::factory()->create();
 
     $product = $this->createSimpleProduct();
@@ -177,7 +177,7 @@ it('should put the items of a previous order back into the cart', function () {
     $this->assertCartHasProduct($product->id, 2);
 });
 
-it('should refuse to reorder while reorder is turned off for the storefront', function () {
+it('should refuse to reorder while reorder is turned off for the storefront', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(['status' => Order::STATUS_COMPLETED], [['product' => $this->createSimpleProduct()]], $customer);
@@ -192,7 +192,7 @@ it('should refuse to reorder while reorder is turned off for the storefront', fu
     $this->assertCartIsEmpty();
 });
 
-it('should offer reorder on the order page while reorder is turned on for the storefront', function () {
+it('should offer reorder on the order page while reorder is turned on for the storefront', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(['status' => Order::STATUS_COMPLETED], [['product' => $this->createSimpleProduct()]], $customer);
@@ -206,7 +206,7 @@ it('should offer reorder on the order page while reorder is turned on for the st
         ->assertSee(route('shop.customers.account.orders.reorder', $order->id));
 });
 
-it('should offer no reorder link on the order page while reorder is turned off for the storefront', function () {
+it('should offer no reorder link on the order page while reorder is turned off for the storefront', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(['status' => Order::STATUS_COMPLETED], [['product' => $this->createSimpleProduct()]], $customer);
@@ -220,7 +220,7 @@ it('should offer no reorder link on the order page while reorder is turned off f
         ->assertDontSee(route('shop.customers.account.orders.reorder', $order->id));
 });
 
-it('should not reorder the order of another customer', function () {
+it('should not reorder the order of another customer', function (): void {
     $order = $this->createOrder(['status' => Order::STATUS_COMPLETED], [['product' => $this->createSimpleProduct()]]);
 
     $this->loginAsCustomer();
@@ -235,7 +235,7 @@ it('should not reorder the order of another customer', function () {
 // Invoice
 // ============================================================================
 
-it('should let the customer download the invoice of their order', function () {
+it('should let the customer download the invoice of their order', function (): void {
     $customer = Customer::factory()->create();
 
     $order = $this->createOrder(customer: $customer);
@@ -249,7 +249,7 @@ it('should let the customer download the invoice of their order', function () {
         ->assertHeader('content-type', 'application/pdf');
 });
 
-it('should not serve the invoice of another customer', function () {
+it('should not serve the invoice of another customer', function (): void {
     $invoice = $this->invoiceOrder($this->createOrder());
 
     $this->loginAsCustomer();

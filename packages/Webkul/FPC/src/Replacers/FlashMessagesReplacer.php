@@ -33,7 +33,7 @@ class FlashMessagesReplacer implements Replacer
     {
         $content = $response->getContent();
 
-        if (strpos($content, $this->replacementString) === false) {
+        if (! str_contains($content, $this->replacementString)) {
             return;
         }
 

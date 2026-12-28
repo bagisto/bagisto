@@ -16,8 +16,6 @@ class InvoicedNotification extends Mailable
 
     /**
      * Create a new message instance.
-     *
-     * @return void
      */
     public function __construct(
         public Invoice $invoice,
@@ -64,8 +62,7 @@ class InvoicedNotification extends Mailable
                 view('shop::customers.account.orders.pdf', [
                     'invoice' => $this->invoice,
                     'orderCurrencyCode' => $orderCurrencyCode,
-                ])->render(),
-                'invoice-'.$this->invoice->created_at->format('d-m-Y')
+                ])->render()
             );
 
             return [

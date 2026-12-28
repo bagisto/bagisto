@@ -1,6 +1,6 @@
 <div class="container mt-20 max-lg:px-8 max-md:mt-8 max-sm:mt-7 max-sm:px-4!">
     <div class="flex items-center justify-between">
-        <h3 class="shimmer h-8 w-50 max-sm:h-7"></h3>
+        <div class="shimmer h-8 w-50 max-sm:h-7"></div>
 
         <div class="flex items-center justify-between gap-8 max-lg:hidden">
             <span

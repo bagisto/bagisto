@@ -29,7 +29,7 @@ class AllowedCountry implements ValidationRule
 
         if (
             ! is_string($value)
-            || ! in_array(mb_strtoupper(trim($value)), array_map('mb_strtoupper', $allowed), true)
+            || ! in_array(mb_strtoupper(trim($value)), array_map(mb_strtoupper(...), $allowed), true)
         ) {
             $fail('customer::app.validations.allowed-country.not-allowed')->translate();
         }

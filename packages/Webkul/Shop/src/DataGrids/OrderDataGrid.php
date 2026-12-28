@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\DataGrids;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\DataGrid\DataGrid;
 use Webkul\Sales\Models\Order;
@@ -11,11 +12,11 @@ class OrderDataGrid extends DataGrid
     /**
      * Prepare query builder.
      *
-     * @return void
+     * @return Builder
      */
     public function prepareQueryBuilder()
     {
-        $queryBuilder = DB::table('orders')
+        return DB::table('orders')
             ->addSelect(
                 'orders.id',
                 'orders.increment_id',
@@ -25,8 +26,6 @@ class OrderDataGrid extends DataGrid
                 'orders.order_currency_code'
             )
             ->where('customer_id', auth()->guard('customer')->user()->id);
-
-        return $queryBuilder;
     }
 
     /**

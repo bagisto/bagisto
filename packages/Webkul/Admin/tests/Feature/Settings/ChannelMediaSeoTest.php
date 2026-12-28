@@ -57,7 +57,7 @@ function channelUpdatePayload(Channel $channel, array $extra = []): array
 // Edit Page
 // ============================================================================
 
-it('should render the seo drawer on the channel edit page', function () {
+it('should render the seo drawer on the channel edit page', function (): void {
     Storage::fake();
 
     $channel = makeChannelWithLogo();
@@ -74,7 +74,7 @@ it('should render the seo drawer on the channel edit page', function () {
 // Saving Image Meta
 // ============================================================================
 
-it('should save the alt text of the channel logo', function () {
+it('should save the alt text of the channel logo', function (): void {
     Storage::fake();
 
     $channel = makeChannelWithLogo();
@@ -90,7 +90,7 @@ it('should save the alt text of the channel logo', function () {
     expect($channel->fresh()->logo_alt)->toBe('Acme Store');
 });
 
-it('should rename the channel logo while keeping its extension', function () {
+it('should rename the channel logo while keeping its extension', function (): void {
     Storage::fake();
 
     $channel = makeChannelWithLogo();
@@ -114,7 +114,7 @@ it('should rename the channel logo while keeping its extension', function () {
     Storage::assertMissing($originalPath);
 });
 
-it('should rename the channel favicon while keeping its ico extension', function () {
+it('should rename the channel favicon while keeping its ico extension', function (): void {
     Storage::fake();
 
     $channel = makeChannelWithLogo();
@@ -134,7 +134,7 @@ it('should rename the channel favicon while keeping its ico extension', function
 // Uploads
 // ============================================================================
 
-it('should name a newly uploaded channel logo after the requested file name', function () {
+it('should name a newly uploaded channel logo after the requested file name', function (): void {
     Storage::fake();
 
     $channel = Channel::factory()->create();
@@ -159,7 +159,7 @@ it('should name a newly uploaded channel logo after the requested file name', fu
 // Validation And Removal
 // ============================================================================
 
-it('should reject a channel alt text longer than the column allows', function () {
+it('should reject a channel alt text longer than the column allows', function (): void {
     Storage::fake();
 
     $channel = makeChannelWithLogo();
@@ -172,7 +172,7 @@ it('should reject a channel alt text longer than the column allows', function ()
     ]))->assertUnprocessable();
 });
 
-it('should drop the channel logo alt text when the logo is removed', function () {
+it('should drop the channel logo alt text when the logo is removed', function (): void {
     Storage::fake();
 
     $channel = makeChannelWithLogo();

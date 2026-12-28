@@ -10,28 +10,28 @@ use function Pest\Laravel\postJson;
 // Index
 // ============================================================================
 
-it('should return the configuration page of a known section', function () {
+it('should return the configuration page of a known section', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.configuration.index', ['general', 'design']))
         ->assertOk();
 });
 
-it('should not find a section whose group is unknown', function () {
+it('should not find a section whose group is unknown', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.configuration.index', ['general-test', 'general']))
         ->assertNotFound();
 });
 
-it('should not find a section unknown within a known group', function () {
+it('should not find a section unknown within a known group', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.configuration.index', ['general', 'general-test']))
         ->assertNotFound();
 });
 
-it('should list every section when no section is asked for', function () {
+it('should list every section when no section is asked for', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.configuration.index'))
@@ -39,7 +39,7 @@ it('should list every section when no section is asked for', function () {
         ->assertSeeText(trans('admin::app.configuration.index.title'));
 });
 
-it('should deny guest access to the configuration page', function () {
+it('should deny guest access to the configuration page', function (): void {
     get(route('admin.configuration.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -48,7 +48,7 @@ it('should deny guest access to the configuration page', function () {
 // Store — Shipping And Payment Guards
 // ============================================================================
 
-it('should refuse a shipping configuration that disables every carrier', function () {
+it('should refuse a shipping configuration that disables every carrier', function (): void {
     $this->loginAsAdmin();
 
     $title = fake()->unique()->sentence();
@@ -70,7 +70,7 @@ it('should refuse a shipping configuration that disables every carrier', functio
     ]);
 });
 
-it('should save a shipping configuration that keeps one carrier enabled', function () {
+it('should save a shipping configuration that keeps one carrier enabled', function (): void {
     $this->loginAsAdmin();
 
     $title = fake()->unique()->sentence();
@@ -92,7 +92,7 @@ it('should save a shipping configuration that keeps one carrier enabled', functi
     ]);
 });
 
-it('should refuse a payment configuration that disables every method', function () {
+it('should refuse a payment configuration that disables every method', function (): void {
     $this->loginAsAdmin();
 
     $title = fake()->unique()->sentence();
@@ -114,7 +114,7 @@ it('should refuse a payment configuration that disables every method', function 
     ]);
 });
 
-it('should save a payment configuration that keeps one method enabled', function () {
+it('should save a payment configuration that keeps one method enabled', function (): void {
     $this->loginAsAdmin();
 
     $title = fake()->unique()->sentence();
@@ -140,7 +140,7 @@ it('should save a payment configuration that keeps one method enabled', function
 // Download
 // ============================================================================
 
-it('should download an uploaded configuration file', function () {
+it('should download an uploaded configuration file', function (): void {
     Storage::fake();
 
     Storage::put('configurations/logo.png', 'file-contents');
@@ -157,14 +157,14 @@ it('should download an uploaded configuration file', function () {
         ->assertDownload('logo.png');
 });
 
-it('should not find a configuration file that was never uploaded', function () {
+it('should not find a configuration file that was never uploaded', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.configuration.download', ['general', 'general', 'wffe']))
         ->assertNotFound();
 });
 
-it('should not find a configuration file missing from the disk', function () {
+it('should not find a configuration file missing from the disk', function (): void {
     Storage::fake();
 
     CoreConfig::factory()->create([
@@ -182,7 +182,7 @@ it('should not find a configuration file missing from the disk', function () {
 // Dependent Fields
 // ============================================================================
 
-it('should save a dependent field while its depend condition is met', function () {
+it('should save a dependent field while its depend condition is met', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.index', ['general', 'gdpr']), [
@@ -202,7 +202,7 @@ it('should save a dependent field while its depend condition is met', function (
     ]);
 });
 
-it('should not save a dependent field while its depend condition is off', function () {
+it('should not save a dependent field while its depend condition is off', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.index', ['general', 'gdpr']), [
@@ -225,7 +225,7 @@ it('should not save a dependent field while its depend condition is off', functi
 // Multiselect Fields
 // ============================================================================
 
-it('should save the chosen options of a multiselect joined by commas', function () {
+it('should save the chosen options of a multiselect joined by commas', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.configuration.index', ['magic_ai', 'admin_features']), [
@@ -245,7 +245,7 @@ it('should save the chosen options of a multiselect joined by commas', function 
     ]);
 });
 
-it('should clear a multiselect posted with nothing chosen', function () {
+it('should clear a multiselect posted with nothing chosen', function (): void {
     $this->loginAsAdmin();
 
     CoreConfig::query()->create([

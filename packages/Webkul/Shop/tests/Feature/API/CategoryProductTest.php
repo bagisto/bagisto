@@ -57,7 +57,7 @@ function listedProductIds(Category $category, string $sort): array
 // Listing
 // ============================================================================
 
-it('should list the products of a category', function () {
+it('should list the products of a category', function (): void {
     $category = createTestCategory();
 
     $product = $this->createSimpleProduct();
@@ -70,7 +70,7 @@ it('should list the products of a category', function () {
         ->assertJsonPath('data.0.id', $product->id);
 });
 
-it('should leave out the products of other categories', function () {
+it('should leave out the products of other categories', function (): void {
     $category = createTestCategory();
 
     $product = $this->createSimpleProduct();
@@ -86,7 +86,7 @@ it('should leave out the products of other categories', function () {
 // Sorting
 // ============================================================================
 
-it('should sort the products of a category by name', function () {
+it('should sort the products of a category by name', function (): void {
     $category = createTestCategory();
 
     $products = createCategoryProducts($category);
@@ -95,7 +95,7 @@ it('should sort the products of a category by name', function () {
         ->and(listedProductIds($category, 'name-desc'))->toBe($products->pluck('id')->reverse()->values()->all());
 });
 
-it('should sort the products of a category by the date they were created', function () {
+it('should sort the products of a category by the date they were created', function (): void {
     $category = createTestCategory();
 
     $products = createCategoryProducts($category);
@@ -104,7 +104,7 @@ it('should sort the products of a category by the date they were created', funct
         ->and(listedProductIds($category, 'created_at-desc'))->toBe($products->pluck('id')->reverse()->values()->all());
 });
 
-it('should sort the products of a category by price', function () {
+it('should sort the products of a category by price', function (): void {
     $category = createTestCategory();
 
     $products = createCategoryProducts($category, [300, 100, 200]);
@@ -113,4 +113,29 @@ it('should sort the products of a category by price', function () {
 
     expect(listedProductIds($category, 'price-asc'))->toBe($byPrice->values()->all())
         ->and(listedProductIds($category, 'price-desc'))->toBe($byPrice->reverse()->values()->all());
+});
+
+// ============================================================================
+// Price Filter
+// ============================================================================
+
+it('should list only the products priced within the requested range', function (): void {
+    $category = createTestCategory();
+
+    $products = createCategoryProducts($category);
+
+    getJson(route('shop.api.products.index', ['category_id' => $category->id, 'price' => '150,250']))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $products[1]->id);
+});
+
+it('should answer a price range that is not numeric without an error', function (): void {
+    $category = createTestCategory();
+
+    createCategoryProducts($category);
+
+    getJson(route('shop.api.products.index', ['category_id' => $category->id, 'price' => 'abc,def']))
+        ->assertOk()
+        ->assertJsonCount(0, 'data');
 });

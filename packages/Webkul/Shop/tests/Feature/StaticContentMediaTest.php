@@ -34,7 +34,7 @@ function makeStaticContent(string $html, string $css = ''): Section
     return $section;
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['responsecache.enabled' => false]);
 
     ResponseCache::clear();
@@ -46,7 +46,7 @@ beforeEach(function () {
 // Media In Static Content
 // ============================================================================
 
-it('should resolve a media reference in the markup to the url it is served from', function () {
+it('should resolve a media reference in the markup to the url it is served from', function (): void {
     makeStaticContent('<img data-src="'.ThemeStorage::MEDIA_REFERENCE.'themes/default/sections/1/a.webp" alt="">');
 
     get(route('shop.home.index'))
@@ -55,7 +55,7 @@ it('should resolve a media reference in the markup to the url it is served from'
         ->assertDontSee(ThemeStorage::MEDIA_REFERENCE, false);
 });
 
-it('should resolve a media reference in the section stylesheet', function () {
+it('should resolve a media reference in the section stylesheet', function (): void {
     makeStaticContent(
         '<div class="hero"></div>',
         '.hero{background-image:url('.ThemeStorage::MEDIA_REFERENCE.'themes/default/sections/1/a.webp)}'
@@ -67,7 +67,7 @@ it('should resolve a media reference in the section stylesheet', function () {
         ->assertDontSee(ThemeStorage::MEDIA_REFERENCE, false);
 });
 
-it('should render every spelling a section has ever recorded', function (string $authored) {
+it('should render every spelling a section has ever recorded', function (string $authored): void {
     makeStaticContent('<img data-src="'.$authored.'" alt="">');
 
     get(route('shop.home.index'))
@@ -79,7 +79,7 @@ it('should render every spelling a section has ever recorded', function (string 
     'addressed relative to the page' => 'storage/themes/default/sections/1/a.webp',
 ]);
 
-it('should leave markup that references nothing stored exactly as it was authored', function () {
+it('should leave markup that references nothing stored exactly as it was authored', function (): void {
     makeStaticContent('<img src="https://cdn.example.com/a.webp" alt=""><a href="/page/about-us">About</a>');
 
     get(route('shop.home.index'))

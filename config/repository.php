@@ -1,6 +1,12 @@
 <?php
 
 use League\Fractal\Serializer\DataArraySerializer;
+use Webkul\Core\Repositories\ChannelRepository;
+use Webkul\Core\Repositories\CoreConfigRepository;
+use Webkul\Core\Repositories\CountryRepository;
+use Webkul\Core\Repositories\CountryStateRepository;
+use Webkul\Core\Repositories\CurrencyRepository;
+use Webkul\Core\Repositories\LocaleRepository;
 
 /*
 |--------------------------------------------------------------------------
@@ -183,27 +189,27 @@ return [
         |
         */
         'repositories' => [
-            'Webkul\Core\Repositories\CoreConfigRepository' => [
+            CoreConfigRepository::class => [
                 'enabled' => true,
             ],
 
-            'Webkul\Core\Repositories\ChannelRepository' => [
+            ChannelRepository::class => [
                 'enabled' => true,
             ],
 
-            'Webkul\Core\Repositories\CountryRepository' => [
+            CountryRepository::class => [
                 'enabled' => true,
             ],
 
-            'Webkul\Core\Repositories\CountryStateRepository' => [
+            CountryStateRepository::class => [
                 'enabled' => true,
             ],
 
-            'Webkul\Core\Repositories\CurrencyRepository' => [
+            CurrencyRepository::class => [
                 'enabled' => true,
             ],
 
-            'Webkul\Core\Repositories\LocaleRepository' => [
+            LocaleRepository::class => [
                 'enabled' => true,
             ],
         ],

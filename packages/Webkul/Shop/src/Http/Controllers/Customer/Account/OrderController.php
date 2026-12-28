@@ -2,8 +2,11 @@
 
 namespace Webkul\Shop\Http\Controllers\Customer\Account;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Core\Traits\PDFHandler;
 use Webkul\Sales\Repositories\InvoiceRepository;
@@ -17,8 +20,6 @@ class OrderController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,
@@ -28,7 +29,7 @@ class OrderController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -60,7 +61,7 @@ class OrderController extends Controller
     /**
      * Reorder action for the specified resource.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function reorder(int $id)
     {
@@ -84,7 +85,7 @@ class OrderController extends Controller
 
             try {
                 Cart::addProduct($item->product, $item->additional);
-            } catch (\Exception $e) {
+            } catch (\Exception) {
             }
         }
 
@@ -104,7 +105,7 @@ class OrderController extends Controller
     public function printInvoice($id)
     {
         $invoice = $this->invoiceRepository->where('id', $id)
-            ->whereHas('order', function ($query) {
+            ->whereHas('order', function ($query): void {
                 $query->where('customer_id', auth()->guard('customer')->id());
             })
             ->firstOrFail();
@@ -121,7 +122,7 @@ class OrderController extends Controller
      * Cancel action for the specified resource.
      *
      * @param  int  $id
-     * @return Response
+     * @return RedirectResponse
      */
     public function cancel($id)
     {

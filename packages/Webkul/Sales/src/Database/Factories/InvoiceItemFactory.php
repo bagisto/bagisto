@@ -10,7 +10,7 @@ class InvoiceItemFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<InvoiceItem>
      */
     protected $model = InvoiceItem::class;
 

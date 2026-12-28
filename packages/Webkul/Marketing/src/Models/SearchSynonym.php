@@ -15,7 +15,7 @@ class SearchSynonym extends Model implements SearchSynonymContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'name',

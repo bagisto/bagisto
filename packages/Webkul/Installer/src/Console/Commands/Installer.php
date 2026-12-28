@@ -158,7 +158,7 @@ class Installer extends Command
             $this->askForApplicationDetails();
 
             $this->askForDatabaseDetails();
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $this->error('Error in updating `.env` file, please create it manually and then run `php artisan migrate` again.');
         }
     }
@@ -254,8 +254,8 @@ class Installer extends Command
                 label   : 'Please enter the database prefix',
                 default : $this->getEnvVariable('DB_PREFIX', ''),
                 hint    : 'or press enter to continue',
-                validate: function (string $value) {
-                    if (strlen($value) > 0) {
+                validate: function (string $value): ?string {
+                    if ($value !== '') {
                         if (strlen($value) > 4) {
                             return 'The database prefix must be at most 4 characters long.';
                         }
@@ -311,7 +311,7 @@ class Installer extends Command
         $adminEmail = text(
             label    : 'Enter the email address of the admin user',
             default  : 'admin@example.com',
-            validate : fn (string $value) => match (true) {
+            validate : fn (string $value): ?string => match (true) {
                 ! filter_var($value, FILTER_VALIDATE_EMAIL) => 'The email address you entered is not valid please try again.',
                 default => null
             }
@@ -407,8 +407,6 @@ class Installer extends Command
 
     /**
      * Method for asking choice based on the list of options.
-     *
-     * @return string
      */
     protected function updateChoiceTypeEnv(string $key, string $question, array $choices, bool $useSuggest = false): void
     {
@@ -563,15 +561,15 @@ class Installer extends Command
 
         $cloudUrl = 'https://bagisto.com/en/cloud/';
 
-        if (PHP_OS_FAMILY == 'Darwin') {
+        if (PHP_OS_FAMILY === 'Darwin') {
             exec("open {$cloudUrl}");
         }
 
-        if (PHP_OS_FAMILY == 'Windows') {
+        if (PHP_OS_FAMILY === 'Windows') {
             exec("start {$cloudUrl}");
         }
 
-        if (PHP_OS_FAMILY == 'Linux') {
+        if (PHP_OS_FAMILY === 'Linux') {
             exec("xdg-open {$cloudUrl}");
         }
     }

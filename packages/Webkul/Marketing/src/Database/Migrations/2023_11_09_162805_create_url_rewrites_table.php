@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('url_rewrites', function (Blueprint $table) {
+        Schema::create('url_rewrites', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('entity_type');
             $table->string('request_path');

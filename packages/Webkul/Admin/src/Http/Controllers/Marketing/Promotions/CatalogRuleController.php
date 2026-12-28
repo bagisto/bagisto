@@ -3,9 +3,10 @@
 namespace Webkul\Admin\Http\Controllers\Marketing\Promotions;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Marketing\Promotions\CatalogRuleDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\CatalogRuleRequest;
@@ -15,15 +16,13 @@ class CatalogRuleController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected CatalogRuleRepository $catalogRuleRepository) {}
 
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -47,7 +46,7 @@ class CatalogRuleController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store(CatalogRuleRequest $catalogRuleRequest)
     {
@@ -77,7 +76,7 @@ class CatalogRuleController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function update(CatalogRuleRequest $catalogRuleRequest, int $id)
     {
@@ -111,7 +110,7 @@ class CatalogRuleController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.promotions.catalog-rules.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.promotions.catalog-rules.delete-failed'),
             ], 400);

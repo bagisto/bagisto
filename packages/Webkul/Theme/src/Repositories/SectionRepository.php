@@ -212,7 +212,7 @@ class SectionRepository extends Repository
     {
         return ! is_null($section->draft_status)
             || ! is_null($section->draft_sort_order)
-            || $section->translations->contains(fn ($translation) => ! is_null($translation->draft_options));
+            || $section->translations->contains(fn ($translation): bool => ! is_null($translation->draft_options));
     }
 
     /**
@@ -293,7 +293,7 @@ class SectionRepository extends Repository
         return $this->findWhere([
             'channel_id' => $channelId,
             'theme_code' => $themeCode,
-        ])->filter(fn ($section) => $this->hasDraft($section))->values();
+        ])->filter(fn ($section): bool => $this->hasDraft($section))->values();
     }
 
     /**
@@ -304,7 +304,7 @@ class SectionRepository extends Repository
      */
     public function publishDrafts(Collection $sections): Collection
     {
-        return $this->runOnDrafted($sections, fn ($section) => $this->publishDraft($section->id));
+        return $this->runOnDrafted($sections, fn ($section): Section => $this->publishDraft($section->id));
     }
 
     /**
@@ -314,7 +314,7 @@ class SectionRepository extends Repository
      */
     public function discardDrafts(Collection $sections): Collection
     {
-        return $this->runOnDrafted($sections, fn ($section) => $this->discardDraft($section->id));
+        return $this->runOnDrafted($sections, fn ($section): Section => $this->discardDraft($section->id));
     }
 
     /**
@@ -509,7 +509,7 @@ class SectionRepository extends Repository
         return $this->orderBy('sort_order')
             ->findWhere($criteria)
             ->each(fn ($section) => $this->applyDraft($section, $locale))
-            ->filter(fn ($section) => (bool) $section->status)
+            ->filter(fn ($section): bool => (bool) $section->status)
             ->sortBy('sort_order')
             ->values();
     }
@@ -562,7 +562,7 @@ class SectionRepository extends Repository
         }
 
         $referenced = $section->refresh()->translations
-            ->map(fn ($translation) => json_encode([$translation->options, $translation->draft_options]))
+            ->map(fn ($translation): string|false => json_encode([$translation->options, $translation->draft_options]))
             ->implode(' ');
 
         foreach (Storage::files($directory) as $file) {

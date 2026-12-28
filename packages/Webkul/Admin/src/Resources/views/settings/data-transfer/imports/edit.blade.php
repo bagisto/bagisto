@@ -257,6 +257,7 @@
                             <x-admin::form.control-group.control
                                 type="switch"
                                 name="process_in_queue"
+                                :label="trans('admin::app.settings.data-transfer.imports.edit.process-in-queue')"
                                 :value="1"
                                 :checked="(bool) $import->process_in_queue"
                             />

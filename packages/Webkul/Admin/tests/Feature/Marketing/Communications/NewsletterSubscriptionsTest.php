@@ -11,7 +11,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the newsletter subscription index page', function () {
+it('should return the newsletter subscription index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.communications.subscribers.index'))
@@ -19,7 +19,7 @@ it('should return the newsletter subscription index page', function () {
         ->assertSeeText(trans('admin::app.marketing.communications.subscribers.index.title'));
 });
 
-it('should deny guest access to the newsletter subscription index page', function () {
+it('should deny guest access to the newsletter subscription index page', function (): void {
     get(route('admin.marketing.communications.subscribers.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -28,7 +28,7 @@ it('should deny guest access to the newsletter subscription index page', functio
 // Edit
 // ============================================================================
 
-it('should return subscriber details as JSON', function () {
+it('should return subscriber details as JSON', function (): void {
     $subscriber = SubscribersList::factory()->create();
 
     $this->loginAsAdmin();
@@ -43,7 +43,7 @@ it('should return subscriber details as JSON', function () {
 // Update
 // ============================================================================
 
-it('should update a subscriber status', function () {
+it('should update a subscriber status', function (): void {
     $subscriber = SubscribersList::factory()->create(['is_subscribed' => true]);
 
     $this->loginAsAdmin();
@@ -61,7 +61,7 @@ it('should update a subscriber status', function () {
     ]);
 });
 
-it('should sync subscription status with the customer record', function () {
+it('should sync subscription status with the customer record', function (): void {
     $customer = Customer::factory()->create(['subscribed_to_news_letter' => true]);
 
     $subscriber = SubscribersList::factory()->create([
@@ -84,7 +84,7 @@ it('should sync subscription status with the customer record', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $this->loginAsAdmin();
 
     putJson(route('admin.marketing.communications.subscribers.update'))
@@ -93,7 +93,7 @@ it('should fail validation when required fields are missing on update', function
         ->assertJsonValidationErrorFor('is_subscribed');
 });
 
-it('should fail validation when id is missing on update', function () {
+it('should fail validation when id is missing on update', function (): void {
     $this->loginAsAdmin();
 
     putJson(route('admin.marketing.communications.subscribers.update'), [
@@ -103,7 +103,7 @@ it('should fail validation when id is missing on update', function () {
         ->assertJsonValidationErrorFor('id');
 });
 
-it('should fail validation when is_subscribed is missing on update', function () {
+it('should fail validation when is_subscribed is missing on update', function (): void {
     $subscriber = SubscribersList::factory()->create();
 
     $this->loginAsAdmin();
@@ -119,7 +119,7 @@ it('should fail validation when is_subscribed is missing on update', function ()
 // Delete
 // ============================================================================
 
-it('should delete a subscriber', function () {
+it('should delete a subscriber', function (): void {
     $subscriber = SubscribersList::factory()->create();
 
     $this->loginAsAdmin();
@@ -131,7 +131,7 @@ it('should delete a subscriber', function () {
     $this->assertDatabaseMissing('subscribers_list', ['id' => $subscriber->id]);
 });
 
-it('should unset the customer newsletter flag on delete', function () {
+it('should unset the customer newsletter flag on delete', function (): void {
     $customer = Customer::factory()->create(['subscribed_to_news_letter' => true]);
 
     $subscriber = SubscribersList::factory()->create([

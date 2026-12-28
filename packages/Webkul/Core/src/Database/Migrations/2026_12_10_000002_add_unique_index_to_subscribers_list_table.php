@@ -19,7 +19,7 @@ return new class extends Migration
             ->get()
             ->each(fn ($duplicate) => $this->mergeSubscribers($duplicate->email, $duplicate->channel_id));
 
-        Schema::table('subscribers_list', function (Blueprint $table) {
+        Schema::table('subscribers_list', function (Blueprint $table): void {
             $table->unique(['email', 'channel_id']);
         });
     }
@@ -29,7 +29,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('subscribers_list', function (Blueprint $table) {
+        Schema::table('subscribers_list', function (Blueprint $table): void {
             $table->dropUnique(['email', 'channel_id']);
         });
     }
@@ -46,7 +46,7 @@ return new class extends Migration
             ->get();
 
         DB::table('subscribers_list')->where('id', $rows->first()->id)->update([
-            'is_subscribed' => $rows->every(fn ($row) => (bool) $row->is_subscribed),
+            'is_subscribed' => $rows->every(fn ($row): bool => (bool) $row->is_subscribed),
             'customer_id' => $rows->pluck('customer_id')->filter()->first(),
         ]);
 

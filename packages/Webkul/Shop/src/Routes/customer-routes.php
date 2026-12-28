@@ -17,11 +17,11 @@ use Webkul\Shop\Http\Controllers\Customer\SessionController;
 use Webkul\Shop\Http\Controllers\DataGridController;
 use Webkul\Shop\Http\Middleware\EnsureGDPRIsEnabled;
 
-Route::prefix('customer')->group(function () {
+Route::prefix('customer')->group(function (): void {
     /**
      * Forgot password routes.
      */
-    Route::controller(ForgotPasswordController::class)->prefix('forgot-password')->group(function () {
+    Route::controller(ForgotPasswordController::class)->prefix('forgot-password')->group(function (): void {
         Route::get('', 'create')->name('shop.customers.forgot_password.create');
 
         Route::post('', 'store')
@@ -32,7 +32,7 @@ Route::prefix('customer')->group(function () {
     /**
      * Reset password routes.
      */
-    Route::controller(ResetPasswordController::class)->prefix('reset-password')->group(function () {
+    Route::controller(ResetPasswordController::class)->prefix('reset-password')->group(function (): void {
         Route::get('{token}', 'create')->name('shop.customers.reset_password.create');
 
         Route::post('', 'store')->name('shop.customers.reset_password.store');
@@ -41,7 +41,7 @@ Route::prefix('customer')->group(function () {
     /**
      * Login routes.
      */
-    Route::controller(SessionController::class)->prefix('login')->group(function () {
+    Route::controller(SessionController::class)->prefix('login')->group(function (): void {
         Route::get('', 'index')->name('shop.customer.session.index');
 
         Route::post('', 'store')->name('shop.customer.session.create');
@@ -50,8 +50,8 @@ Route::prefix('customer')->group(function () {
     /**
      * Registration routes.
      */
-    Route::controller(RegistrationController::class)->group(function () {
-        Route::prefix('register')->group(function () {
+    Route::controller(RegistrationController::class)->group(function (): void {
+        Route::prefix('register')->group(function (): void {
             Route::get('', 'index')->name('shop.customers.register.index');
 
             Route::post('', 'store')->name('shop.customers.register.store');
@@ -71,7 +71,7 @@ Route::prefix('customer')->group(function () {
      * Customer authenticated routes. All the below routes only be accessible
      * if customer is authenticated.
      */
-    Route::group(['middleware' => ['customer', NoCacheMiddleware::class]], function () {
+    Route::group(['middleware' => ['customer', NoCacheMiddleware::class]], function (): void {
         /**
          * Datagrid routes.
          */
@@ -86,7 +86,7 @@ Route::prefix('customer')->group(function () {
          * Customer account. All the below routes are related to
          * customer account details.
          */
-        Route::prefix('account')->group(function () {
+        Route::prefix('account')->group(function (): void {
             Route::get('', [CustomerController::class, 'account'])->name('shop.customers.account.index');
 
             /**
@@ -97,8 +97,8 @@ Route::prefix('customer')->group(function () {
             /**
              * Profile.
              */
-            Route::controller(CustomerController::class)->group(function () {
-                Route::prefix('profile')->group(function () {
+            Route::controller(CustomerController::class)->group(function (): void {
+                Route::prefix('profile')->group(function (): void {
                     Route::get('', 'index')->name('shop.customers.account.profile.index');
 
                     Route::get('edit', 'edit')->name('shop.customers.account.profile.edit');
@@ -117,7 +117,7 @@ Route::prefix('customer')->group(function () {
             Route::controller(GDPRController::class)
                 ->prefix('gdpr')
                 ->middleware(EnsureGDPRIsEnabled::class)
-                ->group(function () {
+                ->group(function (): void {
                     Route::get('', 'index')->name('shop.customers.account.gdpr.index');
 
                     Route::post('', 'store')->name('shop.customers.account.gdpr.store');
@@ -139,7 +139,7 @@ Route::prefix('customer')->group(function () {
             /**
              * Addresses.
              */
-            Route::controller(AddressController::class)->prefix('addresses')->group(function () {
+            Route::controller(AddressController::class)->prefix('addresses')->group(function (): void {
                 Route::get('', 'index')->name('shop.customers.account.addresses.index');
 
                 Route::get('create', 'create')->name('shop.customers.account.addresses.create');
@@ -158,7 +158,7 @@ Route::prefix('customer')->group(function () {
             /**
              * Orders.
              */
-            Route::controller(OrderController::class)->prefix('orders')->group(function () {
+            Route::controller(OrderController::class)->prefix('orders')->group(function (): void {
                 Route::get('', 'index')->name('shop.customers.account.orders.index');
 
                 Route::get('view/{id}', 'view')->name('shop.customers.account.orders.view');
@@ -175,7 +175,7 @@ Route::prefix('customer')->group(function () {
             /**
              * Downloadable products.
              */
-            Route::controller(DownloadableProductController::class)->prefix('downloadable-products')->group(function () {
+            Route::controller(DownloadableProductController::class)->prefix('downloadable-products')->group(function (): void {
                 Route::get('', 'index')->name('shop.customers.account.downloadable_products.index');
 
                 Route::get('download/{id}', 'download')->name('shop.customers.account.downloadable_products.download');
@@ -184,7 +184,7 @@ Route::prefix('customer')->group(function () {
             /**
              * Customer EU Withdrawal Routes (Directive (EU) 2023/2673, Art. 11a).
              */
-            Route::controller(CustomerEUWithdrawalController::class)->group(function () {
+            Route::controller(CustomerEUWithdrawalController::class)->group(function (): void {
                 Route::get('orders/{orderId}/withdraw', 'create')
                     ->name('shop.customers.account.eu_withdrawal.create');
 
@@ -198,7 +198,7 @@ Route::prefix('customer')->group(function () {
             /**
              * Customer RMA Routes.
              */
-            Route::controller(RMAController::class)->prefix('rma')->group(function () {
+            Route::controller(RMAController::class)->prefix('rma')->group(function (): void {
                 Route::get('', 'index')->name('shop.customers.account.rma.index');
 
                 Route::get('view/{id}', 'view')->name('shop.customers.account.rma.view');

@@ -15,7 +15,7 @@ dataset('pages carrying a copyright', [
     'reset password' => [fn () => route('shop.customers.reset_password.create', 'a-token'), 'shop::app.customers.reset-password.footer'],
 ]);
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['responsecache.enabled' => false]);
 
     ResponseCache::clear();
@@ -25,7 +25,7 @@ beforeEach(function () {
 // Configured Copyright
 // ============================================================================
 
-it('should carry the configured copyright', function (Closure $url, string $fallbackKey) {
+it('should carry the configured copyright', function (Closure $url, string $fallbackKey): void {
     $this->setConfig('general.content.footer.copyright_content', 'Copyright QA Ltd. All rights reserved.');
 
     get($url())
@@ -34,7 +34,7 @@ it('should carry the configured copyright', function (Closure $url, string $fall
         ->assertDontSee(trans($fallbackKey, ['current_year' => date('Y')]), false);
 })->with('pages carrying a copyright');
 
-it('should fall back to its own copyright when none is configured', function (Closure $url, string $fallbackKey) {
+it('should fall back to its own copyright when none is configured', function (Closure $url, string $fallbackKey): void {
     $this->setConfig('general.content.footer.copyright_content', '');
 
     get($url())

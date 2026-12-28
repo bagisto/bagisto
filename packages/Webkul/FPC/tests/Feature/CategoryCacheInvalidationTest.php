@@ -22,7 +22,7 @@ function categoryWithSlug(string $slug, string $locale = 'en', ?Category $catego
     return $category->load('translations');
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->useIsolatedPageCache();
 
     $this->listener = app(CategoryListener::class);
@@ -32,7 +32,7 @@ beforeEach(function () {
 // Created And Updated Categories
 // ============================================================================
 
-it('should drop the home page when a category is created', function () {
+it('should drop the home page when a category is created', function (): void {
     $category = categoryWithSlug('summer-sale');
 
     $home = $this->cachePage('/');
@@ -42,7 +42,7 @@ it('should drop the home page when a category is created', function () {
     $this->assertPageNotCached($home, 'A new category is listed on the home page, which kept its old copy.');
 });
 
-it('should drop both the category page and the home page when a category is updated', function () {
+it('should drop both the category page and the home page when a category is updated', function (): void {
     $category = categoryWithSlug('summer-sale');
 
     $home = $this->cachePage('/');
@@ -56,7 +56,7 @@ it('should drop both the category page and the home page when a category is upda
     $this->assertPageNotCached($home, 'The home page carousel kept the name and image the category had before.');
 });
 
-it('should drop a category page cached under a second locale', function () {
+it('should drop a category page cached under a second locale', function (): void {
     $secondScope = $this->addSecondScope();
 
     $category = categoryWithSlug('summer-sale');
@@ -74,7 +74,7 @@ it('should drop a category page cached under a second locale', function () {
 // Deleted Categories
 // ============================================================================
 
-it('should drop the category pages before the category is deleted', function () {
+it('should drop the category pages before the category is deleted', function (): void {
     $category = categoryWithSlug('summer-sale');
 
     $home = $this->cachePage('/');
@@ -88,7 +88,7 @@ it('should drop the category pages before the category is deleted', function () 
     $this->assertPageNotCached($home);
 });
 
-it('should do nothing when the category being deleted is already gone', function () {
+it('should do nothing when the category being deleted is already gone', function (): void {
     $home = $this->cachePage('/');
 
     $this->listener->beforeDelete(0);

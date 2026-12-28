@@ -16,7 +16,7 @@ class UpCommand extends BaseUpCommand
     {
         $this->upAllChannels();
 
-        parent::handle();
+        return parent::handle();
     }
 
     /**

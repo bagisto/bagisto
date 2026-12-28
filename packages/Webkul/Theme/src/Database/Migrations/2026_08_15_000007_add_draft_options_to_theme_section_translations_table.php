@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('theme_section_translations', function (Blueprint $table) {
+        Schema::table('theme_section_translations', function (Blueprint $table): void {
             if (! Schema::hasColumn('theme_section_translations', 'draft_options')) {
                 $table->json('draft_options')->nullable()->after('options');
             }
@@ -23,7 +23,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('theme_section_translations', function (Blueprint $table) {
+        Schema::table('theme_section_translations', function (Blueprint $table): void {
             if (Schema::hasColumn('theme_section_translations', 'draft_options')) {
                 $table->dropColumn('draft_options');
             }

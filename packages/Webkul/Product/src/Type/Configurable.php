@@ -403,7 +403,7 @@ class Configurable extends AbstractType
      *
      * @param  array  $options1
      * @param  array  $options2
-     * @return bool
+     * @return bool|null
      */
     public function compareOptions($options1, $options2)
     {
@@ -425,6 +425,8 @@ class Configurable extends AbstractType
         if (! isset($options2['selected_configurable_option'])) {
             return false;
         }
+
+        return null;
     }
 
     /**
@@ -441,9 +443,9 @@ class Configurable extends AbstractType
             $option = $attribute->options()->where('id', $childProduct->{$attribute->code})->first();
 
             $data['attributes'][$attribute->code] = [
-                'attribute_name' => $attribute->name ? $attribute->name : $attribute->admin_name,
+                'attribute_name' => $attribute->name ?: $attribute->admin_name,
                 'option_id' => $option->id,
-                'option_label' => $option->label ? $option->label : $option->admin_name,
+                'option_label' => $option->label ?: $option->admin_name,
             ];
         }
 
@@ -486,8 +488,6 @@ class Configurable extends AbstractType
 
     /**
      * Validate cart item product price.
-     *
-     * @param  \Webkul\Product\Type\CartItem  $item
      */
     public function validateCartItem(CartItemModel $item): CartItemValidationResult
     {
@@ -579,7 +579,7 @@ class Configurable extends AbstractType
     /**
      * Returns price indexer class for a specific product type.
      *
-     * @return string
+     * @return ConfigurableIndexer
      */
     public function getPriceIndexer()
     {

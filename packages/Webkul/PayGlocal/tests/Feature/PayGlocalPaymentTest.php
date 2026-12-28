@@ -86,7 +86,7 @@ function driftPayGlocalCartTotals($cart, float $amount): void
     ]);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Http::preventStrayRequests();
 
     $this->setConfig([
@@ -111,7 +111,7 @@ beforeEach(function () {
 // Redirect
 // ============================================================================
 
-it('should redirect to the cart when the configured keys cannot be used', function () {
+it('should redirect to the cart when the configured keys cannot be used', function (): void {
     $payGlocalMock = $this->mock(PayGlocal::class)->makePartial();
 
     $payGlocalMock->shouldReceive('hasUsableKeys')->andReturn(false);
@@ -125,7 +125,7 @@ it('should redirect to the cart when the configured keys cannot be used', functi
     $response->assertSessionHas('error');
 });
 
-it('should redirect to the cart when the cart currency is not accepted', function () {
+it('should redirect to the cart when the cart currency is not accepted', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     Cart::shouldReceive('getCart')->andReturn($cart);
@@ -141,7 +141,7 @@ it('should redirect to the cart when the cart currency is not accepted', functio
     $response->assertSessionHas('error');
 });
 
-it('should redirect to the cart when the cart is not found', function () {
+it('should redirect to the cart when the cart is not found', function (): void {
     Cart::shouldReceive('getCart')->andReturn(null);
 
     $response = $this->get(route('payglocal.redirect'));
@@ -151,7 +151,7 @@ it('should redirect to the cart when the cart is not found', function () {
     $response->assertSessionHas('error');
 });
 
-it('should send the customer to PayGlocal without recording anything of its own', function () {
+it('should send the customer to PayGlocal without recording anything of its own', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     Cart::shouldReceive('getCart')->andReturn($cart);
@@ -169,7 +169,7 @@ it('should send the customer to PayGlocal without recording anything of its own'
     $response->assertRedirect('https://api.uat.payglocal.in/gl/payflow-ui/?x-gl-token=token');
 });
 
-it('should report a failure when PayGlocal will not start the payment', function () {
+it('should report a failure when PayGlocal will not start the payment', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     Cart::shouldReceive('getCart')->andReturn($cart);
@@ -185,7 +185,7 @@ it('should report a failure when PayGlocal will not start the payment', function
     $response->assertSessionHas('error');
 });
 
-it('should send a guest who has to sign in back to checkout instead of starting a PayGlocal payment', function () {
+it('should send a guest who has to sign in back to checkout instead of starting a PayGlocal payment', function (): void {
     $this->setConfig('sales.checkout.shopping_cart.allow_guest_checkout', '0');
 
     $this->createCartWithItems('payglocal');
@@ -201,7 +201,7 @@ it('should send a guest who has to sign in back to checkout instead of starting 
 // Callback
 // ============================================================================
 
-it('should settle the payment and create the order with an invoice from the callback', function () {
+it('should settle the payment and create the order with an invoice from the callback', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));
@@ -230,13 +230,13 @@ it('should settle the payment and create the order with an invoice from the call
         ->and($cart->refresh()->is_active)->toBeFalse();
 });
 
-it('should not start a session when receiving the callback', function () {
+it('should not start a session when receiving the callback', function (): void {
     $response = $this->post(route('payglocal.callback'));
 
     expect($response->headers->getCookies())->toBeEmpty();
 });
 
-it('should place no order when the callback token is not signed by PayGlocal', function () {
+it('should place no order when the callback token is not signed by PayGlocal', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(null);
@@ -246,7 +246,7 @@ it('should place no order when the callback token is not signed by PayGlocal', f
     expect(Order::query()->where('cart_id', $cart->id)->first())->toBeNull();
 });
 
-it('should place no order when PayGlocal does not confirm the payment', function () {
+it('should place no order when PayGlocal does not confirm the payment', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));
@@ -259,7 +259,7 @@ it('should place no order when PayGlocal does not confirm the payment', function
     expect(Order::query()->where('cart_id', $cart->id)->first())->toBeNull();
 });
 
-it('should place no order when the gateway cannot be reached to confirm the payment', function () {
+it('should place no order when the gateway cannot be reached to confirm the payment', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));
@@ -271,7 +271,7 @@ it('should place no order when the gateway cannot be reached to confirm the paym
     expect(Order::query()->where('cart_id', $cart->id)->first())->toBeNull();
 });
 
-it('should place no order when the token carries no status url to confirm against', function () {
+it('should place no order when the token carries no status url to confirm against', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     $claims = payGlocalCallbackClaims($cart);
@@ -287,7 +287,7 @@ it('should place no order when the token carries no status url to confirm agains
     expect(Order::query()->where('cart_id', $cart->id)->first())->toBeNull();
 });
 
-it('should believe PayGlocal over the token when the two disagree', function () {
+it('should believe PayGlocal over the token when the two disagree', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));
@@ -304,7 +304,7 @@ it('should believe PayGlocal over the token when the two disagree', function () 
 // Success Page
 // ============================================================================
 
-it('should show the customer the order the callback placed', function () {
+it('should show the customer the order the callback placed', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));
@@ -320,7 +320,7 @@ it('should show the customer the order the callback placed', function () {
     $response->assertSessionHas('order_id', Order::query()->where('cart_id', $cart->id)->first()->id);
 });
 
-it('should not be made to place an order by typing a reference', function () {
+it('should not be made to place an order by typing a reference', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     $response = $this->get(route('payglocal.success', [
@@ -339,7 +339,7 @@ it('should not be made to place an order by typing a reference', function () {
 // Webhook
 // ============================================================================
 
-it('should create the order from a webhook when the customer never came back', function () {
+it('should create the order from a webhook when the customer never came back', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));
@@ -355,7 +355,7 @@ it('should create the order from a webhook when the customer never came back', f
     expect(Order::query()->where('cart_id', $cart->id)->first())->not->toBeNull();
 });
 
-it('should not create a second order when the webhook arrives after the callback', function () {
+it('should not create a second order when the webhook arrives after the callback', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));
@@ -373,7 +373,7 @@ it('should not create a second order when the webhook arrives after the callback
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
 });
 
-it('should ask PayGlocal to retry the webhook when the gateway cannot be reached', function () {
+it('should ask PayGlocal to retry the webhook when the gateway cannot be reached', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));
@@ -389,7 +389,7 @@ it('should ask PayGlocal to retry the webhook when the gateway cannot be reached
     expect(Order::query()->where('cart_id', $cart->id)->first())->toBeNull();
 });
 
-it('should ignore a webhook whose token is not signed by PayGlocal', function () {
+it('should ignore a webhook whose token is not signed by PayGlocal', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(null);
@@ -407,7 +407,7 @@ it('should ignore a webhook whose token is not signed by PayGlocal', function ()
 // Captured Payment Verification
 // ============================================================================
 
-it('should refuse to place the order when the cart no longer totals what was captured', function () {
+it('should refuse to place the order when the cart no longer totals what was captured', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));
@@ -425,7 +425,7 @@ it('should refuse to place the order when the cart no longer totals what was cap
     expect(Order::query()->where('cart_id', $cart->id)->first())->toBeNull();
 });
 
-it('should refuse to place the order when PayGlocal reports no amount at all', function () {
+it('should refuse to place the order when PayGlocal reports no amount at all', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));
@@ -441,7 +441,7 @@ it('should refuse to place the order when PayGlocal reports no amount at all', f
     expect(Order::query()->where('cart_id', $cart->id)->first())->toBeNull();
 });
 
-it('should settle against the totals collectTotals recalculated, not the stale ones it was handed', function () {
+it('should settle against the totals collectTotals recalculated, not the stale ones it was handed', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     driftPayGlocalCartTotals($cart, 500);
@@ -460,7 +460,7 @@ it('should settle against the totals collectTotals recalculated, not the stale o
         ->and((float) $order->base_grand_total)->toBe((float) $cart->base_grand_total);
 });
 
-it('should refuse to place the order when the cart currency no longer matches what was captured', function () {
+it('should refuse to place the order when the cart currency no longer matches what was captured', function (): void {
     $cart = $this->createCartWithItems('payglocal');
 
     mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));

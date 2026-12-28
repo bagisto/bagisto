@@ -37,7 +37,7 @@ function uploadPhotos(RMA $rma, array $files, array $input = []): void
 // Storing An Uploaded Photo
 // ============================================================================
 
-it('should store an uploaded photo where the row it writes points', function () {
+it('should store an uploaded photo where the row it writes points', function (): void {
     Storage::fake('private');
 
     $rma = returnAwaitingPhotos();
@@ -50,7 +50,7 @@ it('should store an uploaded photo where the row it writes points', function () 
         ->and(Storage::disk('private')->exists($images->first()->path))->toBeTrue();
 });
 
-it('should keep no row whose file it never wrote', function () {
+it('should keep no row whose file it never wrote', function (): void {
     Storage::fake('private');
 
     $rma = returnAwaitingPhotos();
@@ -64,7 +64,7 @@ it('should keep no row whose file it never wrote', function () {
     }
 });
 
-it('should delete the stored file of a photo it replaces', function () {
+it('should delete the stored file of a photo it replaces', function (): void {
     Storage::fake('private');
 
     $rma = returnAwaitingPhotos();
@@ -78,7 +78,7 @@ it('should delete the stored file of a photo it replaces', function () {
     expect(Storage::disk('private')->exists($replaced))->toBeFalse();
 });
 
-it('should store the photo when the form also posts the empty field the picker renders', function () {
+it('should store the photo when the form also posts the empty field the picker renders', function (): void {
     Storage::fake('private');
 
     $rma = returnAwaitingPhotos();

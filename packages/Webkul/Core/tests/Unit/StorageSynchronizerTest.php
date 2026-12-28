@@ -19,7 +19,7 @@ function fakeStorageDisks(): StorageSynchronizer
 // Copying Onto The Configured Disk
 // ============================================================================
 
-it('should copy every file the target disk does not have', function () {
+it('should copy every file the target disk does not have', function (): void {
     $synchronizer = fakeStorageDisks();
 
     Storage::disk('from')->put('products/1/front.webp', 'front');
@@ -37,7 +37,7 @@ it('should copy every file the target disk does not have', function () {
         ->and(Storage::disk('to')->get('category/2/banner.webp'))->toBe('banner');
 });
 
-it('should leave the source files where they are', function () {
+it('should leave the source files where they are', function (): void {
     $synchronizer = fakeStorageDisks();
 
     Storage::disk('from')->put('products/1/front.webp', 'front');
@@ -47,7 +47,7 @@ it('should leave the source files where they are', function () {
     expect(Storage::disk('from')->exists('products/1/front.webp'))->toBeTrue();
 });
 
-it('should pass over a file the target already holds rather than rewriting it', function () {
+it('should pass over a file the target already holds rather than rewriting it', function (): void {
     $synchronizer = fakeStorageDisks();
 
     Storage::disk('from')->put('products/1/front.webp', 'newer');
@@ -61,7 +61,7 @@ it('should pass over a file the target already holds rather than rewriting it', 
         ->and(Storage::disk('to')->get('products/1/front.webp'))->toBe('already there');
 });
 
-it('should copy nothing on a second run, so an interrupted sync is resumed by repeating it', function () {
+it('should copy nothing on a second run, so an interrupted sync is resumed by repeating it', function (): void {
     $synchronizer = fakeStorageDisks();
 
     Storage::disk('from')->put('products/1/front.webp', 'front');
@@ -73,7 +73,7 @@ it('should copy nothing on a second run, so an interrupted sync is resumed by re
         ->skipped->toBe(1);
 });
 
-it('should do nothing at all when the source and the target are the same disk', function () {
+it('should do nothing at all when the source and the target are the same disk', function (): void {
     $synchronizer = fakeStorageDisks();
 
     Storage::disk('from')->put('products/1/front.webp', 'front');
@@ -87,7 +87,7 @@ it('should do nothing at all when the source and the target are the same disk', 
 // Reporting Without Writing
 // ============================================================================
 
-it('should report what it would copy without writing anything when pretending', function () {
+it('should report what it would copy without writing anything when pretending', function (): void {
     $synchronizer = fakeStorageDisks();
 
     Storage::disk('from')->put('products/1/front.webp', 'front');
@@ -96,7 +96,7 @@ it('should report what it would copy without writing anything when pretending', 
         ->and(Storage::disk('to')->exists('products/1/front.webp'))->toBeFalse();
 });
 
-it('should count the files the target is missing', function () {
+it('should count the files the target is missing', function (): void {
     $synchronizer = fakeStorageDisks();
 
     Storage::disk('from')->put('products/1/front.webp', 'front');

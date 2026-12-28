@@ -40,7 +40,7 @@ export default {
         app.component("VField", Field);
         app.component("VErrorMessage", ErrorMessage);
 
-        window.addEventListener("load", () => setLocale(document.documentElement.attributes.lang.value));
+        window.addEventListener("load", () => setLocale(document.documentElement.attributes.lang.value.replace("-", "_")));
 
         /**
          * Registration of all global validators.

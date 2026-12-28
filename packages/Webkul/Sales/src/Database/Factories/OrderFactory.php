@@ -13,7 +13,7 @@ class OrderFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<Order>
      */
     protected $model = Order::class;
 
@@ -49,7 +49,7 @@ class OrderFactory extends Factory
             'base_currency_code' => 'USD',
             'channel_currency_code' => 'USD',
             'order_currency_code' => 'USD',
-            'grand_total' => $grandTotal = rand(0, 9999),
+            'grand_total' => $grandTotal = random_int(0, 9999),
             'base_grand_total' => $grandTotal,
             'grand_total_invoiced' => $grandTotal,
             'base_grand_total_invoiced' => $grandTotal,
@@ -75,7 +75,7 @@ class OrderFactory extends Factory
      */
     public function pending(): OrderFactory
     {
-        return $this->state(function () {
+        return $this->state(function (): array {
             return [
                 'status' => 'pending',
             ];
@@ -87,7 +87,7 @@ class OrderFactory extends Factory
      */
     public function completed(): OrderFactory
     {
-        return $this->state(function () {
+        return $this->state(function (): array {
             return [
                 'status' => 'completed',
             ];
@@ -99,7 +99,7 @@ class OrderFactory extends Factory
      */
     public function closed(): OrderFactory
     {
-        return $this->state(function () {
+        return $this->state(function (): array {
             return [
                 'status' => 'closed',
             ];

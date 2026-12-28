@@ -26,8 +26,6 @@ class PayUController extends Controller
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CartRepository $cartRepository,
@@ -82,7 +80,7 @@ class PayUController extends Controller
     /**
      * Handle payment success callback.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function success()
     {
@@ -109,7 +107,7 @@ class PayUController extends Controller
 
             $order = $this->placeOrder($response);
 
-            if (! $order) {
+            if (! $order instanceof OrderContract) {
                 session()->flash('error', $this->orderFailureMessage((int) $response['udf1']));
 
                 return redirect()->route('shop.checkout.cart.index');
@@ -132,7 +130,7 @@ class PayUController extends Controller
     /**
      * Handle payment failure callback.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function failure()
     {
@@ -144,7 +142,7 @@ class PayUController extends Controller
     /**
      * Handle payment cancel callback.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function cancel()
     {
@@ -181,7 +179,7 @@ class PayUController extends Controller
             return response()->json(['status' => 'error'], 500);
         }
 
-        return response()->json(['status' => $order ? 'order_placed' : 'order_not_placed']);
+        return response()->json(['status' => $order instanceof OrderContract ? 'order_placed' : 'order_not_placed']);
     }
 
     /**

@@ -64,14 +64,15 @@
                                 :placeholder="trans('admin::app.users.sessions.password')"
                             />
                     
-                            <span 
-                                class="icon-view absolute top-10.5 -translate-y-2/4 cursor-pointer text-2xl ltr:right-2 rtl:left-2"
-                                onclick="switchVisibility()"
+                            <button
+                                type="button"
                                 id="visibilityIcon"
-                                role="presentation"
-                                tabindex="0"
+                                class="icon-view absolute top-10.5 -translate-y-2/4 cursor-pointer text-2xl ltr:right-2 rtl:left-2"
+                                aria-label="@lang('admin::app.users.sessions.show-password')"
+                                aria-pressed="false"
+                                onclick="switchVisibility()"
                             >
-                            </span>
+                            </button>
                     
                             <x-admin::form.control-group.error control-name="password" />
                         </x-admin::form.control-group>
@@ -115,6 +116,7 @@
 
                 passwordField.type = passwordField.type === "password" ? "text" : "password";
                 visibilityIcon.classList.toggle("icon-view-close");
+                visibilityIcon.setAttribute("aria-pressed", passwordField.type === "text");
             }
         </script>
     @endpush

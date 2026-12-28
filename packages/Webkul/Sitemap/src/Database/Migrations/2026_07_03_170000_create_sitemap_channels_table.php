@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('sitemap_channels', function (Blueprint $table) {
+        Schema::create('sitemap_channels', function (Blueprint $table): void {
             $table->unsignedInteger('sitemap_id');
             $table->unsignedInteger('channel_id');
 

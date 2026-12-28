@@ -85,7 +85,7 @@ class OrderRMADataGrid extends DataGrid
             'searchable' => true,
             'sortable' => true,
             'filterable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<span class="text-sm text-blue-500"><a href="'.route('admin.sales.orders.view', ['id' => $row->increment_id]).'">'.'#'.$row->increment_id.'</a></span>';
             },
         ]);
@@ -114,7 +114,7 @@ class OrderRMADataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'filterable_type' => 'date_range',
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<span class="text-sm">'.$row->created_at.'</span>';
             },
         ]);
@@ -126,7 +126,7 @@ class OrderRMADataGrid extends DataGrid
             'searchable' => true,
             'sortable' => true,
             'filterable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<span class="text-sm">'.e(core()->formatBasePrice($row->base_grand_total)).'</span>';
             },
         ]);
@@ -141,14 +141,14 @@ class OrderRMADataGrid extends DataGrid
             'filterable_type' => 'dropdown',
             'filterable_options' => OrderPayment::distinct()
                 ->get(['method_title'])
-                ->map(function ($item) {
+                ->map(function ($item): array {
                     return [
                         'label' => $item->method_title,
                         'value' => $item->method_title,
                     ];
                 })
                 ->toArray(),
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<span class="text-sm">'.trans('admin::app.sales.orders.index.datagrid.pay-by', ['method' => '']).$row->method_title.'</span>';
             },
         ]);

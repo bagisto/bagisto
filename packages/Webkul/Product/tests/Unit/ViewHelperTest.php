@@ -55,7 +55,7 @@ function specValue(Product $product, Attribute $attribute, mixed $value): void
 function specSheet(Product $product): array
 {
     return collect(app(ViewHelper::class)->getAdditionalData(Product::query()->find($product->id)))
-        ->mapWithKeys(fn ($row) => [$row['code'] => [$row['label'], $row['value']]])
+        ->mapWithKeys(fn ($row): array => [$row['code'] => [$row['label'], $row['value']]])
         ->all();
 }
 
@@ -67,7 +67,7 @@ function queriesOn(string $table): int
     $table = preg_quote(DB::getTablePrefix().$table, '/');
 
     return collect(DB::getQueryLog())
-        ->filter(fn ($query) => preg_match('/from\s+[`"]?'.$table.'[`"]?(\s|$)/i', $query['query']))
+        ->filter(fn ($query): int|false => preg_match('/from\s+[`"]?'.$table.'[`"]?(\s|$)/i', $query['query']))
         ->count();
 }
 
@@ -75,7 +75,7 @@ function queriesOn(string $table): int
 // Product Page Attribute Table
 // ============================================================================
 
-it('should show each attribute with the labels of the options it holds', function () {
+it('should show each attribute with the labels of the options it holds', function (): void {
     $product = Product::factory()->create();
 
     [$material, $materials] = specAttribute($product, 'select', 'Material', ['Cotton', 'Wool']);
@@ -99,7 +99,7 @@ it('should show each attribute with the labels of the options it holds', functio
     ]);
 });
 
-it('should leave out a select attribute whose option has no label and keep an unknown option as stored', function () {
+it('should leave out a select attribute whose option has no label and keep an unknown option as stored', function (): void {
     $product = Product::factory()->create();
 
     [$unlabelled, $unlabelledOptions] = specAttribute($product, 'select', 'Finish', ['']);
@@ -117,7 +117,7 @@ it('should leave out a select attribute whose option has no label and keep an un
         ->and($sheet[$features->code])->toBe(['Features', 'Breathable']);
 });
 
-it('should read the attribute names and option labels in a fixed number of queries however many attributes are shown', function () {
+it('should read the attribute names and option labels in a fixed number of queries however many attributes are shown', function (): void {
     $product = Product::factory()->create();
 
     $codes = [];

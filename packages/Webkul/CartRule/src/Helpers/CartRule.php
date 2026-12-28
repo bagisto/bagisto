@@ -21,14 +21,14 @@ class CartRule
      *
      * @var Cart|null
      */
-    protected $cart = null;
+    protected $cart;
 
     /**
      * Cached collection of cart rules for the current request.
      *
      * @var Collection|null
      */
-    protected $cartRules = null;
+    protected $cartRules;
 
     /**
      * Per-collect memoization of `canProcessRule` results, keyed by rule id.
@@ -46,8 +46,6 @@ class CartRule
 
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerRepository $customerRepository,
@@ -126,7 +124,8 @@ class CartRule
                 continue;
             }
 
-            $totalBasePrice = $validCount = 0;
+            $totalBasePrice = 0;
+            $validCount = 0;
 
             foreach ($this->cart->items as $item) {
                 if (! $this->validator->validate($rule, $item)) {
@@ -148,7 +147,8 @@ class CartRule
     }
 
     /**
-     * Compute and persist discount values for a single cart item.
+     * Compute and persist the discount of a cart item, each rule taking off no more than its own units have
+     * left to pay after the rules before it.
      *
      * @return array<int, int> Applied cart rule ids, keyed by rule id.
      */
@@ -175,15 +175,20 @@ class CartRule
 
             $quantity = $rule->discount_quantity ? min($item->quantity, $rule->discount_quantity) : $item->quantity;
 
-            $discountAmount = $baseDiscountAmount = 0;
+            $unitPriceLeft = ($item->price * $item->quantity - $item->discount_amount) / $item->quantity;
+
+            $baseUnitPriceLeft = ($item->base_price * $item->quantity - $item->base_discount_amount) / $item->quantity;
+
+            $discountAmount = 0;
+            $baseDiscountAmount = 0;
 
             switch ($rule->action_type) {
                 case 'by_percent':
                     $rulePercent = min(100, $rule->discount_amount);
 
-                    $discountAmount = ($quantity * $item->price - $item->discount_amount) * ($rulePercent / 100);
+                    $discountAmount = $unitPriceLeft * $quantity * ($rulePercent / 100);
 
-                    $baseDiscountAmount = ($quantity * $item->base_price - $item->base_discount_amount) * ($rulePercent / 100);
+                    $baseDiscountAmount = $baseUnitPriceLeft * $quantity * ($rulePercent / 100);
 
                     if (
                         ! $rule->discount_quantity
@@ -209,7 +214,9 @@ class CartRule
 
                         $baseDiscountAmount = min($item->base_price * $quantity, $rule->discount_amount);
                     } else {
-                        $discountRate = $item->base_price * $quantity / $this->itemTotals[$rule->id]['base_total_price'];
+                        $baseTotalPrice = $this->itemTotals[$rule->id]['base_total_price'];
+
+                        $discountRate = $baseTotalPrice > 0 ? $item->base_price * $quantity / $baseTotalPrice : 0;
 
                         $maxDiscount = $rule->discount_amount * $discountRate;
 
@@ -240,21 +247,16 @@ class CartRule
                         $discountQty += $freeQty - $rule->discount_step;
                     }
 
-                    $discountAmount = $discountQty * $item->price;
+                    $discountAmount = $discountQty * $unitPriceLeft;
 
-                    $baseDiscountAmount = $discountQty * $item->base_price;
+                    $baseDiscountAmount = $discountQty * $baseUnitPriceLeft;
 
                     break;
             }
 
-            $item->discount_amount = min(
-                $item->discount_amount + $discountAmount,
-                $item->price * $quantity
-            );
-            $item->base_discount_amount = min(
-                $item->base_discount_amount + $baseDiscountAmount,
-                $item->base_price * $quantity
-            );
+            $item->discount_amount += min($discountAmount, $unitPriceLeft * $quantity);
+
+            $item->base_discount_amount += min($baseDiscountAmount, $baseUnitPriceLeft * $quantity);
 
             $appliedRuleIds[$rule->id] = $rule->id;
 
@@ -273,12 +275,12 @@ class CartRule
     /**
      * Apply shipping discount rules to the selected shipping rate.
      *
-     * @return self|void
+     * @return self|null
      */
     public function processShippingDiscount()
     {
         if (! $selectedShipping = $this->cart->selected_shipping_rate) {
-            return;
+            return null;
         }
 
         $selectedShipping->discount_amount = 0;
@@ -302,7 +304,8 @@ class CartRule
                 continue;
             }
 
-            $discountAmount = $baseDiscountAmount = 0;
+            $discountAmount = 0;
+            $baseDiscountAmount = 0;
 
             switch ($rule->action_type) {
                 case 'by_percent':
@@ -486,11 +489,11 @@ class CartRule
             ->leftJoin('cart_rule_channels', 'cart_rules.id', '=', 'cart_rule_channels.cart_rule_id')
             ->where('cart_rule_customer_groups.customer_group_id', $customerGroup->id)
             ->where('cart_rule_channels.channel_id', core()->getCurrentChannel()->id)
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->where('cart_rules.starts_from', '<=', Carbon::now()->format('Y-m-d H:i:s'))
                     ->orWhereNull('cart_rules.starts_from');
             })
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->where('cart_rules.ends_till', '>=', Carbon::now()->format('Y-m-d H:i:s'))
                     ->orWhereNull('cart_rules.ends_till');
             })
@@ -522,7 +525,10 @@ class CartRule
      */
     protected function divideDiscount($item)
     {
-        if (! $item->discount_amount && ! $item->base_discount_amount) {
+        if (
+            ! $item->discount_amount
+            && ! $item->base_discount_amount
+        ) {
             return;
         }
 

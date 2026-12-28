@@ -10,7 +10,7 @@ class EventFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<Event>
      */
     protected $model = Event::class;
 

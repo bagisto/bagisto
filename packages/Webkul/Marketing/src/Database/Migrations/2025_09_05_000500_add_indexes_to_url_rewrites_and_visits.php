@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('url_rewrites', function (Blueprint $table) {
+        Schema::table('url_rewrites', function (Blueprint $table): void {
             if (! Schema::hasIndex('url_rewrites', 'url_rewrites_et_rp_lc_idx')) {
                 $table->index(
                     ['entity_type', 'request_path', 'locale'],
@@ -27,7 +27,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('url_rewrites', function (Blueprint $table) {
+        Schema::table('url_rewrites', function (Blueprint $table): void {
             if (Schema::hasIndex('url_rewrites', 'url_rewrites_et_rp_lc_idx')) {
                 $table->dropIndex('url_rewrites_et_rp_lc_idx');
             }

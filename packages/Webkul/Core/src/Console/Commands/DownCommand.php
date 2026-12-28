@@ -16,7 +16,7 @@ class DownCommand extends BaseDownCommand
     {
         $this->downAllChannels();
 
-        parent::handle();
+        return parent::handle();
     }
 
     /**

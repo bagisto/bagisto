@@ -45,7 +45,7 @@ class GDPRRequestsDatagrid extends DataGrid
      */
     public function prepareQueryBuilder()
     {
-        $queryBuilder = DB::table('gdpr_data_request as gdpr')
+        return DB::table('gdpr_data_request as gdpr')
             ->addSelect(
                 'gdpr.id',
                 'gdpr.status',
@@ -55,8 +55,6 @@ class GDPRRequestsDatagrid extends DataGrid
                 'gdpr.updated_at'
             )
             ->where('gdpr.customer_id', auth()->guard('customer')->user()->id);
-
-        return $queryBuilder;
     }
 
     public function prepareColumns()
@@ -176,7 +174,7 @@ class GDPRRequestsDatagrid extends DataGrid
             'sortable' => false,
             'searchable' => false,
             'filterable' => false,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 $isPending = self::$status == 'pending';
 
                 $url = route('shop.customers.account.gdpr.revoke', $row->id);

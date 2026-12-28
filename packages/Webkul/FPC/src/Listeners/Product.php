@@ -13,8 +13,6 @@ class Product
 
     /**
      * Create a new listener instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ProductRepository $productRepository,
@@ -23,7 +21,7 @@ class Product
     ) {}
 
     /**
-     * Update or create product page cache
+     * Update or create product page cache.
      *
      * @param  \Webkul\Product\Contracts\Product  $product
      * @return void
@@ -34,7 +32,7 @@ class Product
     }
 
     /**
-     * Update or create product page cache
+     * Update or create product page cache.
      *
      * @param  \Webkul\Product\Contracts\Product  $product
      * @return void
@@ -45,7 +43,7 @@ class Product
     }
 
     /**
-     * Delete product page c
+     * Delete the product's page cache.
      *
      * @param  int  $productId
      * @return void
@@ -62,7 +60,7 @@ class Product
     }
 
     /**
-     * Returns product urls
+     * Returns product urls.
      *
      * @param  \Webkul\Product\Contracts\Product  $product
      * @return array
@@ -85,31 +83,7 @@ class Product
     }
 
     /**
-     * The listing pages a product is shown on.
-     *
-     * A product is drawn on its category pages and in the home page carousels as well as at its
-     * own address, so dropping only its own page leaves the price, image and name it had before
-     * on every listing that carries it.
-     *
-     * @param  \Webkul\Product\Contracts\Product  $product
-     */
-    protected function getCategoryUrls($product): array
-    {
-        $urls = [];
-
-        foreach ($product?->categories ?? [] as $category) {
-            foreach (core()->getAllLocales() as $locale) {
-                if ($translation = $category->translate($locale->code)) {
-                    $urls[] = '/'.$translation->slug;
-                }
-            }
-        }
-
-        return $urls;
-    }
-
-    /**
-     * Returns parents bundle products associated with simple product
+     * Return the product with its parent products, or its variants fetched fresh for a configurable one.
      *
      * @param  \Webkul\Product\Contracts\Product  $product
      * @return array
@@ -131,9 +105,6 @@ class Product
         } elseif ($product->type == 'configurable') {
             $products = [];
 
-            /**
-             * Fetching fresh variants.
-             */
             foreach ($product->variants()->get() as $variant) {
                 $products[] = $variant;
             }
@@ -145,7 +116,7 @@ class Product
     }
 
     /**
-     * Returns parents bundle products associated with simple product
+     * Returns parents bundle products associated with simple product.
      *
      * @param  \Webkul\Product\Contracts\Product  $product
      * @return array
@@ -166,7 +137,7 @@ class Product
     }
 
     /**
-     * Returns parents group products associated with simple product
+     * Returns parents group products associated with simple product.
      *
      * @param  \Webkul\Product\Contracts\Product  $product
      * @return array
@@ -184,5 +155,26 @@ class Product
         }
 
         return $products;
+    }
+
+    /**
+     * The listing pages a product is shown on, its categories and the home page carousels.
+     * Clearing only its own page would leave its old price, image and name on each of them.
+     *
+     * @param  \Webkul\Product\Contracts\Product  $product
+     */
+    protected function getCategoryUrls($product): array
+    {
+        $urls = [];
+
+        foreach ($product->categories ?? [] as $category) {
+            foreach (core()->getAllLocales() as $locale) {
+                if ($translation = $category->translate($locale->code)) {
+                    $urls[] = '/'.$translation->slug;
+                }
+            }
+        }
+
+        return $urls;
     }
 }

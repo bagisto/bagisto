@@ -4,7 +4,7 @@ use Webkul\Checkout\Facades\Cart;
 use Webkul\PhonePe\Payment\PhonePe;
 use Webkul\Sales\Models\Order;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setConfig([
         'sales.payment_methods.phonepe.active' => '1',
         'sales.payment_methods.phonepe.sandbox' => '1',
@@ -18,7 +18,7 @@ beforeEach(function () {
 // Redirect
 // ============================================================================
 
-it('should redirect to the cart when the PhonePe credentials are missing', function () {
+it('should redirect to the cart when the PhonePe credentials are missing', function (): void {
     $this->setConfig([
         'sales.payment_methods.phonepe.client_id' => '',
         'sales.payment_methods.phonepe.client_secret' => '',
@@ -31,7 +31,7 @@ it('should redirect to the cart when the PhonePe credentials are missing', funct
     $response->assertSessionHas('error');
 });
 
-it('should redirect to the cart when the cart is not found', function () {
+it('should redirect to the cart when the cart is not found', function (): void {
     Cart::shouldReceive('getCart')->andReturn(null);
 
     $response = $this->get(route('phonepe.redirect'));
@@ -41,7 +41,7 @@ it('should redirect to the cart when the cart is not found', function () {
     $response->assertSessionHas('error');
 });
 
-it('should send a guest who has to sign in back to checkout instead of starting a PhonePe payment', function () {
+it('should send a guest who has to sign in back to checkout instead of starting a PhonePe payment', function (): void {
     $this->setConfig('sales.checkout.shopping_cart.allow_guest_checkout', '0');
 
     $this->createCartWithItems('phonepe', ['base_currency_code' => 'INR']);
@@ -53,7 +53,7 @@ it('should send a guest who has to sign in back to checkout instead of starting 
     $response->assertRedirect(route('shop.checkout.onepage.index'));
 });
 
-it('should refuse a cart in a currency PhonePe does not settle', function () {
+it('should refuse a cart in a currency PhonePe does not settle', function (): void {
     $this->createCartWithItems('phonepe', ['base_currency_code' => 'USD']);
 
     $response = $this->get(route('phonepe.redirect'));
@@ -63,7 +63,7 @@ it('should refuse a cart in a currency PhonePe does not settle', function () {
     $response->assertSessionHas('error');
 });
 
-it('should send the shopper to PhonePe once the payment is started', function () {
+it('should send the shopper to PhonePe once the payment is started', function (): void {
     $this->createCartWithItems('phonepe', ['base_currency_code' => 'INR']);
 
     $this->mock(PhonePe::class)->makePartial()
@@ -76,7 +76,7 @@ it('should send the shopper to PhonePe once the payment is started', function ()
     $response->assertRedirect('https://phonepe.test/pay/order-1');
 });
 
-it('should redirect to the cart when PhonePe will not start the payment', function () {
+it('should redirect to the cart when PhonePe will not start the payment', function (): void {
     $this->createCartWithItems('phonepe', ['base_currency_code' => 'INR']);
 
     $this->mock(PhonePe::class)->makePartial()
@@ -94,7 +94,7 @@ it('should redirect to the cart when PhonePe will not start the payment', functi
 // Callback
 // ============================================================================
 
-it('should show the success page for the order the shopper\'s return places', function () {
+it('should show the success page for the order the shopper\'s return places', function (): void {
     $cart = $this->createCartWithItems('phonepe', ['base_currency_code' => 'INR']);
 
     Cart::setCart($cart);

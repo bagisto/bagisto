@@ -10,8 +10,6 @@ class CatalogRuleProductPrice
 {
     /**
      * Create a new helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CatalogRuleProductPriceRepository $catalogRuleProductPriceRepository,
@@ -19,7 +17,7 @@ class CatalogRuleProductPrice
     ) {}
 
     /**
-     * Collect discount on cart
+     * Index the catalog rule prices, in batches of the given size.
      *
      * @param  int  $batchCount
      * @param  Product  $product
@@ -33,7 +31,8 @@ class CatalogRuleProductPrice
             'next' => (clone $currentDate)->addDays(1)->setTime(0, 0, 0),
         ];
 
-        $prices = $endRuleFlags = [];
+        $prices = [];
+        $endRuleFlags = [];
 
         $previousKey = null;
 
@@ -55,7 +54,7 @@ class CatalogRuleProductPrice
                 }
             }
 
-            foreach ($dates as $key => $date) {
+            foreach ($dates as $date) {
                 if (
                     (
                         ! $row->starts_from
@@ -104,10 +103,10 @@ class CatalogRuleProductPrice
     }
 
     /**
-     * Calculates product price based on rule
+     * Calculate the product price for the rule.
      *
-     * @param  array  $rule
-     * @param  Product|null  $productData
+     * @param  object  $rule
+     * @param  array|null  $productData
      * @return float
      */
     public function calculate($rule, $productData = null)
@@ -131,7 +130,7 @@ class CatalogRuleProductPrice
                 break;
 
             case 'by_percent':
-                $price = $price * (1 - $rule->discount_amount / 100);
+                $price *= (1 - $rule->discount_amount / 100);
 
                 break;
         }
@@ -140,7 +139,7 @@ class CatalogRuleProductPrice
     }
 
     /**
-     * Clean products price indices
+     * Clean the product price indices.
      *
      * @param  array  $productIds
      * @return void

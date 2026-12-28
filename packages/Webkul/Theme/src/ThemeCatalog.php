@@ -26,8 +26,6 @@ class ThemeCatalog
 
     /**
      * Create a new catalog instance.
-     *
-     * @return void
      */
     public function __construct(
         protected ChannelRepository $channelRepository,
@@ -48,8 +46,8 @@ class ThemeCatalog
         $codes = $installed->keys()->merge($entries->keys())->unique();
 
         return $codes
-            ->map(fn ($code) => $this->build($code, $installed->get($code), $entries->get($code), $channels))
-            ->sortBy(fn ($theme) => [$this->weight($theme['status']), $theme['name']])
+            ->map(fn ($code): array => $this->build($code, $installed->get($code), $entries->get($code), $channels))
+            ->sortBy(fn ($theme): array => [$this->weight($theme['status']), $theme['name']])
             ->values();
     }
 
@@ -129,7 +127,7 @@ class ThemeCatalog
             'tags' => $entry['tags'] ?? [],
             'description' => $entry['description'] ?? null,
             'is_installed' => $isInstalled,
-            'active_on' => $activeOn->map(fn ($channel) => [
+            'active_on' => $activeOn->map(fn ($channel): array => [
                 'id' => $channel->id,
                 'name' => $channel->name,
             ])->values()->toArray(),

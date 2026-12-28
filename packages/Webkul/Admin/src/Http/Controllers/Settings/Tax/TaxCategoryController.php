@@ -3,9 +3,9 @@
 namespace Webkul\Admin\Http\Controllers\Settings\Tax;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\TaxCategoryDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Resources\TaxCategoryResource;
@@ -16,8 +16,6 @@ class TaxCategoryController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected TaxCategoryRepository $taxCategoryRepository,
@@ -27,7 +25,7 @@ class TaxCategoryController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -40,8 +38,6 @@ class TaxCategoryController extends Controller
 
     /**
      * Function to create the tax category.
-     *
-     * @return Response
      */
     public function store(): JsonResponse
     {
@@ -73,7 +69,7 @@ class TaxCategoryController extends Controller
     }
 
     /**
-     * Tax Category Details
+     * Get the tax category to edit.
      */
     public function edit(int $id): TaxCategoryResource
     {
@@ -133,7 +129,7 @@ class TaxCategoryController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.settings.taxes.categories.index.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.settings.taxes.categories.index.delete-failed'),
             ], 500);

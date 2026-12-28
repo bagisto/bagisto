@@ -15,14 +15,14 @@ class ChannelTranslation extends Model implements ChannelTranslationContract
     /**
      * Guarded.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [];
 
     /**
      * Castable.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'home_seo' => 'array',

@@ -214,7 +214,7 @@ class ElasticSearchEngine implements SearchEngine
     {
         switch ($attribute->type) {
             case AttributeTypeEnum::BOOLEAN->value:
-                $values = array_map('intval', explode(',', $params[$attribute->code]));
+                $values = array_map(intval(...), explode(',', $params[$attribute->code]));
 
                 return [
                     'terms' => [
@@ -232,8 +232,8 @@ class ElasticSearchEngine implements SearchEngine
                 return [
                     'range' => [
                         $field => [
-                            'gte' => core()->convertToBasePrice(current($range)),
-                            'lte' => core()->convertToBasePrice(end($range)),
+                            'gte' => core()->convertToBasePrice((float) current($range)),
+                            'lte' => core()->convertToBasePrice((float) end($range)),
                         ],
                     ],
                 ];

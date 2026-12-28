@@ -4,9 +4,10 @@ namespace Webkul\Admin\Http\Controllers\CMS;
 
 use Closure;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\CMS\CMSPageDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
@@ -17,15 +18,13 @@ class PageController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected PageRepository $pageRepository) {}
 
     /**
      * Loads the index page showing the static pages resources.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -49,7 +48,7 @@ class PageController extends Controller
     /**
      * To store a new CMS page in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store()
     {
@@ -98,7 +97,7 @@ class PageController extends Controller
     /**
      * To update the previously created CMS page in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function update(int $id)
     {
@@ -143,7 +142,7 @@ class PageController extends Controller
             Event::dispatch('cms.page.delete.after', $id);
 
             return new JsonResponse(['message' => trans('admin::app.cms.delete-success')]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse(['message' => trans('admin::app.cms.no-resource')]);
         }
     }
@@ -173,12 +172,12 @@ class PageController extends Controller
      */
     protected function uniqueUrlKeyRule(?int $id = null): Closure
     {
-        return function (string $attribute, mixed $value, Closure $fail) use ($id) {
+        return function (string $attribute, mixed $value, Closure $fail) use ($id): void {
             if (! is_string($value)) {
                 return;
             }
 
-            $channelIds = array_filter((array) request()->input('channels', []), 'is_numeric');
+            $channelIds = array_filter((array) request()->input('channels', []), is_numeric(...));
 
             if (! $this->pageRepository->isUrlKeyUniqueInChannels($id, $value, $channelIds)) {
                 $fail(trans('admin::app.cms.index.already-taken', ['name' => trans('admin::app.cms.create.url-key')]));

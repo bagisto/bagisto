@@ -12,17 +12,13 @@ class TinyMCEController extends Controller
 
     /**
      * Storage folder path.
-     *
-     * @var string
      */
-    private $storagePath = 'tinymce';
+    private string $storagePath = 'tinymce';
 
     /**
      * Allowed image MIME types.
-     *
-     * @var array
      */
-    private $allowedMimeTypes = [
+    private array $allowedMimeTypes = [
         'image/gif',
         'image/jpeg',
         'image/jpg',

@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Umesahau Nenosiri?',
             'password' => 'Nenosiri',
             'powered-by-description' => 'Inaendeshwa na :bagisto, mradi wa chanzo huria kutoka :webkul.',
+            'show-password' => 'Onyesha Nenosiri',
             'submit-btn' => 'Ingia',
             'title' => 'Ingia',
         ],
@@ -6269,6 +6270,7 @@ return [
                 'actions' => 'Vitendo',
                 'no-records-available' => 'Hakuna Rekodi Zilizopo.',
                 'no-records-hint' => 'Jaribu kubadilisha vichujio vyako, au angalia tena baadaye mara data itakapoongezwa.',
+                'select-all' => 'Chagua Zote',
             ],
         ],
 

@@ -27,6 +27,16 @@ export class MediaUploadSection {
         await expect(this.tile.locator("img")).toBeVisible();
     }
 
+    async uploadDocument(file: MediaFile): Promise<void> {
+        await expect(this.fileInput).toBeAttached();
+
+        await this.fileInput.setInputFiles(file);
+
+        await expect(
+            this.tile.getByText(file.name, { exact: true }),
+        ).toBeVisible();
+    }
+
     async attemptUpload(file: MediaFile): Promise<void> {
         await expect(this.fileInput).toBeAttached();
 

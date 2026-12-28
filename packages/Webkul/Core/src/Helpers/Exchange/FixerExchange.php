@@ -12,7 +12,7 @@ class FixerExchange extends ExchangeRate
     /**
      * API endpoint.
      */
-    protected string $apiEndPoint = 'http://data.fixer.io/api';
+    protected string $apiEndPoint = 'https://data.fixer.io/api';
 
     /**
      * API key.

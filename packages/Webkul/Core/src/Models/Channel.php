@@ -20,7 +20,7 @@ class Channel extends TranslatableModel implements ChannelContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'code',
@@ -40,7 +40,7 @@ class Channel extends TranslatableModel implements ChannelContract
     /**
      * Castable.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'home_seo' => 'array',

@@ -83,7 +83,7 @@ export class RichTextShopPage extends BasePage {
     }
 
     private async fontSize(locator: Locator): Promise<number> {
-        return parseFloat(
+        return Number.parseFloat(
             await locator.evaluate(
                 (element) => getComputedStyle(element).fontSize,
             ),

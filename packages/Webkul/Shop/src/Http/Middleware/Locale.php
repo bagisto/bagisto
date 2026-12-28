@@ -10,8 +10,6 @@ class Locale
 {
     /**
      * Create a middleware instance.
-     *
-     * @return void
      */
     public function __construct(protected LocaleRepository $localeRepository) {}
 

@@ -3,10 +3,12 @@
 namespace Webkul\Admin\Http\Controllers\Sales;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Sales\OrderDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Resources\AddressResource;
@@ -22,8 +24,6 @@ class OrderController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,
@@ -35,7 +35,7 @@ class OrderController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -53,7 +53,7 @@ class OrderController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return View
+     * @return View|RedirectResponse
      */
     public function create(int $cartId)
     {
@@ -132,7 +132,7 @@ class OrderController extends Controller
     /**
      * Reorder action for the specified resource.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function reorder(int $id)
     {
@@ -164,7 +164,7 @@ class OrderController extends Controller
 
             try {
                 Cart::addProduct($item->product, $item->additional);
-            } catch (\Exception $e) {
+            } catch (\Exception) {
             }
         }
 
@@ -178,7 +178,7 @@ class OrderController extends Controller
     /**
      * Cancel action for the specified resource.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function cancel(int $id)
     {
@@ -196,7 +196,7 @@ class OrderController extends Controller
     /**
      * Add a comment to the order.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function comment(int $id)
     {
@@ -234,7 +234,7 @@ class OrderController extends Controller
                 ->orderBy('created_at', 'desc');
         })->paginate(10);
 
-        $orders->getCollection()->transform(fn ($order) => array_merge($order->toArray(), [
+        $orders->getCollection()->transform(fn ($order): array => array_merge($order->toArray(), [
             'formatted_created_at' => core()->formatDate($order->created_at, 'd M Y'),
             'status_label' => trans('admin::app.sales.orders.view.'.str_replace('_', '-', $order->status)),
             'customer_full_name' => $order->customer_full_name,

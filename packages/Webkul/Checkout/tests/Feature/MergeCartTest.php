@@ -8,7 +8,7 @@ use Webkul\Customer\Models\Customer;
 // Merging A Guest Cart On Login
 // ============================================================================
 
-it('should survive a session pointing at a guest cart that no longer exists', function () {
+it('should survive a session pointing at a guest cart that no longer exists', function (): void {
     $customer = Customer::factory()->create();
 
     $goneCart = CartModel::factory()->create(['is_guest' => true]);
@@ -22,7 +22,7 @@ it('should survive a session pointing at a guest cart that no longer exists', fu
     expect(session()->has('cart'))->toBeFalse();
 });
 
-it('should keep holding the merged cart once the guest cart it merged into it has been taken away', function () {
+it('should keep holding the merged cart once the guest cart it merged into it has been taken away', function (): void {
     $guestProduct = $this->createSimpleProduct();
 
     $customerProduct = $this->createSimpleProduct();

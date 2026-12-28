@@ -1096,7 +1096,6 @@ return [
                 'title' => 'admin::app.configuration.index.sales.payment-methods.merchant-name',
                 'type' => 'text',
                 'depends' => 'active:1',
-                'validation' => 'required',
                 'validation' => 'max:200',
                 'channel_based' => true,
                 'locale_based' => false,

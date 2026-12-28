@@ -5,9 +5,9 @@ use Illuminate\Support\Facades\Route;
 use Webkul\Stripe\Http\Controllers\StripeController;
 
 Route::controller(StripeController::class)
-    ->middleware(['web', 'cart.buy_now'])
+    ->middleware(['web', 'shop'])
     ->prefix('stripe')
-    ->group(function () {
+    ->group(function (): void {
         Route::get('redirect', 'redirect')->name('stripe.standard.redirect');
 
         Route::get('success', 'success')->name('stripe.payment.success');

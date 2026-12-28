@@ -14,8 +14,6 @@ class Sale extends AbstractReporting
 {
     /**
      * Create a helper instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderRepository $orderRepository,
@@ -108,9 +106,9 @@ class Sale extends AbstractReporting
     }
 
     /**
-     * Retrieves orders
+     * Retrieve today's orders.
      *
-     * @return array
+     * @return Collection
      */
     public function getTodayOrders()
     {
@@ -249,7 +247,6 @@ class Sale extends AbstractReporting
      *
      * @param  Carbon  $startDate
      * @param  Carbon  $endDate
-     * @return array
      */
     public function getAverageSales($startDate, $endDate): ?float
     {
@@ -318,7 +315,6 @@ class Sale extends AbstractReporting
      *
      * @param  Carbon  $startDate
      * @param  Carbon  $endDate
-     * @return array
      */
     public function getRefunds($startDate, $endDate): float
     {
@@ -387,7 +383,6 @@ class Sale extends AbstractReporting
      *
      * @param  Carbon  $startDate
      * @param  Carbon  $endDate
-     * @return array
      */
     public function getTaxCollected($startDate, $endDate): float
     {
@@ -669,7 +664,6 @@ class Sale extends AbstractReporting
      *
      * @param  Carbon  $startDate
      * @param  Carbon  $endDate
-     * @return array
      */
     public function getTotalUniqueOrdersUsers($startDate, $endDate): int
     {
@@ -714,8 +708,8 @@ class Sale extends AbstractReporting
 
             $stats[] = [
                 'label' => $interval['start'],
-                'total' => $total?->total ?? 0,
-                'count' => $total?->count ?? 0,
+                'total' => $total->total ?? 0,
+                'count' => $total->count ?? 0,
             ];
         }
 

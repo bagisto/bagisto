@@ -33,7 +33,7 @@ class CommandPaletteController extends Controller
             'data' => Cache::remember(
                 $this->cacheKey(),
                 self::CACHE_TTL,
-                fn () => $this->commandPalette->items(),
+                fn (): array => $this->commandPalette->items(),
             ),
             'sources' => $this->recordSources->all(),
         ]);

@@ -13,7 +13,7 @@ class PreventSessionRevival
     /**
      * Prefix Laravel gives every session key holding a signed in guard.
      */
-    private const GUARD_PREFIX = 'login_';
+    private const string GUARD_PREFIX = 'login_';
 
     /**
      * Create a new middleware instance.

@@ -21,26 +21,26 @@ use function Pest\Laravel\postJson;
 // Home Page
 // ============================================================================
 
-it('should return the home page', function () {
+it('should return the home page', function (): void {
     get(route('shop.home.index'))
         ->assertOk();
 });
 
-it('should display the current currency and channel code on the home page', function () {
+it('should display the current currency and channel code on the home page', function (): void {
     $response = get(route('shop.home.index'))->assertOk();
 
     expect(Str::contains($response->content(), core()->getCurrentChannelCode()))->toBeTruthy();
     expect(Str::contains($response->content(), core()->getCurrentCurrencyCode()))->toBeTruthy();
 });
 
-it('should display sign in and sign up buttons for guests', function () {
+it('should display sign in and sign up buttons for guests', function (): void {
     $response = get(route('shop.home.index'))->assertOk();
 
     expect(Str::contains($response->content(), trans('shop::app.components.layouts.header.desktop.bottom.sign-in')))->toBeTruthy();
     expect(Str::contains($response->content(), trans('shop::app.components.layouts.header.desktop.bottom.sign-up')))->toBeTruthy();
 });
 
-it('should display navigation links for authenticated customers', function () {
+it('should display navigation links for authenticated customers', function (): void {
     $this->loginAsCustomer();
 
     $response = get(route('shop.home.index'))->assertOk();
@@ -54,7 +54,7 @@ it('should display navigation links for authenticated customers', function () {
 // Search
 // ============================================================================
 
-it('should return search results for a product', function () {
+it('should return search results for a product', function (): void {
     $product = $this->createSimpleProduct();
 
     get(route('shop.search.index', ['query' => $product->name]))
@@ -62,7 +62,7 @@ it('should return search results for a product', function () {
         ->assertSeeText(trans('shop::app.search.title', ['query' => $product->name]));
 });
 
-it('should reject an array search query instead of running it as a raw SQL condition', function () {
+it('should reject an array search query instead of running it as a raw SQL condition', function (): void {
     config(['responsecache.enabled' => true]);
 
     $response = get('/search?'.http_build_query([
@@ -78,7 +78,7 @@ it('should reject an array search query instead of running it as a raw SQL condi
 // Image Search
 // ============================================================================
 
-it('should keep a search image in the folder of the day it was uploaded and answer with its URL', function () {
+it('should keep a search image in the folder of the day it was uploaded and answer with its URL', function (): void {
     Storage::fake();
 
     $this->freezeTime();
@@ -96,7 +96,7 @@ it('should keep a search image in the folder of the day it was uploaded and answ
         ->and($response->json('image_url'))->toBe(Storage::url($stored[0]));
 });
 
-it('should store an SVG image search upload with its scripts stripped', function () {
+it('should store an SVG image search upload with its scripts stripped', function (): void {
     Storage::fake();
 
     $this->setConfig('magic_ai.general.settings.enabled', 0);
@@ -114,7 +114,7 @@ it('should store an SVG image search upload with its scripts stripped', function
         ->not->toContain('onload');
 });
 
-it('should refuse an SVG image search upload that cannot be read and store nothing', function () {
+it('should refuse an SVG image search upload that cannot be read and store nothing', function (): void {
     Storage::fake();
 
     postJson(route('shop.search.upload'), [
@@ -126,7 +126,7 @@ it('should refuse an SVG image search upload that cannot be read and store nothi
     expect(Storage::allFiles(SearchRepository::SEARCH_IMAGES_DIRECTORY))->toBeEmpty();
 });
 
-it('should leave an SVG image search upload to the browser classifier when the AI is on', function () {
+it('should leave an SVG image search upload to the browser classifier when the AI is on', function (): void {
     Storage::fake();
 
     $this->setConfig([
@@ -143,7 +143,7 @@ it('should leave an SVG image search upload to the browser classifier when the A
         ->assertJsonPath('engine', 'tensorflow');
 });
 
-it('should send a raster image search upload to the AI when it is on', function () {
+it('should send a raster image search upload to the AI when it is on', function (): void {
     Storage::fake();
 
     $this->setConfig([
@@ -165,7 +165,7 @@ it('should send a raster image search upload to the AI when it is on', function 
 // Newsletter Subscription
 // ============================================================================
 
-it('should subscribe to the newsletter', function () {
+it('should subscribe to the newsletter', function (): void {
     postJson(route('shop.subscription.store'), [
         'email' => $email = fake()->safeEmail(),
     ])
@@ -177,7 +177,7 @@ it('should subscribe to the newsletter', function () {
     ]);
 });
 
-it('should subscribe and send notification email', function () {
+it('should subscribe and send notification email', function (): void {
     Mail::fake();
 
     postJson(route('shop.subscription.store'), [
@@ -188,13 +188,13 @@ it('should subscribe and send notification email', function () {
     Mail::assertQueued(SubscriptionNotification::class);
 });
 
-it('should fail validation when email is missing on subscribe', function () {
+it('should fail validation when email is missing on subscribe', function (): void {
     postJson(route('shop.subscription.store'))
         ->assertUnprocessable()
         ->assertJsonValidationErrorFor('email');
 });
 
-it('should unsubscribe via token', function () {
+it('should unsubscribe via token', function (): void {
     $subscriber = SubscribersList::factory()->create();
 
     get(route('shop.subscription.destroy', ['token' => $subscriber->token]))
@@ -203,7 +203,7 @@ it('should unsubscribe via token', function () {
     $this->assertDatabaseMissing('subscribers_list', ['id' => $subscriber->id]);
 });
 
-it('should stop campaigns to every customer account of an email unsubscribed through its link', function () {
+it('should stop campaigns to every customer account of an email unsubscribed through its link', function (): void {
     $customer = Customer::factory()->create(['subscribed_to_news_letter' => true]);
 
     $subscriber = SubscribersList::factory()->create([
@@ -219,13 +219,13 @@ it('should stop campaigns to every customer account of an email unsubscribed thr
     $this->assertDatabaseMissing('subscribers_list', ['id' => $subscriber->id]);
 });
 
-it('should warn when an unsubscribe link no longer names a subscription', function () {
+it('should warn when an unsubscribe link no longer names a subscription', function (): void {
     get(route('shop.subscription.destroy', ['token' => Str::random(64)]))
         ->assertRedirect(route('shop.home.index'))
         ->assertSessionHas('warning', trans('shop::app.subscription.unsubscribe-link-invalid'));
 });
 
-it('should keep one subscriber row when another request subscribed the same email a moment earlier', function () {
+it('should keep one subscriber row when another request subscribed the same email a moment earlier', function (): void {
     $subscriber = SubscribersList::factory()->create();
 
     $this->instance(SubscribersListRepository::class, new class(app()) extends SubscribersListRepository
@@ -253,7 +253,7 @@ it('should keep one subscriber row when another request subscribed the same emai
 // Compare
 // ============================================================================
 
-it('should add a product to the compare list', function () {
+it('should add a product to the compare list', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->loginAsCustomer();
@@ -265,7 +265,7 @@ it('should add a product to the compare list', function () {
         ->assertSeeText(trans('shop::app.compare.item-add-success'));
 });
 
-it('should refuse a product another request added to the compare list a moment earlier', function () {
+it('should refuse a product another request added to the compare list a moment earlier', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = $this->loginAsCustomer();
@@ -297,7 +297,7 @@ it('should refuse a product another request added to the compare list a moment e
     expect(CompareItem::query()->where('customer_id', $customer->id)->pluck('id')->all())->toBe([$compareItem->id]);
 });
 
-it('should fail validation when product_id is missing on compare store', function () {
+it('should fail validation when product_id is missing on compare store', function (): void {
     $this->loginAsCustomer();
 
     postJson(route('shop.api.compare.store'))
@@ -305,7 +305,7 @@ it('should fail validation when product_id is missing on compare store', functio
         ->assertJsonValidationErrorFor('product_id');
 });
 
-it('should remove a product from the compare list', function () {
+it('should remove a product from the compare list', function (): void {
     $product = $this->createSimpleProduct();
     $customer = $this->loginAsCustomer();
 
@@ -321,7 +321,7 @@ it('should remove a product from the compare list', function () {
         ->assertJsonPath('message', trans('shop::app.compare.remove-success'));
 });
 
-it('should remove all products from the compare list', function () {
+it('should remove all products from the compare list', function (): void {
     $customer = $this->loginAsCustomer();
 
     $products = collect([

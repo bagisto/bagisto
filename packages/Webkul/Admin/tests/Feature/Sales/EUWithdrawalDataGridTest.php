@@ -53,7 +53,7 @@ function euWithdrawalsListing(array $filters): TestResponse
 // Filtering
 // ============================================================================
 
-it('should filter the eu withdrawals listing by customer email', function () {
+it('should filter the eu withdrawals listing by customer email', function (): void {
     $email = uniqueWithdrawalEmail();
 
     $wanted = makeWithdrawal(['customer_email' => $email]);
@@ -68,7 +68,7 @@ it('should filter the eu withdrawals listing by customer email', function () {
         ->assertJsonPath('records.0.uuid', $wanted->uuid);
 });
 
-it('should filter the eu withdrawals listing by status', function () {
+it('should filter the eu withdrawals listing by status', function (): void {
     $email = uniqueWithdrawalEmail();
 
     $refunded = makeWithdrawal([
@@ -92,7 +92,7 @@ it('should filter the eu withdrawals listing by status', function () {
         ->assertJsonPath('records.0.uuid', $refunded->uuid);
 });
 
-it('should search the eu withdrawals listing', function () {
+it('should search the eu withdrawals listing', function (): void {
     $token = Str::lower(Str::random(16));
 
     $wanted = makeWithdrawal(['customer_email' => "{$token}@example.test"]);
@@ -107,7 +107,7 @@ it('should search the eu withdrawals listing', function () {
         ->assertJsonPath('records.0.uuid', $wanted->uuid);
 });
 
-it('should match the withdrawal customer email rather than the one on its order', function () {
+it('should match the withdrawal customer email rather than the one on its order', function (): void {
     $orderEmail = uniqueWithdrawalEmail();
 
     makeWithdrawal([
@@ -122,7 +122,7 @@ it('should match the withdrawal customer email rather than the one on its order'
         ->assertJsonPath('meta.total', 0);
 });
 
-it('should match the withdrawal status rather than the one on its order', function () {
+it('should match the withdrawal status rather than the one on its order', function (): void {
     $email = uniqueWithdrawalEmail();
 
     makeWithdrawal([

@@ -3,9 +3,9 @@
 namespace Webkul\Admin\Http\Controllers\Customers;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Customers\ReviewDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
@@ -16,15 +16,13 @@ class ReviewController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected ProductReviewRepository $productReviewRepository) {}
 
     /**
      * Display a listing of the resource.
      *
-     * @return View
+     * @return View|JsonResponse|BinaryFileResponse
      */
     public function index()
     {
@@ -36,7 +34,7 @@ class ReviewController extends Controller
     }
 
     /**
-     * Review Details
+     * Get the review to edit.
      */
     public function edit(int $id): JsonResponse
     {
@@ -52,7 +50,7 @@ class ReviewController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function update(int $id)
     {
@@ -74,7 +72,7 @@ class ReviewController extends Controller
     }
 
     /**
-     * Delete the review of the current product
+     * Delete the review of the current product.
      */
     public function destroy(int $id): JsonResponse
     {
@@ -88,7 +86,7 @@ class ReviewController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.customers.reviews.index.datagrid.delete-success', ['name' => 'Review']),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.response.delete-failed', ['name' => 'Review']),
             ], 500);

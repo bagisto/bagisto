@@ -94,11 +94,11 @@ sed -i "s/^DB_DATABASE=.*/DB_DATABASE=${DB_DATABASE}/" .env
 sed -i "s/^DB_USERNAME=.*/DB_USERNAME=${DB_USERNAME}/" .env
 sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=${DB_PASSWORD}/" .env
 
-[ -n "$APP_URL" ]      && sed -i "s|^APP_URL=.*|APP_URL=${APP_URL}|" .env
-[ -n "$APP_KEY" ]      && sed -i "s|^APP_KEY=.*|APP_KEY=${APP_KEY}|" .env
-[ -n "$APP_LOCALE" ]   && sed -i "s/^APP_LOCALE=.*/APP_LOCALE=${APP_LOCALE}/" .env
-[ -n "$APP_CURRENCY" ] && sed -i "s/^APP_CURRENCY=.*/APP_CURRENCY=${APP_CURRENCY}/" .env
-[ -n "$APP_TIMEZONE" ] && sed -i "s|^APP_TIMEZONE=.*|APP_TIMEZONE=${APP_TIMEZONE}|" .env
+[[ -n "$APP_URL" ]]      && sed -i "s|^APP_URL=.*|APP_URL=${APP_URL}|" .env
+[[ -n "$APP_KEY" ]]      && sed -i "s|^APP_KEY=.*|APP_KEY=${APP_KEY}|" .env
+[[ -n "$APP_LOCALE" ]]   && sed -i "s/^APP_LOCALE=.*/APP_LOCALE=${APP_LOCALE}/" .env
+[[ -n "$APP_CURRENCY" ]] && sed -i "s/^APP_CURRENCY=.*/APP_CURRENCY=${APP_CURRENCY}/" .env
+[[ -n "$APP_TIMEZONE" ]] && sed -i "s|^APP_TIMEZONE=.*|APP_TIMEZONE=${APP_TIMEZONE}|" .env
 
 # The image runs a queue worker, so queued work belongs on a real connection
 # rather than in the request that dispatched it. The build installed with
@@ -138,17 +138,17 @@ listen_on_port() {
     local apache_site=/etc/apache2/sites-available/000-default.conf
     local litespeed_conf=/usr/local/lsws/conf/httpd_config.conf
 
-    if [ -f "$nginx_conf" ] && ! grep -q "listen $1;" "$nginx_conf"; then
+    if [[ -f "$nginx_conf" ]] && ! grep -q "listen $1;" "$nginx_conf"; then
         sed -i "s/^    listen 80 default_server;$/&\n    listen $1;/" "$nginx_conf"
     fi
 
-    if [ -f "$apache_ports" ] && ! grep -q "^Listen $1$" "$apache_ports"; then
+    if [[ -f "$apache_ports" ]] && ! grep -q "^Listen $1$" "$apache_ports"; then
         echo "Listen $1" >> "$apache_ports"
 
         sed -i "s/^<VirtualHost \*:80>$/<VirtualHost *:80 *:$1>/" "$apache_site"
     fi
 
-    if [ -f "$litespeed_conf" ] && ! grep -q "address *\*:$1$" "$litespeed_conf"; then
+    if [[ -f "$litespeed_conf" ]] && ! grep -q "address *\*:$1$" "$litespeed_conf"; then
         printf '\nlistener Store%s {\n  address                 *:%s\n  secure                  0\n  map                     bagisto *\n}\n' "$1" "$1" >> "$litespeed_conf"
     fi
 }
@@ -157,7 +157,7 @@ BROADCAST_CONNECTION="${BROADCAST_CONNECTION:-reverb}"
 
 set_env BROADCAST_CONNECTION "$BROADCAST_CONNECTION"
 
-if [ "$BROADCAST_CONNECTION" = "reverb" ]; then
+if [[ "$BROADCAST_CONNECTION" == "reverb" ]]; then
     for name in REVERB_APP_ID REVERB_APP_KEY REVERB_APP_SECRET; do
         value="${!name:-$(env_value "$name")}"
 
@@ -170,15 +170,15 @@ if [ "$BROADCAST_CONNECTION" = "reverb" ]; then
     store_address="${store_address%%/*}"
     store_port="${store_address##*:}"
 
-    if [ "$store_port" = "$store_address" ]; then
-        store_port=$([ "$store_scheme" = "https" ] && echo 443 || echo 80)
+    if [[ "$store_port" == "$store_address" ]]; then
+        store_port=$([[ "$store_scheme" == "https" ]] && echo 443 || echo 80)
     fi
 
     set_env REVERB_HOST "${REVERB_HOST:-${store_address%%:*}}"
     set_env REVERB_PORT "${REVERB_PORT:-$store_port}"
     set_env REVERB_SCHEME "${REVERB_SCHEME:-$store_scheme}"
 
-    if [ "$(env_value REVERB_SCHEME)" = "http" ] && [ "$(env_value REVERB_PORT)" != "80" ]; then
+    if [[ "$(env_value REVERB_SCHEME)" == "http" ]] && [[ "$(env_value REVERB_PORT)" != "80" ]]; then
         listen_on_port "$(env_value REVERB_PORT)"
     fi
 
@@ -221,7 +221,7 @@ if ! uses_bundled_database; then
             break
         fi
 
-        if [ "$i" -eq 60 ]; then
+        if [[ "$i" -eq 60 ]]; then
             log "ERROR: cannot reach ${DB_ENGINE_NAME} at ${DB_HOST}:${DB_PORT} after 60s."
             exit 1
         fi

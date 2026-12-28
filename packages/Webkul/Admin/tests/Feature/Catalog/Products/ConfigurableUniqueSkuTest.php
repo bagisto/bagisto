@@ -21,7 +21,7 @@ function validateVariantSkus(array $variants, array $currentIds = [])
 // Variant SKU Uniqueness
 // ============================================================================
 
-it('should accept variant skus no other product holds', function () {
+it('should accept variant skus no other product holds', function (): void {
     $validator = validateVariantSkus([
         ['sku' => 'alpaca-jumper-s'],
         ['sku' => 'alpaca-jumper-m'],
@@ -30,7 +30,7 @@ it('should accept variant skus no other product holds', function () {
     expect($validator->passes())->toBeTrue();
 });
 
-it('should refuse a variant sku another product already holds', function () {
+it('should refuse a variant sku another product already holds', function (): void {
     $other = Product::factory()->create();
 
     $validator = validateVariantSkus([
@@ -40,7 +40,7 @@ it('should refuse a variant sku another product already holds', function () {
     expect($validator->fails())->toBeTrue();
 });
 
-it('should refuse the same sku twice within one submission', function () {
+it('should refuse the same sku twice within one submission', function (): void {
     $validator = validateVariantSkus([
         ['sku' => 'alpaca-jumper-s'],
         ['sku' => 'alpaca-jumper-s'],
@@ -49,7 +49,7 @@ it('should refuse the same sku twice within one submission', function () {
     expect($validator->fails())->toBeTrue();
 });
 
-it('should let a configurable keep the skus of its own variants', function () {
+it('should let a configurable keep the skus of its own variants', function (): void {
     $variant = Product::factory()->create();
 
     $validator = validateVariantSkus([
@@ -59,7 +59,7 @@ it('should let a configurable keep the skus of its own variants', function () {
     expect($validator->passes())->toBeTrue();
 });
 
-it('should report the taken sku with the admin message', function () {
+it('should report the taken sku with the admin message', function (): void {
     $other = Product::factory()->create();
 
     $validator = validateVariantSkus([

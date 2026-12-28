@@ -1,0 +1,71 @@
+name: Test Results Comment
+
+on:
+  workflow_run:
+    workflows: [Playwright Tests, Pest Tests]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+
+    runs-on: ubuntu-24.04
+
+    name: Test Results · Comment
+
+    permissions:
+      actions: read
+      pull-requests: write
+
+    steps:
+      - name: Download Comment
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: results-comment
+          path: results-comment
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Post Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          number=$(jq -r '.number' results-comment/pr.json)
+          mode=$(jq -r '.mode' results-comment/pr.json)
+          marker=$(head -n 1 results-comment/comment.md)
+
+          if ! [[ "$number" =~ ^[0-9]+$ ]]; then
+            echo "::error::The comment artifact names no pull request."
+            exit 1
+          fi
+
+          case "$marker" in
+            "<!-- bagisto-playwright-results -->" | "<!-- bagisto-pest-results -->") ;;
+            *)
+              echo "::error::The comment does not start with a known results marker."
+              exit 1
+              ;;
+          esac
+
+          current=$(gh api "repos/$REPOSITORY/pulls/$number" --jq '.head.sha')
+
+          if [ "$current" != "$HEAD_SHA" ]; then
+            echo "Pull request #$number has moved past $HEAD_SHA, so this run's comment is out of date."
+            exit 0
+          fi
+
+          existing=$(gh api --paginate "repos/$REPOSITORY/issues/$number/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" \
+            | sed -n '1p')
+
+          if [ -n "$existing" ]; then
+            gh api --method PATCH "repos/$REPOSITORY/issues/comments/$existing" -F body=@results-comment/comment.md > /dev/null
+          elif [ "$mode" = "results" ]; then
+            gh api --method POST "repos/$REPOSITORY/issues/$number/comments" -F body=@results-comment/comment.md > /dev/null
+          fi

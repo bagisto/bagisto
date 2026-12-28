@@ -4,6 +4,7 @@ namespace Webkul\Core\Eloquent;
 
 use Prettus\Repository\Contracts\CacheableInterface;
 use Prettus\Repository\Eloquent\BaseRepository;
+use Prettus\Repository\Exceptions\RepositoryException;
 use Prettus\Repository\Traits\CacheableRepository;
 use Webkul\Core\Helpers\CacheGeneration;
 
@@ -14,14 +15,14 @@ abstract class Repository extends BaseRepository implements CacheableInterface
     /**
      * Cache only enabled.
      *
-     * @var array
+     * @var array|null
      */
     protected $cacheOnly;
 
     /**
      * Cache except enabled.
      *
-     * @var array
+     * @var array|null
      */
     protected $cacheExcept;
 
@@ -39,7 +40,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
      */
     public function allowedClean()
     {
-        if (! isset($this->cleanEnabled)) {
+        if ($this->cleanEnabled === null) {
             return config('repository.cache.clean.enabled', true);
         }
 
@@ -47,46 +48,8 @@ abstract class Repository extends BaseRepository implements CacheableInterface
     }
 
     /**
-     * Allowed cache.
-     *
-     * @return bool
-     */
-    protected function allowedCache($method)
-    {
-        $className = get_class($this);
-
-        $cacheEnabled = config("repository.cache.repositories.{$className}.enabled", config('repository.cache.enabled', true));
-
-        if (! $cacheEnabled) {
-            return false;
-        }
-
-        $cacheOnly = isset($this->cacheOnly) ? $this->cacheOnly : config("repository.cache.repositories.{$className}.allowed.only", config('repository.cache.allowed.only', null));
-
-        $cacheExcept = isset($this->cacheExcept) ? $this->cacheExcept : config("repository.cache.repositories.{$className}.allowed.except", config('repository.cache.allowed.only', null));
-
-        if (is_array($cacheOnly)) {
-            return in_array($method, $cacheOnly);
-        }
-
-        if (is_array($cacheExcept)) {
-            return ! in_array($method, $cacheExcept);
-        }
-
-        if (is_null($cacheOnly) && is_null($cacheExcept)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
      * Build the cache key for a read.
-     *
-     * The repository's generation token is part of the key, so invalidating its cache is
-     * a matter of moving it on to a new token rather than tracking and forgetting every
-     * key it has written. Upstream keeps that list in one shared file it rewrites on
-     * every cached read, which silently loses keys when requests overlap.
+     * It includes the repository's generation token, so the cache is invalidated by moving to a new one.
      *
      * @param  string  $method
      * @param  mixed  $args
@@ -94,7 +57,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
      */
     public function getCacheKey($method, $args = null)
     {
-        $className = get_class($this);
+        $className = static::class;
 
         $token = CacheGeneration::get($className);
 
@@ -122,7 +85,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
      * Find data by field and value.
      *
      * @param  string  $field
-     * @param  string  $value
+     * @param  mixed  $value
      * @param  array  $columns
      * @return mixed
      */
@@ -149,7 +112,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
     /**
      * Find data by id.
      *
-     * @param  int  $id
+     * @param  int|string  $id
      * @param  array  $columns
      * @return mixed
      */
@@ -191,7 +154,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
         $this->applyCriteria();
         $this->applyScope();
 
-        if ($where) {
+        if ($where !== []) {
             $this->applyConditions($where);
         }
 
@@ -244,5 +207,36 @@ abstract class Repository extends BaseRepository implements CacheableInterface
     public function getModel()
     {
         return $this->model;
+    }
+
+    /**
+     * Allowed cache.
+     *
+     * @return bool
+     */
+    protected function allowedCache($method)
+    {
+        $className = static::class;
+
+        $cacheEnabled = config("repository.cache.repositories.{$className}.enabled", config('repository.cache.enabled', true));
+
+        if (! $cacheEnabled) {
+            return false;
+        }
+
+        $cacheOnly = $this->cacheOnly ?? config("repository.cache.repositories.{$className}.allowed.only", config('repository.cache.allowed.only', null));
+
+        $cacheExcept = $this->cacheExcept ?? config("repository.cache.repositories.{$className}.allowed.except", config('repository.cache.allowed.except', null));
+
+        if (is_array($cacheOnly)) {
+            return in_array($method, $cacheOnly);
+        }
+
+        if (is_array($cacheExcept)) {
+            return ! in_array($method, $cacheExcept);
+        }
+
+        return is_null($cacheOnly)
+            && is_null($cacheExcept);
     }
 }

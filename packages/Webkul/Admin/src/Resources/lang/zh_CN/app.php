@@ -7,6 +7,7 @@ return [
             'forget-password-link' => '忘记密码？',
             'password' => '密码',
             'powered-by-description' => '由 :bagisto 提供支持，一个由 :webkul 社区支持的项目。',
+            'show-password' => '显示密码',
             'submit-btn' => '登录',
             'title' => '登录',
         ],
@@ -6269,6 +6270,7 @@ return [
                 'actions' => '操作',
                 'no-records-available' => '没有可用记录。',
                 'no-records-hint' => '尝试调整过滤器，或在添加数据后稍后再查看。',
+                'select-all' => '全选',
             ],
         ],
 
@@ -6582,7 +6584,7 @@ return [
         'customers' => [
             'registration' => [
                 'description' => '新的客户帐户已成功创建。 他们现在可以使用电子邮件地址和密码凭据登录。 登录后，他们将可以访问各种服务，包括查看过去的订单、管理愿望清单和更新帐户信息的能力。',
-                'greeting' => '我们热烈欢迎刚刚在我们这里注册的新客户：customer_name！',
+                'greeting' => '我们热烈欢迎刚刚在我们这里注册的新客户：:customer_name！',
                 'subject' => '新客户注册',
             ],
 

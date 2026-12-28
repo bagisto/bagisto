@@ -69,7 +69,7 @@ class GroupDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.customers.groups.index.datagrid.edit'),
                 'method' => 'PUT',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return '';
                 },
             ]);

@@ -10,7 +10,7 @@ class TaxMapFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<TaxMap>
      */
     protected $model = TaxMap::class;
 

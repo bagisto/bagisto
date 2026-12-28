@@ -15,14 +15,14 @@ class CompareItem extends Model implements CompareItemContract
     use HasFactory;
 
     /**
-     * Guarded
+     * The attributes that aren't mass assignable.
      *
-     * @var array
+     * @var array<string>
      */
     protected $guarded = [];
 
     /**
-     * Table name
+     * The table associated with the model.
      *
      * @var string
      */

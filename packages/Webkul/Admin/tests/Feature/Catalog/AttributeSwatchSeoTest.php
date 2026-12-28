@@ -62,7 +62,7 @@ function swatchAttributePayload(string $code, string $swatchType, string|int $op
 // Alt Text
 // ============================================================================
 
-it('should save the alt text of a swatch image', function () {
+it('should save the alt text of a swatch image', function (): void {
     Storage::fake();
 
     $option = makeImageSwatchOption();
@@ -74,7 +74,7 @@ it('should save the alt text of a swatch image', function () {
     expect($option->fresh()->swatch_alt)->toBe('Blue fabric swatch');
 });
 
-it('should keep the swatch alt text of each locale apart', function () {
+it('should keep the swatch alt text of each locale apart', function (): void {
     Storage::fake();
 
     $option = makeImageSwatchOption();
@@ -101,7 +101,7 @@ it('should keep the swatch alt text of each locale apart', function () {
 // Renaming
 // ============================================================================
 
-it('should rename a swatch image while keeping its extension', function () {
+it('should rename a swatch image while keeping its extension', function (): void {
     Storage::fake();
 
     $option = makeImageSwatchOption();
@@ -121,7 +121,7 @@ it('should rename a swatch image while keeping its extension', function () {
     Storage::assertMissing($originalPath);
 });
 
-it('should never rename a colour swatch, which holds a value rather than a path', function () {
+it('should never rename a colour swatch, which holds a value rather than a path', function (): void {
     Storage::fake();
 
     $option = AttributeOption::query()->create([
@@ -142,7 +142,7 @@ it('should never rename a colour swatch, which holds a value rather than a path'
 // Uploads
 // ============================================================================
 
-it('should name a newly uploaded swatch after the requested file name', function () {
+it('should name a newly uploaded swatch after the requested file name', function (): void {
     Storage::fake();
 
     $option = app(AttributeOptionRepository::class)->create([
@@ -160,7 +160,7 @@ it('should name a newly uploaded swatch after the requested file name', function
     Storage::assertExists($option->swatch_value);
 });
 
-it('should store an uploaded swatch as webp, whatever extension its name carries', function () {
+it('should store an uploaded swatch as webp, whatever extension its name carries', function (): void {
     Storage::fake();
 
     $option = app(AttributeOptionRepository::class)->create([
@@ -174,7 +174,7 @@ it('should store an uploaded swatch as webp, whatever extension its name carries
     expect($option->fresh()->swatch_value)->toBe(AttributeOptionRepository::SWATCH_DIRECTORY.'/shell.webp');
 });
 
-it('should refuse a swatch upload that is not an image when an attribute is created', function () {
+it('should refuse a swatch upload that is not an image when an attribute is created', function (): void {
     Storage::fake();
 
     $code = 'swatch_'.Str::lower(Str::random(10));
@@ -195,7 +195,7 @@ it('should refuse a swatch upload that is not an image when an attribute is crea
     expect(Storage::allFiles(AttributeOptionRepository::SWATCH_DIRECTORY))->toBeEmpty();
 });
 
-it('should refuse a swatch upload that is not an image when an attribute is updated', function () {
+it('should refuse a swatch upload that is not an image when an attribute is updated', function (): void {
     Storage::fake();
 
     $option = makeImageSwatchOption();
@@ -214,7 +214,7 @@ it('should refuse a swatch upload that is not an image when an attribute is upda
     expect($option->fresh()->swatch_value)->toBe(AttributeOptionRepository::SWATCH_DIRECTORY.'/kw82ndlq.png');
 });
 
-it('should keep accepting a colour swatch value, which is not an upload', function () {
+it('should keep accepting a colour swatch value, which is not an upload', function (): void {
     $code = 'swatch_'.Str::lower(Str::random(10));
 
     $this->loginAsAdmin();

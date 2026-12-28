@@ -56,7 +56,7 @@ function refundItemQuantity(Order $order, OrderItem $item, int $qty): void
 // Invoicing Part Of A Composite Item
 // ============================================================================
 
-it('should invoice a configurable variant for the quantity invoiced, not the whole order', function () {
+it('should invoice a configurable variant for the quantity invoiced, not the whole order', function (): void {
     [$order, $parentItem, $childItem] = configurableDocumentOrder(3);
 
     $this->invoiceOrder($order, [$parentItem->id => 1]);
@@ -65,7 +65,7 @@ it('should invoice a configurable variant for the quantity invoiced, not the who
         ->and((int) InvoiceItem::where('order_item_id', $parentItem->id)->sum('qty'))->toBe(1);
 });
 
-it('should total a part invoiced configurable variant against the quantity invoiced', function () {
+it('should total a part invoiced configurable variant against the quantity invoiced', function (): void {
     [$order, $parentItem, $childItem] = configurableDocumentOrder(3);
 
     $this->invoiceOrder($order, [$parentItem->id => 1]);
@@ -77,7 +77,7 @@ it('should total a part invoiced configurable variant against the quantity invoi
 // Refunding Part Of A Composite Item
 // ============================================================================
 
-it('should refund a configurable variant for the quantity refunded, not the whole order', function () {
+it('should refund a configurable variant for the quantity refunded, not the whole order', function (): void {
     [$order, $parentItem, $childItem] = configurableDocumentOrder(3);
 
     $this->invoiceOrder($order);
@@ -88,7 +88,7 @@ it('should refund a configurable variant for the quantity refunded, not the whol
         ->and((int) RefundItem::where('order_item_id', $parentItem->id)->sum('qty'))->toBe(1);
 });
 
-it('should keep reserved what a part refunded configurable order still owes', function () {
+it('should keep reserved what a part refunded configurable order still owes', function (): void {
     [$order, $parentItem, $childItem] = configurableDocumentOrder(3);
 
     app(OrderItemRepository::class)->manageInventory($parentItem);

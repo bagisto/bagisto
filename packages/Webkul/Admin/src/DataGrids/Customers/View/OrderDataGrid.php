@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\DataGrids\Customers\View;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\DataGrid\DataGrid;
 use Webkul\Sales\Models\Order;
@@ -12,14 +13,14 @@ class OrderDataGrid extends DataGrid
     /**
      * Prepare query builder.
      *
-     * @return void
+     * @return Builder
      */
     public function prepareQueryBuilder()
     {
         $tablePrefix = DB::getTablePrefix();
 
         $queryBuilder = DB::table('orders')
-            ->leftJoin('addresses as order_address_billing', function ($leftJoin) {
+            ->leftJoin('addresses as order_address_billing', function ($leftJoin): void {
                 $leftJoin->on('order_address_billing.order_id', '=', 'orders.id')
                     ->where('order_address_billing.address_type', OrderAddress::ADDRESS_TYPE_BILLING);
             })
@@ -150,7 +151,7 @@ class OrderDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'dropdown',
             'filterable_options' => core()->getAllChannels()
-                ->map(fn ($channel) => ['label' => $channel->name, 'value' => $channel->id])
+                ->map(fn ($channel): array => ['label' => $channel->name, 'value' => $channel->id])
                 ->values()
                 ->toArray(),
             'sortable' => true,
@@ -164,9 +165,6 @@ class OrderDataGrid extends DataGrid
             'sortable' => true,
         ]);
 
-        /**
-         * Searchable dropdown sample. In testing phase.
-         */
         $this->addColumn([
             'index' => 'customer_email',
             'label' => trans('admin::app.customers.customers.view.datagrid.orders.email'),

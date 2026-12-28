@@ -9,7 +9,7 @@ use Webkul\Core\Http\Middleware\NoCacheMiddleware;
  */
 require 'web/auth-routes.php';
 
-Route::group(['middleware' => ['admin', NoCacheMiddleware::class, InspectSystemHealth::class], 'prefix' => config('app.admin_url')], function () {
+Route::group(['middleware' => ['admin', NoCacheMiddleware::class, InspectSystemHealth::class], 'prefix' => config('app.admin_url')], function (): void {
     /**
      * Sales routes.
      */

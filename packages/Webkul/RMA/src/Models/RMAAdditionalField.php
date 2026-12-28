@@ -3,6 +3,7 @@
 namespace Webkul\RMA\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Webkul\RMA\Contracts\RMAAdditionalField as RMAAdditionalFieldContracts;
 
 class RMAAdditionalField extends Model implements RMAAdditionalFieldContracts
@@ -17,7 +18,7 @@ class RMAAdditionalField extends Model implements RMAAdditionalFieldContracts
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'rma_id',
@@ -26,9 +27,9 @@ class RMAAdditionalField extends Model implements RMAAdditionalFieldContracts
     ];
 
     /**
-     * The attributes that should be cast to native types.
+     * Get the custom field the value belongs to.
      *
-     * @var array
+     * @return BelongsTo
      */
     public function customField()
     {

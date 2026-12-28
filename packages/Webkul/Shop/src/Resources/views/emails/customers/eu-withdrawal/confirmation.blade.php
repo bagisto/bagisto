@@ -34,9 +34,12 @@
         style="width: 100%;margin-top: 20px;margin-bottom: 40px;border-collapse: collapse;"
     >
         <tr>
-            <td style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #121A26;width: 180px;vertical-align: top;white-space: nowrap;">
+            <th
+                scope="row"
+                style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #121A26;width: 180px;vertical-align: top;white-space: nowrap;text-align: left;"
+            >
                 @lang('shop::app.eu-withdrawal.emails.confirmation.reference')
-            </td>
+            </th>
 
             <td style="padding: 8px 0;font-size: 14px;color: #384860;font-family: 'Courier New', monospace;">
                 {{ $withdrawal->uuid }}
@@ -44,9 +47,12 @@
         </tr>
 
         <tr>
-            <td style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #121A26;width: 180px;vertical-align: top;white-space: nowrap;">
+            <th
+                scope="row"
+                style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #121A26;width: 180px;vertical-align: top;white-space: nowrap;text-align: left;"
+            >
                 @lang('shop::app.eu-withdrawal.emails.confirmation.received-at')
-            </td>
+            </th>
 
             <td style="padding: 8px 0;font-size: 14px;color: #384860;">
                 {{ $withdrawal->received_at->copy()->setTimezone('UTC')->format('d M Y, H:i') }} UTC
@@ -54,9 +60,12 @@
         </tr>
 
         <tr>
-            <td style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #121A26;width: 180px;vertical-align: top;white-space: nowrap;">
+            <th
+                scope="row"
+                style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #121A26;width: 180px;vertical-align: top;white-space: nowrap;text-align: left;"
+            >
                 @lang('shop::app.eu-withdrawal.emails.confirmation.order')
-            </td>
+            </th>
 
             <td style="padding: 8px 0;font-size: 14px;color: #384860;">
                 #{{ $withdrawal->order->increment_id ?? $withdrawal->order_id }}
@@ -64,9 +73,12 @@
         </tr>
 
         <tr>
-            <td style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #121A26;width: 180px;vertical-align: top;white-space: nowrap;">
+            <th
+                scope="row"
+                style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #121A26;width: 180px;vertical-align: top;white-space: nowrap;text-align: left;"
+            >
                 @lang('shop::app.eu-withdrawal.emails.confirmation.email')
-            </td>
+            </th>
 
             <td style="padding: 8px 0;font-size: 14px;color: #384860;">
                 {{ $withdrawal->customer_email }}
@@ -75,9 +87,12 @@
 
         @if ($withdrawal->reason_text)
             <tr>
-                <td style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #121A26;width: 180px;vertical-align: top;white-space: nowrap;">
+                <th
+                    scope="row"
+                    style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #121A26;width: 180px;vertical-align: top;white-space: nowrap;text-align: left;"
+                >
                     @lang('shop::app.eu-withdrawal.emails.confirmation.reason')
-                </td>
+                </th>
 
                 <td style="padding: 8px 0;font-size: 14px;color: #384860;">
                     {{ $withdrawal->reason_text }}
@@ -85,11 +100,17 @@
             </tr>
         @endif
 
-        @if ($withdrawal->status === 'declined' && $withdrawal->declined_reason)
+        @if (
+            $withdrawal->status === 'declined'
+            && $withdrawal->declined_reason
+        )
             <tr>
-                <td style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #B91C1C;width: 180px;vertical-align: top;white-space: nowrap;">
+                <th
+                    scope="row"
+                    style="padding: 8px 12px 8px 0;font-size: 14px;font-weight: 600;color: #B91C1C;width: 180px;vertical-align: top;white-space: nowrap;text-align: left;"
+                >
                     @lang('shop::app.eu-withdrawal.emails.confirmation.declined-reason')
-                </td>
+                </th>
                 
                 <td style="padding: 8px 0;font-size: 14px;color: #B91C1C;">
                     {{ $withdrawal->declined_reason }}

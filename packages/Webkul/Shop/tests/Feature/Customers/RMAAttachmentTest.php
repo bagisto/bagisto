@@ -62,7 +62,7 @@ function imageOnReturn(Customer $customer): RMAImage
 // Attachment Access
 // ============================================================================
 
-it('should give a customer the attachment of their own return', function () {
+it('should give a customer the attachment of their own return', function (): void {
     $customer = Customer::factory()->create();
 
     $message = messageWithAttachment($customer);
@@ -74,7 +74,7 @@ it('should give a customer the attachment of their own return', function () {
         ->assertDownload('damage.png');
 });
 
-it('should not give a customer the attachment of another customer', function () {
+it('should not give a customer the attachment of another customer', function (): void {
     $message = messageWithAttachment(Customer::factory()->create());
 
     $this->loginAsCustomer(Customer::factory()->create());
@@ -83,14 +83,14 @@ it('should not give a customer the attachment of another customer', function () 
         ->assertNotFound();
 });
 
-it('should send a guest to the login page rather than an attachment', function () {
+it('should send a guest to the login page rather than an attachment', function (): void {
     $message = messageWithAttachment(Customer::factory()->create());
 
     get(route('shop.customers.account.rma.attachment', $message->id))
         ->assertRedirect(route('shop.customer.session.index'));
 });
 
-it('should still serve an attachment stored before attachments moved off the public disk', function () {
+it('should still serve an attachment stored before attachments moved off the public disk', function (): void {
     $customer = Customer::factory()->create();
 
     $message = messageWithAttachment($customer, config('filesystems.default'));
@@ -106,7 +106,7 @@ it('should still serve an attachment stored before attachments moved off the pub
 // Return Photos
 // ============================================================================
 
-it('should show a customer a photo on their own return', function () {
+it('should show a customer a photo on their own return', function (): void {
     $customer = Customer::factory()->create();
 
     $image = imageOnReturn($customer);
@@ -116,7 +116,7 @@ it('should show a customer a photo on their own return', function () {
     get(route('shop.customers.account.rma.image', $image->id))->assertOk();
 });
 
-it('should not show a customer a photo on another return', function () {
+it('should not show a customer a photo on another return', function (): void {
     $image = imageOnReturn(Customer::factory()->create());
 
     $this->loginAsCustomer(Customer::factory()->create());
@@ -128,7 +128,7 @@ it('should not show a customer a photo on another return', function () {
 // Uploads
 // ============================================================================
 
-it('should name a return photo by its label when the file is not of an allowed type', function () {
+it('should name a return photo by its label when the file is not of an allowed type', function (): void {
     $this->setConfig('sales.rma.setting.allowed_file_extension', 'image/jpeg,image/png');
 
     $this->loginAsCustomer();

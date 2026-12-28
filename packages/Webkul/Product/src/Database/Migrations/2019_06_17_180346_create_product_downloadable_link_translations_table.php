@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('product_downloadable_link_translations', function (Blueprint $table) {
+        Schema::create('product_downloadable_link_translations', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('product_downloadable_link_id')->unsigned();
             $table->string('locale');
@@ -25,10 +23,8 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('product_downloadable_link_translations');
     }

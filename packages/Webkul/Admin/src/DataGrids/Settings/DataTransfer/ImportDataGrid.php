@@ -55,7 +55,7 @@ class ImportDataGrid extends DataGrid
             'index' => 'file_path',
             'label' => trans('admin::app.settings.data-transfer.imports.index.datagrid.uploaded-file'),
             'type' => 'string',
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return '<a href="'.route('admin.settings.data_transfer.imports.download', $row->id).'" class="cursor-pointer text-blue-600 hover:underline">'.e($row->file_path).'</a>';
             },
         ]);
@@ -64,7 +64,7 @@ class ImportDataGrid extends DataGrid
             'index' => 'error_file_path',
             'label' => trans('admin::app.settings.data-transfer.imports.index.datagrid.error-file'),
             'type' => 'string',
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 if (empty($row->error_file_path)) {
                     return '';
                 }
@@ -95,7 +95,7 @@ class ImportDataGrid extends DataGrid
             'index' => 'summary',
             'label' => trans('admin::app.settings.data-transfer.imports.index.datagrid.summary'),
             'type' => 'string',
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 if (empty($row->summary)) {
                     return '';
                 }
@@ -123,7 +123,7 @@ class ImportDataGrid extends DataGrid
         if (bouncer()->hasPermission('settings.data_transfer.imports.import')) {
             $this->addAction([
                 'index' => 'import',
-                'icon' => function ($row) {
+                'icon' => function ($row): string {
                     return Import::isInProgress($row->state) ? 'icon-repeat' : 'icon-view';
                 },
                 'title' => function ($row) {

@@ -35,7 +35,7 @@ class OmnibusServiceProvider extends ServiceProvider
 
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'omnibus');
 
-        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('omnibus:snapshot-prices')->everyFifteenMinutes();
 
             $schedule->command('omnibus:purge-old-snapshots')->daily();

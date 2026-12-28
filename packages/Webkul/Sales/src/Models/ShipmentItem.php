@@ -3,6 +3,7 @@
 namespace Webkul\Sales\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Webkul\Product\Type\AbstractType;
 use Webkul\Sales\Contracts\ShipmentItem as ShipmentItemContract;
 
 class ShipmentItem extends Model implements ShipmentItemContract
@@ -10,7 +11,7 @@ class ShipmentItem extends Model implements ShipmentItemContract
     /**
      * The attributes that aren't mass assignable.
      *
-     * @var string[]|bool
+     * @var array<string>
      */
     protected $guarded = [
         'id',
@@ -22,7 +23,7 @@ class ShipmentItem extends Model implements ShipmentItemContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'additional' => 'array',

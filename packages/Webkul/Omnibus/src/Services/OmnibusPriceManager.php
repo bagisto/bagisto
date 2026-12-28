@@ -177,7 +177,7 @@ class OmnibusPriceManager
             }
         }
 
-        if (empty($childrenIds)) {
+        if ($childrenIds === []) {
             return [];
         }
 

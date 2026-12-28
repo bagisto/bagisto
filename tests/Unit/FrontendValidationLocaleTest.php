@@ -29,7 +29,7 @@ function registeredValidationLocales(string $relativePath): array
 // Client-Side Validation Locales
 // ============================================================================
 
-it('should register every supported locale in each frontend validation build', function (string $package, string $path) {
+it('should register every supported locale in each frontend validation build', function (string $package, string $path): void {
     $missing = array_values(array_diff(SupportedLocales::codes(), registeredValidationLocales($path)));
 
     expect($missing)->toBe(
@@ -37,12 +37,12 @@ it('should register every supported locale in each frontend validation build', f
         "{$package} does not register client-side validation messages for: ".implode(', ', $missing)
     );
 })->with(array_map(
-    fn ($package, $path) => [$package, $path],
+    fn ($package, $path): array => [$package, $path],
     array_keys(FRONTEND_VALIDATION_PLUGINS),
     FRONTEND_VALIDATION_PLUGINS
 ));
 
-it('should not register a locale that Bagisto does not ship', function (string $package, string $path) {
+it('should not register a locale that Bagisto does not ship', function (string $package, string $path): void {
     $unknown = array_values(array_diff(registeredValidationLocales($path), SupportedLocales::codes()));
 
     expect($unknown)->toBe(
@@ -50,7 +50,7 @@ it('should not register a locale that Bagisto does not ship', function (string $
         "{$package} registers client-side validation messages for an unsupported locale: ".implode(', ', $unknown)
     );
 })->with(array_map(
-    fn ($package, $path) => [$package, $path],
+    fn ($package, $path): array => [$package, $path],
     array_keys(FRONTEND_VALIDATION_PLUGINS),
     FRONTEND_VALIDATION_PLUGINS
 ));

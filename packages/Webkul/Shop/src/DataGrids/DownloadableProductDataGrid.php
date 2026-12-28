@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\DataGrids;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\DataGrid\DataGrid;
 
@@ -18,14 +19,14 @@ class DownloadableProductDataGrid extends DataGrid
     const STATUS_PENDING = 'pending';
 
     /**
-     * Downloadable Product status Available
+     * The status of an available downloadable product.
      */
     const STATUS_AVAILABLE = 'available';
 
     /**
      * Prepare query builder.
      *
-     * @return void
+     * @return Builder
      */
     public function prepareQueryBuilder()
     {

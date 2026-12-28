@@ -13,3 +13,18 @@ updates:
         update-types:
           - minor
           - patch
+
+  - package-ecosystem: docker
+    directories:
+      - /docker/production/apache
+      - /docker/production/litespeed
+      - /docker/production/nginx
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      docker-base-images:
+        patterns:
+          - "*"

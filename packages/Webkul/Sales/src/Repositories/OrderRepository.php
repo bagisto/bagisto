@@ -19,8 +19,6 @@ class OrderRepository extends Repository
 {
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected OrderItemRepository $orderItemRepository,
@@ -47,7 +45,7 @@ class OrderRepository extends Repository
      */
     public function createOrderIfNotThenRetry(array $data, int $attempt = 1, ?int $maxAttempts = null)
     {
-        $maxAttempts = $maxAttempts ?? core()->getConfigData('sales.order_settings.order_creation.max_retry_attempts') ?? 3;
+        $maxAttempts ??= core()->getConfigData('sales.order_settings.order_creation.max_retry_attempts') ?? 3;
 
         $incrementId = $this->generateIncrementId();
 
@@ -83,7 +81,7 @@ class OrderRepository extends Repository
 
                 $this->orderItemRepository->manageCustomizableOptions($orderItem);
 
-                $this->downloadableLinkPurchasedRepository->saveLinks($orderItem, 'available');
+                $this->downloadableLinkPurchasedRepository->saveLinks($orderItem);
 
                 Event::dispatch('checkout.order.orderitem.save.after', $orderItem);
             }
@@ -141,7 +139,7 @@ class OrderRepository extends Repository
         $orderId = $this->resolveOrderInstance($orderOrId)->id;
 
         $canceledOrder = DB::transaction(function () use ($orderId, $force) {
-            $order = $this->getModel()->newQuery()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+            $order = $this->findForUpdate($orderId);
 
             if (! $order->canCancel($force)) {
                 return null;
@@ -172,6 +170,15 @@ class OrderRepository extends Repository
     }
 
     /**
+     * Read an order with its row held until the transaction ends, so the invoices, shipments and refunds
+     * raised against it take turns and each reads what the one before it left.
+     */
+    public function findForUpdate(int $orderId): OrderContract
+    {
+        return $this->getModel()->newQuery()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+    }
+
+    /**
      * Generate increment id.
      *
      * @return string
@@ -190,7 +197,11 @@ class OrderRepository extends Repository
      */
     public function isInCompletedState($order)
     {
-        $totalQtyOrdered = $totalQtyInvoiced = $totalQtyShipped = $totalQtyRefunded = $totalQtyCanceled = 0;
+        $totalQtyOrdered = 0;
+        $totalQtyInvoiced = 0;
+        $totalQtyShipped = 0;
+        $totalQtyRefunded = 0;
+        $totalQtyCanceled = 0;
 
         foreach ($order->items()->get() as $item) {
             $totalQtyOrdered += $item->qty_ordered;
@@ -222,14 +233,8 @@ class OrderRepository extends Repository
             return $totalQtyOrdered === $totalQtyShipped + $totalQtyRefunded;
         }
 
-        if (
-            $order->status === Order::STATUS_COMPLETED
-            && $totalQtyOrdered != $totalQtyRefunded
-        ) {
-            return true;
-        }
-
-        return false;
+        return $order->status === Order::STATUS_COMPLETED
+            && $totalQtyOrdered != $totalQtyRefunded;
     }
 
     /**
@@ -240,7 +245,8 @@ class OrderRepository extends Repository
      */
     public function isInCanceledState($order)
     {
-        $totalQtyOrdered = $totalQtyCanceled = 0;
+        $totalQtyOrdered = 0;
+        $totalQtyCanceled = 0;
 
         foreach ($order->items()->get() as $item) {
             $totalQtyOrdered += $item->qty_ordered;
@@ -258,7 +264,9 @@ class OrderRepository extends Repository
      */
     public function isInClosedState($order)
     {
-        $totalQtyOrdered = $totalQtyRefunded = $totalQtyCanceled = 0;
+        $totalQtyOrdered = 0;
+        $totalQtyRefunded = 0;
+        $totalQtyCanceled = 0;
 
         foreach ($order->items()->get() as $item) {
             $totalQtyOrdered += $item->qty_ordered;
@@ -311,10 +319,14 @@ class OrderRepository extends Repository
      */
     public function collectTotals($order)
     {
-        $order->sub_total_invoiced = $order->base_sub_total_invoiced = 0;
-        $order->shipping_invoiced = $order->base_shipping_invoiced = 0;
-        $order->tax_amount_invoiced = $order->base_tax_amount_invoiced = 0;
-        $order->discount_invoiced = $order->base_discount_invoiced = 0;
+        $order->sub_total_invoiced = 0;
+        $order->base_sub_total_invoiced = 0;
+        $order->shipping_invoiced = 0;
+        $order->base_shipping_invoiced = 0;
+        $order->tax_amount_invoiced = 0;
+        $order->base_tax_amount_invoiced = 0;
+        $order->discount_invoiced = 0;
+        $order->base_discount_invoiced = 0;
 
         foreach ($order->invoices as $invoice) {
             $order->sub_total_invoiced += $invoice->sub_total;
@@ -333,11 +345,16 @@ class OrderRepository extends Repository
         $order->grand_total_invoiced = $order->sub_total_invoiced + $order->shipping_invoiced + $order->tax_amount_invoiced - $order->discount_invoiced;
         $order->base_grand_total_invoiced = $order->base_sub_total_invoiced + $order->base_shipping_invoiced + $order->base_tax_amount_invoiced - $order->base_discount_invoiced;
 
-        $order->sub_total_refunded = $order->base_sub_total_refunded = 0;
-        $order->shipping_refunded = $order->base_shipping_refunded = 0;
-        $order->tax_amount_refunded = $order->base_tax_amount_refunded = 0;
-        $order->discount_refunded = $order->base_discount_refunded = 0;
-        $order->grand_total_refunded = $order->base_grand_total_refunded = 0;
+        $order->sub_total_refunded = 0;
+        $order->base_sub_total_refunded = 0;
+        $order->shipping_refunded = 0;
+        $order->base_shipping_refunded = 0;
+        $order->tax_amount_refunded = 0;
+        $order->base_tax_amount_refunded = 0;
+        $order->discount_refunded = 0;
+        $order->base_discount_refunded = 0;
+        $order->grand_total_refunded = 0;
+        $order->base_grand_total_refunded = 0;
 
         foreach ($order->refunds as $refund) {
             $order->sub_total_refunded += $refund->sub_total;

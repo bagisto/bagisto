@@ -50,7 +50,7 @@ class SnapshotPrices extends Command
         }
 
         $query = $this->productRepository->getModel()
-            ->whereHas('attribute_values', function ($query) {
+            ->whereHas('attribute_values', function ($query): void {
                 $query->join('attributes', 'product_attribute_values.attribute_id', '=', 'attributes.id')
                     ->where('attributes.code', 'status')
                     ->where('product_attribute_values.boolean_value', true);
@@ -60,7 +60,7 @@ class SnapshotPrices extends Command
 
         $this->output->progressStart($query->count());
 
-        $query->chunk(500, function ($products) use (&$snapshotCount) {
+        $query->chunk(500, function ($products) use (&$snapshotCount): void {
             $snapshotCount += $this->omnibusPriceManager->recordBulkPrice(
                 $products,
                 null,

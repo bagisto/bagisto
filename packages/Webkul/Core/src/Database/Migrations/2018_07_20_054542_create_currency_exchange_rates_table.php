@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('currency_exchange_rates', function (Blueprint $table) {
+        Schema::create('currency_exchange_rates', function (Blueprint $table): void {
             $table->increments('id');
             $table->decimal('rate', 24, 12);
             $table->integer('target_currency')->unique()->unsigned();
@@ -24,10 +22,8 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('currency_exchange_rates');
     }

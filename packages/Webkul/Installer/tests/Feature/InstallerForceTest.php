@@ -17,15 +17,15 @@ function installerDefinition(): InputDefinition
 // Installing Into Production
 // ============================================================================
 
-it('should take a force option, so an unattended install into production is possible', function () {
+it('should take a force option, so an unattended install into production is possible', function (): void {
     expect(installerDefinition()->hasOption('force'))->toBeTrue();
 });
 
-it('should ask before installing, which is what the force option answers', function () {
+it('should ask before installing, which is what the force option answers', function (): void {
     expect(class_uses_recursive(Installer::class))->toContain(ConfirmableTrait::class);
 });
 
-it('should report a refused install to the shell rather than exiting as though it had run', function () {
+it('should report a refused install to the shell rather than exiting as though it had run', function (): void {
     $method = new ReflectionMethod(Installer::class, 'handle');
 
     expect((string) $method->getReturnType())->toBe('int');
@@ -35,7 +35,7 @@ it('should report a refused install to the shell rather than exiting as though i
 // Carrying The Confirmation Down
 // ============================================================================
 
-it('should force every confirmable command it calls, so none of them asks a second time', function (string $command) {
+it('should force every confirmable command it calls, so none of them asks a second time', function (string $command): void {
     $handle = file_get_contents((new ReflectionClass(Installer::class))->getFileName());
 
     expect($handle)->toContain("\$this->call('{$command}', ['--force' => true])");

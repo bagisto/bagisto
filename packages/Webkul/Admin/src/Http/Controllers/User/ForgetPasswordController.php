@@ -3,7 +3,7 @@
 namespace Webkul\Admin\Http\Controllers\User;
 
 use Illuminate\Contracts\Auth\PasswordBroker;
-use Illuminate\Http\Response;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
@@ -13,14 +13,14 @@ class ForgetPasswordController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return View
+     * @return View|RedirectResponse
      */
     public function create()
     {
         if (auth()->guard('admin')->check()) {
             return redirect()->route('admin.dashboard.index');
         } else {
-            if (strpos(url()->previous(), 'admin') !== false) {
+            if (str_contains(url()->previous(), 'admin')) {
                 $intendedUrl = url()->previous();
             } else {
                 $intendedUrl = route('admin.dashboard.index');
@@ -35,7 +35,7 @@ class ForgetPasswordController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function store()
     {

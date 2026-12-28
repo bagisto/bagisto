@@ -42,7 +42,7 @@ function postPaypalIpn(array $payload, string $postback = 'VERIFIED')
     return post(route('paypal.standard.ipn'), $payload);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->setConfig('sales.payment_methods.paypal_standard.business_account', IPN_BUSINESS_ACCOUNT);
 });
 
@@ -50,7 +50,7 @@ beforeEach(function () {
 // A Buyer Who Never Came Back
 // ============================================================================
 
-it('should place the order from the ipn when the buyer never returned to the store', function () {
+it('should place the order from the ipn when the buyer never returned to the store', function (): void {
     $cart = $this->createCartWithItems('paypal_standard');
 
     postPaypalIpn(paypalIpnPayload($cart))->assertOk();
@@ -65,7 +65,7 @@ it('should place the order from the ipn when the buyer never returned to the sto
         ->toBe('TESTTXN'.$cart->id);
 });
 
-it('should place one order however many times paypal retries the ipn', function () {
+it('should place one order however many times paypal retries the ipn', function (): void {
     $cart = $this->createCartWithItems('paypal_standard');
 
     postPaypalIpn(paypalIpnPayload($cart))->assertOk();
@@ -77,7 +77,7 @@ it('should place one order however many times paypal retries the ipn', function 
         ->toBe(1);
 });
 
-it('should show the buyer the order the ipn placed while they were away', function () {
+it('should show the buyer the order the ipn placed while they were away', function (): void {
     $cart = $this->createCartWithItems('paypal_standard');
 
     postPaypalIpn(paypalIpnPayload($cart))->assertOk();
@@ -96,7 +96,7 @@ it('should show the buyer the order the ipn placed while they were away', functi
 // A Buyer Who Came Back First
 // ============================================================================
 
-it('should settle the order the returning buyer placed rather than placing a second one', function () {
+it('should settle the order the returning buyer placed rather than placing a second one', function (): void {
     $cart = $this->createCartWithItems('paypal_standard');
 
     withSession([StandardController::INTENT_KEY => $cart->id])
@@ -116,7 +116,7 @@ it('should settle the order the returning buyer placed rather than placing a sec
 // An Ipn The Store Must Not Act On
 // ============================================================================
 
-it('should place no order for an ipn paypal does not verify', function () {
+it('should place no order for an ipn paypal does not verify', function (): void {
     $cart = $this->createCartWithItems('paypal_standard');
 
     postPaypalIpn(paypalIpnPayload($cart), 'INVALID')->assertOk();
@@ -125,7 +125,7 @@ it('should place no order for an ipn paypal does not verify', function () {
         ->and($cart->refresh()->is_active)->toBeTruthy();
 });
 
-it('should place no order when the payment was made to another paypal account', function () {
+it('should place no order when the payment was made to another paypal account', function (): void {
     $cart = $this->createCartWithItems('paypal_standard');
 
     postPaypalIpn(paypalIpnPayload($cart, [
@@ -136,7 +136,7 @@ it('should place no order when the payment was made to another paypal account', 
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should place no order when the amount paid is less than the cart', function () {
+it('should place no order when the amount paid is less than the cart', function (): void {
     $cart = $this->createCartWithItems('paypal_standard');
 
     postPaypalIpn(paypalIpnPayload($cart, ['mc_gross' => $cart->grand_total - 1]))->assertOk();
@@ -144,7 +144,7 @@ it('should place no order when the amount paid is less than the cart', function 
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should place no order when the amount was paid in another currency', function () {
+it('should place no order when the amount was paid in another currency', function (): void {
     $cart = $this->createCartWithItems('paypal_standard');
 
     $otherCurrency = $cart->cart_currency_code === 'EUR' ? 'USD' : 'EUR';
@@ -154,7 +154,7 @@ it('should place no order when the amount was paid in another currency', functio
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should place no order for a payment status other than completed', function () {
+it('should place no order for a payment status other than completed', function (): void {
     $cart = $this->createCartWithItems('paypal_standard');
 
     postPaypalIpn(paypalIpnPayload($cart, ['payment_status' => 'Pending']))->assertOk();
@@ -162,7 +162,7 @@ it('should place no order for a payment status other than completed', function (
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should place no order for a recurring payment notification', function () {
+it('should place no order for a recurring payment notification', function (): void {
     $cart = $this->createCartWithItems('paypal_standard');
 
     postPaypalIpn(paypalIpnPayload($cart, ['txn_type' => 'recurring_payment']))->assertOk();
@@ -170,7 +170,7 @@ it('should place no order for a recurring payment notification', function () {
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
 
-it('should answer an ipn for a cart that no longer exists rather than failing', function () {
+it('should answer an ipn for a cart that no longer exists rather than failing', function (): void {
     $cart = $this->createCartWithItems('paypal_standard');
 
     $payload = paypalIpnPayload($cart, ['invoice' => $cart->id + 1000]);

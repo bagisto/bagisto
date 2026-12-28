@@ -32,7 +32,7 @@ function addressOf(Customer $customer, array $attributes = []): CustomerAddress
 // Profile
 // ============================================================================
 
-it('should return the profile page', function () {
+it('should return the profile page', function (): void {
     $customer = $this->loginAsCustomer();
 
     get(route('shop.customers.account.profile.index'))
@@ -41,7 +41,7 @@ it('should return the profile page', function () {
         ->assertSeeText($customer->email);
 });
 
-it('should return the profile edit page', function () {
+it('should return the profile edit page', function (): void {
     $customer = $this->loginAsCustomer();
 
     get(route('shop.customers.account.profile.edit'))
@@ -49,7 +49,7 @@ it('should return the profile edit page', function () {
         ->assertSeeText($customer->email);
 });
 
-it('should update the customer profile', function () {
+it('should update the customer profile', function (): void {
     $customer = $this->loginAsCustomer();
 
     postJson(route('shop.customers.account.profile.update'), [
@@ -69,7 +69,7 @@ it('should update the customer profile', function () {
     ]);
 });
 
-it('should update the customer password and send email', function () {
+it('should update the customer password and send email', function (): void {
     Mail::fake();
 
     $customer = Customer::factory()->create([
@@ -95,7 +95,7 @@ it('should update the customer password and send email', function () {
     Mail::assertQueued(UpdatePasswordNotification::class, fn (UpdatePasswordNotification $mail) => $mail->hasTo($customer->email));
 });
 
-it('should fail validation when required fields are missing on profile update', function () {
+it('should fail validation when required fields are missing on profile update', function (): void {
     $this->loginAsCustomer();
 
     postJson(route('shop.customers.account.profile.update'), [
@@ -111,7 +111,7 @@ it('should fail validation when required fields are missing on profile update', 
         ->assertJsonValidationErrorFor('email');
 });
 
-it('should name the profile image by its label when it is not an image', function () {
+it('should name the profile image by its label when it is not an image', function (): void {
     $this->loginAsCustomer();
 
     postJson(route('shop.customers.account.profile.update'), [
@@ -121,7 +121,7 @@ it('should name the profile image by its label when it is not an image', functio
         ->assertJsonValidationErrors(['image.0' => 'The Profile Image field']);
 });
 
-it('should update the profile when the same email exists on another channel', function () {
+it('should update the profile when the same email exists on another channel', function (): void {
     $channel = Channel::factory()->create();
 
     $customer = Customer::factory()->create();
@@ -145,7 +145,7 @@ it('should update the profile when the same email exists on another channel', fu
     expect($customer->refresh()->first_name)->toBe($firstName);
 });
 
-it('should still refuse an email another customer holds on the same channel', function () {
+it('should still refuse an email another customer holds on the same channel', function (): void {
     $customer = Customer::factory()->create();
 
     $rival = Customer::factory()->create(['channel_id' => $customer->channel_id]);
@@ -167,7 +167,7 @@ it('should still refuse an email another customer holds on the same channel', fu
 // Delete Account
 // ============================================================================
 
-it('should delete the customer account', function () {
+it('should delete the customer account', function (): void {
     $customer = Customer::factory()->create([
         'password' => Hash::make('admin123'),
     ]);
@@ -183,7 +183,7 @@ it('should delete the customer account', function () {
     $this->assertDatabaseMissing('customers', ['id' => $customer->id]);
 });
 
-it('should refuse to delete the account while an order is still open', function () {
+it('should refuse to delete the account while an order is still open', function (): void {
     $customer = Customer::factory()->create([
         'password' => Hash::make('admin123'),
     ]);
@@ -201,7 +201,7 @@ it('should refuse to delete the account while an order is still open', function 
     $this->assertDatabaseHas('customers', ['id' => $customer->id]);
 });
 
-it('should refuse to delete the account with a wrong password', function () {
+it('should refuse to delete the account with a wrong password', function (): void {
     $customer = Customer::factory()->create([
         'password' => Hash::make('admin123'),
     ]);
@@ -217,7 +217,7 @@ it('should refuse to delete the account with a wrong password', function () {
     $this->assertDatabaseHas('customers', ['id' => $customer->id]);
 });
 
-it('should fail validation when password is missing on account delete', function () {
+it('should fail validation when password is missing on account delete', function (): void {
     $this->loginAsCustomer();
 
     postJson(route('shop.customers.account.profile.destroy'))
@@ -229,7 +229,7 @@ it('should fail validation when password is missing on account delete', function
 // Reviews
 // ============================================================================
 
-it('should return the customer reviews page', function () {
+it('should return the customer reviews page', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = Customer::factory()->create();
@@ -250,7 +250,7 @@ it('should return the customer reviews page', function () {
 // Addresses
 // ============================================================================
 
-it('should return the addresses page', function () {
+it('should return the addresses page', function (): void {
     $customer = Customer::factory()->create();
 
     $address = addressOf($customer);
@@ -263,7 +263,7 @@ it('should return the addresses page', function () {
         ->assertSeeText($address->first_name);
 });
 
-it('should return the address create page', function () {
+it('should return the address create page', function (): void {
     $this->loginAsCustomer();
 
     get(route('shop.customers.account.addresses.create'))
@@ -271,7 +271,7 @@ it('should return the address create page', function () {
         ->assertSeeText(trans('shop::app.customers.account.addresses.index.add-address'));
 });
 
-it('should store a customer address', function () {
+it('should store a customer address', function (): void {
     $customer = $this->loginAsCustomer();
 
     $address = $this->storefrontAddress(['company_name' => fake()->company()]);
@@ -289,7 +289,7 @@ it('should store a customer address', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on address store', function () {
+it('should fail validation when required fields are missing on address store', function (): void {
     $this->loginAsCustomer();
 
     postJson(route('shop.customers.account.addresses.store'))
@@ -303,7 +303,7 @@ it('should fail validation when required fields are missing on address store', f
         ->assertJsonValidationErrorFor('country');
 });
 
-it('should refuse street lines that together run past the address column on address store', function () {
+it('should refuse street lines that together run past the address column on address store', function (): void {
     $customer = $this->loginAsCustomer();
 
     postJson(route('shop.customers.account.addresses.store'), $this->storefrontAddress([
@@ -315,7 +315,7 @@ it('should refuse street lines that together run past the address column on addr
     $this->assertDatabaseMissing('addresses', ['customer_id' => $customer->id]);
 });
 
-it('should return the address edit page', function () {
+it('should return the address edit page', function (): void {
     $customer = Customer::factory()->create();
 
     $address = addressOf($customer);
@@ -327,7 +327,7 @@ it('should return the address edit page', function () {
         ->assertSeeText(trans('shop::app.customers.account.addresses.edit.title'));
 });
 
-it('should number the street lines on the address forms when the store takes several', function () {
+it('should number the street lines on the address forms when the store takes several', function (): void {
     $this->setConfig('customer.address.information.street_lines', 3);
 
     $customer = Customer::factory()->create();
@@ -347,7 +347,7 @@ it('should number the street lines on the address forms when the store takes sev
         ->assertSee('value="Near Central Park"', false);
 });
 
-it('should keep a single street line unnumbered on the address form', function () {
+it('should keep a single street line unnumbered on the address form', function (): void {
     $this->loginAsCustomer();
 
     get(route('shop.customers.account.addresses.create'))
@@ -356,7 +356,7 @@ it('should keep a single street line unnumbered on the address form', function (
         ->assertDontSee(trans('shop::app.customers.account.addresses.create.street-address-line', ['line' => 1]));
 });
 
-it('should not show the address edit page of another customer', function () {
+it('should not show the address edit page of another customer', function (): void {
     $address = addressOf(Customer::factory()->create());
 
     $this->loginAsCustomer();
@@ -365,7 +365,7 @@ it('should not show the address edit page of another customer', function () {
         ->assertNotFound();
 });
 
-it('should update a customer address', function () {
+it('should update a customer address', function (): void {
     $customer = Customer::factory()->create();
 
     $address = addressOf($customer);
@@ -386,7 +386,7 @@ it('should update a customer address', function () {
     ]);
 });
 
-it('should not update the address of another customer', function () {
+it('should not update the address of another customer', function (): void {
     $address = addressOf(Customer::factory()->create());
 
     $this->loginAsCustomer();
@@ -402,7 +402,7 @@ it('should not update the address of another customer', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on address update', function () {
+it('should fail validation when required fields are missing on address update', function (): void {
     $customer = Customer::factory()->create();
 
     $address = addressOf($customer);
@@ -415,7 +415,7 @@ it('should fail validation when required fields are missing on address update', 
         ->assertJsonValidationErrorFor('last_name');
 });
 
-it('should make an address the default and unset the previous one', function () {
+it('should make an address the default and unset the previous one', function (): void {
     $customer = Customer::factory()->create();
 
     $previousDefault = addressOf($customer, ['default_address' => 1]);
@@ -432,7 +432,7 @@ it('should make an address the default and unset the previous one', function () 
     $this->assertDatabaseHas('addresses', ['id' => $previousDefault->id, 'default_address' => 0]);
 });
 
-it('should not make the address of another customer the default', function () {
+it('should not make the address of another customer the default', function (): void {
     $address = addressOf(Customer::factory()->create());
 
     $this->loginAsCustomer();
@@ -443,7 +443,7 @@ it('should not make the address of another customer the default', function () {
     $this->assertDatabaseHas('addresses', ['id' => $address->id, 'default_address' => 0]);
 });
 
-it('should delete a customer address', function () {
+it('should delete a customer address', function (): void {
     $customer = Customer::factory()->create();
 
     $address = addressOf($customer);
@@ -457,7 +457,7 @@ it('should delete a customer address', function () {
     $this->assertDatabaseMissing('addresses', ['id' => $address->id]);
 });
 
-it('should not delete the address of another customer', function () {
+it('should not delete the address of another customer', function (): void {
     $address = addressOf(Customer::factory()->create());
 
     $this->loginAsCustomer();
@@ -468,7 +468,7 @@ it('should not delete the address of another customer', function () {
     $this->assertDatabaseHas('addresses', ['id' => $address->id]);
 });
 
-it('should not let the address API update the address of another customer', function () {
+it('should not let the address API update the address of another customer', function (): void {
     $address = addressOf(Customer::factory()->create());
 
     $this->loginAsCustomer();
@@ -488,7 +488,7 @@ it('should not let the address API update the address of another customer', func
 // Forgot Password
 // ============================================================================
 
-it('should send password reset email', function () {
+it('should send password reset email', function (): void {
     Notification::fake();
 
     $customer = Customer::factory()->create();
@@ -505,7 +505,7 @@ it('should send password reset email', function () {
     Notification::assertSentTo($customer, ResetPasswordNotification::class);
 });
 
-it('should not send reset email for non-existent email', function () {
+it('should not send reset email for non-existent email', function (): void {
     postJson(route('shop.customers.forgot_password.store'), [
         'email' => 'nonexistent@example.com',
     ])
@@ -516,7 +516,7 @@ it('should not send reset email for non-existent email', function () {
     ]);
 });
 
-it('should fail validation when email is missing on forgot password', function () {
+it('should fail validation when email is missing on forgot password', function (): void {
     postJson(route('shop.customers.forgot_password.store'))
         ->assertUnprocessable()
         ->assertJsonValidationErrorFor('email');

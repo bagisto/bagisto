@@ -4,7 +4,7 @@ use Webkul\Customer\Models\Customer;
 
 use function Pest\Laravel\postJson;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->address = fn (string $country, string $state): array => [
         'first_name' => fake()->firstName(),
         'last_name' => fake()->lastName(),
@@ -18,7 +18,7 @@ beforeEach(function () {
     ];
 });
 
-it('should fail the validation when the state does not belong to the selected country when storing the customer address', function (string $state) {
+it('should fail the validation when the state does not belong to the selected country when storing the customer address', function (string $state): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();
@@ -31,7 +31,7 @@ it('should fail the validation when the state does not belong to the selected co
     'unknown state code' => 'XX',
 ]);
 
-it('should store the customer address when the state belongs to the selected country or the country has no state list', function (string $country, string $state) {
+it('should store the customer address when the state belongs to the selected country or the country has no state list', function (string $country, string $state): void {
     $customer = Customer::factory()->create();
 
     $this->loginAsAdmin();

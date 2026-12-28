@@ -3,6 +3,7 @@
 namespace Webkul\Category\Repositories;
 
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -16,8 +17,6 @@ class CategoryRepository extends Repository
 {
     /**
      * Create a new repository instance.
-     *
-     * @return void
      */
     public function __construct(
         protected MediaFileName $mediaFileName,
@@ -37,7 +36,7 @@ class CategoryRepository extends Repository
     /**
      * Get categories.
      *
-     * @return void
+     * @return LengthAwarePaginator
      */
     public function getAll(array $params = [])
     {
@@ -64,7 +63,7 @@ class CategoryRepository extends Repository
 
                     break;
                 case 'parent_id':
-                    $parentIds = array_filter(array_map('trim', explode(',', $value)));
+                    $parentIds = array_filter(array_map(trim(...), explode(',', $value)));
                     $queryBuilder->whereIn('categories.parent_id', $parentIds);
 
                     break;
@@ -147,13 +146,11 @@ class CategoryRepository extends Repository
      * Retrieve category from slug.
      *
      * @param  string  $slug
-     * @return Category
+     * @return Category|null
      */
     public function findBySlug($slug)
     {
-        if ($category = $this->model->whereTranslation('slug', $slug)->first()) {
-            return $category;
-        }
+        return $this->model->whereTranslation('slug', $slug)->first();
     }
 
     /**
@@ -195,8 +192,8 @@ class CategoryRepository extends Repository
     public function getCategoryTree(?int $id = null)
     {
         return $id
-            ? $this->model::orderBy('position', 'ASC')->where('id', '!=', $id)->get()->toTree()
-            : $this->model::orderBy('position', 'ASC')->get()->toTree();
+            ? $this->model::orderBy('position', 'asc')->where('id', '!=', $id)->get()->toTree()
+            : $this->model::orderBy('position', 'asc')->get()->toTree();
     }
 
     /**
@@ -207,8 +204,8 @@ class CategoryRepository extends Repository
     public function getCategoryTreeWithoutDescendant(?int $id = null)
     {
         return $id
-            ? $this->model::orderBy('position', 'ASC')->where('id', '!=', $id)->whereNotDescendantOf($id)->get()->toTree()
-            : $this->model::orderBy('position', 'ASC')->get()->toTree();
+            ? $this->model::orderBy('position', 'asc')->where('id', '!=', $id)->whereNotDescendantOf($id)->get()->toTree()
+            : $this->model::orderBy('position', 'asc')->get()->toTree();
     }
 
     /**
@@ -220,8 +217,8 @@ class CategoryRepository extends Repository
     public function getVisibleCategoryTree($id = null)
     {
         return $id
-            ? $this->model::orderBy('position', 'ASC')->where('status', 1)->descendantsAndSelf($id)->toTree($id)
-            : $this->model::orderBy('position', 'ASC')->where('status', 1)->get()->toTree();
+            ? $this->model::orderBy('position', 'asc')->where('status', 1)->descendantsAndSelf($id)->toTree($id)
+            : $this->model::orderBy('position', 'asc')->where('status', 1)->get()->toTree();
     }
 
     /**
@@ -386,7 +383,7 @@ class CategoryRepository extends Repository
 
             if ($parentId) {
                 $branch[] = $locale
-                    ? ($category->translate($locale)?->name ?? $category->name)
+                    ? ($category->translate($locale)->name ?? $category->name)
                     : $category->name;
 
                 $paths[$category->id] = implode($this->model::PATH_SEPARATOR, $branch);
@@ -427,11 +424,6 @@ class CategoryRepository extends Repository
         foreach ($category->translations as $translation) {
             $translation->{$attribute} = null;
 
-            /**
-             * A translation that has not been persisted yet is written by the
-             * parent save, which sets the foreign key. Saving it here would
-             * insert a row with a null owner.
-             */
             if ($translation->exists) {
                 $translation->save();
             }
@@ -443,9 +435,8 @@ class CategoryRepository extends Repository
      * onto `categories` and this is no longer needed.
      *
      * @param  string  $attributeNames
-     * @return array
      */
-    private function setSameAttributeValueToAllLocale(array $data, ...$attributeNames)
+    private function setSameAttributeValueToAllLocale(array $data, ...$attributeNames): array
     {
         $requestedLocale = core()->getRequestedLocaleCode();
 

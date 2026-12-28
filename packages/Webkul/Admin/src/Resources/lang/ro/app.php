@@ -7,6 +7,7 @@ return [
             'forget-password-link' => 'Forget Password ?',
             'password' => 'Password',
             'powered-by-description' => 'Powered by :bagisto, an open-source project by :webkul.',
+            'show-password' => 'Afișează parola',
             'submit-btn' => 'Sign In',
             'title' => 'Sign In',
         ],
@@ -6269,6 +6270,7 @@ return [
                 'actions' => 'Actions',
                 'no-records-available' => 'No Records Available.',
                 'no-records-hint' => 'Încercați să ajustați filtrele sau reveniți mai târziu după ce datele sunt adăugate.',
+                'select-all' => 'Selectează tot',
             ],
         ],
 

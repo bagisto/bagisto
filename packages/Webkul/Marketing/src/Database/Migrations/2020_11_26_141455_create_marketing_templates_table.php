@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('marketing_templates', function (Blueprint $table) {
+        Schema::create('marketing_templates', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->string('status');
@@ -24,10 +22,8 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('marketing_templates');
     }

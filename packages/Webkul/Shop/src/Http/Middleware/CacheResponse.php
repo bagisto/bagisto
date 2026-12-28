@@ -14,8 +14,6 @@ class CacheResponse extends BaseCacheResponseMiddleware
 {
     /**
      * Create a middleware instance.
-     *
-     * @return void
      */
     public function __construct(protected BaseResponseCache $responseCache)
     {
@@ -28,7 +26,6 @@ class CacheResponse extends BaseCacheResponseMiddleware
      * Handle an incoming request.
      *
      * @param  mixed  ...$args
-     * @return mixed
      */
     public function handle(Request $request, Closure $next, ...$args): Response
     {

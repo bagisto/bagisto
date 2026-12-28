@@ -1,7 +1,13 @@
 import { expect } from "../setup";
 import type { Page } from "@playwright/test";
-
-const DEFAULT_CHANNEL_EDIT_PATH = "admin/settings/channels/edit/1";
+import {
+    DEFAULT_CHANNEL_EDIT_PATH,
+    csrfHeaders,
+    isOfferedOnDefaultChannel,
+    listGridRecords,
+    setOfferedOnDefaultChannel,
+    submitAdminForm,
+} from "./admin-requests";
 
 const ROOT_CATEGORY_ID = "1";
 
@@ -12,35 +18,10 @@ export interface CategoryName {
     slug: string;
 }
 
-async function csrfHeaders(adminPage: Page): Promise<Record<string, string>> {
-    const cookie = (await adminPage.context().cookies()).find(
-        ({ name }) => name === "XSRF-TOKEN",
-    );
-
-    expect(
-        cookie,
-        "The admin session carries no XSRF-TOKEN cookie",
-    ).toBeTruthy();
-
-    return { "X-XSRF-TOKEN": decodeURIComponent(cookie!.value) };
-}
-
-async function submitAdminForm(
-    adminPage: Page,
-    path: string,
-    fields: [string, string][],
-): Promise<string> {
-    const response = await adminPage.request.post(path, {
-        headers: {
-            ...(await csrfHeaders(adminPage)),
-            "Content-Type": "application/x-www-form-urlencoded",
-        },
-        data: new URLSearchParams(fields).toString(),
-    });
-
-    expect(response.ok(), `${path} answered ${response.status()}`).toBeTruthy();
-
-    return response.url();
+export interface OfferedLocale {
+    id: string;
+    created: boolean;
+    wasOffered: boolean;
 }
 
 async function setLocaleOfferedOnDefaultChannel(
@@ -48,29 +29,54 @@ async function setLocaleOfferedOnDefaultChannel(
     localeId: string,
     offered: boolean,
 ): Promise<void> {
-    await adminPage.goto(DEFAULT_CHANNEL_EDIT_PATH);
+    await setOfferedOnDefaultChannel(adminPage, `locales_${localeId}`, offered);
+}
 
-    const checkbox = adminPage.locator(`input#locales_${localeId}`);
+async function findLocaleId(
+    adminPage: Page,
+    code: string,
+): Promise<string | null> {
+    const records = await listGridRecords<{ id: number; code: string }>(
+        adminPage,
+        "admin/settings/locales",
+        { "filters[code][]": code },
+    );
 
-    if ((await checkbox.isChecked()) === offered) {
-        return;
+    const record = records.find((locale) => locale.code === code);
+
+    return record ? String(record.id) : null;
+}
+
+async function isLocaleOfferedOnDefaultChannel(
+    adminPage: Page,
+    localeId: string,
+): Promise<boolean> {
+    return isOfferedOnDefaultChannel(adminPage, `locales_${localeId}`);
+}
+
+async function categorySettings(
+    adminPage: Page,
+    filterableAttributes: string[] = ["Price"],
+): Promise<[string, string][]> {
+    await adminPage.goto(CATEGORY_CREATE_PATH);
+
+    const attributeIds: [string, string][] = [];
+
+    for (const attribute of filterableAttributes) {
+        const id = (await adminPage
+            .locator(`input[name="attributes[]"][id="${attribute}"]`)
+            .getAttribute("value")) as string;
+
+        attributeIds.push(["attributes[]", id]);
     }
 
-    await adminPage
-        .locator(`label[for="locales_${localeId}"]`)
-        .filter({ hasText: /\S/ })
-        .click();
-
-    await expect(checkbox).toBeChecked({ checked: offered });
-
-    await adminPage
-        .locator('button[type="submit"]')
-        .filter({ hasText: "Save Channel" })
-        .click();
-
-    await expect(
-        adminPage.getByText("Update Channel Successfully"),
-    ).toBeVisible();
+    return [
+        ["parent_id", ROOT_CATEGORY_ID],
+        ["position", "0"],
+        ["display_mode", "products_only"],
+        ["status", "1"],
+        ...attributeIds,
+    ];
 }
 
 export async function createLocale(
@@ -113,6 +119,50 @@ export async function offerLocaleOnDefaultChannel(
     await setLocaleOfferedOnDefaultChannel(adminPage, localeId, true);
 }
 
+export async function offerLocaleCodeOnDefaultChannel(
+    adminPage: Page,
+    code: string,
+    name: string,
+): Promise<OfferedLocale> {
+    const existingId = await findLocaleId(adminPage, code);
+
+    const locale: OfferedLocale = existingId
+        ? {
+              id: existingId,
+              created: false,
+              wasOffered: await isLocaleOfferedOnDefaultChannel(
+                  adminPage,
+                  existingId,
+              ),
+          }
+        : {
+              id: await createLocale(adminPage, code, name),
+              created: true,
+              wasOffered: false,
+          };
+
+    await offerLocaleOnDefaultChannel(adminPage, locale.id);
+
+    return locale;
+}
+
+export async function restoreOfferedLocale(
+    adminPage: Page,
+    locale: OfferedLocale,
+): Promise<void> {
+    if (locale.created) {
+        await deleteLocale(adminPage, locale.id);
+
+        return;
+    }
+
+    await setLocaleOfferedOnDefaultChannel(
+        adminPage,
+        locale.id,
+        locale.wasOffered,
+    );
+}
+
 export async function deleteLocale(
     adminPage: Page,
     localeId: string,
@@ -135,31 +185,16 @@ export async function deleteLocale(
     ).toBeTruthy();
 }
 
-export async function createCategoryNamedInTwoLocales(
+export async function createCategory(
     adminPage: Page,
-    defaultName: CategoryName,
-    localeCode: string,
-    translatedName: CategoryName,
+    name: CategoryName,
+    filterableAttributes?: string[],
 ): Promise<string> {
-    await adminPage.goto(CATEGORY_CREATE_PATH);
-
-    const priceAttribute = (await adminPage
-        .locator('input[name="attributes[]"][id="Price"]')
-        .getAttribute("value")) as string;
-
-    const settings: [string, string][] = [
-        ["parent_id", ROOT_CATEGORY_ID],
-        ["position", "0"],
-        ["display_mode", "products_only"],
-        ["status", "1"],
-        ["attributes[]", priceAttribute],
-    ];
-
     const created = await submitAdminForm(adminPage, CATEGORY_CREATE_PATH, [
         ["locale", "all"],
-        ["name", defaultName.name],
-        ["slug", defaultName.slug],
-        ...settings,
+        ["name", name.name],
+        ["slug", name.slug],
+        ...(await categorySettings(adminPage, filterableAttributes)),
     ]);
 
     expect(created, "The category was not created").not.toContain("/create");
@@ -167,11 +202,20 @@ export async function createCategoryNamedInTwoLocales(
     const search = await adminPage.request.get(
         "admin/catalog/categories/search",
         {
-            params: { query: defaultName.name },
+            params: { query: name.name },
         },
     );
 
-    const categoryId = String((await search.json()).data[0].id);
+    return String((await search.json()).data[0].id);
+}
+
+export async function createCategoryNamedInTwoLocales(
+    adminPage: Page,
+    defaultName: CategoryName,
+    localeCode: string,
+    translatedName: CategoryName,
+): Promise<string> {
+    const categoryId = await createCategory(adminPage, defaultName);
 
     const translated = await submitAdminForm(
         adminPage,
@@ -181,7 +225,7 @@ export async function createCategoryNamedInTwoLocales(
             ["locale", localeCode],
             [`${localeCode}[name]`, translatedName.name],
             [`${localeCode}[slug]`, translatedName.slug],
-            ...settings,
+            ...(await categorySettings(adminPage)),
         ],
     );
 

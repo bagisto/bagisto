@@ -36,7 +36,7 @@ class StateBelongsToCountry implements ValidationRule
 
         if (
             ! is_string($value)
-            || ! $codes->contains(fn ($code) => $this->normalize($code) === $this->normalize($value))
+            || ! $codes->contains(fn ($code): bool => $this->normalize($code) === $this->normalize($value))
         ) {
             $fail('validation.in')->translate();
         }

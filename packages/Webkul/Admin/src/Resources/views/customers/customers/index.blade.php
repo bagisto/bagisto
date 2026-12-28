@@ -80,13 +80,17 @@
                                     type="checkbox"
                                     name="mass_action_select_all_records"
                                     id="mass_action_select_all_records"
-                                    class="peer hidden"
+                                    class="peer sr-only"
                                     :checked="['all', 'partial'].includes(applied.massActions.meta.mode)"
                                     @change="selectAll"
                                 >
 
+                                <span class="sr-only">
+                                    @lang('admin::app.components.datagrid.table.select-all')
+                                </span>
+
                                 <span
-                                    class="icon-uncheckbox cursor-pointer rounded-md text-2xl"
+                                    class="icon-uncheckbox cursor-pointer rounded-md text-2xl peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600"
                                     :class="[
                                         applied.massActions.meta.mode === 'all' ? 'peer-checked:icon-checked peer-checked:text-blue-600' : (
                                             applied.massActions.meta.mode === 'partial' ? 'peer-checked:icon-checkbox-partial peer-checked:text-blue-600' : ''
@@ -154,15 +158,18 @@
                                 :name="`mass_action_select_record_${record.customer_id}`"
                                 :id="`mass_action_select_record_${record.customer_id}`"
                                 :value="record.customer_id"
-                                class="peer hidden"
+                                class="peer sr-only"
                                 v-model="applied.massActions.indices"
                                 @change="setCurrentSelectionMode"
                             >
 
                             <label
-                                class="icon-uncheckbox peer-checked:icon-checked cursor-pointer rounded-md text-2xl peer-checked:text-blue-600"
+                                class="icon-uncheckbox peer-checked:icon-checked cursor-pointer rounded-md text-2xl peer-checked:text-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600"
                                 :for="`mass_action_select_record_${record.customer_id}`"
                             >
+                                <span class="sr-only">
+                                    @{{ record.full_name }}
+                                </span>
                             </label>
                         @endif
 

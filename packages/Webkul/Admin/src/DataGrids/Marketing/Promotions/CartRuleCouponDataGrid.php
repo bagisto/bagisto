@@ -15,7 +15,7 @@ class CartRuleCouponDataGrid extends DataGrid
      */
     public function prepareQueryBuilder()
     {
-        $queryBuilder = DB::table('cart_rule_coupons')
+        return DB::table('cart_rule_coupons')
             ->select(
                 'id',
                 'code',
@@ -24,8 +24,6 @@ class CartRuleCouponDataGrid extends DataGrid
                 'times_used'
             )
             ->where('cart_rule_coupons.cart_rule_id', request('id'));
-
-        return $queryBuilder;
     }
 
     /**

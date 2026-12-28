@@ -15,8 +15,6 @@ class ProductController extends APIController
 {
     /**
      * Create a controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CategoryRepository $categoryRepository,
@@ -44,7 +42,7 @@ class ProductController extends APIController
              * Update or create search term only if
              * there is only one filter that is query param
              */
-            if (count(request()->except(['mode', 'sort', 'limit'])) == 1) {
+            if (count(request()->except(['mode', 'sort', 'limit'])) === 1) {
                 UpdateCreateSearchTermJob::dispatch([
                     'term' => $query,
                     'results' => $products->total(),

@@ -11,7 +11,7 @@ use function Pest\Laravel\putJson;
 // Index
 // ============================================================================
 
-it('should return the search synonyms index page', function () {
+it('should return the search synonyms index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.marketing.search_seo.search_synonyms.index'))
@@ -20,7 +20,7 @@ it('should return the search synonyms index page', function () {
         ->assertSeeText(trans('admin::app.marketing.search-seo.search-synonyms.index.create-btn'));
 });
 
-it('should deny guest access to the search synonyms index page', function () {
+it('should deny guest access to the search synonyms index page', function (): void {
     get(route('admin.marketing.search_seo.search_synonyms.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -29,7 +29,7 @@ it('should deny guest access to the search synonyms index page', function () {
 // Store
 // ============================================================================
 
-it('should store a newly created search synonym', function () {
+it('should store a newly created search synonym', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.search_seo.search_synonyms.store'), [
@@ -45,7 +45,7 @@ it('should store a newly created search synonym', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on store', function () {
+it('should fail validation when required fields are missing on store', function (): void {
     $this->loginAsAdmin();
 
     postJson(route('admin.marketing.search_seo.search_synonyms.store'))
@@ -58,7 +58,7 @@ it('should fail validation when required fields are missing on store', function 
 // Update
 // ============================================================================
 
-it('should update an existing search synonym', function () {
+it('should update an existing search synonym', function (): void {
     $synonym = SearchSynonym::factory()->create();
 
     $this->loginAsAdmin();
@@ -77,7 +77,7 @@ it('should update an existing search synonym', function () {
     ]);
 });
 
-it('should fail validation when required fields are missing on update', function () {
+it('should fail validation when required fields are missing on update', function (): void {
     $synonym = SearchSynonym::factory()->create();
 
     $this->loginAsAdmin();
@@ -92,7 +92,7 @@ it('should fail validation when required fields are missing on update', function
 // Delete
 // ============================================================================
 
-it('should delete a search synonym', function () {
+it('should delete a search synonym', function (): void {
     $synonym = SearchSynonym::factory()->create();
 
     $this->loginAsAdmin();
@@ -108,7 +108,7 @@ it('should delete a search synonym', function () {
 // Mass Delete
 // ============================================================================
 
-it('should mass delete search synonyms', function () {
+it('should mass delete search synonyms', function (): void {
     $synonyms = SearchSynonym::factory()->count(2)->create();
 
     $this->loginAsAdmin();

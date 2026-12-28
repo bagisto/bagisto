@@ -17,7 +17,7 @@ class SequenceCounter extends Model implements SequenceCounterContract
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'code',
@@ -27,7 +27,7 @@ class SequenceCounter extends Model implements SequenceCounterContract
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'last_number' => 'integer',

@@ -26,7 +26,7 @@ use function Pest\Laravel\postJson;
  */
 function notificationsAboutOrder(string $type, Order $order): int
 {
-    return Notification::query()->where('type', $type)->get()->filter(fn ($notification) => $notification->data['order_id'] === $order->id)->count();
+    return Notification::query()->where('type', $type)->get()->filter(fn ($notification): bool => $notification->data['order_id'] === $order->id)->count();
 }
 
 /**
@@ -104,7 +104,7 @@ function failingTestType(): AbstractType
 // Raising A Notification
 // ============================================================================
 
-it('should keep the data its type builds from the subject', function () {
+it('should keep the data its type builds from the subject', function (): void {
     $order = $this->createOrder();
 
     $notification = notifier()->notify('order.placed', $order)->first();
@@ -121,18 +121,18 @@ it('should keep the data its type builds from the subject', function () {
         ]);
 });
 
-it('should refuse a type that is not registered', function () {
+it('should refuse a type that is not registered', function (): void {
     notifier()->notify('missing.type', []);
 })->throws(InvalidArgumentException::class);
 
-it('should skip a subject its type passes on', function () {
+it('should skip a subject its type passes on', function (): void {
     $order = $this->createOrder(['status' => Order::STATUS_PROCESSING]);
 
     expect(notifier()->notify('order.canceled', $order))->toBeEmpty()
         ->and(notificationsAboutOrder('order.canceled', $order))->toBe(0);
 });
 
-it('should mark a notification read for the admin whose own action raised it, and only for them', function () {
+it('should mark a notification read for the admin whose own action raised it, and only for them', function (): void {
     $colleague = Admin::factory()->create();
 
     $admin = $this->loginAsAdmin();
@@ -152,7 +152,7 @@ it('should mark a notification read for the admin whose own action raised it, an
         ->and(notificationReadBy($notification, $colleague))->toBeFalse();
 });
 
-it('should leave a notification raised by the storefront unread for a signed in admin', function () {
+it('should leave a notification raised by the storefront unread for a signed in admin', function (): void {
     $admin = $this->loginAsAdmin();
 
     $notification = notifier()->notify('customer.registered', Customer::factory()->create())->first();
@@ -160,12 +160,12 @@ it('should leave a notification raised by the storefront unread for a signed in 
     expect(notificationReadBy($notification, $admin))->toBeFalse();
 });
 
-it('should broadcast a new notification on the admin channel without its id or type', function () {
+it('should broadcast a new notification on the admin channel without its id or type', function (): void {
     Event::fake([NotificationCreated::class]);
 
     $notification = notifier()->notify('order.placed', $this->createOrder())->first();
 
-    Event::assertDispatched(NotificationCreated::class, fn (NotificationCreated $event) => $event->id === $notification->id
+    Event::assertDispatched(NotificationCreated::class, fn (NotificationCreated $event): bool => $event->id === $notification->id
         && $event->broadcastAs() === 'notification-created'
         && $event->broadcastWith() === []);
 });
@@ -174,7 +174,7 @@ it('should broadcast a new notification on the admin channel without its id or t
 // The Events That Raise Each Type
 // ============================================================================
 
-it('should raise a notification of the type an event is registered for', function (string $type, string $event, Closure $subject, string $key) {
+it('should raise a notification of the type an event is registered for', function (string $type, string $event, Closure $subject, string $key): void {
     $subject = $subject->call($this);
 
     Event::dispatch($event, $subject);
@@ -217,7 +217,7 @@ it('should raise a notification of the type an event is registered for', functio
     ]), 'import_id'],
 ]);
 
-it('should not notify about a cancellation that leaves the order open', function () {
+it('should not notify about a cancellation that leaves the order open', function (): void {
     $order = $this->createOrder(['status' => Order::STATUS_PROCESSING]);
 
     Event::dispatch('sales.order.cancel.after', $order);
@@ -225,7 +225,7 @@ it('should not notify about a cancellation that leaves the order open', function
     expect(notificationsAboutOrder('order.canceled', $order))->toBe(0);
 });
 
-it('should warn when an import skipped rows, and read as done when it skipped none', function () {
+it('should warn when an import skipped rows, and read as done when it skipped none', function (): void {
     $clean = notifier()->notify('import.completed', Import::query()->create([
         'type' => 'products',
         'action' => 'append',
@@ -262,12 +262,12 @@ it('should warn when an import skipped rows, and read as done when it skipped no
 // An Event Fired Inside A Transaction
 // ============================================================================
 
-it('should raise a notification once the transaction its event fired in commits, and none when it rolls back', function () {
+it('should raise a notification once the transaction its event fired in commits, and none when it rolls back', function (): void {
     $committed = $this->createOrder();
 
     $rolledBack = $this->createOrder();
 
-    DB::transaction(function () use ($committed) {
+    DB::transaction(function () use ($committed): void {
         Event::dispatch('checkout.order.save.after', $committed);
 
         expect(notificationsAboutOrder('order.placed', $committed))->toBe(0);
@@ -283,7 +283,7 @@ it('should raise a notification once the transaction its event fired in commits,
         ->and(notificationsAboutOrder('order.placed', $rolledBack))->toBe(0);
 });
 
-it('should report a notification that fails rather than undo the change that raised it', function () {
+it('should report a notification that fails rather than undo the change that raised it', function (): void {
     Exceptions::fake();
 
     registerTestNotificationType('reports.failed', failingTestType(), [
@@ -303,14 +303,14 @@ it('should report a notification that fails rather than undo the change that rai
 
     expect(Customer::query()->whereKey($customer->id)->exists())->toBeTrue();
 
-    Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'The report data is unavailable.');
+    Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === 'The report data is unavailable.');
 });
 
 // ============================================================================
 // A Type Registered By Another Package
 // ============================================================================
 
-it('should raise and list a type another package registers, under its own group', function () {
+it('should raise and list a type another package registers, under its own group', function (): void {
     registerTestNotificationType('marketing.campaign-sent', addressedTestType(), [
         'audience' => AdminNotifications::AUDIENCE,
         'events' => ['test.campaign.sent'],
@@ -331,7 +331,7 @@ it('should raise and list a type another package registers, under its own group'
         ->and(collect($response->json('groups'))->pluck('key')->all())->toBe(['testing']);
 });
 
-it('should show a notification addressed to some admins to those admins only', function () {
+it('should show a notification addressed to some admins to those admins only', function (): void {
     registerTestNotificationType('reports.ready', addressedTestType(), ['audience' => AdminNotifications::AUDIENCE]);
 
     $addressed = Admin::factory()->create();
@@ -356,7 +356,7 @@ it('should show a notification addressed to some admins to those admins only', f
     get(route('admin.notification.open', $notifications->first()->id))->assertNotFound();
 });
 
-it('should keep a notification for another audience out of the admin feed', function () {
+it('should keep a notification for another audience out of the admin feed', function (): void {
     registerTestNotificationType('seller.payout-sent', addressedTestType(), ['audience' => 'seller']);
 
     $notification = notifier()->notify('seller.payout-sent', ['name' => 'May'])->first();

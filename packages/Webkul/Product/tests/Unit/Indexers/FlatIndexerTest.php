@@ -73,7 +73,7 @@ function deadlockVictimError(): QueryException
     ));
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $defaultChannel = core()->getDefaultChannel();
 
     $this->channelLocale = Locale::factory()->create();
@@ -93,7 +93,7 @@ beforeEach(function () {
 // Channel Without The Admin Locale
 // ============================================================================
 
-it('should write the flat row of a channel in its own locale from the values saved in that locale', function () {
+it('should write the flat row of a channel in its own locale from the values saved in that locale', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     nameProductIn($product, $this->channelLocale->code, $name = fake()->words(3, true));
@@ -108,7 +108,7 @@ it('should write the flat row of a channel in its own locale from the values sav
         ->and((float) $row->price)->toBePrice(100);
 });
 
-it('should write the admin locale flat row of a channel that lacks the admin locale from the channel default locale', function () {
+it('should write the admin locale flat row of a channel that lacks the admin locale from the channel default locale', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     nameProductIn($product, $this->channelLocale->code, $name = fake()->words(3, true));
@@ -122,7 +122,7 @@ it('should write the admin locale flat row of a channel that lacks the admin loc
         ->and((float) $row->price)->toBePrice(100);
 });
 
-it('should keep the admin locale values on a channel that has the admin locale', function () {
+it('should keep the admin locale values on a channel that has the admin locale', function (): void {
     $product = $this->createSimpleProduct([
         'name' => ['text_value' => $adminName = fake()->words(3, true), 'locale' => app()->getLocale()],
     ]);
@@ -135,7 +135,7 @@ it('should keep the admin locale values on a channel that has the admin locale',
         ->name->toBe($adminName);
 });
 
-it('should write only the admin locale flat rows when refreshing the admin locale', function () {
+it('should write only the admin locale flat rows when refreshing the admin locale', function (): void {
     $product = $this->createSimpleProduct();
 
     nameProductIn($product, $this->channelLocale->code, $name = fake()->words(3, true));
@@ -154,7 +154,7 @@ it('should write only the admin locale flat rows when refreshing the admin local
 // Batched Reindexing
 // ============================================================================
 
-it('should reindex every product in a full flat reindex when an earlier batched reindex left its cursor in the request', function () {
+it('should reindex every product in a full flat reindex when an earlier batched reindex left its cursor in the request', function (): void {
     $product = $this->createSimpleProduct();
 
     ProductFlat::query()->where('product_id', $product->id)->delete();
@@ -172,7 +172,7 @@ it('should reindex every product in a full flat reindex when an earlier batched 
 // Refreshing The Derived Columns After A Commit
 // ============================================================================
 
-it('should retry a refresh of the derived columns that the database picked as a deadlock victim', function () {
+it('should retry a refresh of the derived columns that the database picked as a deadlock victim', function (): void {
     $product = $this->createSimpleProduct();
 
     ProductInventory::query()->where('product_id', $product->id)->update(['qty' => 7]);
@@ -189,7 +189,7 @@ it('should retry a refresh of the derived columns that the database picked as a 
         ->toBe([7]);
 });
 
-it('should report a refresh of the derived columns that fails for another reason instead of throwing it', function () {
+it('should report a refresh of the derived columns that fails for another reason instead of throwing it', function (): void {
     Exceptions::fake();
 
     $error = new QueryException('mysql', 'update product_flat', [], new PDOException(
@@ -202,5 +202,5 @@ it('should report a refresh of the derived columns that fails for another reason
 
     $indexer->refreshDerivedColumnsAfterCommit([$this->createSimpleProduct()->id]);
 
-    Exceptions::assertReported(fn (QueryException $reported) => $reported === $error);
+    Exceptions::assertReported(fn (QueryException $reported): bool => $reported === $error);
 });

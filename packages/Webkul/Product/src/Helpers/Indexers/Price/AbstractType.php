@@ -35,8 +35,6 @@ abstract class AbstractType
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CustomerRepository $customerRepository,
@@ -48,7 +46,7 @@ abstract class AbstractType
      * Set the current product.
      *
      * @param  Product  $product
-     * @return AbstractPriceIndex
+     * @return self
      */
     public function setProduct($product)
     {
@@ -61,7 +59,7 @@ abstract class AbstractType
      * Set the current channel.
      *
      * @param  Channel  $channel
-     * @return AbstractPriceIndex
+     * @return self
      */
     public function setChannel($channel)
     {
@@ -74,7 +72,7 @@ abstract class AbstractType
      * Set the current customer group.
      *
      * @param  CustomerGroup  $customerGroup
-     * @return AbstractPriceIndex
+     * @return self
      */
     public function setCustomerGroup($customerGroup)
     {

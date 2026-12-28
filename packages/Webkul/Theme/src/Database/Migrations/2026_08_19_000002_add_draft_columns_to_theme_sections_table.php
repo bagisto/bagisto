@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('theme_sections', function (Blueprint $table) {
+        Schema::table('theme_sections', function (Blueprint $table): void {
             $table->boolean('draft_status')->nullable()->after('status');
 
             $table->integer('draft_sort_order')->nullable()->after('sort_order');
@@ -23,7 +23,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('theme_sections', function (Blueprint $table) {
+        Schema::table('theme_sections', function (Blueprint $table): void {
             $table->dropColumn(['draft_status', 'draft_sort_order']);
         });
     }

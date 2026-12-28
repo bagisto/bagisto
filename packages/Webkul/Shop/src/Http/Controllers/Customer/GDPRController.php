@@ -15,8 +15,6 @@ class GDPRController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected GDPRDataRequestRepository $gdprDataRequestRepository,
@@ -98,7 +96,7 @@ class GDPRController extends Controller
             if (is_null($param['address'])) {
                 unset($param['address']);
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $param = ['customerInformation' => $customer];
         }
 
@@ -135,7 +133,7 @@ class GDPRController extends Controller
                 unset($param['address']);
             }
 
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $param = ['customerInformation' => $customer];
         }
 

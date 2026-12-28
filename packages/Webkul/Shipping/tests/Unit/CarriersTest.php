@@ -15,7 +15,7 @@ use Webkul\Shipping\Facades\Shipping;
  */
 function configureCarrier(string $code, array $settings): void
 {
-    test()->setConfig(collect($settings)->mapWithKeys(fn ($value, $key) => ["sales.carriers.{$code}.{$key}" => $value])->all());
+    test()->setConfig(collect($settings)->mapWithKeys(fn ($value, $key): array => ["sales.carriers.{$code}.{$key}" => $value])->all());
 }
 
 /**
@@ -47,7 +47,7 @@ function currentCartHolding(array $lines): CartModel
     return $cart;
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     configureCarrier('flatrate', [
         'active' => '1',
         'title' => 'Flat Rate',
@@ -67,7 +67,7 @@ beforeEach(function () {
 // Flat Rate
 // ============================================================================
 
-it('should charge the flat rate once per unit of every item that ships', function () {
+it('should charge the flat rate once per unit of every item that ships', function (): void {
     currentCartHolding([
         [$this->createSimpleProduct(), 3],
         [$this->createVirtualProduct(), 2],
@@ -83,7 +83,7 @@ it('should charge the flat rate once per unit of every item that ships', functio
         ->and((float) $rate->price)->toBePrice(30);
 });
 
-it('should charge the flat rate once per order when it is set up that way', function () {
+it('should charge the flat rate once per order when it is set up that way', function (): void {
     configureCarrier('flatrate', ['type' => 'per_order']);
 
     currentCartHolding([
@@ -93,7 +93,7 @@ it('should charge the flat rate once per order when it is set up that way', func
     expect((float) (new FlatRate)->calculate()->base_price)->toBePrice(10);
 });
 
-it('should convert the flat rate into the currency the shopper browses in', function () {
+it('should convert the flat rate into the currency the shopper browses in', function (): void {
     $product = $this->createSimpleProduct();
 
     $currency = Currency::factory()->create();
@@ -117,7 +117,7 @@ it('should convert the flat rate into the currency the shopper browses in', func
         ->and((float) $rate->price)->toBePrice(20);
 });
 
-it('should offer no flat rate while the carrier is switched off', function () {
+it('should offer no flat rate while the carrier is switched off', function (): void {
     configureCarrier('flatrate', ['active' => '0']);
 
     currentCartHolding([
@@ -131,7 +131,7 @@ it('should offer no flat rate while the carrier is switched off', function () {
 // Free Shipping
 // ============================================================================
 
-it('should ship for nothing with the free carrier', function () {
+it('should ship for nothing with the free carrier', function (): void {
     currentCartHolding([
         [$this->createSimpleProduct(), 3],
     ]);
@@ -145,7 +145,7 @@ it('should ship for nothing with the free carrier', function () {
         ->and((float) $rate->base_price)->toBePrice(0);
 });
 
-it('should offer no free shipping while the carrier is switched off', function () {
+it('should offer no free shipping while the carrier is switched off', function (): void {
     configureCarrier('free', ['active' => '0']);
 
     currentCartHolding([
@@ -159,7 +159,7 @@ it('should offer no free shipping while the carrier is switched off', function (
 // Rate Collection
 // ============================================================================
 
-it('should collect and store the rates of every active carrier for the cart', function () {
+it('should collect and store the rates of every active carrier for the cart', function (): void {
     $cart = currentCartHolding([
         [$this->createSimpleProduct(), 2],
     ]);
@@ -179,7 +179,7 @@ it('should collect and store the rates of every active carrier for the cart', fu
         ->and(Shipping::isMethodCodeExists('courier_overnight'))->toBeFalse();
 });
 
-it('should leave a switched off carrier out of the collected rates', function () {
+it('should leave a switched off carrier out of the collected rates', function (): void {
     configureCarrier('flatrate', ['active' => '0']);
 
     currentCartHolding([
@@ -191,11 +191,11 @@ it('should leave a switched off carrier out of the collected rates', function ()
     expect($methods->keys()->all())->toBe(['free']);
 });
 
-it('should collect nothing without a cart', function () {
+it('should collect nothing without a cart', function (): void {
     expect(Shipping::collectRates())->toBeFalse();
 });
 
-it('should list the active shipping methods with their titles', function () {
+it('should list the active shipping methods with their titles', function (): void {
     $methods = collect(Shipping::getShippingMethods());
 
     expect($methods->firstWhere('code', 'flatrate'))

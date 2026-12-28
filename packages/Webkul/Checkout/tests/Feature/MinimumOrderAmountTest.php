@@ -39,7 +39,7 @@ it('should measure the configured amount for each combination of the two flags',
     bool $includeTax,
     bool $includeDiscount,
     float $expected
-) {
+): void {
     cartUnderMinimumOrderFlags($includeTax, $includeDiscount);
 
     expect(Cart::getOrderAmount())->toBePrice($expected);
@@ -58,7 +58,7 @@ it('should clear a minimum of 90 only where the measured amount reaches it', fun
     bool $includeTax,
     bool $includeDiscount,
     bool $clears
-) {
+): void {
     cartUnderMinimumOrderFlags($includeTax, $includeDiscount);
 
     expect(Cart::haveMinimumOrderAmount())->toBe($clears);
@@ -69,7 +69,7 @@ it('should clear a minimum of 90 only where the measured amount reaches it', fun
     'both flags' => [true, true, true],
 ]);
 
-it('should ignore the minimum entirely while the rule is switched off', function () {
+it('should ignore the minimum entirely while the rule is switched off', function (): void {
     cartUnderMinimumOrderFlags(false, true);
 
     test()->setConfig('sales.order_settings.minimum_order.enable', 0);
@@ -81,7 +81,7 @@ it('should ignore the minimum entirely while the rule is switched off', function
 // The Error Descriptor The Storefront Reads By Key
 // ============================================================================
 
-it('should describe a below-minimum cart with the keys its consumers read by name', function () {
+it('should describe a below-minimum cart with the keys its consumers read by name', function (): void {
     cartUnderMinimumOrderFlags(false, false);
 
     $this->setConfig('sales.order_settings.minimum_order.minimum_order_amount', 500);
@@ -93,7 +93,7 @@ it('should describe a below-minimum cart with the keys its consumers read by nam
         ->and($errors['amount'])->toBe(core()->formatPrice(500));
 });
 
-it('should prefer the configured description over the generic minimum-order message', function () {
+it('should prefer the configured description over the generic minimum-order message', function (): void {
     cartUnderMinimumOrderFlags(false, false);
 
     $this->setConfig([

@@ -23,7 +23,8 @@ class Validator
             return true;
         }
 
-        $validConditionCount = $totalConditionCount = 0;
+        $validConditionCount = 0;
+        $totalConditionCount = 0;
 
         foreach ($rule->conditions as $condition) {
             if (
@@ -36,7 +37,7 @@ class Validator
 
             if (
                 $entity instanceof CheckoutContract
-                && strpos($condition['attribute'], 'cart|') === false
+                && ! str_contains($condition['attribute'], 'cart|')
             ) {
                 continue;
             }
@@ -56,7 +57,7 @@ class Validator
             }
         }
 
-        return $validConditionCount == $totalConditionCount;
+        return $validConditionCount === $totalConditionCount;
     }
 
     /**
@@ -131,6 +132,8 @@ class Validator
      */
     public function validateAttribute($condition, $attributeValue)
     {
+        $result = false;
+
         switch ($condition['operator']) {
             case '==': case '!=':
                 if (is_array($condition['value'])) {
@@ -141,7 +144,7 @@ class Validator
                     $result = ! empty(array_intersect($condition['value'], $attributeValue));
                 } else {
                     if (is_array($attributeValue)) {
-                        $result = count($attributeValue) == 1 && array_shift($attributeValue) == $condition['value'];
+                        $result = count($attributeValue) === 1 && array_shift($attributeValue) == $condition['value'];
                     } else {
                         $result = $attributeValue == $condition['value'];
                     }
@@ -189,7 +192,7 @@ class Validator
                     if (is_array($attributeValue)) {
                         $result = self::validateArrayValues($attributeValue, $condition['value']);
                     } else {
-                        $result = strpos($attributeValue, $condition['value']) !== false;
+                        $result = str_contains($attributeValue, $condition['value']);
                     }
                 }
 
@@ -302,7 +305,7 @@ class Validator
 
         $attributeNameChunks = explode('::', $chunks[1]);
 
-        return count($attributeNameChunks) == 2 ? $attributeNameChunks[0] : null;
+        return count($attributeNameChunks) === 2 ? $attributeNameChunks[0] : null;
     }
 
     /**
@@ -310,7 +313,7 @@ class Validator
      */
     private static function validateArrayValues(array $attributeValue, string $conditionValue): bool
     {
-        if (in_array($conditionValue, $attributeValue, true) === true) {
+        if (in_array($conditionValue, $attributeValue, true)) {
             return true;
         }
 

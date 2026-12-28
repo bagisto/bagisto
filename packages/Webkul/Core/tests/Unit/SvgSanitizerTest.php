@@ -20,7 +20,7 @@ beforeEach(fn () => Storage::fake());
 // Sanitizing A Readable File
 // ============================================================================
 
-it('should sanitize a readable svg in place and report success', function () {
+it('should sanitize a readable svg in place and report success', function (): void {
     Storage::put('uploads/logo.svg', '<svg><rect/></svg>');
 
     expect(svgSanitizer()->sanitizeSVG('uploads/logo.svg', 'image/svg+xml'))->toBeTrue()
@@ -28,7 +28,7 @@ it('should sanitize a readable svg in place and report success', function () {
         ->and(Storage::get('uploads/logo.svg'))->toContain('<svg');
 });
 
-it('should strip a script out of a readable svg', function () {
+it('should strip a script out of a readable svg', function (): void {
     Storage::put('uploads/evil.svg', '<svg><script>alert(1)</script><rect/></svg>');
 
     expect(svgSanitizer()->sanitizeSVG('uploads/evil.svg', 'image/svg+xml'))->toBeTrue()
@@ -39,7 +39,7 @@ it('should strip a script out of a readable svg', function () {
 // Refusing A File That Cannot Be Read
 // ============================================================================
 
-it('should refuse an svg that cannot be read and leave no file behind', function (string $svg) {
+it('should refuse an svg that cannot be read and leave no file behind', function (string $svg): void {
     Storage::put('uploads/broken.svg', $svg);
 
     expect(svgSanitizer()->sanitizeSVG('uploads/broken.svg', 'image/svg+xml'))->toBeFalse()
@@ -51,7 +51,7 @@ it('should refuse an svg that cannot be read and leave no file behind', function
     'empty file' => [''],
 ]);
 
-it('should expose the parse issues behind a refusal', function () {
+it('should expose the parse issues behind a refusal', function (): void {
     $sanitizer = svgSanitizer();
 
     Storage::put('uploads/broken.svg', '<svg><rect></svg>');
@@ -61,7 +61,7 @@ it('should expose the parse issues behind a refusal', function () {
     expect($sanitizer->svgSanitizeIssues)->not->toBeEmpty();
 });
 
-it('should forget the parse issues of an earlier refusal once a file sanitizes', function () {
+it('should forget the parse issues of an earlier refusal once a file sanitizes', function (): void {
     $sanitizer = svgSanitizer();
 
     Storage::put('uploads/broken.svg', '<svg><rect></svg>');
@@ -79,7 +79,7 @@ it('should forget the parse issues of an earlier refusal once a file sanitizes',
 // Leaving Every Other Type Alone
 // ============================================================================
 
-it('should report success and change nothing for a file that is not an svg', function () {
+it('should report success and change nothing for a file that is not an svg', function (): void {
     Storage::put('uploads/photo.png', 'not-really-a-png');
 
     expect(svgSanitizer()->sanitizeSVG('uploads/photo.png', 'image/png'))->toBeTrue()

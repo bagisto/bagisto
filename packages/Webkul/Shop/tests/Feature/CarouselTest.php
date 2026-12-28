@@ -8,7 +8,7 @@ use League\Flysystem\FilesystemAdapter;
 // Slides
 // ============================================================================
 
-it('should server-render the first carousel image so the LCP image is discoverable', function () {
+it('should server-render the first carousel image so the LCP image is discoverable', function (): void {
     $html = Blade::render('<x-shop::carousel :options="$options" />', [
         'options' => [
             'images' => [
@@ -25,7 +25,7 @@ it('should server-render the first carousel image so the LCP image is discoverab
         ->not->toContain('loading="lazy"');
 });
 
-it('should resolve a stored carousel path against the disk rather than assuming a storage url', function () {
+it('should resolve a stored carousel path against the disk rather than assuming a storage url', function (): void {
     $html = Blade::render('<x-shop::carousel :options="$options" />', [
         'options' => [
             'images' => [
@@ -39,7 +39,7 @@ it('should resolve a stored carousel path against the disk rather than assuming 
         ->not->toContain('src="themes/default/sections/1/hero.webp"');
 });
 
-it('should still render a path recorded with the old storage prefix', function () {
+it('should still render a path recorded with the old storage prefix', function (): void {
     $html = Blade::render('<x-shop::carousel :options="$options" />', [
         'options' => [
             'images' => [
@@ -54,7 +54,7 @@ it('should still render a path recorded with the old storage prefix', function (
         ->not->toContain('cache/medium/storage/');
 });
 
-it('should skip a carousel entry that records no image', function () {
+it('should skip a carousel entry that records no image', function (): void {
     $html = Blade::render('<x-shop::carousel :options="$options" />', [
         'options' => [
             'images' => [
@@ -69,7 +69,7 @@ it('should skip a carousel entry that records no image', function () {
         ->not->toContain('alt="Empty"');
 });
 
-it('should fall back to a shimmer placeholder when the carousel has no images', function () {
+it('should fall back to a shimmer placeholder when the carousel has no images', function (): void {
     $html = Blade::render('<x-shop::carousel :options="$options" />', [
         'options' => ['images' => []],
     ]);
@@ -83,7 +83,7 @@ it('should fall back to a shimmer placeholder when the carousel has no images', 
 // Slide Links
 // ============================================================================
 
-it('should resolve a slide link recorded as a path against the site serving the request', function () {
+it('should resolve a slide link recorded as a path against the site serving the request', function (): void {
     $html = Blade::render('<x-shop::carousel :options="$options" />', [
         'options' => [
             'images' => [
@@ -97,7 +97,7 @@ it('should resolve a slide link recorded as a path against the site serving the 
         ->not->toContain('&quot;link&quot;:&quot;formal-wear-female&quot;');
 });
 
-it('should leave a slide link to somewhere else exactly as it was entered', function () {
+it('should leave a slide link to somewhere else exactly as it was entered', function (): void {
     $html = Blade::render('<x-shop::carousel :options="$options" />', [
         'options' => [
             'images' => [
@@ -109,7 +109,7 @@ it('should leave a slide link to somewhere else exactly as it was entered', func
     expect($html)->toContain(e(json_encode('https://facebook.com/bagisto'), false));
 });
 
-it('should leave a slide with no link unclickable', function (string $link) {
+it('should leave a slide with no link unclickable', function (string $link): void {
     $html = Blade::render('<x-shop::carousel :options="$options" />', [
         'options' => [
             'images' => [
@@ -130,7 +130,7 @@ it('should leave a slide with no link unclickable', function (string $link) {
 // Image Sizes
 // ============================================================================
 
-it('should size every slide through the image cache templates rather than rewriting its path', function () {
+it('should size every slide through the image cache templates rather than rewriting its path', function (): void {
     $html = Blade::render('<x-shop::carousel :options="$options" />', [
         'options' => [
             'images' => [
@@ -147,10 +147,10 @@ it('should size every slide through the image cache templates rather than rewrit
         .url('cache/small/themes/default/sections/1/storage-hero.webp').' 768w"');
 });
 
-it('should serve the original slide from a disk that is not local and its sizes through the image cache', function () {
+it('should serve the original slide from a disk that is not local and its sizes through the image cache', function (): void {
     Storage::shouldReceive('getAdapter')->andReturn(Mockery::mock(FilesystemAdapter::class));
 
-    Storage::shouldReceive('url')->andReturnUsing(fn ($path) => 'https://cdn.example.com/'.$path);
+    Storage::shouldReceive('url')->andReturnUsing(fn ($path): string => 'https://cdn.example.com/'.$path);
 
     $html = Blade::render('<x-shop::carousel :options="$options" />', [
         'options' => [

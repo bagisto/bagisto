@@ -36,7 +36,7 @@ function searchJobProductIds($job): array
 // Deleting A Variant
 // ============================================================================
 
-it('should reindex the configurable parent instead of deleting it from the search index when a variant is deleted', function () {
+it('should reindex the configurable parent instead of deleting it from the search index when a variant is deleted', function (): void {
     $configurable = $this->createConfigurableProduct();
 
     $variant = $configurable->variants->first();
@@ -49,16 +49,16 @@ it('should reindex the configurable parent instead of deleting it from the searc
 
     Queue::assertPushed(
         DeleteSearchIndexJob::class,
-        fn ($job) => searchJobProductIds($job) === [$variant->id],
+        fn ($job): bool => searchJobProductIds($job) === [$variant->id],
     );
 
     Queue::assertPushed(
         IndexSearchJob::class,
-        fn ($job) => in_array($configurable->id, searchJobProductIds($job)),
+        fn ($job): bool => in_array($configurable->id, searchJobProductIds($job)),
     );
 });
 
-it('should not include a surviving parent in the search index delete job when a variant is deleted', function () {
+it('should not include a surviving parent in the search index delete job when a variant is deleted', function (): void {
     $configurable = $this->createConfigurableProduct();
 
     $variant = $configurable->variants->first();
@@ -71,7 +71,7 @@ it('should not include a surviving parent in the search index delete job when a 
 
     Queue::assertPushed(
         DeleteSearchIndexJob::class,
-        fn ($job) => ! in_array($configurable->id, searchJobProductIds($job)),
+        fn ($job): bool => ! in_array($configurable->id, searchJobProductIds($job)),
     );
 });
 
@@ -79,7 +79,7 @@ it('should not include a surviving parent in the search index delete job when a 
 // Deleting The Configurable
 // ============================================================================
 
-it('should delete the parent and every variant from the search index when the configurable itself is deleted', function () {
+it('should delete the parent and every variant from the search index when the configurable itself is deleted', function (): void {
     $configurable = $this->createConfigurableProduct();
 
     $variantIds = $configurable->variants->pluck('id')->toArray();
@@ -90,7 +90,7 @@ it('should delete the parent and every variant from the search index when the co
 
     Event::dispatch('catalog.product.delete.before', $configurable->id);
 
-    Queue::assertPushed(DeleteSearchIndexJob::class, function ($job) use ($configurable, $variantIds) {
+    Queue::assertPushed(DeleteSearchIndexJob::class, function ($job) use ($configurable, $variantIds): bool {
         $ids = searchJobProductIds($job);
 
         return in_array($configurable->id, $ids)

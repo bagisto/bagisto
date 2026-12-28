@@ -10,7 +10,7 @@ class SearchTermsFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<SearchTerm>
      */
     protected $model = SearchTerm::class;
 

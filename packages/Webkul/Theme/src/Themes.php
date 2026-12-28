@@ -13,7 +13,7 @@ class Themes
      *
      * @var Theme|null
      */
-    protected $activeTheme = null;
+    protected $activeTheme;
 
     /**
      * The themes of the panel the request is for.
@@ -31,8 +31,6 @@ class Themes
 
     /**
      * Create a new themes instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -184,7 +182,7 @@ class Themes
      */
     public function getName()
     {
-        return $this->current()?->name ?? '';
+        return $this->current()->name ?? '';
     }
 
     /**

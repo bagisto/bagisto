@@ -11,8 +11,6 @@ class Page
 
     /**
      * Create a new listener instance.
-     *
-     * @return void
      */
     public function __construct(protected PageRepository $pageRepository) {}
 
@@ -54,7 +52,7 @@ class Page
         return $page->translations
             ->pluck('url_key')
             ->filter()
-            ->map(fn ($urlKey) => '/page/'.$urlKey)
+            ->map(fn ($urlKey): string => '/page/'.$urlKey)
             ->all();
     }
 }

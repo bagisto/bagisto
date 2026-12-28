@@ -683,9 +683,9 @@ return [
 
         'datagrid' => [
             'toolbar' => [
-                'length-of' => ':দৈর্ঘ্য',
-                'results' => ':মোট ফলাফল',
-                'selected' => ':নির্বাচিত ফলাফল',
+                'length-of' => ':length এর',
+                'results' => ':total ফলাফল',
+                'selected' => ':total নির্বাচিত',
 
                 'mass-actions' => [
                     'must-select-a-mass-action' => 'আপনাকে একটি সমমূল্য কর্ম নির্বাচন করতে হবে।',
@@ -732,7 +732,7 @@ return [
                 'actions' => 'কর্ম',
                 'next-page' => 'পরবর্তী পৃষ্ঠা',
                 'no-records-available' => 'কোনও রেকর্ড পাওয়া যায়নি।',
-                'of' => 'মোট :মোট আইটেমের মধ্যে',
+                'of' => 'মোট :total আইটেমের মধ্যে',
                 'page-navigation' => 'পৃষ্ঠা নেভিগেশন',
                 'page-number' => 'পৃষ্ঠা নম্বর',
                 'previous-page' => 'পূর্ববর্তী পৃষ্ঠা',
@@ -1824,7 +1824,7 @@ return [
             'rma-disabled' => 'এই পণ্যের জন্য RMA অক্ষম করা হয়েছে',
             'reopen-not-allowed' => 'এই RMA অনুরোধ পুনরায় খোলার অনুমতি নেই।',
             'send-message' => ':name সফলভাবে প্রেরণ করা হয়েছে।',
-            'update-success' => ':name সফলভাবে আপডেট হয়েছে।',
+            'update-success' => 'অবস্থা সফলভাবে আপডেট হয়েছে।',
         ],
     ],
 

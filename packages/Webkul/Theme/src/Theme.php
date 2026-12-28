@@ -20,7 +20,6 @@ class Theme
      * @param  string  $name
      * @param  string  $assetsPath
      * @param  string  $viewsPath
-     * @return void
      */
     public function __construct(
         public $code,
@@ -30,15 +29,14 @@ class Theme
         public $viewsNamespace = null,
         public $vite = []
     ) {
-        $this->assetsPath = $assetsPath === null ? $code : $assetsPath;
+        $this->assetsPath = $assetsPath ?? $code;
 
-        $this->viewsPath = $viewsPath === null ? $code : $viewsPath;
+        $this->viewsPath = $viewsPath ?? $code;
     }
 
     /**
      * Sets the parent.
      *
-     * @param  Theme
      * @return void
      */
     public function setParent(Theme $parent)

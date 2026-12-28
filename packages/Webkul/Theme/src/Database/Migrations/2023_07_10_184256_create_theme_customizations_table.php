@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('theme_customizations', function (Blueprint $table) {
+        Schema::create('theme_customizations', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('type');
             $table->string('name');

@@ -18,6 +18,8 @@ export interface ProductSettings {
     fileUploadSize: string;
     socialShare: boolean;
     shareMessage: string;
+    descriptionPosition: string;
+    collapsibleDescription: boolean;
 }
 
 const FIELDS = {
@@ -37,6 +39,10 @@ const FIELDS = {
     fileUploadSize: "catalog[products][attribute][file_attribute_upload_size]",
     socialShare: "catalog[products][social_share][enabled]",
     shareMessage: "catalog[products][social_share][share_message]",
+    descriptionPosition:
+        "catalog[products][category_view_page][description_position]",
+    collapsibleDescription:
+        "catalog[products][category_view_page][collapsible_description]",
 } as const;
 
 export class ProductConfigurationPage extends ConfigurationFormPage {
@@ -72,6 +78,12 @@ export class ProductConfigurationPage extends ConfigurationFormPage {
             fileUploadSize: await this.readText(FIELDS.fileUploadSize),
             socialShare: await this.readBoolean(FIELDS.socialShare),
             shareMessage: await this.readText(FIELDS.shareMessage),
+            descriptionPosition: await this.readSelect(
+                FIELDS.descriptionPosition,
+            ),
+            collapsibleDescription: await this.readBoolean(
+                FIELDS.collapsibleDescription,
+            ),
         };
     }
 
@@ -85,6 +97,7 @@ export class ProductConfigurationPage extends ConfigurationFormPage {
             "guestReview",
             "customerReview",
             "socialShare",
+            "collapsibleDescription",
         ] as const) {
             if (settings[key] !== undefined) {
                 await this.setBoolean(FIELDS[key], settings[key]);
@@ -105,7 +118,12 @@ export class ProductConfigurationPage extends ConfigurationFormPage {
             }
         }
 
-        for (const key of ["storefrontMode", "sortBy", "reviewSummary"] as const) {
+        for (const key of [
+            "storefrontMode",
+            "sortBy",
+            "reviewSummary",
+            "descriptionPosition",
+        ] as const) {
             if (settings[key] !== undefined) {
                 await this.setSelect(FIELDS[key], settings[key]);
             }
@@ -127,6 +145,7 @@ export class ProductConfigurationPage extends ConfigurationFormPage {
             "guestReview",
             "customerReview",
             "socialShare",
+            "collapsibleDescription",
         ] as const) {
             if (settings[key] !== undefined) {
                 await this.expectBoolean(FIELDS[key], settings[key]);
@@ -147,7 +166,12 @@ export class ProductConfigurationPage extends ConfigurationFormPage {
             }
         }
 
-        for (const key of ["storefrontMode", "sortBy", "reviewSummary"] as const) {
+        for (const key of [
+            "storefrontMode",
+            "sortBy",
+            "reviewSummary",
+            "descriptionPosition",
+        ] as const) {
             if (settings[key] !== undefined) {
                 await this.expectSelect(FIELDS[key], settings[key]);
             }

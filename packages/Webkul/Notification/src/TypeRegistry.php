@@ -69,7 +69,7 @@ class TypeRegistry
     {
         return array_keys(array_filter(
             $this->all(),
-            fn (array $definition) => ($definition['audience'] ?? null) === $audience
+            fn (array $definition): bool => ($definition['audience'] ?? null) === $audience
         ));
     }
 
@@ -81,7 +81,7 @@ class TypeRegistry
      */
     public function groupsOf(array $types): array
     {
-        $groups = array_unique(array_filter(array_map(fn (string $type) => $this->groupOf($type), $types)));
+        $groups = array_unique(array_filter(array_map(fn (string $type): ?string => $this->groupOf($type), $types)));
 
         return collect(config('notification_groups', []))
             ->only($groups)

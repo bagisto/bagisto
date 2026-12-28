@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('channel_inventory_sources', function (Blueprint $table) {
+        Schema::create('channel_inventory_sources', function (Blueprint $table): void {
             $table->integer('channel_id')->unsigned();
             $table->integer('inventory_source_id')->unsigned();
 
@@ -25,10 +23,8 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('channel_inventory_sources');
     }

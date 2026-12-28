@@ -14,7 +14,7 @@ use Webkul\Admin\Http\Controllers\User\TwoFactorController;
 /**
  * Dashboard routes.
  */
-Route::controller(DashboardController::class)->prefix('dashboard')->group(function () {
+Route::controller(DashboardController::class)->prefix('dashboard')->group(function (): void {
     Route::get('', 'index')->name('admin.dashboard.index');
 
     Route::get('stats', 'stats')->name('admin.dashboard.stats');
@@ -23,10 +23,10 @@ Route::controller(DashboardController::class)->prefix('dashboard')->group(functi
 /**
  * Datagrid routes.
  */
-Route::controller(DataGridController::class)->prefix('datagrid')->group(function () {
+Route::controller(DataGridController::class)->prefix('datagrid')->group(function (): void {
     Route::get('look-up', 'lookUp')->name('admin.datagrid.look_up');
 
-    Route::controller(SavedFilterController::class)->prefix('saved-filters')->group(function () {
+    Route::controller(SavedFilterController::class)->prefix('saved-filters')->group(function (): void {
         Route::post('', 'store')->name('admin.datagrid.saved_filters.store');
 
         Route::get('', 'get')->name('admin.datagrid.saved_filters.index');
@@ -50,7 +50,7 @@ Route::post('tinymce/upload', [TinyMCEController::class, 'upload'])->name('admin
 /**
  * AI Routes
  */
-Route::controller(MagicAIController::class)->prefix('magic-ai')->group(function () {
+Route::controller(MagicAIController::class)->prefix('magic-ai')->group(function (): void {
     Route::post('content', 'content')->name('admin.magic_ai.content');
 
     Route::post('image', 'image')->name('admin.magic_ai.image');
@@ -59,7 +59,7 @@ Route::controller(MagicAIController::class)->prefix('magic-ai')->group(function 
 /**
  * Admin profile routes.
  */
-Route::controller(AccountController::class)->prefix('account')->group(function () {
+Route::controller(AccountController::class)->prefix('account')->group(function (): void {
     Route::get('', 'edit')->name('admin.account.edit');
 
     Route::put('', 'update')->name('admin.account.update');
@@ -68,7 +68,7 @@ Route::controller(AccountController::class)->prefix('account')->group(function (
 /**
  * Admin two-factor authentication routes.
  */
-Route::controller(TwoFactorController::class)->prefix('two-factor')->group(function () {
+Route::controller(TwoFactorController::class)->prefix('two-factor')->group(function (): void {
     Route::get('setup', 'setup')->name('admin.two_factor.setup');
 
     Route::post('enable', 'enable')->middleware('throttle:5,1')->name('admin.two_factor.enable');

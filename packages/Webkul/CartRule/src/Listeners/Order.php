@@ -13,8 +13,6 @@ class Order
 {
     /**
      * Create a new listener instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CartRuleRepository $cartRuleRepository,
@@ -34,13 +32,31 @@ class Order
      */
     public function manageCartRule($order)
     {
-        if (! $order->discount_amount) {
+        if (
+            ! $order->discount_amount
+            && ! $this->hasFreeShippingRule($order)
+        ) {
             return;
         }
 
         $this->processCartRuleUsage($order);
 
         $this->processCouponUsage($order);
+    }
+
+    /**
+     * Whether a cart rule applied to the order makes its shipping free.
+     *
+     * @param  \Webkul\Sales\Contracts\Order  $order
+     */
+    protected function hasFreeShippingRule($order): bool
+    {
+        return $this->cartRuleRepository
+            ->getModel()
+            ->newQuery()
+            ->whereIn('id', array_filter(explode(',', (string) $order->applied_cart_rule_ids)))
+            ->where('free_shipping', 1)
+            ->exists();
     }
 
     /**
@@ -140,7 +156,7 @@ class Order
             $couponUsage = $this->lockedCouponUsage($order->customer_id, $coupon->id);
 
             if (
-                $couponUsage
+                $couponUsage instanceof CartRuleCouponUsage
                 && $couponUsage->times_used >= $coupon->usage_per_customer
             ) {
                 throw new CouponUsageLimitExceededException(
@@ -157,7 +173,7 @@ class Order
 
         $couponUsage ??= $this->lockedCouponUsage($order->customer_id, $coupon->id);
 
-        if ($couponUsage) {
+        if ($couponUsage instanceof CartRuleCouponUsage) {
             $couponUsage->increment('times_used');
         } else {
             $this->cartRuleCouponUsageRepository->create([

@@ -20,7 +20,7 @@ use function Pest\Laravel\postJson;
 // Index
 // ============================================================================
 
-it('should return the orders index page', function () {
+it('should return the orders index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.sales.orders.index'))
@@ -28,12 +28,12 @@ it('should return the orders index page', function () {
         ->assertSeeText(trans('admin::app.sales.orders.index.title'));
 });
 
-it('should deny guest access to the orders index page', function () {
+it('should deny guest access to the orders index page', function (): void {
     get(route('admin.sales.orders.index'))
         ->assertRedirect(route('admin.session.create'));
 });
 
-it('should list an order in the orders datagrid by its increment id', function () {
+it('should list an order in the orders datagrid by its increment id', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
@@ -51,7 +51,7 @@ it('should list an order in the orders datagrid by its increment id', function (
 // View
 // ============================================================================
 
-it('should return the order view page', function () {
+it('should return the order view page', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
@@ -62,7 +62,7 @@ it('should return the order view page', function () {
         ->assertSeeText($order->customer_email);
 });
 
-it('should show the translated status label for an order awaiting payment', function () {
+it('should show the translated status label for an order awaiting payment', function (): void {
     $order = $this->createOrder();
 
     $order->update(['status' => Order::STATUS_PENDING_PAYMENT]);
@@ -78,7 +78,7 @@ it('should show the translated status label for an order awaiting payment', func
         ->toContain(trans('admin::app.sales.orders.view.pending-payment'));
 });
 
-it('should show the order status on the information card in the admin language', function () {
+it('should show the order status on the information card in the admin language', function (): void {
     $order = $this->createOrder();
 
     $order->update(['status' => Order::STATUS_PENDING_PAYMENT]);
@@ -94,14 +94,14 @@ it('should show the order status on the information card in the admin language',
         ->not->toContain('Pending Payment');
 });
 
-it('should return not found for an order that does not exist', function () {
+it('should return not found for an order that does not exist', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.sales.orders.view', Order::query()->max('id') + 1))
         ->assertNotFound();
 });
 
-it('should show the note the customer left on the order view page', function () {
+it('should show the note the customer left on the order view page', function (): void {
     $order = $this->createOrder(['order_note' => 'Leave it at the door.']);
 
     $this->loginAsAdmin();
@@ -112,7 +112,7 @@ it('should show the note the customer left on the order view page', function () 
         ->assertSeeText('Leave it at the door.');
 });
 
-it('should not show an order note on the view page of an order placed without one', function () {
+it('should not show an order note on the view page of an order placed without one', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
@@ -126,7 +126,7 @@ it('should not show an order note on the view page of an order placed without on
 // Cancel
 // ============================================================================
 
-it('should cancel a pending order, mark its items canceled and release the ordered stock', function () {
+it('should cancel a pending order, mark its items canceled and release the ordered stock', function (): void {
     $product = $this->createSimpleProduct();
 
     $order = $this->createOrder(items: [['product' => $product, 'qty_ordered' => 2]]);
@@ -160,7 +160,7 @@ it('should cancel a pending order, mark its items canceled and release the order
     ]);
 });
 
-it('should refuse to cancel an order whose items are already invoiced', function () {
+it('should refuse to cancel an order whose items are already invoiced', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createSimpleProduct(), 'qty_ordered' => 2]]);
 
     $this->invoiceOrder($order);
@@ -182,7 +182,7 @@ it('should refuse to cancel an order whose items are already invoiced', function
     ]);
 });
 
-it('should cancel an order when refreshing the product listing hits a deadlock', function () {
+it('should cancel an order when refreshing the product listing hits a deadlock', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createSimpleProduct(), 'qty_ordered' => 2]]);
 
     $indexer = Mockery::mock(FlatIndexer::class.'[refreshDerivedColumns]', [
@@ -214,7 +214,7 @@ it('should cancel an order when refreshing the product listing hits a deadlock',
 // Comment
 // ============================================================================
 
-it('should add a comment to an order', function () {
+it('should add a comment to an order', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
@@ -232,7 +232,7 @@ it('should add a comment to an order', function () {
     ]);
 });
 
-it('should add a comment and notify the customer', function () {
+it('should add a comment and notify the customer', function (): void {
     Mail::fake();
 
     $order = $this->createOrder();
@@ -254,7 +254,7 @@ it('should add a comment and notify the customer', function () {
     Mail::assertQueued(CommentedNotification::class, fn (CommentedNotification $mail) => $mail->hasTo($order->customer_email));
 });
 
-it('should fail validation when comment is missing', function () {
+it('should fail validation when comment is missing', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
@@ -270,7 +270,7 @@ it('should fail validation when comment is missing', function () {
 // Search
 // ============================================================================
 
-it('should search orders by customer email regardless of case', function () {
+it('should search orders by customer email regardless of case', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
@@ -280,7 +280,7 @@ it('should search orders by customer email regardless of case', function () {
         ->assertJsonFragment(['customer_email' => $order->customer_email]);
 });
 
-it('should search orders by their increment id', function () {
+it('should search orders by their increment id', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
@@ -290,7 +290,7 @@ it('should search orders by their increment id', function () {
         ->assertJsonPath('data.0.id', $order->id);
 });
 
-it('should label a found order with its status in the admin language', function () {
+it('should label a found order with its status in the admin language', function (): void {
     $order = $this->createOrder();
 
     $order->update(['status' => Order::STATUS_PENDING_PAYMENT]);
@@ -308,7 +308,7 @@ it('should label a found order with its status in the admin language', function 
 // Reorder
 // ============================================================================
 
-it('should build an inactive cart holding the items of the order for its customer', function () {
+it('should build an inactive cart holding the items of the order for its customer', function (): void {
     $product = $this->createSimpleProduct();
 
     $order = $this->createOrder(items: [['product' => $product, 'qty_ordered' => 2]]);
@@ -330,7 +330,7 @@ it('should build an inactive cart holding the items of the order for its custome
     ]);
 });
 
-it('should refuse to reorder while reorder is turned off for the admin', function () {
+it('should refuse to reorder while reorder is turned off for the admin', function (): void {
     $order = $this->createOrder(items: [['product' => $this->createSimpleProduct()]]);
 
     $this->setConfig('sales.order_settings.reorder.admin', 0);
@@ -346,7 +346,7 @@ it('should refuse to reorder while reorder is turned off for the admin', functio
     ]);
 });
 
-it('should refuse to reorder a guest order', function () {
+it('should refuse to reorder a guest order', function (): void {
     $order = $this->createGuestOrder();
 
     $this->loginAsAdmin();
@@ -362,7 +362,7 @@ it('should refuse to reorder a guest order', function () {
 // New Order Mail
 // ============================================================================
 
-it('should show the order note, line breaks kept and markup escaped, in the new order mail', function () {
+it('should show the order note, line breaks kept and markup escaped, in the new order mail', function (): void {
     $order = $this->createOrder(['order_note' => "Leave it at the door.\nRing <b>twice</b>."]);
 
     (new CreatedNotification($order))
@@ -372,7 +372,7 @@ it('should show the order note, line breaks kept and markup escaped, in the new 
         ->assertDontSeeInHtml('<b>twice</b>', false);
 });
 
-it('should leave the order note out of the new order mail of an order placed without one', function () {
+it('should leave the order note out of the new order mail of an order placed without one', function (): void {
     $order = $this->createOrder();
 
     (new CreatedNotification($order))

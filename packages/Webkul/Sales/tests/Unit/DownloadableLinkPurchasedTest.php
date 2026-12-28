@@ -49,7 +49,7 @@ function consume(DownloadableLinkPurchased $link): bool
 // Spending A Download
 // ============================================================================
 
-it('should spend one download per request until the entitlement is gone', function () {
+it('should spend one download per request until the entitlement is gone', function (): void {
     $link = purchasedLink(3);
 
     expect(consume($link))->toBeTrue()
@@ -59,7 +59,7 @@ it('should spend one download per request until the entitlement is gone', functi
         ->and($link->refresh()->download_used)->toBe(3);
 });
 
-it('should expire the purchased link once its last download is spent', function () {
+it('should expire the purchased link once its last download is spent', function (): void {
     $link = purchasedLink(1);
 
     expect(consume($link))->toBeTrue()
@@ -67,7 +67,7 @@ it('should expire the purchased link once its last download is spent', function 
         ->and($link->download_used)->toBe(1);
 });
 
-it('should leave the link available while downloads remain', function () {
+it('should leave the link available while downloads remain', function (): void {
     $link = purchasedLink(2);
 
     expect(consume($link))->toBeTrue()
@@ -79,21 +79,21 @@ it('should leave the link available while downloads remain', function () {
 // Refusing One
 // ============================================================================
 
-it('should refuse a download when the entitlement is already spent', function () {
+it('should refuse a download when the entitlement is already spent', function (): void {
     $link = purchasedLink(1, ['download_used' => 1]);
 
     expect(consume($link))->toBeFalse()
         ->and($link->refresh()->download_used)->toBe(1);
 });
 
-it('should refuse a download when every remaining one has been canceled', function () {
+it('should refuse a download when every remaining one has been canceled', function (): void {
     $link = purchasedLink(2, ['download_canceled' => 2]);
 
     expect(consume($link))->toBeFalse()
         ->and($link->refresh()->download_used)->toBe(0);
 });
 
-it('should refuse a download for a purchased link that does not exist', function () {
+it('should refuse a download for a purchased link that does not exist', function (): void {
     expect(app(DownloadableLinkPurchasedRepository::class)->consumeDownload(999999))->toBeFalse();
 });
 
@@ -101,7 +101,7 @@ it('should refuse a download for a purchased link that does not exist', function
 // Counting From The Stored Value
 // ============================================================================
 
-it('should count the download against the stored value, not one read earlier', function () {
+it('should count the download against the stored value, not one read earlier', function (): void {
     $link = purchasedLink(5);
 
     DownloadableLinkPurchased::where('id', $link->id)->update(['download_used' => 2]);
@@ -114,7 +114,7 @@ it('should count the download against the stored value, not one read earlier', f
 // Unlimited Downloads
 // ============================================================================
 
-it('should keep serving a link bought with no download limit', function () {
+it('should keep serving a link bought with no download limit', function (): void {
     $link = purchasedLink(0);
 
     expect(consume($link))->toBeTrue()
@@ -128,7 +128,7 @@ it('should keep serving a link bought with no download limit', function () {
 // Revoking On Refund Or Cancellation
 // ============================================================================
 
-it('should expire the link and give up its unspent downloads when revoked', function () {
+it('should expire the link and give up its unspent downloads when revoked', function (): void {
     $link = purchasedLink(3);
 
     consume($link);
@@ -141,7 +141,7 @@ it('should expire the link and give up its unspent downloads when revoked', func
         ->and(consume($link))->toBeFalse();
 });
 
-it('should expire an unlimited link when revoked without cancelling a negative amount', function () {
+it('should expire an unlimited link when revoked without cancelling a negative amount', function (): void {
     $link = purchasedLink(0);
 
     consume($link);
@@ -157,7 +157,7 @@ it('should expire an unlimited link when revoked without cancelling a negative a
 // Invoicing
 // ============================================================================
 
-it('should make the link available again when it is invoiced', function () {
+it('should make the link available again when it is invoiced', function (): void {
     $link = purchasedLink(2, ['status' => 'pending']);
 
     app(DownloadableLinkPurchasedRepository::class)
@@ -166,7 +166,7 @@ it('should make the link available again when it is invoiced', function () {
     expect($link->refresh()->status)->toBe('available');
 });
 
-it('should not spend more downloads than the invoiced quantity entitles', function () {
+it('should not spend more downloads than the invoiced quantity entitles', function (): void {
     $order = test()->createOrder([], [['qty_ordered' => 2]]);
 
     test()->invoiceOrder($order, [$order->items->first()->id => 1]);
@@ -178,7 +178,7 @@ it('should not spend more downloads than the invoiced quantity entitles', functi
         ->and($link->refresh()->download_used)->toBe(1);
 });
 
-it('should scale the entitlement to its own item, not the whole order', function () {
+it('should scale the entitlement to its own item, not the whole order', function (): void {
     $order = test()->createOrder([], [['qty_ordered' => 3], ['qty_ordered' => 7]]);
 
     $downloadableItem = $order->items->first();

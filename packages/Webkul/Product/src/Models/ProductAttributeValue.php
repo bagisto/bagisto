@@ -43,7 +43,7 @@ class ProductAttributeValue extends Model implements ProductAttributeValueContra
     /**
      * The attributes that should be cast.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $casts = [
         'boolean_value' => 'boolean',
@@ -52,7 +52,7 @@ class ProductAttributeValue extends Model implements ProductAttributeValueContra
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var list<string>
      */
     protected $fillable = [
         'product_id',

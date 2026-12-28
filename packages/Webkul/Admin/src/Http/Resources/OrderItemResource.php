@@ -18,7 +18,7 @@ class OrderItemResource extends JsonResource
         return [
             'id' => $this->id,
             'order_id' => $this->order_id,
-            'additional' => (object) $this->resource->additional ?? [],
+            'additional' => (object) ($this->resource->additional ?? []),
             'product' => new ProductResource($this->product),
         ];
     }

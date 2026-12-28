@@ -27,7 +27,7 @@ class Item
      */
     public function getName(): string
     {
-        return $this->name ?? '';
+        return $this->name;
     }
 
     /**
@@ -35,7 +35,7 @@ class Item
      */
     public function getFields(): Collection
     {
-        return collect($this->fields)->map(function ($field) {
+        return collect($this->fields)->map(function ($field): ItemField {
             return new ItemField(
                 item_key: $this->key,
                 name: $field['name'],
@@ -167,7 +167,7 @@ class Item
     /**
      * Format options.
      */
-    private function formatOptions($options)
+    private function formatOptions($options): array|string
     {
         return is_array($options) ? $options : (is_string($options) ? $options : []);
     }

@@ -4,7 +4,7 @@
 // Special Price vs Catalog Rule
 // ============================================================================
 
-it('should charge an associated product of a grouped product at its special price when it beats the catalog rule', function () {
+it('should charge an associated product of a grouped product at its special price when it beats the catalog rule', function (): void {
     $product = $this->createGroupedProduct([1000]);
 
     $this->setSpecialPriceOnProduct($product->grouped_products->first()->associated_product, 800);
@@ -16,7 +16,7 @@ it('should charge an associated product of a grouped product at its special pric
     $this->assertCartItemPrice($response, 800);
 });
 
-it('should charge an associated product of a grouped product at the catalog rule price when it beats the special price', function () {
+it('should charge an associated product of a grouped product at the catalog rule price when it beats the special price', function (): void {
     $product = $this->createGroupedProduct([1000]);
 
     $this->setSpecialPriceOnProduct($product->grouped_products->first()->associated_product, 800);
@@ -32,7 +32,7 @@ it('should charge an associated product of a grouped product at the catalog rule
 // Group Price As Floor
 // ============================================================================
 
-it('should charge an associated product of a grouped product at its customer group price when it beats the special price', function () {
+it('should charge an associated product of a grouped product at its customer group price when it beats the special price', function (): void {
     $product = $this->createGroupedProduct([1000]);
 
     $associated = $product->grouped_products->first()->associated_product;
@@ -50,7 +50,7 @@ it('should charge an associated product of a grouped product at its customer gro
 // Cart Rule Stacking
 // ============================================================================
 
-it('should take a cart rule discount off the associated product price of a grouped product', function () {
+it('should take a cart rule discount off the associated product price of a grouped product', function (): void {
     $product = $this->createGroupedProduct([800]);
 
     $this->createCartRuleForPricing(['action_type' => 'by_fixed', 'discount_amount' => 50]);

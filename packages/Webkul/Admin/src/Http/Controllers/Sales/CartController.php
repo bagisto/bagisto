@@ -20,8 +20,6 @@ class CartController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(
         protected CartRepository $cartRepository,
@@ -199,7 +197,7 @@ class CartController extends Controller
     /**
      * Store shipping method.
      *
-     * @return Response
+     * @return JsonResponse
      */
     public function storeShippingMethod(int $id)
     {
@@ -229,7 +227,7 @@ class CartController extends Controller
     /**
      * Store payment method.
      *
-     * @return array
+     * @return array|JsonResponse
      */
     public function storePaymentMethod(int $id)
     {
@@ -305,7 +303,7 @@ class CartController extends Controller
                 'data' => new CartResource(Cart::getCart()),
                 'message' => trans('admin::app.sales.orders.create.coupon-not-found'),
             ]))->response()->setStatusCode(Response::HTTP_NOT_FOUND);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return (new JsonResource([
                 'data' => new CartResource(Cart::getCart()),
                 'message' => trans('admin::app.sales.orders.create.coupon-error'),

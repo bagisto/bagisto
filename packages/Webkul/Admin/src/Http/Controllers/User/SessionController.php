@@ -4,10 +4,10 @@ namespace Webkul\Admin\Http\Controllers\User;
 
 use Illuminate\Foundation\Auth\ThrottlesLogins;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Webkul\Admin\Http\Controllers\Controller;
 
 class SessionController extends Controller
@@ -27,7 +27,7 @@ class SessionController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return View
+     * @return View|RedirectResponse
      */
     public function create()
     {
@@ -35,7 +35,7 @@ class SessionController extends Controller
             return redirect()->route('admin.dashboard.index');
         }
 
-        if (strpos(url()->previous(), 'admin') !== false) {
+        if (str_contains(url()->previous(), 'admin')) {
             $intendedUrl = url()->previous();
         } else {
             $intendedUrl = route('admin.dashboard.index');
@@ -57,7 +57,7 @@ class SessionController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return Response
+     * @return Response|RedirectResponse
      */
     public function store()
     {
@@ -104,7 +104,7 @@ class SessionController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @return Response
+     * @return RedirectResponse
      */
     public function destroy()
     {
@@ -196,7 +196,7 @@ class SessionController extends Controller
      */
     private function findFirstAccessibleChildPermission($allPermissions, $parentKey)
     {
-        $children = $allPermissions->filter(function ($item) use ($parentKey) {
+        $children = $allPermissions->filter(function ($item) use ($parentKey): bool {
             return str_starts_with($item['key'], $parentKey.'.')
                 && substr_count($item['key'], '.') === substr_count($parentKey, '.') + 1
                 && bouncer()->hasPermission($item['key']);
@@ -226,9 +226,8 @@ class SessionController extends Controller
      *
      * @param  Collection  $allPermissions
      * @param  string  $route
-     * @return bool
      */
-    private function hasAllRequiredPermissionsForRoute($allPermissions, $route)
+    private function hasAllRequiredPermissionsForRoute($allPermissions, $route): bool
     {
         $requiredPermissions = $allPermissions->where('route', $route);
 

@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('catalog_rules', function (Blueprint $table) {
+        Schema::create('catalog_rules', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name')->nullable();
             $table->string('description')->nullable();
@@ -32,10 +30,8 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('catalog_rules');
     }

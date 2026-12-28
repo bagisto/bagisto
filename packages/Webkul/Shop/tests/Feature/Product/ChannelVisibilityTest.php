@@ -6,14 +6,14 @@ use Webkul\Category\Models\Category;
 // Products
 // ============================================================================
 
-it('should render a product assigned to the current channel', function () {
+it('should render a product assigned to the current channel', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->get(route('shop.product_or_category.index', $product->url_key))
         ->assertOk();
 });
 
-it('should not render a product that is not assigned to the current channel', function () {
+it('should not render a product that is not assigned to the current channel', function (): void {
     $product = $this->createSimpleProduct();
 
     $product->channels()->detach();
@@ -26,13 +26,13 @@ it('should not render a product that is not assigned to the current channel', fu
 // Cart
 // ============================================================================
 
-it('should add a product assigned to the current channel to the cart', function () {
+it('should add a product assigned to the current channel to the cart', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id)->assertOk();
 });
 
-it('should not add a product that is not assigned to the current channel to the cart', function () {
+it('should not add a product that is not assigned to the current channel to the cart', function (): void {
     $product = $this->createSimpleProduct();
 
     $product->channels()->detach();
@@ -40,7 +40,7 @@ it('should not add a product that is not assigned to the current channel to the 
     $this->addProductToCart($product->id)->assertBadRequest();
 });
 
-it('should drop a cart item whose product is no longer in the current channel', function () {
+it('should drop a cart item whose product is no longer in the current channel', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id)->assertOk();
@@ -57,7 +57,7 @@ it('should drop a cart item whose product is no longer in the current channel', 
 // Categories
 // ============================================================================
 
-it('should render a category that sits under the current channel root', function () {
+it('should render a category that sits under the current channel root', function (): void {
     $category = Category::factory()->hasTranslations()->create([
         'parent_id' => core()->getCurrentChannel()->root_category_id,
     ]);
@@ -66,7 +66,7 @@ it('should render a category that sits under the current channel root', function
         ->assertOk();
 });
 
-it('should not render a category that sits outside the current channel root', function () {
+it('should not render a category that sits outside the current channel root', function (): void {
     $otherRoot = Category::factory()->hasTranslations()->create(['parent_id' => null]);
 
     $category = Category::factory()->hasTranslations()->create([

@@ -10,7 +10,7 @@ class ProductGroupedProductFactory extends Factory
     /**
      * The name of the factory's corresponding model.
      *
-     * @var string
+     * @var class-string<ProductGroupedProduct>
      */
     protected $model = ProductGroupedProduct::class;
 
@@ -20,7 +20,7 @@ class ProductGroupedProductFactory extends Factory
     public function definition(): array
     {
         return [
-            'qty' => rand(10, 50),
+            'qty' => random_int(10, 50),
             'sort_order' => 0,
         ];
     }

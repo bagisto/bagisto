@@ -36,11 +36,38 @@ function refundPayload(int $orderItemId, int $qty, array $overrides = []): array
     ];
 }
 
+/**
+ * Create an invoiced order of two 50.00 items with 20.00 shipping, half of it discounted and 1.00 tax on the rest.
+ */
+function invoicedOrderWithDiscountedShipping(): Order
+{
+    $order = test()->createOrder([
+        'sub_total' => 100,
+        'base_sub_total' => 100,
+        'shipping_amount' => 20,
+        'base_shipping_amount' => 20,
+        'shipping_discount_amount' => 10,
+        'base_shipping_discount_amount' => 10,
+        'shipping_tax_amount' => 1,
+        'base_shipping_tax_amount' => 1,
+        'discount_amount' => 10,
+        'base_discount_amount' => 10,
+        'tax_amount' => 1,
+        'base_tax_amount' => 1,
+        'grand_total' => 111,
+        'base_grand_total' => 111,
+    ], [['product' => test()->createSimpleProduct(), 'qty_ordered' => 2, 'price' => 50]]);
+
+    test()->invoiceOrder($order);
+
+    return $order->refresh()->load('items');
+}
+
 // ============================================================================
 // Index
 // ============================================================================
 
-it('should return the refunds index page', function () {
+it('should return the refunds index page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.sales.refunds.index'))
@@ -48,7 +75,7 @@ it('should return the refunds index page', function () {
         ->assertSeeText(trans('admin::app.sales.refunds.index.title'));
 });
 
-it('should deny guest access to the refunds index page', function () {
+it('should deny guest access to the refunds index page', function (): void {
     get(route('admin.sales.refunds.index'))
         ->assertRedirect(route('admin.session.create'));
 });
@@ -57,7 +84,7 @@ it('should deny guest access to the refunds index page', function () {
 // Store
 // ============================================================================
 
-it('should refund the invoiced quantity, record it on the item and close the order when nothing is left', function () {
+it('should refund the invoiced quantity, record it on the item and close the order when nothing is left', function (): void {
     $order = invoicedOrder(qty: 2, price: 50);
 
     $item = $order->items->first();
@@ -91,7 +118,7 @@ it('should refund the invoiced quantity, record it on the item and close the ord
         ->and((float) $order->grand_total_refunded)->toBePrice(100);
 });
 
-it('should keep the order open after a partial refund', function () {
+it('should keep the order open after a partial refund', function (): void {
     $order = invoicedOrder(qty: 2, price: 50);
 
     $this->loginAsAdmin();
@@ -110,7 +137,7 @@ it('should keep the order open after a partial refund', function () {
         ->and((float) $order->grand_total_refunded)->toBePrice(50);
 });
 
-it('should subtract an adjustment fee from the refund total', function () {
+it('should subtract an adjustment fee from the refund total', function (): void {
     $order = invoicedOrder(qty: 2, price: 50);
 
     $this->loginAsAdmin();
@@ -128,7 +155,35 @@ it('should subtract an adjustment fee from the refund total', function () {
     expect((float) $order->refresh()->grand_total_refunded)->toBePrice(45);
 });
 
-it('should return the refunded quantity of a shipped product to its inventory source', function () {
+it('should refund the paid part of a discounted shipping amount with all of its tax', function (): void {
+    $order = invoicedOrderWithDiscountedShipping();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.sales.refunds.store', $order->id), refundPayload($order->items->first()->id, 2, [
+        'shipping' => 10,
+    ]))->assertSessionHas('success');
+
+    $refund = Refund::query()->where('order_id', $order->id)->sole();
+
+    expect((float) $refund->base_shipping_tax_amount)->toBePrice(1)
+        ->and((float) $refund->base_grand_total)->toBePrice(111)
+        ->and((float) $order->refresh()->base_grand_total_refunded)->toBePrice(111);
+});
+
+it('should refuse to refund the discounted part of a shipping amount', function (): void {
+    $order = invoicedOrderWithDiscountedShipping();
+
+    $this->loginAsAdmin();
+
+    postJson(route('admin.sales.refunds.store', $order->id), refundPayload($order->items->first()->id, 2, [
+        'shipping' => 20,
+    ]))->assertJsonValidationErrorFor('refund.shipping');
+
+    $this->assertDatabaseMissing('refunds', ['order_id' => $order->id]);
+});
+
+it('should return the refunded quantity of a shipped product to its inventory source', function (): void {
     $product = $this->createSimpleProduct();
 
     $product->inventories()->update(['qty' => 10]);
@@ -155,7 +210,7 @@ it('should return the refunded quantity of a shipped product to its inventory so
     ]);
 });
 
-it('should refuse a refund of more than the quantity left to refund', function () {
+it('should refuse a refund of more than the quantity left to refund', function (): void {
     $order = invoicedOrder(qty: 2);
 
     $this->loginAsAdmin();
@@ -167,7 +222,7 @@ it('should refuse a refund of more than the quantity left to refund', function (
     $this->assertDatabaseMissing('refunds', ['order_id' => $order->id]);
 });
 
-it('should refuse a refund that exceeds the amount still refundable', function () {
+it('should refuse a refund that exceeds the amount still refundable', function (): void {
     $order = invoicedOrder(qty: 2, price: 50);
 
     $this->loginAsAdmin();
@@ -177,13 +232,58 @@ it('should refuse a refund that exceeds the amount still refundable', function (
     ]))
         ->assertRedirect()
         ->assertSessionHas('error', trans('admin::app.sales.refunds.create.refund-limit-error', [
-            'amount' => core()->formatBasePrice(1050),
+            'amount' => core()->formatBasePrice(100),
         ]));
 
     $this->assertDatabaseMissing('refunds', ['order_id' => $order->id]);
 });
 
-it('should refuse a refund that adds up to nothing', function () {
+it('should add an adjustment to a refund as long as it stays within the invoiced amount', function (): void {
+    $order = invoicedOrder(qty: 2, price: 50);
+
+    $this->loginAsAdmin();
+
+    post(route('admin.sales.refunds.store', $order->id), refundPayload($order->items->first()->id, 1, [
+        'adjustment_refund' => 5,
+    ]))->assertSessionHas('success', trans('admin::app.sales.refunds.create.create-success'));
+
+    expect((float) Refund::query()->where('order_id', $order->id)->sole()->base_grand_total)->toBePrice(55);
+
+    post(route('admin.sales.refunds.store', $order->id), refundPayload($order->items->first()->id, 1))
+        ->assertSessionHas('error', trans('admin::app.sales.refunds.create.refund-limit-error', [
+            'amount' => core()->formatBasePrice(45),
+        ]));
+});
+
+it('should not refund again the fee kept from an earlier refund', function (): void {
+    $order = invoicedOrder(qty: 2, price: 50);
+
+    $this->loginAsAdmin();
+
+    post(route('admin.sales.refunds.store', $order->id), refundPayload($order->items->first()->id, 1, [
+        'adjustment_fee' => 5,
+    ]))->assertSessionHas('success');
+
+    post(route('admin.sales.refunds.store', $order->id), refundPayload($order->items->first()->id, 1, [
+        'adjustment_refund' => 5,
+    ]))->assertSessionHas('error', trans('admin::app.sales.refunds.create.refund-limit-error', [
+        'amount' => core()->formatBasePrice(50),
+    ]));
+});
+
+it('should refuse a refund whose fee is higher than the amount of its items', function (): void {
+    $order = invoicedOrder(qty: 2, price: 50);
+
+    $this->loginAsAdmin();
+
+    post(route('admin.sales.refunds.store', $order->id), refundPayload($order->items->first()->id, 1, [
+        'adjustment_fee' => 60,
+    ]))->assertSessionHas('error', trans('admin::app.sales.refunds.create.invalid-refund-amount-error'));
+
+    $this->assertDatabaseMissing('refunds', ['order_id' => $order->id]);
+});
+
+it('should refuse a refund that adds up to nothing', function (): void {
     $order = invoicedOrder();
 
     $this->loginAsAdmin();
@@ -195,7 +295,7 @@ it('should refuse a refund that adds up to nothing', function () {
     $this->assertDatabaseMissing('refunds', ['order_id' => $order->id]);
 });
 
-it('should refuse to refund an order that has not been invoiced', function () {
+it('should refuse to refund an order that has not been invoiced', function (): void {
     $order = $this->createOrder();
 
     $this->loginAsAdmin();
@@ -207,7 +307,7 @@ it('should refuse to refund an order that has not been invoiced', function () {
     $this->assertDatabaseMissing('refunds', ['order_id' => $order->id]);
 });
 
-it('should store a refund and send email notification', function () {
+it('should store a refund and send email notification', function (): void {
     Mail::fake();
 
     $this->setConfig('emails.general.notifications.emails.general.notifications.new_refund', 1);
@@ -224,7 +324,7 @@ it('should store a refund and send email notification', function () {
     Mail::assertQueued(RefundedNotification::class, fn (RefundedNotification $mail) => $mail->hasTo($order->customer_email));
 });
 
-it('should mark only the refund it mails as emailed, leaving every other refund as it was', function () {
+it('should mark only the refund it mails as emailed, leaving every other refund as it was', function (): void {
     Mail::fake();
 
     $this->setConfig('emails.general.notifications.emails.general.notifications.new_refund', 0);
@@ -251,7 +351,7 @@ it('should mark only the refund it mails as emailed, leaving every other refund 
         ->and((bool) $earlier->email_sent)->toBeFalse();
 });
 
-it('should fail validation when a refund item quantity is not numeric', function () {
+it('should fail validation when a refund item quantity is not numeric', function (): void {
     $order = invoicedOrder();
 
     $this->loginAsAdmin();
@@ -267,7 +367,7 @@ it('should fail validation when a refund item quantity is not numeric', function
 // View
 // ============================================================================
 
-it('should return the refund view page', function () {
+it('should return the refund view page', function (): void {
     $order = invoicedOrder();
 
     $this->loginAsAdmin();
@@ -286,7 +386,7 @@ it('should return the refund view page', function () {
 // Update Totals
 // ============================================================================
 
-it('should total up a refund before it is created', function () {
+it('should total up a refund before it is created', function (): void {
     $order = invoicedOrder(qty: 2, price: 50);
 
     $this->loginAsAdmin();
@@ -303,7 +403,7 @@ it('should total up a refund before it is created', function () {
         ->assertJsonPath('grand_total.formatted_price', core()->formatBasePrice(55));
 });
 
-it('should reject totals for more than the quantity left to refund', function () {
+it('should reject totals for more than the quantity left to refund', function (): void {
     $order = invoicedOrder(qty: 2);
 
     $this->loginAsAdmin();

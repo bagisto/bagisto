@@ -82,7 +82,7 @@ function addToCartWithUpload(Product $product, ProductCustomizableOption $option
 // Order Files
 // ============================================================================
 
-it('should not relocate a file outside the customer upload directory when managing customizable options', function () {
+it('should not relocate a file outside the customer upload directory when managing customizable options', function (): void {
     Storage::fake();
 
     Storage::put('products/1/victim.png', 'victim-contents');
@@ -99,7 +99,7 @@ it('should not relocate a file outside the customer upload directory when managi
         ->toBe('products/1/victim.png');
 });
 
-it('should relocate a genuinely uploaded customizable option file into the orders directory', function () {
+it('should relocate a genuinely uploaded customizable option file into the orders directory', function (): void {
     Storage::fake();
 
     Storage::put('carts/42/upload.png', 'upload-contents');
@@ -120,7 +120,7 @@ it('should relocate a genuinely uploaded customizable option file into the order
 // Cart Uploads
 // ============================================================================
 
-it('should store a customer upload under its accepted extension', function () {
+it('should store a customer upload under its accepted extension', function (): void {
     Storage::fake();
 
     [$product, $option] = productWithFileOption('jpg,png');
@@ -137,7 +137,7 @@ it('should store a customer upload under its accepted extension', function () {
         ->and($files[0])->toEndWith('.jpg');
 });
 
-it('should refuse a customer upload whose extension would be served as a page, even when the option lists it', function (string $name) {
+it('should refuse a customer upload whose extension would be served as a page, even when the option lists it', function (string $name): void {
     Storage::fake();
 
     [$product, $option] = productWithFileOption('html,svg,jpg');
@@ -152,7 +152,7 @@ it('should refuse a customer upload whose extension would be served as a page, e
     'svg' => ['payload.svg'],
 ]);
 
-it('should refuse a customer upload whose contents would be rendered as a page, whatever its extension', function (string $name, string $contents) {
+it('should refuse a customer upload whose contents would be rendered as a page, whatever its extension', function (string $name, string $contents): void {
     Storage::fake();
 
     [$product, $option] = productWithFileOption('jpg,png,txt');
@@ -168,7 +168,7 @@ it('should refuse a customer upload whose contents would be rendered as a page, 
     'xml named as text' => ['payload.txt', '<?xml version="1.0"?><root/>'],
 ]);
 
-it('should refuse a customer upload with an active or missing extension when the option lists none', function (string $name) {
+it('should refuse a customer upload with an active or missing extension when the option lists none', function (string $name): void {
     Storage::fake();
 
     [$product, $option] = productWithFileOption('');
@@ -182,7 +182,7 @@ it('should refuse a customer upload with an active or missing extension when the
     'no extension' => ['payload'],
 ]);
 
-it('should store a customer upload in the cart it was added to, whatever cart id the request carries', function () {
+it('should store a customer upload in the cart it was added to, whatever cart id the request carries', function (): void {
     Storage::fake();
 
     [$product, $option] = productWithFileOption('png');

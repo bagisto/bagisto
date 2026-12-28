@@ -66,7 +66,7 @@ trait CurrencyFormatter
             $separators[$formatter->getSymbol(\NumberFormatter::DECIMAL_SEPARATOR_SYMBOL)] = $currency->decimal_separator;
         }
 
-        if (! empty($separators)) {
+        if ($separators !== []) {
             $formattedCurrency = strtr($formattedCurrency, $separators);
         }
 

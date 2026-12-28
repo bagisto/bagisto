@@ -25,7 +25,7 @@ return new class extends Migration
                 'updated_at' => Carbon::now(),
             ]);
 
-        Schema::table('attribute_groups', function (Blueprint $table) {
+        Schema::table('attribute_groups', function (Blueprint $table): void {
             $families = DB::table('attribute_families')->get();
 
             foreach ($families as $family) {
@@ -61,7 +61,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('attribute_groups', function (Blueprint $table) {
+        Schema::table('attribute_groups', function (Blueprint $table): void {
             //
         });
     }

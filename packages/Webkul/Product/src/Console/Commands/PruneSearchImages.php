@@ -38,14 +38,14 @@ class PruneSearchImages extends Command
 
         $directories = array_filter(
             Storage::directories(SearchRepository::SEARCH_IMAGES_DIRECTORY),
-            fn (string $directory) => $this->isDayBefore($directory, $today)
+            fn (string $directory): bool => $this->isDayBefore($directory, $today)
         );
 
         if (Storage::directoryExists(self::LEGACY_DIRECTORY)) {
             $directories[] = self::LEGACY_DIRECTORY;
         }
 
-        $failed = array_filter($directories, fn (string $directory) => ! Storage::deleteDirectory($directory));
+        $failed = array_filter($directories, fn (string $directory): bool => ! Storage::deleteDirectory($directory));
 
         foreach ($failed as $directory) {
             $message = "Could not delete the image search folder [{$directory}].";
@@ -57,7 +57,7 @@ class PruneSearchImages extends Command
 
         $this->components->info('Pruned '.(count($directories) - count($failed)).' image search folder(s).');
 
-        return empty($failed) ? self::SUCCESS : self::FAILURE;
+        return $failed === [] ? self::SUCCESS : self::FAILURE;
     }
 
     /**

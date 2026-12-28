@@ -1,9 +1,14 @@
 import { test } from "../../../setup";
+import { CategoryPage } from "../../../pages/admin/catalog/categories/CategoryPage";
 import {
     ProductConfigurationPage,
     type ProductSettings,
 } from "../../../pages/admin/configuration/catalog/ProductConfigurationPage";
+import { CategoryShopPage } from "../../../pages/shop/CategoryShopPage";
 import { uniqueStamp } from "../../../utils/faker";
+
+const DESCRIPTION_FILLER =
+    "Every piece in this range is made to order from responsibly sourced materials and finished by hand in our workshop.";
 
 function other(current: string, first: string, second: string): string {
     return current === first ? second : first;
@@ -92,5 +97,72 @@ test.describe("product configuration", () => {
         await configPage.applySettings(changed);
 
         await configPage.expectSettings(changed);
+    });
+
+    test.describe("category view page", () => {
+        let categoryPage: CategoryPage;
+        let categoryName: string;
+        let slug: string;
+        let opening: string;
+
+        test.beforeEach(async ({ adminPage }) => {
+            const stamp = uniqueStamp();
+
+            categoryPage = new CategoryPage(adminPage);
+            categoryName = `Story ${stamp}`;
+            slug = `story-${stamp}`;
+            opening = `The story behind this category ${stamp}`;
+
+            const paragraphs = [opening, ...Array(11).fill(DESCRIPTION_FILLER)];
+
+            await categoryPage.createCategory({
+                name: categoryName,
+                slug,
+                description: paragraphs
+                    .map((paragraph) => `<p>${paragraph}</p>`)
+                    .join(""),
+            });
+        });
+
+        test.afterEach(async () => {
+            await categoryPage.deleteCategoriesIfPresent([categoryName]);
+        });
+
+        test("should show the category description above or below the products where it is placed", async ({
+            adminPage,
+        }) => {
+            const categoryShopPage = new CategoryShopPage(adminPage);
+
+            await configPage.applySettings({
+                descriptionPosition: "top",
+                collapsibleDescription: false,
+            });
+
+            await categoryShopPage.open(slug);
+            await categoryShopPage.expectDescriptionAboveProducts(opening);
+
+            await configPage.applySettings({ descriptionPosition: "bottom" });
+
+            await categoryShopPage.open(slug);
+            await categoryShopPage.expectDescriptionBelowProducts(opening);
+        });
+
+        test("should collapse a long category description until read more is pressed", async ({
+            adminPage,
+        }) => {
+            const categoryShopPage = new CategoryShopPage(adminPage);
+
+            await configPage.applySettings({
+                descriptionPosition: "top",
+                collapsibleDescription: true,
+            });
+
+            await categoryShopPage.open(slug);
+            await categoryShopPage.expectDescriptionCollapsed(opening);
+
+            await categoryShopPage.expandDescription();
+
+            await categoryShopPage.expectDescriptionExpanded(opening);
+        });
     });
 });

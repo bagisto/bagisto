@@ -4,7 +4,7 @@ use Webkul\Core\Models\Currency;
 use Webkul\Omnibus\Models\OmnibusPrice;
 use Webkul\Omnibus\Services\OmnibusPriceManager;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->manager = app(OmnibusPriceManager::class);
 
     $this->setOmnibusEnabled(false);
@@ -16,7 +16,7 @@ beforeEach(function () {
 // Enablement Gate
 // ============================================================================
 
-it('should record no snapshots when Omnibus is disabled on every channel', function () {
+it('should record no snapshots when Omnibus is disabled on every channel', function (): void {
     $product = $this->createSimpleProduct();
 
     $count = $this->manager->recordPrice($product);
@@ -25,7 +25,7 @@ it('should record no snapshots when Omnibus is disabled on every channel', funct
         ->and(OmnibusPrice::query()->where('product_id', $product->id)->count())->toBe(0);
 });
 
-it('should record a snapshot when Omnibus is enabled on the current channel', function () {
+it('should record a snapshot when Omnibus is enabled on the current channel', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->setOmnibusEnabled(true);
@@ -40,7 +40,7 @@ it('should record a snapshot when Omnibus is enabled on the current channel', fu
 // Currencies
 // ============================================================================
 
-it('should record a snapshot in every currency of the channel', function () {
+it('should record a snapshot in every currency of the channel', function (): void {
     $product = $this->createSimpleProduct();
 
     $currency = Currency::factory()->create();
@@ -55,7 +55,7 @@ it('should record a snapshot in every currency of the channel', function () {
         ->toContain(core()->getChannelBaseCurrencyCode(), $currency->code);
 });
 
-it('should keep the shopper on the currency they browse in after recording a price', function () {
+it('should keep the shopper on the currency they browse in after recording a price', function (): void {
     $product = $this->createSimpleProduct();
 
     $currency = Currency::factory()->create();
@@ -75,7 +75,7 @@ it('should keep the shopper on the currency they browse in after recording a pri
 // Deduplication
 // ============================================================================
 
-it('should not duplicate a snapshot when the price is unchanged', function () {
+it('should not duplicate a snapshot when the price is unchanged', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->setOmnibusEnabled(true);
@@ -90,7 +90,7 @@ it('should not duplicate a snapshot when the price is unchanged', function () {
 // Composite Types
 // ============================================================================
 
-it('should snapshot every variant of a configurable product', function () {
+it('should snapshot every variant of a configurable product', function (): void {
     $configurable = $this->createConfigurableProduct([100, 200]);
 
     $this->setOmnibusEnabled(true);
@@ -104,7 +104,7 @@ it('should snapshot every variant of a configurable product', function () {
         ->toBe(count($variantIds));
 });
 
-it('should snapshot the associated products of a grouped product', function () {
+it('should snapshot the associated products of a grouped product', function (): void {
     $grouped = $this->createGroupedProduct([100, 200]);
 
     $this->setOmnibusEnabled(true);
@@ -118,7 +118,7 @@ it('should snapshot the associated products of a grouped product', function () {
         ->toBeGreaterThanOrEqual(count($associatedIds));
 });
 
-it('should snapshot a bundle product', function () {
+it('should snapshot a bundle product', function (): void {
     $bundle = $this->createBundleProduct([100, 200]);
 
     $this->setOmnibusEnabled(true);
@@ -129,7 +129,7 @@ it('should snapshot a bundle product', function () {
     expect(OmnibusPrice::query()->where('product_id', $bundle->id)->exists())->toBeTrue();
 });
 
-it('should record each variant exactly once even when walking from the parent', function () {
+it('should record each variant exactly once even when walking from the parent', function (): void {
     $configurable = $this->createConfigurableProduct([100, 200]);
 
     $this->setOmnibusEnabled(true);
@@ -146,7 +146,7 @@ it('should record each variant exactly once even when walking from the parent', 
 // Bulk Path
 // ============================================================================
 
-it('should record snapshots for a batch of products in one call', function () {
+it('should record snapshots for a batch of products in one call', function (): void {
     $products = collect([
         $this->createSimpleProduct(['price' => ['float_value' => 100]]),
         $this->createSimpleProduct(['price' => ['float_value' => 200]]),
@@ -165,7 +165,7 @@ it('should record snapshots for a batch of products in one call', function () {
     }
 });
 
-it('should invoke the progress callback once per top-level product only', function () {
+it('should invoke the progress callback once per top-level product only', function (): void {
     $configurable = $this->createConfigurableProduct([100, 200]);
     $simple = $this->createSimpleProduct();
 
@@ -176,7 +176,7 @@ it('should invoke the progress callback once per top-level product only', functi
     $this->manager->recordBulkPrice(
         [$configurable, $simple],
         null,
-        function () use (&$advanced) {
+        function () use (&$advanced): void {
             $advanced++;
         }
     );
@@ -184,7 +184,7 @@ it('should invoke the progress callback once per top-level product only', functi
     expect($advanced)->toBe(2);
 });
 
-it('should skip descendants that are already present in the top-level batch', function () {
+it('should skip descendants that are already present in the top-level batch', function (): void {
     $configurable = $this->createConfigurableProduct([100, 200]);
 
     $this->setOmnibusEnabled(true);

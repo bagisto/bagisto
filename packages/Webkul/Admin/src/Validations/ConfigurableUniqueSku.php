@@ -54,6 +54,6 @@ class ConfigurableUniqueSku implements ValidationRule
          * Once, we don't found any sku in all the products then
          * we will check uniqueness in the current requested variant's skus.
          */
-        return ! (count($requestedSkus) !== count(array_unique($requestedSkus)));
+        return count($requestedSkus) === count(array_unique($requestedSkus));
     }
 }

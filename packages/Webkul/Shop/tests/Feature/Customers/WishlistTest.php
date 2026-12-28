@@ -24,7 +24,7 @@ function wishlistItemFor(Customer $customer, int $productId): Wishlist
 // Index
 // ============================================================================
 
-it('should return the wishlist page', function () {
+it('should return the wishlist page', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = Customer::factory()->create();
@@ -38,7 +38,7 @@ it('should return the wishlist page', function () {
         ->assertSeeText(trans('shop::app.customers.account.wishlist.page-title'));
 });
 
-it('should list the wishlisted items of the customer via the api', function () {
+it('should list the wishlisted items of the customer via the api', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = Customer::factory()->create();
@@ -59,7 +59,7 @@ it('should list the wishlisted items of the customer via the api', function () {
 // Store
 // ============================================================================
 
-it('should fail validation when product id is missing on wishlist store', function () {
+it('should fail validation when product id is missing on wishlist store', function (): void {
     $this->loginAsCustomer();
 
     postJson(route('shop.api.customers.account.wishlist.store'))
@@ -67,7 +67,7 @@ it('should fail validation when product id is missing on wishlist store', functi
         ->assertJsonValidationErrorFor('product_id');
 });
 
-it('should add a product to the wishlist', function () {
+it('should add a product to the wishlist', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = $this->loginAsCustomer();
@@ -85,7 +85,7 @@ it('should add a product to the wishlist', function () {
     ]);
 });
 
-it('should take a product off the wishlist when it is added a second time', function () {
+it('should take a product off the wishlist when it is added a second time', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = $this->loginAsCustomer();
@@ -106,7 +106,7 @@ it('should take a product off the wishlist when it is added a second time', func
 // Remove
 // ============================================================================
 
-it('should remove a product from the wishlist', function () {
+it('should remove a product from the wishlist', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = Customer::factory()->create();
@@ -122,7 +122,7 @@ it('should remove a product from the wishlist', function () {
     $this->assertDatabaseMissing('wishlist_items', ['id' => $wishlistItem->id]);
 });
 
-it('should not remove the wishlist item of another customer', function () {
+it('should not remove the wishlist item of another customer', function (): void {
     $wishlistItem = wishlistItemFor(Customer::factory()->create(), $this->createSimpleProduct()->id);
 
     $this->loginAsCustomer();
@@ -134,7 +134,7 @@ it('should not remove the wishlist item of another customer', function () {
     $this->assertDatabaseHas('wishlist_items', ['id' => $wishlistItem->id]);
 });
 
-it('should remove all products from the wishlist', function () {
+it('should remove all products from the wishlist', function (): void {
     $customer = Customer::factory()->create();
 
     foreach (range(1, 2) as $index) {
@@ -154,7 +154,7 @@ it('should remove all products from the wishlist', function () {
 // Move To Cart
 // ============================================================================
 
-it('should move a wishlist item to the cart', function () {
+it('should move a wishlist item to the cart', function (): void {
     $product = $this->createSimpleProduct();
 
     $customer = Customer::factory()->create();
@@ -174,7 +174,7 @@ it('should move a wishlist item to the cart', function () {
     $this->assertCartHasProduct($product->id, 2);
 });
 
-it('should not move the wishlist item of another customer to the cart', function () {
+it('should not move the wishlist item of another customer to the cart', function (): void {
     $product = $this->createSimpleProduct();
 
     $wishlistItem = wishlistItemFor(Customer::factory()->create(), $product->id);

@@ -101,7 +101,7 @@ class EnvironmentManager
 
         $data = preg_replace_callback(
             '/^'.preg_quote($key, '/').'=.*/m',
-            fn () => $key.'='.$value,
+            fn (): string => $key.'='.$value,
             $data
         );
 

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('category_translations', function (Blueprint $table) {
+        Schema::table('category_translations', function (Blueprint $table): void {
             if (! Schema::hasColumn('category_translations', 'logo_alt')) {
                 $table->text('logo_alt')->nullable()->after('meta_keywords');
             }
@@ -27,7 +27,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('category_translations', function (Blueprint $table) {
+        Schema::table('category_translations', function (Blueprint $table): void {
             if (Schema::hasColumn('category_translations', 'logo_alt')) {
                 $table->dropColumn('logo_alt');
             }

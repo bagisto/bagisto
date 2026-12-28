@@ -3,8 +3,8 @@
 namespace Webkul\Admin\Http\Controllers\Marketing\Promotions;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Marketing\Promotions\CartRuleCouponDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
@@ -14,15 +14,13 @@ class CartRuleCouponController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected CartRuleCouponRepository $cartRuleCouponRepository) {}
 
     /**
      * Index.
      *
-     * @return Response
+     * @return JsonResponse|BinaryFileResponse
      */
     public function index(int $id)
     {
@@ -64,7 +62,7 @@ class CartRuleCouponController extends Controller
     }
 
     /**
-     * Delete Generated coupon code
+     * Delete a generated coupon code.
      */
     public function destroy(int $id): JsonResponse
     {
@@ -74,7 +72,7 @@ class CartRuleCouponController extends Controller
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.promotions.cart-rules-coupons.delete-success'),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return new JsonResponse([
                 'message' => trans('admin::app.marketing.promotions.cart-rules-coupons.cart-rule-not-defined-error'),
             ], 400);

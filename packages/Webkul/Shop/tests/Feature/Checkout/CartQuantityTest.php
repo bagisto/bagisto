@@ -8,7 +8,7 @@ use function Pest\Laravel\putJson;
 // Updating A Quantity
 // ============================================================================
 
-it('should refuse a decimal quantity rather than storing it rounded', function () {
+it('should refuse a decimal quantity rather than storing it rounded', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     $this->addProductToCart($product->id);
@@ -22,7 +22,7 @@ it('should refuse a decimal quantity rather than storing it rounded', function (
     expect($item->refresh()->quantity)->toBe(1);
 });
 
-it('should refuse a quantity that is not a number at all', function (mixed $quantity) {
+it('should refuse a quantity that is not a number at all', function (mixed $quantity): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id);
@@ -39,7 +39,7 @@ it('should refuse a quantity that is not a number at all', function (mixed $quan
     'empty' => '',
 ]);
 
-it('should still take a whole quantity', function () {
+it('should still take a whole quantity', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     $this->addProductToCart($product->id);
@@ -53,7 +53,7 @@ it('should still take a whole quantity', function () {
         ->and((float) $response->json('data.sub_total'))->toBe(300.0);
 });
 
-it('should take the cart being updated with no quantity changed, as the cart page posts it', function () {
+it('should take the cart being updated with no quantity changed, as the cart page posts it', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id);
@@ -67,7 +67,7 @@ it('should take the cart being updated with no quantity changed, as the cart pag
     expect($item->refresh()->quantity)->toBe(1);
 });
 
-it('should still remove the item when the quantity is set to zero', function () {
+it('should still remove the item when the quantity is set to zero', function (): void {
     $product = $this->createSimpleProduct();
 
     $this->addProductToCart($product->id);
@@ -83,7 +83,7 @@ it('should still remove the item when the quantity is set to zero', function () 
 // Quantity By Product Type
 // ============================================================================
 
-it('should hold a downloadable product at one however many are added', function () {
+it('should hold a downloadable product at one however many are added', function (): void {
     $product = $this->createDownloadableProduct();
 
     $this->addProductToCart($product->id, 5, [
@@ -96,7 +96,7 @@ it('should hold a downloadable product at one however many are added', function 
         ->and($item->base_total)->toEqual($item->base_price);
 });
 
-it('should hold a downloadable product at one when it is added twice', function () {
+it('should hold a downloadable product at one when it is added twice', function (): void {
     $product = $this->createDownloadableProduct();
 
     $links = $product->downloadable_links->pluck('id')->all();
@@ -111,7 +111,7 @@ it('should hold a downloadable product at one when it is added twice', function 
         ->and($items->first()->base_total)->toEqual($items->first()->base_price);
 });
 
-it('should still add up the quantity when a simple product is added twice', function () {
+it('should still add up the quantity when a simple product is added twice', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     $this->addProductToCart($product->id)->assertOk();
@@ -120,7 +120,7 @@ it('should still add up the quantity when a simple product is added twice', func
     expect(CartItem::latest('id')->first()->quantity)->toBe(2);
 });
 
-it('should hold a downloadable product at one when its quantity is updated', function () {
+it('should hold a downloadable product at one when its quantity is updated', function (): void {
     $product = $this->createDownloadableProduct();
 
     $this->addProductToCart($product->id, 1, [
@@ -136,7 +136,7 @@ it('should hold a downloadable product at one when its quantity is updated', fun
         ->and($item->base_total)->toEqual($item->base_price);
 });
 
-it('should still let a simple product change quantity', function () {
+it('should still let a simple product change quantity', function (): void {
     $product = $this->createSimpleProduct(['price' => ['float_value' => 100]]);
 
     $this->addProductToCart($product->id);

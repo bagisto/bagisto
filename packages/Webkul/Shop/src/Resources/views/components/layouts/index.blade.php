@@ -7,7 +7,7 @@
 <!DOCTYPE html>
 
 <html
-    lang="{{ app()->getLocale() }}"
+    lang="{{ str_replace('_', '-', app()->getLocale()) }}"
     dir="{{ core()->getCurrentLocale()->direction }}"
 >
     <head>
