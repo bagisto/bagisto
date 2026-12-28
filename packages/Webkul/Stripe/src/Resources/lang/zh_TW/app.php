@@ -12,7 +12,7 @@ return [
 
     'response' => [
         'cart-changed' => '付款開始後您的購物車發生了變化，因此未能下單。請就您的付款聯絡我們。',
-        'cart-not-found' => '購物車未找到或無效。',
+        'cart-not-found' => '找不到購物車，或購物車無效。',
         'cart-processed' => '此購物車已被處理。',
         'invalid-session' => '付款會話無效。',
         'payment-cancelled' => '付款已取消。',
@@ -20,7 +20,7 @@ return [
         'payment-success' => '付款成功完成。',
         'provide-credentials' => '請提供有效的 Stripe 憑證。',
         'session-invalid' => '付款會話已過期或無效。',
-        'session-not-found' => '未找到付款會話。',
+        'session-not-found' => '找不到付款會話。',
         'verification-failed' => '付款驗證失敗。',
     ],
 

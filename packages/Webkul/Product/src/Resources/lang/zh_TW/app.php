@@ -11,7 +11,7 @@ return [
             'inventory-warning' => '所請求的數量不可用，請稍後重試。',
             'missing-links' => '此產品缺少可下載的連結。',
             'missing-options' => '此產品缺少選項。',
-            'selected-products-simple' => '所選產品應為簡單型別。',
+            'selected-products-simple' => '所選產品應為簡單類型。',
         ],
     ],
 
@@ -22,7 +22,7 @@ return [
     ],
 
     'response' => [
-        'product-can-not-be-copied' => '型別為:type的產品無法複製',
+        'product-can-not-be-copied' => '類型為:type的產品無法複製',
     ],
 
     'sort-by' => [

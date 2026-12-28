@@ -6,7 +6,7 @@ return [
     ],
 
     'path-hint' => [
-        'template' => '模板',
+        'template' => '範本',
         'parents' => '父母',
     ],
 

@@ -7,7 +7,7 @@ return [
         ],
 
         'captcha' => [
-            'captcha' => '出問題了! 請再試一次.',
+            'captcha' => '出問題了！請再試一次。',
             'required' => '請選擇驗證碼',
         ],
 

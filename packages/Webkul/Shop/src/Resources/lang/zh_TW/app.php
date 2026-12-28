@@ -91,13 +91,13 @@ return [
                     'last-name' => '姓氏',
                     'order-pending' => '無法刪除客戶帳戶，因為有一些待處理或處理中的訂單。',
                     'title' => '個人資料',
-                    'unmatched' => '舊密碼不匹配。',
+                    'unmatched' => '舊密碼不相符。',
                     'wrong-password' => '密碼錯誤！',
                 ],
 
                 'edit' => [
                     'confirm-password' => '確認密碼',
-                    'current-password' => '當前密碼',
+                    'current-password' => '目前密碼',
                     'dob' => '出生日期',
                     'edit' => '編輯',
                     'edit-profile' => '編輯個人資料',
@@ -211,8 +211,8 @@ return [
                     'billing-address' => '帳單地址',
 
                     'booking-cancellation-not-allowed' => [
-                        'title' => '預訂專案不會被取消',
-                        'description' => '此訂單包含被標記為不可取消的預訂產品。取消訂單隻會取消其餘專案；預訂專案將保持活動狀態。如果您需要有關預訂專案的幫助，請聯絡支援團隊。',
+                        'title' => '預訂項目不會被取消',
+                        'description' => '此訂單包含被標記為不可取消的預訂產品。取消訂單隻會取消其餘項目；預訂項目將保持活動狀態。如果您需要有關預訂項目的幫助，請聯絡支援團隊。',
                     ],
 
                     'cancel-btn-title' => '取消',
@@ -419,7 +419,7 @@ return [
                         'type' => [
                             'choose' => '選擇',
                             'delete' => '刪除',
-                            'title' => '型別',
+                            'title' => '類型',
                             'update' => '更新',
                         ],
                     ],
@@ -436,7 +436,7 @@ return [
                         'revoke-btn' => '撤銷',
                         'revoked' => '已撤銷',
                         'status' => '狀態',
-                        'type' => '型別',
+                        'type' => '類型',
                         'update' => '更新',
                     ],
                 ],
@@ -479,7 +479,7 @@ return [
                         'sku' => 'SKU',
                         'status' => '狀態',
                         'title' => '訂單資訊',
-                        'type' => '型別',
+                        'type' => '類型',
                     ],
                 ],
             ],
@@ -502,9 +502,9 @@ return [
                     'action' => '操作',
                     'sku' => 'SKU',
                     'price' => '價格',
-                    'current-order-quantity' => '當前訂單數量',
+                    'current-order-quantity' => '目前訂單數量',
                     'product-already-raw' => '該產品的所有商品已申請退貨/取消',
-                    'resolution-type' => '解決型別',
+                    'resolution-type' => '解決類型',
                     'select' => '選擇',
                     'return' => '退貨/退款',
                     'cancel-items' => '取消商品',
@@ -527,7 +527,7 @@ return [
                     'send-message-btn' => '傳送訊息',
                     'attachment' => '附件',
                     'download' => '下載',
-                    'allowed-file-types' => '允許的檔案型別',
+                    'allowed-file-types' => '允許的檔案類型',
                     'remove' => '移除',
                 ],
 
@@ -600,7 +600,7 @@ return [
                         'sign-up' => '註冊',
                         'submit' => '送出',
                         'welcome' => '歡迎',
-                        'welcome-guest' => '歡迎訪問者',
+                        'welcome-guest' => '歡迎訪客',
                         'wishlist' => '願望清單',
                     ],
                 ],
@@ -622,7 +622,7 @@ return [
                     'sign-in' => '登入',
                     'sign-up' => '註冊',
                     'welcome' => '歡迎',
-                    'welcome-guest' => '歡迎訪問者',
+                    'welcome-guest' => '歡迎訪客',
                     'wishlist' => '願望清單',
                 ],
             ],
@@ -631,7 +631,7 @@ return [
                 'add-to-wishlist' => '按名稱將產品新增到客戶的願望清單。',
                 'add-to-wishlist-query' => '要新增到願望清單的產品名稱或 URL 鍵。',
                 'proceed-to-checkout' => '開啟結帳頁面，開始為購物車中的商品下單。',
-                'search-products' => '按關鍵詞在商店目錄中搜尋產品並開啟匹配的結果。',
+                'search-products' => '按關鍵詞在商店目錄中搜尋產品並開啟相符的結果。',
                 'search-products-query' => '用於在目錄中搜尋的關鍵詞或產品名稱。',
                 'subscribe-newsletter' => '將電子郵件地址訂閱到商店的電子報。',
                 'subscribe-newsletter-email' => '用於訂閱電子報的電子郵件地址。',
@@ -666,7 +666,7 @@ return [
                     'privacy-policy' => '隱私政策',
                     'reject' => '拒絕',
                     'accept' => '接受',
-                    'learn-more-and-customize' => '瞭解更多並自定義',
+                    'learn-more-and-customize' => '瞭解更多並自訂',
                 ],
 
                 'consent' => [
@@ -707,7 +707,7 @@ return [
 
                         'searchable' => [
                             'at-least-two-chars' => '至少輸入2個字元...',
-                            'no-results' => '未找到結果...',
+                            'no-results' => '找不到結果...',
                         ],
                     ],
 
@@ -756,10 +756,10 @@ return [
         'products' => [
             'card' => [
                 'add-to-cart' => '新增到購物車',
-                'add-to-compare' => '新增到比較列表',
-                'add-to-compare-success' => '商品已成功新增到比較列表。',
+                'add-to-compare' => '新增到比較清單',
+                'add-to-compare-success' => '商品已成功新增到比較清單。',
                 'add-to-wishlist' => '新增到願望清單',
-                'already-in-compare' => '商品已經在比較列表中。',
+                'already-in-compare' => '商品已經在比較清單中。',
                 'new' => '新品',
                 'review-description' => '成為第一個評價這個產品的人',
                 'sale' => '特賣',
@@ -867,7 +867,7 @@ return [
 
                     'event' => [
                         'book-your-ticket' => '預訂您的票',
-                        'title' => '活動於 :',
+                        'title' => '活動於：',
                         'total-price' => '總價',
                         'summary-title' => '您的預訂',
                         'ticket-line' => ':name (:count × :price)',
@@ -937,7 +937,7 @@ return [
                 'cancel' => '取消',
                 'comment' => '評論',
                 'customer-review' => '客戶評論',
-                'empty-review' => '未找到評論，成為第一個評論此產品的人',
+                'empty-review' => '尚無評論，成為第一個評論此產品的人',
                 'failed-to-upload' => '圖片上傳失敗',
                 'load-more' => '載入更多',
                 'name' => '名稱',
@@ -968,7 +968,7 @@ return [
             'add-to-compare' => '已新增到比較。',
             'add-to-wishlist' => '新增到願望清單',
             'additional-information' => '附加資訊',
-            'already-in-compare' => '產品已經新增到比較列表中。',
+            'already-in-compare' => '產品已經新增到比較清單中。',
             'buy-now' => '立即購買',
             'compare' => '比較',
             'description' => '描述',
@@ -1019,8 +1019,8 @@ return [
                 'per-table' => '每桌',
                 'rent-from' => '租賃從',
                 'rent-till' => '租賃到',
-                'rent-type' => '租賃型別',
-                'renting-type' => '租賃型別',
+                'rent-type' => '租賃類型',
+                'renting-type' => '租賃類型',
                 'special-note' => '特別請求/備註',
             ],
 
@@ -1047,7 +1047,7 @@ return [
 
         'toolbar' => [
             'grid' => '網格',
-            'list' => '列表',
+            'list' => '清單',
             'show' => '顯示',
         ],
 
@@ -1079,14 +1079,14 @@ return [
     ],
 
     'compare' => [
-        'already-added' => '產品已經新增到比較列表中',
+        'already-added' => '產品已經新增到比較清單中',
         'delete-all' => '刪除所有',
-        'empty-text' => '您的比較列表中沒有任何專案',
-        'item-add-success' => '產品成功新增到比較列表。',
+        'empty-text' => '您的比較清單中沒有任何項目',
+        'item-add-success' => '產品成功新增到比較清單。',
         'product-compare' => '產品比較',
-        'remove-all-success' => '所有專案已成功移除。',
+        'remove-all-success' => '所有項目已成功移除。',
         'remove-error' => '出了點問題，請稍後再試。',
-        'remove-success' => '專案已成功移除。',
+        'remove-success' => '項目已成功移除。',
         'title' => '產品比較',
     ],
 
@@ -1101,10 +1101,10 @@ return [
         'cart' => [
             'continue-to-checkout' => '繼續結帳',
             'illegal' => '數量不能少於一。',
-            'inactive' => '該專案已停用，隨後從購物車中移除。',
-            'inactive-add' => '無法將停用的專案新增到購物車。',
+            'inactive' => '該項目已停用，隨後從購物車中移除。',
+            'inactive-add' => '無法將停用的項目新增到購物車。',
             'inventory-warning' => '請求的數量不可用，請稍後再試。',
-            'item-add-to-cart' => '已成功新增專案',
+            'item-add-to-cart' => '已成功新增項目',
             'minimum-order-message' => '最低訂單金額為',
             'missing-fields' => '此產品缺少一些必填欄位。',
             'missing-options' => '此產品缺少選項。',
@@ -1115,7 +1115,7 @@ return [
             'select-hourly-duration' => '選擇一小時的時段。',
             'specify-payment-method' => '請指定付款方式。',
             'specify-shipping-method' => '請指定配送方式。',
-            'success-remove' => '專案已成功從購物車中移除。',
+            'success-remove' => '項目已成功從購物車中移除。',
             'suspended-account-message' => '您的帳戶已被暫停。',
 
             'index' => [
@@ -1125,18 +1125,18 @@ return [
                 'empty-product' => '您的購物車中沒有產品。',
                 'excl-tax' => '不含稅：',
                 'home' => '首頁',
-                'items-selected' => ':count 個已選擇的專案',
+                'items-selected' => ':count 個已選擇的項目',
                 'move-to-wishlist' => '移至願望清單',
-                'move-to-wishlist-success' => '已成功將選定的專案移至願望清單。',
+                'move-to-wishlist-success' => '已成功將選定的項目移至願望清單。',
                 'price' => '價格',
                 'product-name' => '產品名稱',
                 'quantity' => '數量',
                 'quantity-update' => '數量已成功更新',
                 'remove' => '刪除',
-                'remove-selected-success' => '已成功從購物車中刪除選定的專案。',
+                'remove-selected-success' => '已成功從購物車中刪除選定的項目。',
                 'see-details' => '檢視詳情',
                 'select-all' => '全選',
-                'select-cart-item' => '選擇購物車專案',
+                'select-cart-item' => '選擇購物車項目',
                 'tax' => '稅',
                 'total' => '總計',
                 'update-cart' => '更新購物車',
@@ -1168,7 +1168,7 @@ return [
                 'grand-total' => '總計',
                 'included' => '已含',
                 'excl-tax' => '不含稅：',
-                'incl-tax' => '含稅:',
+                'incl-tax' => '含稅：',
                 'items-discount' => '商品折扣',
                 'shipping-discount' => '運費折扣',
                 'place-order' => '下單',
@@ -1180,7 +1180,7 @@ return [
 
                 'estimate-shipping' => [
                     'country' => '國家',
-                    'info' => '輸入您的目的地以獲取運費和稅費估計。',
+                    'info' => '輸入您的目的地以取得運費和稅費估計。',
                     'postcode' => '郵政編碼',
                     'select-country' => '選擇國家',
                     'select-state' => '選擇縣市',
@@ -1194,8 +1194,8 @@ return [
             'address' => [
                 'add-new' => '新增地址',
                 'add-new-address' => '新增地址',
-                'address-updated-payment-info' => '系統將根據您的新地址重新整理付款方式和訂單總額。點選“繼續”檢視最新選項。',
-                'address-updated-shipping-info' => '系統將根據您的新地址重新計算送貨方式和運費。點選“繼續”檢視最新選項。',
+                'address-updated-payment-info' => '系統將根據您的新地址重新整理付款方式和訂單總額。點選「繼續」檢視最新選項。',
+                'address-updated-shipping-info' => '系統將根據您的新地址重新計算送貨方式和運費。點選「繼續」檢視最新選項。',
                 'address-updated-title' => '您的地址已更新',
                 'back' => '返回',
                 'billing-address' => '帳單地址',
@@ -1251,7 +1251,7 @@ return [
                 'excl-tax' => '不含稅：',
                 'grand-total' => '總計',
                 'included' => '已含',
-                'incl-tax' => '含稅:',
+                'incl-tax' => '含稅：',
                 'items-discount' => '商品折扣',
                 'shipping-discount' => '運費折扣',
                 'place-order' => '下單',
@@ -1262,7 +1262,7 @@ return [
                 'sub-total-incl-tax' => '小計（含稅）',
                 'tax' => '稅費',
 
-                'tax-included' => '已含稅:', ],
+                'tax-included' => '已含稅：', ],
         ],
 
         'coupon' => [
@@ -1328,17 +1328,17 @@ return [
 
         '404' => [
             'description' => '糟糕！您正在尋找的頁面正在度假中。看來我們找不到您要搜尋的內容。',
-            'title' => '404 頁面未找到',
+            'title' => '404 找不到頁面',
         ],
 
         '401' => [
-            'description' => '糟糕！看來您無權訪問此頁面。似乎您缺少必要的憑證。',
+            'description' => '糟糕！看來您無權存取此頁面。似乎您缺少必要的憑證。',
             'title' => '401 未經授權',
         ],
 
         '403' => [
-            'description' => '糟糕！這個頁面是禁止訪問的。您似乎沒有檢視此內容所需的許可權。',
-            'title' => '403 禁止訪問',
+            'description' => '糟糕！這個頁面是禁止存取的。您似乎沒有檢視此內容所需的權限。',
+            'title' => '403 禁止存取',
         ],
 
         '500' => [
@@ -1378,7 +1378,7 @@ return [
         'customers' => [
             'registration' => [
                 'credentials-description' => '您的帳戶已建立。您的帳戶詳細資訊如下：',
-                'description' => '您的帳戶已成功建立，您可以使用電子郵件地址和密碼憑證登入。登入後，您將能夠訪問其他服務，包括檢視過去的訂單、願望清單和編輯您的帳戶資訊。',
+                'description' => '您的帳戶已成功建立，您可以使用電子郵件地址和密碼憑證登入。登入後，您將能夠存取其他服務，包括檢視過去的訂單、願望清單和編輯您的帳戶資訊。',
                 'greeting' => '歡迎並感謝您註冊我們的網站！',
                 'password' => '使用者名稱/電子郵件',
                 'sign-in' => '登入',
@@ -1424,18 +1424,18 @@ return [
 
                 'new-request' => [
                     'delete-summary' => '刪除請求摘要',
-                    'message' => '資訊 : ',
-                    'request-status' => '請求狀態 : ',
-                    'request-type' => '請求型別 : ',
+                    'message' => '資訊：',
+                    'request-status' => '請求狀態：',
+                    'request-type' => '請求類型：',
                     'update-summary' => '更新請求摘要',
                 ],
 
                 'status-update' => [
                     'subject' => '您的GDPR請求已更新',
                     'summary' => '您的GDPR請求狀態已更新',
-                    'request-status' => '請求狀態:',
-                    'request-type' => '請求型別:',
-                    'message' => '資訊:',
+                    'request-status' => '請求狀態：',
+                    'request-type' => '請求類型：',
+                    'message' => '資訊：',
                 ],
             ],
 
@@ -1540,7 +1540,7 @@ return [
                 'images' => '圖片',
                 'information' => '附加資訊',
                 'item-ordered' => '訂購的商品',
-                'no-record' => '未找到記錄！',
+                'no-record' => '找不到記錄！',
                 'not-allowed' => '待處理訂單不允許退貨申請',
                 'order-status' => '訂單狀態',
                 'orders' => '訂單',
@@ -1629,7 +1629,7 @@ return [
         'conversation-texts' => [
             'by' => '由',
             'customer' => '客戶',
-            'no-record' => '未找到記錄！',
+            'no-record' => '找不到記錄！',
             'on' => '於',
             'seller' => '賣家',
         ],
@@ -1661,7 +1661,7 @@ return [
             'refund-details' => '退款詳情',
             'refund-offline-btn' => '線下退款',
             'refundable-amount' => '可退款金額',
-            'resolution-type' => '解決方案型別：',
+            'resolution-type' => '解決方案類型：',
             'rma' => '退貨申請 (RMA)',
             'save-btn' => '儲存',
             'send-message-btn' => '傳送',
@@ -1684,7 +1684,7 @@ return [
             'items-request' => '申請退貨的商品',
             'order-id' => '訂單編號：',
             'refund-offline-btn' => '線下退款',
-            'resolution-type' => '解決方案型別：',
+            'resolution-type' => '解決方案類型：',
             'rma' => '退貨申請 (RMA)',
             'save-btn' => '儲存',
             'send-message-btn' => '傳送',
@@ -1724,7 +1724,7 @@ return [
             'price' => '價格',
             'product-name' => '產品名稱',
             'reason' => '原因',
-            'resolution-type' => '解決方案型別',
+            'resolution-type' => '解決方案類型',
             'rma-qty' => 'RMA 數量',
             'sku' => 'SKU',
         ],
@@ -1740,15 +1740,15 @@ return [
 
         'mail' => [
             'customer-rma-create' => [
-                'additional-information' => '附加資訊 :',
+                'additional-information' => '附加資訊：',
                 'greeting' => '您已為訂單 :order_id 送出了新的 RMA 請求。',
                 'heading' => 'RMA 請求',
                 'hello' => '親愛的 :name',
-                'order-id' => '訂單編號 :',
-                'order-status' => '訂單狀態 :',
+                'order-id' => '訂單編號：',
+                'order-status' => '訂單狀態：',
                 'requested-rma-product' => '請求的 RMA 產品：',
-                'resolution-type' => '解決方案型別 :',
-                'rma-id' => 'RMA 編號 :',
+                'resolution-type' => '解決方案類型：',
+                'rma-id' => 'RMA 編號：',
                 'summary' => '訂單 RMA 概要',
                 'thank-you' => '謝謝',
             ],
@@ -1845,7 +1845,7 @@ return [
             'order-number' => '訂單編號',
             'email' => '電子郵件地址',
             'submit' => '傳送撤回連結',
-            'sent-notice' => '如果存在匹配的訂單，我們已將撤回連結傳送至該電子郵件地址。連結將在24小時內有效。',
+            'sent-notice' => '如果存在相符的訂單，我們已將撤回連結傳送至該電子郵件地址。連結將在24小時內有效。',
             'legal-note' => '根據歐盟指令 2011/83/EU（經修訂），您擁有在14天內撤回合同的法定權利。其他撤回方式 — 包括以書面形式傳送至我們客戶服務的宣告 — 仍然有效。',
         ],
 
@@ -1861,7 +1861,7 @@ return [
             'reason-label' => '理由',
             'reason-optional' => '（可選）',
             'reason-help' => '您無需提供理由。您在此填寫的任何內容都將記錄在撤回憑證上併傳送給商家。',
-            'reason-placeholder' => '例如：“改變主意”、“商品與描述不符”，或留空。',
+            'reason-placeholder' => '例如：「改變主意」、「商品與描述不符」，或留空。',
             'submit' => '送出撤回請求',
             'cancel' => '取消並返回',
         ],

@@ -394,7 +394,7 @@ return [
 
         'user' => [
             'roles' => [
-                'description' => '該角色使用者將擁有所有訪問許可權',
+                'description' => '該角色使用者將擁有所有存取權限',
                 'name' => '行政人員',
             ],
 

@@ -35,11 +35,11 @@ return [
 
     'boolean' => ':attribute 欄位必須是 true 或 false。',
     'can' => ':attribute 欄位包含未經授權的值。',
-    'confirmed' => ':attribute 確認不匹配。',
+    'confirmed' => ':attribute 確認不相符。',
     'current_password' => '密碼不正確。',
     'date' => ':attribute 必須是一個有效的日期。',
     'date_equals' => ':attribute 必須等於 :date。',
-    'date_format' => ':attribute 必須與格式 :format 匹配。',
+    'date_format' => ':attribute 必須符合格式 :format。',
     'decimal' => ':attribute 必須有 :decimal 位小數。',
     'declined' => ':attribute 必須被拒絕。',
     'declined_if' => '當 :other 為 :value 時，:attribute 必須被拒絕。',
@@ -107,8 +107,8 @@ return [
     ],
 
     'max_digits' => ':attribute 欄位不能擁有超過 :max 位數字。',
-    'mimes' => ':attribute 欄位必須是型別為 :values 的檔案。',
-    'mimetypes' => ':attribute 欄位必須是型別為 :values 的檔案。',
+    'mimes' => ':attribute 欄位必須是類型為 :values 的檔案。',
+    'mimetypes' => ':attribute 欄位必須是類型為 :values 的檔案。',
 
     'min' => [
         'array' => ':attribute 欄位必須擁有至少 :min 項。',
@@ -147,7 +147,7 @@ return [
     'prohibits' => ':attribute 欄位禁止 :other 存在。',
     'regex' => ':attribute 欄位格式無效。',
     'required' => ':attribute 欄位是必填的。',
-    'required_array_keys' => ':attribute 欄位必須包含以下條目: :values。',
+    'required_array_keys' => ':attribute 欄位必須包含以下條目：:values。',
     'required_if' => '當 :other 為 :value 時，:attribute 欄位是必填的。',
     'required_if_accepted' => '當 :other 被接受時，:attribute 欄位是必填的。',
     'required_unless' => '除非 :other 在 :values 中，否則 :attribute 欄位是必填的。',
@@ -155,7 +155,7 @@ return [
     'required_with_all' => '當 :values 存在時，:attribute 欄位是必填的。',
     'required_without' => '當 :values 不存在時，:attribute 欄位是必填的。',
     'required_without_all' => '當 :values 全部不存在時，:attribute 欄位是必填的。',
-    'same' => ':attribute 欄位必須與 :other 匹配。',
+    'same' => ':attribute 欄位必須與 :other 相符。',
 
     'size' => [
         'array' => ':attribute 欄位必須包含 :size 項。',
@@ -164,7 +164,7 @@ return [
         'string' => ':attribute 欄位必須為 :size 個字元。',
     ],
 
-    'starts_with' => ':attribute 欄位必須以以下之一開頭: :values。',
+    'starts_with' => ':attribute 欄位必須以以下之一開頭：:values。',
     'string' => ':attribute 欄位必須是字串。',
     'timezone' => ':attribute 欄位必須是有效的時區。',
     'unique' => ':attribute 已經被佔用。',
@@ -187,7 +187,7 @@ return [
 
     'custom' => [
         'attribute-name' => [
-            'rule-name' => '自定義訊息',
+            'rule-name' => '自訂訊息',
         ],
     ],
 

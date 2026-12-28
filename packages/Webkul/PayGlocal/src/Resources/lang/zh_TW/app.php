@@ -12,7 +12,7 @@ return [
         'payment-pending' => '您的 PayGlocal 付款仍在處理中。 請完成或稍等一下，然後重新檢查。',
         'payment-success' => '付款已成功完成。',
         'provide-credentials' => '請提供有效的 PayGlocal 憑證。',
-        'supported-currency-error' => '貨幣 :currency 不受支援。支援的貨幣有: :supportedCurrencies.',
+        'supported-currency-error' => '貨幣 :currency 不受支援。支援的貨幣有：:supportedCurrencies。',
         'transaction-not-found' => '找不到此付款的 PayGlocal 交易。',
         'verification-failed' => '無法驗證此付款。',
     ],

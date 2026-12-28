@@ -11,6 +11,6 @@ return [
         ],
 
         'something-went-wrong' => '出現錯誤。',
-        'supported-currency-error' => '貨幣 :currency 不受支援。支援的貨幣有: :supportedCurrencies.',
+        'supported-currency-error' => '貨幣 :currency 不受支援。支援的貨幣有：:supportedCurrencies。',
     ],
 ];

@@ -14,8 +14,8 @@ return [
     ],
 
     'response' => [
-        'cart-not-found' => '未找到購物車。請重試。',
-        'hash-mismatch' => '付款驗證失敗。雜湊不匹配。',
+        'cart-not-found' => '找不到購物車。請重試。',
+        'hash-mismatch' => '付款驗證失敗。雜湊不相符。',
         'invalid-transaction' => '無效交易。請重試。',
         'order-creation-failed' => '建立訂單失敗。請聯絡支援。',
         'payment-already-processed' => '付款已處理。',
@@ -23,6 +23,6 @@ return [
         'payment-failed' => '付款失敗。請重試。',
         'payment-success' => '付款成功完成！',
         'provide-credentials' => '請在管理面板中設定PayU商戶金鑰和Salt。',
-        'supported-currency-error' => '貨幣 :currency 不受支援。支援的貨幣有: :supportedCurrencies.',
+        'supported-currency-error' => '貨幣 :currency 不受支援。支援的貨幣有：:supportedCurrencies。',
     ],
 ];
