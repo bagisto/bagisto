@@ -8,8 +8,8 @@ import {
 } from "@shared/media-files";
 import { test } from "../../setup";
 import {
+    buildLocale,
     LocalesPage,
-    type LocaleData,
 } from "../../pages/admin/settings/LocalesPage";
 import { uniqueStamp } from "../../utils/faker";
 
@@ -17,17 +17,6 @@ const LOGO_REFUSED = "The Locale Logo field must be an image.";
 
 const SVG_UNREADABLE =
     "The SVG file could not be read, so it was not uploaded. Please upload a valid SVG file.";
-
-function buildLocale(overrides: Partial<LocaleData> = {}): LocaleData {
-    const stamp = Number(uniqueStamp()).toString(36);
-
-    return {
-        code: `lc_${stamp}`,
-        name: `Locale ${stamp}`,
-        direction: "ltr",
-        ...overrides,
-    };
-}
 
 test.describe("locale management", () => {
     let localesPage: LocalesPage;

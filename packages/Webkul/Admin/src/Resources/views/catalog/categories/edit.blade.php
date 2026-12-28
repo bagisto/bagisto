@@ -5,6 +5,8 @@
 
     @php
         $currentLocale = core()->getRequestedLocale();
+
+        $categoryTranslation = $category->translate($currentLocale->code);
     @endphp
 
     {!! view_render_event('bagisto.admin.catalog.categories.edit.before', ['category' => $category]) !!}
@@ -108,7 +110,7 @@
                         <v-field
                             type="text"
                             name="{{ $currentLocale->code }}[name]"
-                            value="{{ old($currentLocale->code)['name'] ?? ($category->translate($currentLocale->code)['name'] ?? '') }}"
+                            value="{{ old($currentLocale->code)['name'] ?? ($categoryTranslation['name'] ?? '') }}"
                             label="{{ trans('admin::app.catalog.categories.edit.name') }}"
                             rules="required"
                             v-slot="{ field }"
@@ -174,7 +176,7 @@
                                 class="description"
                                 name="{{ $currentLocale->code }}[description]"
                                 ::rules="{ 'required' : isDescriptionRequired}"
-                                :value="old($currentLocale->code)['description'] ?? ($category->translate($currentLocale->code)['description'] ?? '')"
+                                :value="old($currentLocale->code)['description'] ?? ($categoryTranslation['description'] ?? '')"
                                 :label="trans('admin::app.catalog.categories.edit.description')"
                                 :tinymce="true"
                             />
@@ -203,7 +205,7 @@
                                     'id'        => 'logo_path',
                                     'url'       => $category->logo_url,
                                     'file_name' => $category->logo_file_name,
-                                    'alt_text'  => $category->logo_alt,
+                                    'alt_text'  => $categoryTranslation?->logo_alt,
                                 ]] : []"
                             />
                         </div>
@@ -223,11 +225,11 @@
                                 accepted-types=".bmp,.jpeg,.jpg,.png,.webp"
                                 meta-name="banner_meta"
                                 enable-seo="true"
-                                :uploaded-images="$category->banner_path ? [[
+                                :uploaded-images="$categoryTranslation?->banner_path ? [[
                                     'id'        => 'banner_path',
-                                    'url'       => $category->banner_url,
-                                    'file_name' => $category->banner_file_name,
-                                    'alt_text'  => $category->banner_alt,
+                                    'url'       => $categoryTranslation->banner_url,
+                                    'file_name' => $categoryTranslation->banner_file_name,
+                                    'alt_text'  => $categoryTranslation->banner_alt,
                                 ]] : []"
                                 width="220px"
                             />
@@ -263,7 +265,7 @@
                                 type="text"
                                 id="meta_title"
                                 name="{{ $currentLocale->code }}[meta_title]"
-                                :value="old($currentLocale->code)['meta_title'] ?? ($category->translate($currentLocale->code)['meta_title'] ?? '')"
+                                :value="old($currentLocale->code)['meta_title'] ?? ($categoryTranslation['meta_title'] ?? '')"
                                 :label="trans('admin::app.catalog.categories.edit.meta-title')"
                                 :placeholder="trans('admin::app.catalog.categories.edit.meta-title')"
                             />
@@ -280,7 +282,7 @@
                                 type="text"
                                 name="{{$currentLocale->code}}[slug]"
                                 rules="required"
-                                value="{{ old($currentLocale->code)['slug'] ?? ($category->translate($currentLocale->code)['slug'] ?? '') }}"
+                                value="{{ old($currentLocale->code)['slug'] ?? ($categoryTranslation['slug'] ?? '') }}"
                                 label="{{ trans('admin::app.catalog.categories.edit.slug') }}"
                                 v-slot="{ field }"
                             >
@@ -308,7 +310,7 @@
                             <x-admin::form.control-group.control
                                 type="text"
                                 name="{{ $currentLocale->code }}[meta_keywords]"
-                                :value="old($currentLocale->code)['meta_keywords'] ?? ($category->translate($currentLocale->code)['meta_keywords'] ?? '')"
+                                :value="old($currentLocale->code)['meta_keywords'] ?? ($categoryTranslation['meta_keywords'] ?? '')"
                                 :label="trans('admin::app.catalog.categories.edit.meta-keywords')"
                                 :placeholder="trans('admin::app.catalog.categories.edit.meta-keywords')"
                             />
@@ -324,7 +326,7 @@
                                 type="textarea"
                                 id="meta_description"
                                 name="{{ $currentLocale->code }}[meta_description]"
-                                :value="old($currentLocale->code)['meta_description'] ?? ($category->translate($currentLocale->code)['meta_description'] ?? '')"
+                                :value="old($currentLocale->code)['meta_description'] ?? ($categoryTranslation['meta_description'] ?? '')"
                                 :label="trans('admin::app.catalog.categories.edit.meta-description')"
                                 :placeholder="trans('admin::app.catalog.categories.edit.meta-description')"
                             />

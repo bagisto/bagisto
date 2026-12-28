@@ -75,6 +75,12 @@ export class MediaGalleryField {
         await expect(this.items).toHaveCount(remaining);
     }
 
+    async readStoredUrl(): Promise<string> {
+        await this.expectStored();
+
+        return (await this.sources.first().getAttribute("src")) ?? "";
+    }
+
     async expectError(text: string): Promise<void> {
         await expect(this.message(text)).toBeVisible();
     }

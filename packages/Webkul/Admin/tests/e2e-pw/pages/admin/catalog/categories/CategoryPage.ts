@@ -3,6 +3,8 @@ import type { MediaFile } from "@shared/media-files";
 import { MediaGalleryField } from "../../components/MediaGalleryField";
 import { DatagridPage } from "../../DatagridPage";
 import type { AdminPage } from "../../../../setup";
+import type { LocaleData } from "../../settings/LocalesPage";
+import { generateName, uniqueStamp } from "../../../../utils/faker";
 
 export interface CategoryData {
     name: string;
@@ -14,6 +16,15 @@ export interface CategoryData {
 }
 
 export type CategoryMedia = "Logo" | "Banner";
+
+export function buildCategory(): CategoryData {
+    const name = `${generateName()} ${uniqueStamp()}`;
+
+    return {
+        name,
+        slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    };
+}
 
 export class CategoryPage extends DatagridPage {
     constructor(page: Page) {
@@ -56,6 +67,14 @@ export class CategoryPage extends DatagridPage {
         return this.page.locator('label[for="status"]');
     }
 
+    private get localeSwitcher() {
+        return this.page.locator("button:has(span.icon-language)");
+    }
+
+    private get editedLocaleInput() {
+        return this.page.locator('input[type="hidden"][name="locale"]');
+    }
+
     private get rootParentOption() {
         return this.parentOption("Root");
     }
@@ -66,6 +85,10 @@ export class CategoryPage extends DatagridPage {
 
     private get saveButton() {
         return this.page.getByRole("button", { name: "Save Category" });
+    }
+
+    private localeOption(name: string) {
+        return this.page.getByRole("link", { name, exact: true });
     }
 
     private filterableAttributeOption(name: string) {
@@ -91,6 +114,27 @@ export class CategoryPage extends DatagridPage {
         await this.openFormPage();
 
         await expect(this.rootParentOption).toBeVisible();
+    }
+
+    private async openEditFormInLocale(
+        name: string,
+        locale: LocaleData,
+    ): Promise<void> {
+        await this.openEditForm(name);
+        await this.localeSwitcher.click();
+        await this.localeOption(locale.name).click();
+
+        await expect(this.editedLocaleInput).toHaveValue(locale.code);
+
+        await this.openFormPage();
+    }
+
+    private async save(): Promise<void> {
+        await this.saveButton.click();
+
+        await expect(
+            this.flashMessage("Category updated successfully."),
+        ).toBeVisible();
     }
 
     private async fillCreateForm(data: CategoryData): Promise<void> {
@@ -157,6 +201,43 @@ export class CategoryPage extends DatagridPage {
         await expect(
             this.flashMessage("Category updated successfully."),
         ).toBeVisible();
+    }
+
+    async saveMediaInLocale(
+        name: string,
+        field: CategoryMedia,
+        file: MediaFile,
+        locale: LocaleData,
+    ): Promise<void> {
+        await this.openEditFormInLocale(name, locale);
+        await this.mediaField(field).attach(file);
+        await this.save();
+    }
+
+    async removeMediaInLocale(
+        name: string,
+        field: CategoryMedia,
+        locale: LocaleData,
+    ): Promise<void> {
+        await this.openEditFormInLocale(name, locale);
+        await this.mediaField(field).removeAt(0);
+        await this.save();
+    }
+
+    async readMediaUrl(name: string, field: CategoryMedia): Promise<string> {
+        await this.openEditForm(name);
+
+        return this.mediaField(field).readStoredUrl();
+    }
+
+    async readMediaUrlInLocale(
+        name: string,
+        field: CategoryMedia,
+        locale: LocaleData,
+    ): Promise<string> {
+        await this.openEditFormInLocale(name, locale);
+
+        return this.mediaField(field).readStoredUrl();
     }
 
     async createCategory(data: CategoryData): Promise<void> {
@@ -302,6 +383,15 @@ export class CategoryPage extends DatagridPage {
     ): Promise<void> {
         await this.openEditForm(name);
         await this.mediaField(field).expectStored();
+    }
+
+    async expectNoMediaInLocale(
+        name: string,
+        field: CategoryMedia,
+        locale: LocaleData,
+    ): Promise<void> {
+        await this.openEditFormInLocale(name, locale);
+        await this.mediaField(field).expectEmpty();
     }
 
     async expectValidationError(message: string): Promise<void> {
