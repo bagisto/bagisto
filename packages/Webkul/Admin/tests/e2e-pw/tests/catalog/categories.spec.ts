@@ -1,19 +1,10 @@
 import { notAnImage, validImage } from "@shared/media-files";
 import { test } from "../../setup";
 import {
+    buildCategory,
     CategoryPage,
-    type CategoryData,
 } from "../../pages/admin/catalog/categories/CategoryPage";
 import { generateName, uniqueStamp } from "../../utils/faker";
-
-function buildCategory(): CategoryData {
-    const name = `${generateName()} ${uniqueStamp()}`;
-
-    return {
-        name,
-        slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    };
-}
 
 test.describe("category management", () => {
     let categoryPage: CategoryPage;

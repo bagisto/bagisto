@@ -40,6 +40,7 @@ class Category extends TranslatableModel implements CategoryContract
         'meta_description',
         'meta_keywords',
         'logo_alt',
+        'banner_path',
         'banner_alt',
     ];
 

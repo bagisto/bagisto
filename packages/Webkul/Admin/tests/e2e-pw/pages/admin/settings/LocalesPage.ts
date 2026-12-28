@@ -2,11 +2,23 @@ import { expect, type Page } from "@playwright/test";
 import type { MediaFile } from "@shared/media-files";
 import { MediaGalleryField } from "../components/MediaGalleryField";
 import { DatagridPage } from "../DatagridPage";
+import { uniqueStamp } from "../../../utils/faker";
 
 export interface LocaleData {
     code: string;
     name: string;
     direction: "ltr" | "rtl";
+}
+
+export function buildLocale(overrides: Partial<LocaleData> = {}): LocaleData {
+    const stamp = Number(uniqueStamp()).toString(36);
+
+    return {
+        code: `lc_${stamp}`,
+        name: `Locale ${stamp}`,
+        direction: "ltr",
+        ...overrides,
+    };
 }
 
 export class LocalesPage extends DatagridPage {

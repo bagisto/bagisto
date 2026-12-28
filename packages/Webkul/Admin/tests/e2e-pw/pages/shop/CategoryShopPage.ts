@@ -22,6 +22,10 @@ export class CategoryShopPage extends BasePage {
         return this.page.getByRole("button", { name: "Read Less" });
     }
 
+    private banner(categoryName: string) {
+        return this.page.getByRole("img", { name: categoryName, exact: true });
+    }
+
     private description(opening: string) {
         return this.page.getByText(opening, { exact: true });
     }
@@ -46,10 +50,19 @@ export class CategoryShopPage extends BasePage {
         await expect(this.emptyListing).toBeVisible();
     }
 
+    async openInLocale(slug: string, localeCode: string): Promise<void> {
+        await this.open(`${slug}?locale=${localeCode}`);
+    }
+
     async expandDescription(): Promise<void> {
         await this.readMoreButton.click();
 
         await expect(this.readLessButton).toBeVisible();
+    }
+
+    async expectBanner(categoryName: string, url: string): Promise<void> {
+        await expect(this.banner(categoryName)).toBeVisible();
+        await expect(this.banner(categoryName)).toHaveAttribute("src", url);
     }
 
     async expectDescriptionAboveProducts(opening: string): Promise<void> {

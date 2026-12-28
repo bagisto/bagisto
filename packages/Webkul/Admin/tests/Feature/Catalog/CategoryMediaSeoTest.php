@@ -4,6 +4,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Category\Models\Category;
+use Webkul\Core\Models\Locale;
 use Webkul\Faker\Helpers\Category as CategoryFaker;
 
 use function Pest\Laravel\get;
@@ -63,6 +64,39 @@ it('should render the seo drawer on the category edit page', function (): void {
         ->assertSee('banner_meta')
         ->assertSee(trans('admin::app.components.media.images.seo.alt-text'));
 });
+
+it('should show the logo alt text of the locale being edited', function (?string $frenchAltText): void {
+    Storage::fake();
+
+    if (! Locale::query()->where('code', 'fr')->exists()) {
+        Locale::factory()->create(['code' => 'fr', 'name' => 'French']);
+    }
+
+    $category = makeCategoryWithLogo();
+
+    $category->translateOrNew('en')->logo_alt = 'EnglishLogoAlt';
+
+    $category->translateOrNew('fr')->fill([
+        'name' => 'Hiver',
+        'slug' => $category->slug,
+        'logo_alt' => $frenchAltText,
+    ]);
+
+    $category->save();
+
+    $this->loginAsAdmin();
+
+    $response = get(route('admin.catalog.categories.edit', ['id' => $category->id, 'locale' => 'fr']))
+        ->assertOk()
+        ->assertDontSee('EnglishLogoAlt');
+
+    if ($frenchAltText) {
+        $response->assertSee($frenchAltText);
+    }
+})->with([
+    'translated' => 'FrenchLogoAlt',
+    'not translated' => null,
+]);
 
 // ============================================================================
 // Saving Image Meta

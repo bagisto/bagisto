@@ -19,7 +19,9 @@ export interface ChannelData {
 
 export type ChannelMedia = "Logo" | "Favicon";
 
-export function buildChannel(overrides: Partial<ChannelData> = {}): ChannelData {
+export function buildChannel(
+    overrides: Partial<ChannelData> = {},
+): ChannelData {
     const name = `${generateName()} ${uniqueStamp()}`;
 
     return {
@@ -128,6 +130,18 @@ export class ChannelsPage extends DatagridPage {
         return this.currencyLabel(currencyName)
             .locator("..")
             .locator('input[name="currencies[]"]');
+    }
+
+    private localeLabel(localeName: string) {
+        return this.page
+            .locator('label[for^="locales_"]')
+            .filter({ hasText: new RegExp(`^\\s*${localeName}\\s*$`) });
+    }
+
+    private localeCheckbox(localeName: string) {
+        return this.localeLabel(localeName)
+            .locator("..")
+            .locator('input[name="locales[]"]');
     }
 
     private async openCreateForm(): Promise<void> {
@@ -255,6 +269,23 @@ export class ChannelsPage extends DatagridPage {
 
         await expect(checkbox).toBeChecked({ checked: enabled });
 
+        await this.saveButton.click();
+
+        await expect(
+            this.flashMessage("Update Channel Successfully"),
+        ).toBeVisible();
+    }
+
+    async enableChannelLocale(
+        channelName: string,
+        localeName: string,
+    ): Promise<void> {
+        await this.openEditForm(channelName);
+        await this.setSwitch(
+            this.localeLabel(localeName),
+            this.localeCheckbox(localeName),
+            true,
+        );
         await this.saveButton.click();
 
         await expect(

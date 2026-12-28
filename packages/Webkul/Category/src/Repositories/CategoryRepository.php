@@ -305,7 +305,7 @@ class CategoryRepository extends Repository
     }
 
     /**
-     * Upload category's images.
+     * Upload category's images. A translated image is written to the requested locales only.
      *
      * @param  array  $data
      * @param  Category  $category
@@ -318,47 +318,37 @@ class CategoryRepository extends Repository
 
         $meta = collect($data[$prefix.'_meta'] ?? [])->first() ?? [];
 
+        $imageRecords = $this->getRequestedImageRecords($category, $type);
+
         if (! isset($data[$type])) {
-            if ($category->{$type}) {
-                Storage::delete($category->{$type});
-            }
+            $this->removeImage($category, $imageRecords, $type);
 
-            $category->{$type} = null;
-
-            $category->save();
-
-            $this->clearMediaAltText($category, $prefix.'_alt');
+            $category->isTranslationAttribute($type)
+                ? $this->saveMediaAltText($category, $prefix.'_alt', null)
+                : $this->clearMediaAltText($category, $prefix.'_alt');
 
             return;
         }
 
         foreach ($data[$type] as $imageId => $image) {
-            $file = $type.'.'.$imageId;
+            $fileKey = $type.'.'.$imageId;
 
-            if (request()->hasFile($file)) {
-                if ($category->{$type}) {
-                    Storage::delete($category->{$type});
-                }
+            if (request()->hasFile($fileKey)) {
+                $this->removeImage($category, $imageRecords, $type);
 
-                $encoded = image_manager()->fromUpload(request()->file($file))->toWebp()->toBytes();
+                $encoded = image_manager()->fromUpload(request()->file($fileKey))->toWebp()->toBytes();
 
-                $category->{$type} = $this->mediaFileName->resolve(
+                $path = $this->mediaFileName->resolve(
                     'categories/'.$category->id,
                     $meta['file_name'] ?? null,
                     'webp'
                 );
 
-                Storage::put($category->{$type}, (string) $encoded);
+                Storage::put($path, (string) $encoded);
 
-                $category->save();
-            } elseif ($category->{$type}) {
-                $renamed = $this->mediaFileName->rename($category->{$type}, $meta['file_name'] ?? null);
-
-                if ($renamed !== $category->{$type}) {
-                    $category->{$type} = $renamed;
-
-                    $category->save();
-                }
+                $this->saveImagePath($imageRecords, $type, $path);
+            } else {
+                $this->renameImage($category, $imageRecords, $type, $meta['file_name'] ?? null);
             }
         }
 
@@ -393,6 +383,86 @@ class CategoryRepository extends Repository
         }
 
         return $paths;
+    }
+
+    /**
+     * Get every record storing the path of a category image: the translations of the category when
+     * the image is translated, the category itself otherwise.
+     *
+     * @param  Category  $category
+     */
+    protected function getImageRecords($category, string $type): Collection
+    {
+        return $category->isTranslationAttribute($type)
+            ? $category->translations
+            : collect([$category]);
+    }
+
+    /**
+     * Get the records storing the path of a category image that the request applies to, which are
+     * the ones of the requested locales when the image is translated.
+     *
+     * @param  Category  $category
+     */
+    protected function getRequestedImageRecords($category, string $type): Collection
+    {
+        $imageRecords = $this->getImageRecords($category, $type);
+
+        return $category->isTranslationAttribute($type)
+            ? $imageRecords->whereIn('locale', core()->getRequestedLocaleCodes())
+            : $imageRecords;
+    }
+
+    /**
+     * Write the path of a category image to each of the given records.
+     */
+    protected function saveImagePath(Collection $imageRecords, string $type, ?string $path): void
+    {
+        foreach ($imageRecords as $imageRecord) {
+            $imageRecord->{$type} = $path;
+
+            if ($imageRecord->exists) {
+                $imageRecord->save();
+            }
+        }
+    }
+
+    /**
+     * Take a category image off the given records, deleting its file once no other locale shows it.
+     *
+     * @param  Category  $category
+     */
+    protected function removeImage($category, Collection $imageRecords, string $type): void
+    {
+        $removedPaths = $imageRecords->pluck($type)->filter()->unique();
+
+        $this->saveImagePath($imageRecords, $type, null);
+
+        $usedPaths = $this->getImageRecords($category, $type)->pluck($type);
+
+        Storage::delete($removedPaths->diff($usedPaths)->values()->all());
+    }
+
+    /**
+     * Rename the file of a category image, following it in every locale that shows the same file.
+     *
+     * @param  Category  $category
+     */
+    protected function renameImage($category, Collection $imageRecords, string $type, ?string $fileName): void
+    {
+        foreach ($imageRecords->pluck($type)->filter()->unique() as $path) {
+            $renamedPath = $this->mediaFileName->rename($path, $fileName);
+
+            if ($renamedPath === $path) {
+                continue;
+            }
+
+            $this->saveImagePath(
+                $this->getImageRecords($category, $type)->where($type, $path),
+                $type,
+                $renamedPath
+            );
+        }
     }
 
     /**
