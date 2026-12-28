@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A PayU callback is now refused unless the store has saved its own merchant key and salt and PayU is active, and the payment is confirmed with PayU itself before an order is placed. The package no longer ships placeholder credentials, so a store that relied on them has to enter its own, test credentials included.
+
 - Reading a product attribute now finds the attribute by its code directly instead of searching the product family's attribute list each time.
 
 - A product attribute with no value is now worked out once per product, like any other value, instead of again on every read.
