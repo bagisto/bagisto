@@ -14,6 +14,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - #11677 [enhancement] - The test suite reuses the loaded configuration across tests, so each test boots faster.
 
+- #11758 [fixed] - Removing or replacing the photo of an admin user, or deleting the user, now deletes the previous file from the storage.
+
 - #11720 [fixed] - Removing the logo of a locale, or replacing it with an image of another type, now deletes the previous file from the storage.
 
 - #11719 [fixed] - Canceling the rest of a partly invoiced order no longer lowers the stock of its products or frees the stock reserved for its invoiced units.
