@@ -121,12 +121,15 @@ Package structure, anatomy, naming, the extension points and how to add a packag
 ## Code Style
 
 ```bash
+vendor/bin/rector process        # Apply the rules in rector.php; always before Pint
 vendor/bin/pint --dirty          # Fix changed files only
 vendor/bin/pint                  # Fix all files
 vendor/bin/pint --test           # Check only; what CI runs
 vendor/bin/phpstan analyse --memory-limit=2G   # Static analysis; what CI runs
-git config core.hooksPath .githooks            # Check Pint, translations, PHPStan and the message on each commit
+git config core.hooksPath .githooks            # Check Rector, Pint, translations, PHPStan and the message on each commit
 ```
+
+Run Rector, then Pint, then PHPStan. Pint restores the formatting Rector's rewrite changes, and PHPStan checks the result, including the docblocks Rector writes, which it can get wrong.
 
 PHPStan runs Larastan at level 5 against `phpstan-baseline.neon`, so only errors your change introduces fail. Fix a new error rather than adding it to the baseline. When a fix makes a baseline entry unmatched, PHPStan says so: regenerate with `--generate-baseline` and check the diff only removes lines.
 
@@ -191,6 +194,7 @@ Each row is a finding an audit raised and a maintainer has since settled, with t
 
 ## Before Marking Complete
 
+- `vendor/bin/rector process --dry-run` — no changes
 - `vendor/bin/pint --dirty` — clean
 - `vendor/bin/phpstan analyse --memory-limit=2G` — no errors
 - `vendor/bin/pest --compact` on the affected suites — passing
