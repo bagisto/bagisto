@@ -273,7 +273,7 @@ class RefundRepository extends Repository
 
         $totals['grand_total']['price'] += $totals['subtotal']['price'] + $totals['tax']['price'] + $totals['shipping']['price'] + $data['adjustment_refund'] - $data['adjustment_fee'] - $totals['discount']['price'];
 
-        return array_map(function ($item) {
+        return array_map(function (array $item): array {
             $item['formatted_price'] = core()->formatBasePrice($item['price']);
 
             return $item;

@@ -28,11 +28,11 @@ class CategoryResource extends JsonResource
             'description' => $this->description,
             'logo' => $this->when(
                 $this->hasStoredImage($this->logo_path),
-                fn () => image_urls($this->logo_path, TemplateRegistry::CATEGORY_IMAGES) + ['alt' => $this->logo_alt ?: $this->name]
+                fn (): array => image_urls($this->logo_path, TemplateRegistry::CATEGORY_IMAGES) + ['alt' => $this->logo_alt ?: $this->name]
             ),
             'banner' => $this->when(
                 $this->hasStoredImage($this->banner_path),
-                fn () => image_urls($this->banner_path, TemplateRegistry::CATEGORY_IMAGES) + ['alt' => $this->banner_alt ?: $this->name]
+                fn (): array => image_urls($this->banner_path, TemplateRegistry::CATEGORY_IMAGES) + ['alt' => $this->banner_alt ?: $this->name]
             ),
             'meta' => [
                 'title' => $this->meta_title,

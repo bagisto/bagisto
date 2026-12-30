@@ -378,6 +378,9 @@ class Importer extends AbstractImporter
     /**
      * Prepare customers from current batch, an existing one keyed by its id. Only a new customer is given a channel,
      * as an existing one signs in on the channel it already belongs to.
+     *
+     * @param  array<string, mixed>  $rowData
+     * @param  array<string, mixed>  $customers
      */
     public function prepareCustomers(array $rowData, array &$customers): void
     {
@@ -405,6 +408,8 @@ class Importer extends AbstractImporter
     /**
      * Save customers from current batch. The existing ones are updated by id, as an upsert writes a new row when it
      * cannot match one, and are given the current channel only when they have none.
+     *
+     * @param  array<string, mixed>  $customers
      */
     public function saveCustomers(array $customers): void
     {

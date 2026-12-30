@@ -61,7 +61,7 @@ class EventDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.marketing.communications.events.index.datagrid.edit'),
                 'method' => 'PUT',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.communications.events.edit', $row->id);
                 },
             ]);
@@ -73,7 +73,7 @@ class EventDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.marketing.communications.events.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.communications.events.delete', $row->id);
                 },
             ]);

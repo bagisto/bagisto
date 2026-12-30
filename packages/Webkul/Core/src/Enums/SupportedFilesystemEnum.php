@@ -63,8 +63,8 @@ enum SupportedFilesystemEnum: string
     public static function syncable(): array
     {
         return array_values(array_map(
-            fn (self $driver) => $driver->value,
-            array_filter(self::cases(), fn (self $driver) => $driver->supportsSync())
+            fn (self $driver): string => $driver->value,
+            array_filter(self::cases(), fn (self $driver): bool => $driver->supportsSync())
         ));
     }
 
