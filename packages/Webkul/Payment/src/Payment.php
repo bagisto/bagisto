@@ -42,7 +42,7 @@ class Payment
             }
         }
 
-        usort($paymentMethods, function ($a, $b): int {
+        usort($paymentMethods, function (array $a, array $b): int {
             return $a['sort'] <=> $b['sort'];
         });
 
