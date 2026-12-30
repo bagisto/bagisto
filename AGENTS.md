@@ -104,6 +104,7 @@ config/themes.php       # Shop + Admin themes, incl. each shop theme's `customiz
 phpunit.xml             # One test suite per package; the source of truth for suite names
 pint.json               # Pint config (preset: laravel)
 phpstan.neon            # Larastan config, level 5; phpstan-baseline.neon records the errors that predate it
+rector.php              # Rector rules; run Rector before Pint
 tests/                  # Pest.php bindings, shared Datasets, cross-package Unit checks
 docker/production/      # Production images: {nginx,apache,litespeed} x {mysql,mariadb,postgres}
 ```
@@ -151,7 +152,7 @@ Every query, migration and raw fragment has to work on **MySQL 8.0, MariaDB 10.1
 
 ## CI
 
-Every push and pull request runs `pint --test`, PHPStan, `vendor/bin/pest --parallel` on PHP 8.4 and 8.5 against nine database versions (MySQL 8.0/8.4/9.7, MariaDB 10.11/11.8/12.3, PostgreSQL 10/14/18), and the translation-key check. Playwright runs on a pull request labelled **Need Playwright Testing**, and the Docker images build on a `v*` tag. Details in `.github/workflows/`.
+Every push and pull request runs `pint --test`, PHPStan, `vendor/bin/pest --parallel` on PHP 8.4 and 8.5 against nine database versions (MySQL 8.0/8.4/9.7, MariaDB 10.11/11.8/12.3, PostgreSQL 10/14/18), and the translation-key check. Playwright runs on a pull request labelled **Need Playwright Testing**, and a `v*` tag runs Playwright and builds the Docker images. Details in `.github/workflows/`.
 
 ## Production Docker Images
 

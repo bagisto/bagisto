@@ -20,9 +20,9 @@ Bagisto encourages pull requests, not just bug reports — a bug report may itse
 
 ## Which branch should you target?
 
-The active branches are **`2.4`** and **`2.5`** (the current release lines) and **`master`** (the next release line, currently 2.6). Older lines — `1.x`, `2.1`, `2.2`, `2.3` — receive no new work.
+The active branches are **`2.5`** (the current release line), **`2.4`** (the previous line, which now takes only security fixes) and **`master`** (the next release line, currently 2.6). Older lines — `1.x`, `2.1`, `2.2`, `2.3` — receive no new work.
 
-- **Bug fixes** go to the release line the bug affects, usually `2.5`.
+- **Bug fixes** go to `2.5`. A fix goes to `2.4` too only when it closes a security issue.
 - **Minor, backwards-compatible improvements** go to the same release line.
 - **Major features and breaking changes** go to `master`.
 
@@ -62,6 +62,6 @@ Two hooks in `.githooks` check each commit before it is made. The pre-commit hoo
 
 ## Before you open the pull request
 
-Run the gates listed in [`AGENTS.md`](AGENTS.md#before-marking-complete) — Pint, PHPStan, Pest, the translation check, and the Playwright suite of any package you touched. In CI, Playwright runs on a pull request only once it carries the **Need Playwright Testing** label, and again on every push while the label stays.
+Run the gates listed in [`AGENTS.md`](AGENTS.md#before-marking-complete) — Rector, Pint, PHPStan, Pest, the translation check, and the Playwright suite of any package you touched. In CI, Playwright runs on a pull request only once it carries the **Need Playwright Testing** label, and again on every push while the label stays.
 
 Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md), and say in the description which gates you ran, and which you skipped and why.
