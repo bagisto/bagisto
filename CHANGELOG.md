@@ -6,6 +6,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - The related, up-sell and cross-sell products no longer list a product without a storefront page, such as a disabled one, whose link opened a 404 page.
 
+- The top selling products of the dashboard and the reports now list a product once with all of its sales, also when it was sold at several prices, in several currencies or under several names.
+
 - The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
 
 - The total of the unpaid invoices on the dashboard is now added up in the base currency it is shown in, and counts the invoices awaiting payment or overdue as well.

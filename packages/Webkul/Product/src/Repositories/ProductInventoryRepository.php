@@ -20,6 +20,7 @@ class ProductInventoryRepository extends Repository
      * Save the quantity a product holds in each inventory source.
      *
      * @param  Product  $product
+     * @param  array<string, mixed>  $data
      * @return void
      */
     public function saveInventories(array $data, $product)

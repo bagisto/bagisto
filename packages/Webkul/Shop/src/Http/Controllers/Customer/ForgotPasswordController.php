@@ -79,6 +79,8 @@ class ForgotPasswordController extends Controller
     /**
      * The credentials a reset link is requested with, scoped to the current channel because a
      * customer may only sign in on the channel they registered against.
+     *
+     * @return array<string, mixed>
      */
     protected function credentials(Request $request): array
     {

@@ -74,6 +74,8 @@ class ConfigurationForm extends FormRequest
 
     /**
      * Whether the request submits a value for any field of a configuration section.
+     *
+     * @param  array<string, mixed>  $item
      */
     protected function submitsFieldOf(array $item): bool
     {

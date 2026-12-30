@@ -49,7 +49,7 @@ class Heartbeat
     public function silence(string $name): int
     {
         $last = Cache::get($this->key($name))
-            ?? Cache::rememberForever($this->key($name).':watching', fn () => now()->getTimestamp());
+            ?? Cache::rememberForever($this->key($name).':watching', fn (): int => now()->getTimestamp());
 
         return max(0, now()->getTimestamp() - (int) $last);
     }

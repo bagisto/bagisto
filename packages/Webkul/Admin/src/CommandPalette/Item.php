@@ -90,6 +90,8 @@ class Item
 
     /**
      * Represent the item the way the palette consumes it.
+     *
+     * @return array<string, mixed[][]|string[]|string|null>
      */
     public function toArray(): array
     {
@@ -102,7 +104,7 @@ class Item
             'icon' => $this->icon,
             'source' => $this->source,
             'keywords' => array_values(array_unique(array_filter($this->keywords))),
-            'children' => array_map(fn (self $child) => $child->toArray(), $this->children),
+            'children' => array_map(fn (self $child): array => $child->toArray(), $this->children),
         ];
     }
 

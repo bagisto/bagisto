@@ -136,7 +136,7 @@ class TranslationsChecker extends Command
     protected function processPackages(?string $targetPackage, ?string $targetLocale): void
     {
         collect(self::PACKAGE_DIRECTORIES)
-            ->map(fn ($dir) => base_path($dir))
+            ->map(fn ($dir): string => base_path($dir))
             ->filter(fn ($path) => File::isDirectory($path))
             ->flatMap(fn ($basePath) => File::directories($basePath))
             ->when($targetPackage, fn ($collection) => $collection->filter(
@@ -231,6 +231,8 @@ class TranslationsChecker extends Command
 
     /**
      * Check a specific locale against EN and return results.
+     *
+     * @return array<string, string>
      */
     protected function checkLocale(
         string $packageName,
@@ -372,6 +374,8 @@ class TranslationsChecker extends Command
 
     /**
      * Build a summary string for issues.
+     *
+     * @param  array<string, mixed>  $issues
      */
     protected function buildIssueSummary(array $issues): string
     {
@@ -514,6 +518,8 @@ class TranslationsChecker extends Command
 
     /**
      * Display a single error based on its type.
+     *
+     * @param  array<string, mixed>  $error
      */
     protected function displayError(array $error): void
     {

@@ -19,6 +19,12 @@ parameters:
 			path: packages/Webkul/Admin/src/Helpers/Dashboard.php
 
 		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: packages/Webkul/Admin/src/Helpers/Reporting/Product.php
+
+		-
 			message: '#^Parameter \#2 \$model of class Prettus\\Repository\\Events\\RepositoryEntityUpdated constructor expects Illuminate\\Database\\Eloquent\\Model\|null, Webkul\\Core\\Contracts\\Channel given\.$#'
 			identifier: argument.type
 			count: 1

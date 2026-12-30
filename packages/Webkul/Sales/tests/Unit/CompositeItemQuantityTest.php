@@ -11,6 +11,8 @@ use Webkul\Sales\Repositories\RefundRepository;
 /**
  * A configurable order whose variant child carries no quantity of its own, returned with the
  * parent and child items the cart would have built.
+ *
+ * @return array<int, mixed>
  */
 function configurableDocumentOrder(int $orderedQuantity, float $price = 100): array
 {

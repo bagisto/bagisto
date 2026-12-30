@@ -84,7 +84,7 @@ abstract class AbstractType
     /**
      * Returns product specific pricing for the customer group.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getIndices()
     {

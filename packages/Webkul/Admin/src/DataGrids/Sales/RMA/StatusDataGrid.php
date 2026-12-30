@@ -108,7 +108,7 @@ class StatusDataGrid extends DataGrid
                 'title' => trans('admin::app.sales.rma.rma-status.index.datagrid.edit'),
                 'type' => 'Edit',
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.rma.statuses.edit', $row->id);
                 },
             ]);
@@ -120,7 +120,7 @@ class StatusDataGrid extends DataGrid
                 'title' => trans('admin::app.sales.rma.rma-status.index.datagrid.delete'),
                 'type' => 'Delete',
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.rma.statuses.delete', $row->id);
                 },
             ]);

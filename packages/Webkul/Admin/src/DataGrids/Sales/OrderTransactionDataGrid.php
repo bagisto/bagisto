@@ -139,7 +139,7 @@ class OrderTransactionDataGrid extends DataGrid
                 'icon' => 'icon-view',
                 'title' => trans('admin::app.sales.transactions.index.datagrid.view'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.transactions.view', $row->id);
                 },
             ]);

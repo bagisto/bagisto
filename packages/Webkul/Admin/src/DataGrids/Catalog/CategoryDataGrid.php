@@ -146,7 +146,7 @@ class CategoryDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.catalog.categories.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.catalog.categories.edit', $row->category_id);
                 },
             ]);
@@ -157,7 +157,7 @@ class CategoryDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.catalog.categories.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.catalog.categories.delete', $row->category_id);
                 },
             ]);
