@@ -137,6 +137,8 @@ class ElasticConnection implements SearchEngineConnection
 
     /**
      * Build a verdict for a connection that did not answer.
+     *
+     * @return array<string, string|null>
      */
     protected function failed(SearchEngineStatusEnum $status): array
     {
@@ -149,6 +151,8 @@ class ElasticConnection implements SearchEngineConnection
     /**
      * How the settings say the cluster is reached and authenticated against.
      * Settings naming none are read the old way, by whichever credential is filled in.
+     *
+     * @param  array<string, mixed>  $settings
      */
     protected function auth(array $settings): ElasticAuthEnum
     {

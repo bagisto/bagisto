@@ -10,7 +10,7 @@ class Payment
     /**
      * Returns all supported payment methods
      *
-     * @return array
+     * @return array<string, mixed[]>
      */
     public function getSupportedPaymentMethods()
     {

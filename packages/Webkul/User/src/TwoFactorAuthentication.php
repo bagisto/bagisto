@@ -26,6 +26,8 @@ class TwoFactorAuthentication
 
     /**
      * Generate QR code data for 2FA setup.
+     *
+     * @return array<string, string>
      */
     public function generateQrCode(string $email, string $secret): array
     {

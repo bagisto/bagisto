@@ -51,6 +51,8 @@ class ActionProvider implements Provider
 
     /**
      * The address an action leads to, or nothing when its route is not registered.
+     *
+     * @param  array<string, mixed>  $action
      */
     protected function urlFor(array $action): ?string
     {

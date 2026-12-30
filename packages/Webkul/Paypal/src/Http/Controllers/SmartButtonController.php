@@ -243,6 +243,8 @@ class SmartButtonController extends Controller
     /**
      * The parts this cart's total is made up of, under the names PayPal gives them, so the
      * breakdown sent and the total charged can never disagree.
+     *
+     * @return array<string, float>
      */
     protected function payableComponents($cart): array
     {

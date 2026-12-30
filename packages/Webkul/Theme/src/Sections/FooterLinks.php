@@ -74,7 +74,7 @@ class FooterLinks extends SectionType
                         ],
                     ],
                 ],
-            ], fn ($value): bool => ! is_null($value)),
+            ], fn (string|int|array|null $value): bool => ! is_null($value)),
         ];
     }
 

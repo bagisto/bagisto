@@ -108,7 +108,7 @@ class CMSPageDataGrid extends DataGrid
             'method' => 'GET',
             'index' => 'url_key',
             'target' => '_blank',
-            'url' => function ($row) {
+            'url' => function ($row): string {
                 return route('shop.cms.page', $row->url_key);
             },
         ]);
@@ -118,7 +118,7 @@ class CMSPageDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.cms.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.cms.edit', $row->id);
                 },
             ]);
@@ -129,7 +129,7 @@ class CMSPageDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.cms.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.cms.delete', $row->id);
                 },
             ]);

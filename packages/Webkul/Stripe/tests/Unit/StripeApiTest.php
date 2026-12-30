@@ -17,6 +17,8 @@ function stripeSignatureFor(string $payload, string $secret, ?int $timestamp = n
 
 /**
  * Build the checkout session Stripe answers with.
+ *
+ * @return array<string, string>
  */
 function stripeSessionResponse(string $id, string $paymentStatus = 'unpaid'): array
 {

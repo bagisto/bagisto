@@ -12,7 +12,7 @@ use Webkul\MagicAI\MagicAI;
  */
 function magicAiProviderValues(array $providers): array
 {
-    return array_map(fn (Lab $provider) => $provider->value, $providers);
+    return array_map(fn (Lab $provider): string => $provider->value, $providers);
 }
 
 /**

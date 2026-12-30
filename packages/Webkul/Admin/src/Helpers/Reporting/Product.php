@@ -34,7 +34,7 @@ class Product extends AbstractReporting
     /**
      * Retrieve total sold quantities and their progress.
      *
-     * @return array
+     * @return array<string, float|int>
      */
     public function getTotalSoldQuantitiesProgress()
     {
@@ -87,7 +87,7 @@ class Product extends AbstractReporting
     /**
      * Retrieve total products added to wishlist and their progress.
      *
-     * @return array
+     * @return array<string, float|int>
      */
     public function getTotalProductsAddedToWishlistProgress()
     {
@@ -137,6 +137,8 @@ class Product extends AbstractReporting
 
     /**
      * Retrieve total reviews and their progress.
+     *
+     * @return array<string, float|int>
      */
     public function getTotalReviewsProgress(): array
     {

@@ -1106,6 +1106,8 @@ class Cart
     /**
      * The attributes a new cart is created with — channel, currency and, for a signed-in shopper,
      * their details — so the basket and a buy now cart are both built from one place.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function prepareCartData(array $data): array
     {
@@ -1254,6 +1256,8 @@ class Cart
 
     /**
      * The error that says there is no cart to check out.
+     *
+     * @return array<string, mixed[]|string>
      */
     protected function cartNotFoundError(): array
     {
@@ -1265,6 +1269,8 @@ class Cart
 
     /**
      * The error that says the cart holds more of something than there is to sell.
+     *
+     * @return array<string, mixed[]|string>
      */
     protected function insufficientQuantityError(): array
     {
@@ -1277,6 +1283,8 @@ class Cart
     /**
      * The error that says the cart is worth less than the store will accept, carrying the amount
      * it has to reach.
+     *
+     * @return array<string, mixed>
      */
     protected function minimumOrderAmountError(): array
     {
@@ -1314,6 +1322,8 @@ class Cart
 
     /**
      * What a cart item's row becomes once its quantity changes.
+     *
+     * @return array<string, mixed>
      */
     protected function cartItemQuantityPayload(Contracts\CartItem $item, $quantity): array
     {

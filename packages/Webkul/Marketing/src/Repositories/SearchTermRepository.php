@@ -20,6 +20,8 @@ class SearchTermRepository extends Repository
     /**
      * Record one use of a search term in the single statement the database resolves against the
      * unique index, so two shoppers searching the same new term cannot both create it.
+     *
+     * @param  array<string, mixed>  $attributes
      */
     public function recordSearch(array $attributes): void
     {

@@ -85,6 +85,8 @@ class BookingRepository extends Repository
 
     /**
      * Get all bookings for the given date and time range.
+     *
+     * @param  array<int, mixed>  $dateRange
      */
     public function getBookings(array $dateRange): Collection
     {
@@ -141,7 +143,7 @@ class BookingRepository extends Repository
 
         return (int) $query->lockForUpdate()
             ->get(['order_items.qty_ordered', 'order_items.qty_canceled', 'order_items.qty_refunded'])
-            ->sum(fn ($booking) => $booking->qty_ordered - $booking->qty_canceled - $booking->qty_refunded);
+            ->sum(fn ($booking): int|float => $booking->qty_ordered - $booking->qty_canceled - $booking->qty_refunded);
     }
 
     /**

@@ -127,6 +127,8 @@ abstract class SectionType
 
     /**
      * Get the type as the editor lists it.
+     *
+     * @return array<string, bool|string>
      */
     public function toArray(): array
     {

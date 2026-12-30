@@ -57,6 +57,8 @@ function sectionOfTheme(string $themeCode, int $channelId, string $type, array $
 
 /**
  * A storefront product with one image record, on a theme whose product images carry a card template of its own.
+ *
+ * @return array<int, mixed>
  */
 function previewCatalogProduct(string $themeCode): array
 {
