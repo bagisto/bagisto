@@ -89,7 +89,6 @@
                             <x-shop::form.control-group.control
                                 type="date"
                                 name="booking[date]"
-                                class="max-sm!px-2 max-sm!text-xs"
                                 rules="required"
                                 :label="trans('shop::app.products.view.type.booking.rental.select-date')"
                                 :placeholder="trans('shop::app.products.view.type.booking.rental.select-date')"

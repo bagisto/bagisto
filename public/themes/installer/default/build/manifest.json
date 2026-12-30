@@ -1,6 +1,6 @@
 {
   "src/Resources/assets/css/app.css": {
-    "file": "assets/app-uB9EGOtB.css",
+    "file": "assets/app-BYy6zxbU.css",
     "src": "src/Resources/assets/css/app.css",
     "isEntry": true
   },
@@ -21,7 +21,7 @@
     "src": "src/Resources/assets/images/installer/spinner.svg"
   },
   "src/Resources/assets/js/app.js": {
-    "file": "assets/app-CLhlHEwG.js",
+    "file": "assets/app-DY7Le9O0.js",
     "name": "app",
     "src": "src/Resources/assets/js/app.js",
     "isEntry": true

@@ -16,7 +16,7 @@
         @endfor
     </div>
 @else
-    <div class="row tems-center grid grid-cols-[2fr_1fr_1fr] items-center gap-2.5 border-b border-zinc-200 px-6 py-4">
+    <div class="row grid grid-cols-[2fr_1fr_1fr] items-center gap-2.5 border-b border-zinc-200 px-6 py-4">
         <!-- Mass Actions -->
         <div class="flex items-center gap-2.5">
             <div class="shimmer h-6 w-6"></div>
