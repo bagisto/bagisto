@@ -215,7 +215,7 @@ class CustomerDataGrid extends DataGrid
             'icon' => 'icon-view',
             'title' => trans('admin::app.customers.customers.index.datagrid.view'),
             'method' => 'GET',
-            'url' => function ($row) {
+            'url' => function ($row): string {
                 return route('admin.customers.customers.view', $row->customer_id);
             },
         ]);
@@ -225,7 +225,7 @@ class CustomerDataGrid extends DataGrid
             'title' => trans('admin::app.customers.customers.index.datagrid.login-as-customer'),
             'method' => 'GET',
             'target' => 'blank',
-            'url' => function ($row) {
+            'url' => function ($row): string {
                 return route('admin.customers.customers.login_as_customer', $row->customer_id);
             },
         ]);

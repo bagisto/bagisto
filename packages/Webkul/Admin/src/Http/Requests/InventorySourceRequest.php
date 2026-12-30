@@ -4,6 +4,7 @@ namespace Webkul\Admin\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Unique;
 use Webkul\Core\Rules\Address;
 use Webkul\Core\Rules\Code;
 use Webkul\Core\Rules\PhoneNumber;
@@ -24,7 +25,7 @@ class InventorySourceRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array
+     * @return array<string, Unique[]|string[]|Code[]|Address[]|PhoneNumber[]|PostCode[]>
      */
     public function rules()
     {

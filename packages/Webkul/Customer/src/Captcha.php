@@ -240,6 +240,8 @@ class Captcha implements CaptchaContract
 
     /**
      * Get attributes.
+     *
+     * @return array<string, string>
      */
     protected function getAttributes(): array
     {

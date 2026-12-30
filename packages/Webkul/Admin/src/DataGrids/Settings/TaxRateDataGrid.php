@@ -126,7 +126,7 @@ class TaxRateDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.settings.taxes.rates.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.taxes.rates.edit', $row->id);
                 },
             ]);
@@ -137,7 +137,7 @@ class TaxRateDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.settings.taxes.rates.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.taxes.rates.delete', $row->id);
                 },
             ]);

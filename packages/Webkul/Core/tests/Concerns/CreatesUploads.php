@@ -16,7 +16,7 @@ trait CreatesUploads
 
         fwrite($handle, $contents);
 
-        $this->beforeApplicationDestroyed(fn () => fclose($handle));
+        $this->beforeApplicationDestroyed(fn (): bool => fclose($handle));
 
         return new UploadedFile(stream_get_meta_data($handle)['uri'], $name, null, null, true);
     }

@@ -46,7 +46,7 @@ enum SectionTypeEnum: string
      */
     public static function getValues(): array
     {
-        return array_map(fn (self $case) => $case->value, self::cases());
+        return array_map(fn (self $case): string => $case->value, self::cases());
     }
 
     /**
@@ -54,7 +54,7 @@ enum SectionTypeEnum: string
      */
     public static function getClassNames(): array
     {
-        return array_map(fn (self $case) => $case->getClassName(), self::cases());
+        return array_map(fn (self $case): string => $case->getClassName(), self::cases());
     }
 
     /**

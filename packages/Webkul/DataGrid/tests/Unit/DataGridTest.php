@@ -41,6 +41,8 @@ function processGrid(DataGrid $grid, array $request = []): array
 
 /**
  * Ids of the records in a grid payload, in the order the grid returned them.
+ *
+ * @param  array<string, mixed>  $payload
  */
 function recordIds(array $payload): array
 {
@@ -195,7 +197,7 @@ it('should fall back to the default sort order for an unknown order', function (
 // ============================================================================
 
 it('should paginate with the requested page size and page', function (): void {
-    $rules = collect(range(1, 5))->map(fn () => fixtureRule($this->batch));
+    $rules = collect(range(1, 5))->map(fn (): CartRule => fixtureRule($this->batch));
 
     $payload = runFixtureGrid($this->batch, ['pagination' => ['per_page' => '2', 'page' => '2']]);
 
@@ -211,7 +213,7 @@ it('should paginate with the requested page size and page', function (): void {
 });
 
 it('should honour the page size and options configured on the grid', function (): void {
-    collect(range(1, 3))->each(fn () => fixtureRule($this->batch));
+    collect(range(1, 3))->each(fn (): CartRule => fixtureRule($this->batch));
 
     $grid = new CartRuleFixtureDataGrid($this->batch);
 

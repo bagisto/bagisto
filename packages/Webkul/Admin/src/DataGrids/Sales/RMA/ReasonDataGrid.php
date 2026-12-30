@@ -132,7 +132,7 @@ class ReasonDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.sales.rma.reasons.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.rma.reasons.edit', $row->id);
                 },
             ]);
@@ -144,7 +144,7 @@ class ReasonDataGrid extends DataGrid
                 'title' => trans('admin::app.sales.rma.reasons.index.datagrid.delete'),
                 'type' => 'Delete',
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.rma.reasons.delete', $row->id);
                 },
             ]);

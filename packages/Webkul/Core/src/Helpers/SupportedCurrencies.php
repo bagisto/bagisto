@@ -106,7 +106,7 @@ class SupportedCurrencies
     public static function options(): array
     {
         return array_map(
-            fn ($currency) => trans('installer::app.installer.index.environment-configuration.'.$currency['name']),
+            fn (array $currency) => trans('installer::app.installer.index.environment-configuration.'.$currency['name']),
             self::ALL
         );
     }
