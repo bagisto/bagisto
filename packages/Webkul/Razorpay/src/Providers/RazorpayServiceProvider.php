@@ -32,7 +32,7 @@ class RazorpayServiceProvider extends ServiceProvider
     protected function registerConfig(): void
     {
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/payment-methods.php',
+            __DIR__.'/../Config/payment-methods.php',
             'payment_methods'
         );
     }

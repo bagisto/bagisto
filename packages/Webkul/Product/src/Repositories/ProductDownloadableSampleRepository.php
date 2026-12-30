@@ -40,6 +40,7 @@ class ProductDownloadableSampleRepository extends Repository
      * Save the downloadable samples of a product, removing the ones left out.
      *
      * @param  Product  $product
+     * @param  array<string, mixed>  $data
      * @return void
      */
     public function saveSamples(array $data, $product)

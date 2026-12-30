@@ -9,6 +9,8 @@ use Webkul\Product\Models\ProductPriceIndex;
 
 /**
  * A composite product of the given type and one of the products its price is built from.
+ *
+ * @return array<int, mixed>
  */
 function compositeProductWithChild(string $type): array
 {

@@ -43,6 +43,8 @@ function buildGroupsPayloadFromFamily(AttributeFamily $family): array
 
 /**
  * Build a full store/update payload using the default family as template.
+ *
+ * @return array<string, mixed[]|string>
  */
 function buildDefaultFamilyPayload(string $code, string $name): array
 {
