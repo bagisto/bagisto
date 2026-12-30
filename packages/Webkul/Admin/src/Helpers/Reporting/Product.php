@@ -226,35 +226,14 @@ class Product extends AbstractReporting
      */
     public function getTopSellingProductsByRevenue($limit = null): Collection
     {
-        $prefix = DB::getTablePrefix();
-
-        $items = $this->orderItemRepository
-            ->resetModel()
-            ->with(['product', 'product.attribute_family', 'product.attribute_values', 'product.images'])
-            ->leftJoin('orders', 'order_items.order_id', '=', 'orders.id')
-            ->addSelect(
-                DB::raw("MIN({$prefix}order_items.id) as id"),
-                'order_items.product_id',
-                'order_items.product_type',
-                'order_items.name',
-                'order_items.price',
-                DB::raw('SUM(base_total_invoiced - base_amount_refunded) as revenue')
-            )
-            ->whereNull('parent_id')
-            ->whereIn('channel_id', $this->channelIds)
-            ->whereBetween('order_items.created_at', [$this->startDate, $this->endDate])
-            ->having(DB::raw('SUM(base_total_invoiced - base_amount_refunded)'), '>', 0)
-            ->groupBy('order_items.product_id', 'order_items.product_type', 'order_items.name', 'order_items.price')
-            ->orderBy('revenue', 'DESC')
-            ->limit($limit)
-            ->get();
+        $items = $this->getTopSellingItems('base_total_invoiced - base_amount_refunded', 'revenue', $limit);
 
         $items = $items->map(function ($item): array {
             return [
                 'id' => $item->product_id,
                 'name' => $item->name,
                 'price' => $item->product?->price,
-                'formatted_price' => core()->formatBasePrice($item->price),
+                'formatted_price' => core()->formatBasePrice($item->base_price),
                 'revenue' => $item->revenue,
                 'formatted_revenue' => core()->formatBasePrice($item->revenue),
                 'images' => $item->product?->images,
@@ -271,35 +250,14 @@ class Product extends AbstractReporting
      */
     public function getTopSellingProductsByQuantity($limit = null): Collection
     {
-        $prefix = DB::getTablePrefix();
-
-        $items = $this->orderItemRepository
-            ->resetModel()
-            ->with(['product', 'product.attribute_family', 'product.attribute_values', 'product.images'])
-            ->leftJoin('orders', 'order_items.order_id', '=', 'orders.id')
-            ->addSelect(
-                DB::raw("MIN({$prefix}order_items.id) as id"),
-                'order_items.product_id',
-                'order_items.product_type',
-                'order_items.name',
-                'order_items.price',
-                DB::raw('SUM(qty_invoiced - qty_refunded) as total_qty_ordered')
-            )
-            ->whereNull('parent_id')
-            ->whereIn('channel_id', $this->channelIds)
-            ->whereBetween('order_items.created_at', [$this->startDate, $this->endDate])
-            ->having(DB::raw('SUM(qty_invoiced - qty_refunded)'), '>', 0)
-            ->groupBy('order_items.product_id', 'order_items.product_type', 'order_items.name', 'order_items.price')
-            ->orderBy('total_qty_ordered', 'DESC')
-            ->limit($limit)
-            ->get();
+        $items = $this->getTopSellingItems('qty_invoiced - qty_refunded', 'total_qty_ordered', $limit);
 
         $items = $items->map(function ($item): array {
             return [
                 'id' => $item->product_id,
                 'name' => $item->name,
                 'price' => $item->product?->price,
-                'formatted_price' => core()->formatBasePrice($item->price),
+                'formatted_price' => core()->formatBasePrice($item->base_price),
                 'total_qty_ordered' => $item->total_qty_ordered,
                 'images' => $item->product?->images,
             ];
@@ -449,5 +407,35 @@ class Product extends AbstractReporting
         }
 
         return $stats;
+    }
+
+    /**
+     * Retrieve the latest order item of each product sold in the period, ranked by the summed expression.
+     */
+    protected function getTopSellingItems(string $expression, string $alias, ?int $limit): EloquentCollection
+    {
+        $prefix = DB::getTablePrefix();
+
+        $productTotals = $this->orderItemRepository
+            ->resetModel()
+            ->leftJoin('orders', 'order_items.order_id', '=', 'orders.id')
+            ->select(
+                DB::raw("MAX({$prefix}order_items.id) as latest_item_id"),
+                DB::raw("SUM({$expression}) as {$alias}")
+            )
+            ->whereNull('parent_id')
+            ->whereIn('channel_id', $this->channelIds)
+            ->whereBetween('order_items.created_at', [$this->startDate, $this->endDate])
+            ->groupBy('order_items.product_id')
+            ->having(DB::raw("SUM({$expression})"), '>', 0);
+
+        return $this->orderItemRepository
+            ->resetModel()
+            ->with(['product', 'product.attribute_family', 'product.attribute_values', 'product.images'])
+            ->joinSub($productTotals, 'product_totals', 'order_items.id', '=', 'product_totals.latest_item_id')
+            ->select('order_items.*', "product_totals.{$alias}")
+            ->orderByDesc("product_totals.{$alias}")
+            ->limit($limit)
+            ->get();
     }
 }
