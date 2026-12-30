@@ -84,7 +84,7 @@ class ShopServiceProvider extends ServiceProvider
     protected function registerConfig(): void
     {
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/menu.php',
+            __DIR__.'/../Config/menu.php',
             'menu.customer'
         );
     }

@@ -100,7 +100,7 @@ class CampaignDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.marketing.communications.campaigns.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.communications.campaigns.edit', $row->id);
                 },
             ]);
@@ -111,7 +111,7 @@ class CampaignDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.marketing.communications.campaigns.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.communications.campaigns.delete', $row->id);
                 },
             ]);

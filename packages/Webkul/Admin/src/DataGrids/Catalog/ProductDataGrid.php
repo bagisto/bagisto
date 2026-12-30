@@ -210,7 +210,7 @@ class ProductDataGrid extends DataGrid
                 'icon' => 'icon-copy',
                 'title' => trans('admin::app.catalog.products.index.datagrid.copy'),
                 'method' => 'POST',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.catalog.products.copy', $row->product_id);
                 },
             ]);
@@ -221,7 +221,7 @@ class ProductDataGrid extends DataGrid
                 'icon' => 'icon-sort-right',
                 'title' => trans('admin::app.catalog.products.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     $filteredChannel = request()->input('filters.channel')[0] ?? null;
 
                     return route('admin.catalog.products.edit', [
@@ -475,6 +475,8 @@ class ProductDataGrid extends DataGrid
     /**
      * Return the Elasticsearch sort for the requested column, sorting analyzed text on its keyword
      * copy and leaving a column the index never held unordered rather than failing.
+     *
+     * @param  array<string, mixed>  $params
      */
     protected function getElasticSort(array $params): array
     {

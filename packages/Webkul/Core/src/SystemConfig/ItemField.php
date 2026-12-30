@@ -205,6 +205,8 @@ class ItemField
 
     /**
      * Convert the field to an array.
+     *
+     * @return array<string, mixed[]|bool|string|null>
      */
     public function toArray()
     {

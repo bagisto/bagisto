@@ -55,6 +55,8 @@ trait OrderTestBench
 
     /**
      * Add an item to an order, taking sku, name, type and price from the `product` entry when one is given.
+     *
+     * @param  array<string, mixed>  $attributes
      */
     public function createOrderItem(Order $order, array $attributes = []): OrderItem
     {

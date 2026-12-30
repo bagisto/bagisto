@@ -8,6 +8,8 @@ use function Pest\Laravel\post;
 
 /**
  * The fields the refund form posts alongside the quantities.
+ *
+ * @return array<string, array<string, mixed[]|float|int>>
  */
 function scopedRefundPayload(array $items, float $shipping = 0): array
 {

@@ -126,7 +126,7 @@ class CatalogRuleDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.marketing.promotions.catalog-rules.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.promotions.catalog_rules.edit', $row->id);
                 },
             ]);
@@ -137,7 +137,7 @@ class CatalogRuleDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.marketing.promotions.catalog-rules.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.promotions.catalog_rules.delete', $row->id);
                 },
             ]);

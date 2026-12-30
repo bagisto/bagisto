@@ -179,6 +179,7 @@ abstract class AbstractType
     /**
      * Update product.
      *
+     * @param  array<string, mixed>  $data
      * @param  int  $id
      * @param  array  $attributes
      * @return \Webkul\Product\Contracts\Product
@@ -283,7 +284,7 @@ abstract class AbstractType
     /**
      * Returns children ids.
      *
-     * @return array
+     * @return mixed[]
      */
     public function getChildrenIds()
     {
@@ -321,7 +322,7 @@ abstract class AbstractType
             return false;
         }
 
-        return (bool) $this->haveSufficientQuantity(1);
+        return $this->haveSufficientQuantity(1);
     }
 
     /**
@@ -495,7 +496,7 @@ abstract class AbstractType
     /**
      * Returns validation rules.
      *
-     * @return array
+     * @return mixed[]
      */
     public function getTypeValidationRules()
     {
@@ -630,7 +631,7 @@ abstract class AbstractType
     /**
      * Get product prices.
      *
-     * @return array
+     * @return array<string, array<string, float|string>>
      */
     public function getProductPrices()
     {
@@ -676,7 +677,7 @@ abstract class AbstractType
      * Add product. Returns error message if can't prepare product.
      *
      * @param  array  $data
-     * @return array
+     * @return array<int, array<string, mixed>>
      *
      * @throws InsufficientProductInventoryException
      */

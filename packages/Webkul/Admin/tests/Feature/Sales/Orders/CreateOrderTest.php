@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartAddress;
@@ -17,6 +19,8 @@ use function Pest\Laravel\postJson;
 
 /**
  * Create a customer with a saved address and an empty admin cart for them.
+ *
+ * @return array<string, Collection<int, Model>|Model>
  */
 function createAdminCart(): array
 {

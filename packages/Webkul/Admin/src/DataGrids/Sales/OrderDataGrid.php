@@ -239,7 +239,7 @@ class OrderDataGrid extends DataGrid
                 'icon' => 'icon-view',
                 'title' => trans('admin::app.sales.orders.index.datagrid.view'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.orders.view', $row->id);
                 },
             ]);

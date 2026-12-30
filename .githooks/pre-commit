@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# Runs Pint, the translation check and PHPStan on what is staged, cheapest first, before each commit.
+# Runs Rector, Pint, the translation check and PHPStan on what is staged, in the order their fixes are made.
 # Enable once per clone with `git config core.hooksPath .githooks`; skip with `git commit --no-verify`.
 
 set -eu
@@ -13,6 +13,10 @@ fi
 
 staged() {
     git diff --cached --name-only "$@"
+}
+
+rector_staged() {
+    staged --diff-filter=ACMR "$@" -- 'app/*.php' 'config/*.php' 'database/*.php' 'packages/*.php' 'routes/*.php' 'tests/*.php' ':!*.blade.php'
 }
 
 plural() {
@@ -43,6 +47,10 @@ failed() {
     exit 1
 }
 
+rector_report() {
+    php -r '$output = (string) file_get_contents($argv[1]); $report = json_decode(substr($output, (int) strpos($output, "{")), true); foreach (is_array($report) ? ($report["file_diffs"] ?? []) : [] as $file) { echo $file["file"], "  ", $argv[2], implode(", ", array_map(fn ($rule) => substr((string) strrchr($rule, "\\"), 1), $file["applied_rectors"] ?? [])), $argv[3], PHP_EOL; }' "$log" "$dim" "$reset" 2>/dev/null || true
+}
+
 pint_report() {
     php -r '$report = json_decode((string) file_get_contents($argv[1]), true); foreach (is_array($report) ? ($report["files"] ?? []) : [] as $file) { echo $file["path"], "  ", $argv[2], implode(", ", $file["fixers"] ?? []), $argv[3], PHP_EOL; }' "$log" "$dim" "$reset" 2>/dev/null || true
 }
@@ -70,6 +78,7 @@ translations_report() {
 }
 
 php_files=$(staged --diff-filter=ACMR -- '*.php' ':!*.blade.php' | wc -l | tr -d ' ')
+rector_files=$(rector_staged | wc -l | tr -d ' ')
 lang_files=$(staged -- 'packages/Webkul/*/src/Resources/lang/*' | wc -l | tr -d ' ')
 analysed=$(staged -- 'app/*.php' 'packages/Webkul/*.php' 'database/migrations/*.php' composer.lock phpstan.neon phpstan-baseline.neon ':!packages/Webkul/*/src/Resources/*' ':!packages/Webkul/*/tests/*' | wc -l | tr -d ' ')
 
@@ -81,6 +90,23 @@ log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 
 printf '\n  %sBagisto pre-commit%s\n\n' "$bold" "$reset"
+
+started=$(date +%s)
+
+if [ "$rector_files" -eq 0 ]; then
+    skipped Rector 'no PHP files staged under its paths'
+elif rector_staged -z | xargs -0 vendor/bin/rector process --dry-run --no-progress-bar --output-format=json --memory-limit=2G > "$log" 2>&1; then
+    passed Rector "$(plural "$rector_files" file) clean"
+else
+    report=$(rector_report)
+
+    if [ -n "$report" ]; then
+        printf '%s\n' "$report" > "$log"
+        failed Rector "$(plural "$(printf '%s\n' "$report" | wc -l | tr -d ' ')" file) to fix" 'Run vendor/bin/rector process and then vendor/bin/pint on these files, stage them and commit again.'
+    fi
+
+    failed Rector 'could not run' 'Fix what Rector reports above, then commit again.'
+fi
 
 started=$(date +%s)
 
