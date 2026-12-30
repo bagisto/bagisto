@@ -45,7 +45,7 @@ class InstalledPackages
 
         return array_values(array_filter(
             scandir($path) ?: [],
-            fn ($entry): bool => ! str_starts_with($entry, '.') && is_dir($path.'/'.$entry)
+            fn (string $entry): bool => ! str_starts_with($entry, '.') && is_dir($path.'/'.$entry)
         ));
     }
 

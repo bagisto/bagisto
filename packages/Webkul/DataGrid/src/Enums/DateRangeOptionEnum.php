@@ -46,6 +46,8 @@ enum DateRangeOptionEnum: string
 
     /**
      * Get options.
+     *
+     * @return array<int, array<string, mixed[]|string>>
      */
     public static function options(string $format = 'Y-m-d H:i:s'): array
     {

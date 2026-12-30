@@ -106,7 +106,7 @@ class InventorySourcesDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.settings.inventory-sources.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.inventory_sources.edit', $row->id);
                 },
             ]);
@@ -117,7 +117,7 @@ class InventorySourcesDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.settings.inventory-sources.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.inventory_sources.delete', $row->id);
                 },
             ]);

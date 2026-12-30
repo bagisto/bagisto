@@ -87,7 +87,7 @@ trait DownloadsImages
 
         $pending = array_keys(array_filter(
             $manifest,
-            fn ($entry): bool => ($entry['status'] ?? 'pending') === 'pending'
+            fn (array $entry): bool => ($entry['status'] ?? 'pending') === 'pending'
         ));
 
         if ($pending === []) {
@@ -119,7 +119,7 @@ trait DownloadsImages
 
         $pending = array_keys(array_filter(
             $manifest,
-            fn ($entry): bool => ($entry['status'] ?? 'pending') === 'pending'
+            fn (array $entry): bool => ($entry['status'] ?? 'pending') === 'pending'
         ));
 
         $total = count($manifest);
@@ -220,6 +220,8 @@ trait DownloadsImages
     /**
      * Progress of a queued image download, read from the fragments on disk. Entries settled before
      * this run count too, so a resumed download does not restart its bar at zero.
+     *
+     * @return array<string, bool|int>
      */
     public function queuedImageProgress(): array
     {
@@ -235,7 +237,7 @@ trait DownloadsImages
 
         $settled = count(array_filter(
             $manifest,
-            fn ($entry): bool => ($entry['status'] ?? 'pending') !== 'pending'
+            fn (array $entry): bool => ($entry['status'] ?? 'pending') !== 'pending'
         ));
 
         $total = count($manifest);
@@ -244,7 +246,7 @@ trait DownloadsImages
 
         $downloaded = count(array_filter(
             $manifest,
-            fn ($entry): bool => ($entry['status'] ?? null) === 'downloaded'
+            fn (array $entry): bool => ($entry['status'] ?? null) === 'downloaded'
         ));
 
         return [
@@ -259,6 +261,8 @@ trait DownloadsImages
 
     /**
      * How many images were fetched, and how many could not be, for the summary.
+     *
+     * @return array<string, int>
      */
     public function imageReportStats(): array
     {
@@ -288,9 +292,10 @@ trait DownloadsImages
     | Fetching
     |--------------------------------------------------------------------------
     */
-
     /**
      * The remote image URLs on one row.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     protected function remoteImageUrls(array $rowData): array
     {
@@ -388,6 +393,9 @@ trait DownloadsImages
     /**
      * Write a fetched image alongside the import's other files and return its manifest entry. Its
      * name is a hash of the url, so a repeat fetch reuses it and no remote name can escape the directory.
+     *
+     * @param  array<int|string, int|string>  $dimensions
+     * @return array<string, string>
      */
     protected function storeImage(string $url, string $contents, array $dimensions): array
     {
@@ -501,9 +509,11 @@ trait DownloadsImages
     | Paths
     |--------------------------------------------------------------------------
     */
-
     /**
      * Progress numbers for a manifest.
+     *
+     * @param  mixed[][]  $manifest
+     * @return array<string, bool|int>
      */
     protected function imageProgress(array $manifest): array
     {
@@ -511,14 +521,14 @@ trait DownloadsImages
 
         $settled = array_filter(
             $manifest,
-            fn ($entry): bool => ($entry['status'] ?? 'pending') !== 'pending'
+            fn (array $entry): bool => ($entry['status'] ?? 'pending') !== 'pending'
         );
 
         $processed = count($settled);
 
         $downloaded = count(array_filter(
             $settled,
-            fn ($entry): bool => ($entry['status'] ?? null) === 'downloaded'
+            fn (array $entry): bool => ($entry['status'] ?? null) === 'downloaded'
         ));
 
         return [

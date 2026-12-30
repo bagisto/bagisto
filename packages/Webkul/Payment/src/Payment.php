@@ -10,7 +10,7 @@ class Payment
     /**
      * Returns all supported payment methods
      *
-     * @return array
+     * @return array<string, mixed[]>
      */
     public function getSupportedPaymentMethods()
     {
@@ -42,7 +42,7 @@ class Payment
             }
         }
 
-        usort($paymentMethods, function ($a, $b): int {
+        usort($paymentMethods, function (array $a, array $b): int {
             return $a['sort'] <=> $b['sort'];
         });
 

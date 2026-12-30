@@ -28,6 +28,8 @@ class CartRuleCouponRepository extends Repository
 
     /**
      * Creates coupons for cart rule.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function generateCoupons(array $data, int $cartRuleId): void
     {

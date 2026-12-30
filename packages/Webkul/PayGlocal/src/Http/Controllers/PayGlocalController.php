@@ -185,6 +185,8 @@ class PayGlocalController extends Controller
     /**
      * Confirm a payment with PayGlocal and turn it into an order, reading the outcome back from the
      * gateway so a replayed or stale token settles nothing the gateway would not.
+     *
+     * @param  array<string, mixed>  $claims
      */
     protected function settle(array $claims): ?OrderContract
     {

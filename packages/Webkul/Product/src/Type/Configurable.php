@@ -228,6 +228,7 @@ class Configurable extends AbstractType
      * Update variant.
      *
      * @param  int  $id
+     * @param  array<string, mixed>  $data
      * @return Product
      */
     public function updateVariant(array $data, $id)

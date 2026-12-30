@@ -70,7 +70,7 @@ class CurrencyDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.settings.currencies.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.currencies.edit', $row->id);
                 },
             ]);
@@ -82,7 +82,7 @@ class CurrencyDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.settings.currencies.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.currencies.delete', $row->id);
                 },
             ]);
