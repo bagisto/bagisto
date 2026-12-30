@@ -330,6 +330,8 @@ class Column
 
     /**
      * To array.
+     *
+     * @return array<string, mixed[]|bool|string|null>
      */
     public function toArray(): array
     {

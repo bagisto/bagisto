@@ -129,7 +129,7 @@ class CustomFieldDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.sales.rma.custom-field.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.rma.custom_fields.edit', $row->id);
                 },
             ]);
@@ -140,7 +140,7 @@ class CustomFieldDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.sales.rma.custom-field.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.rma.custom_fields.delete', $row->id);
                 },
             ]);

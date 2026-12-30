@@ -683,6 +683,8 @@ abstract class DataGrid
 
     /**
      * Format data.
+     *
+     * @return array<string, mixed>
      */
     protected function formatData(): array
     {

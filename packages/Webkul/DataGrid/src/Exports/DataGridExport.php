@@ -47,7 +47,7 @@ class DataGridExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMap
     {
         return collect($this->datagrid->getColumns())
             ->filter(fn ($column) => $column->getExportable())
-            ->map(fn ($column) => $this->sanitizeSpreadsheetValue($record->{$column->getIndex()}))
+            ->map(fn ($column): mixed => $this->sanitizeSpreadsheetValue($record->{$column->getIndex()}))
             ->toArray();
     }
 }

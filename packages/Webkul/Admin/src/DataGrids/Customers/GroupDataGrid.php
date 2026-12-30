@@ -81,7 +81,7 @@ class GroupDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.customers.groups.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.customers.groups.delete', $row->id);
                 },
             ]);

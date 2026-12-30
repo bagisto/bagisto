@@ -57,6 +57,8 @@ function imageOn(string $host, string $template, string $path, array $headers = 
 
 /**
  * The width and height of an image response.
+ *
+ * @return array<int, int>
  */
 function dimensionsOf(TestResponse $response): array
 {

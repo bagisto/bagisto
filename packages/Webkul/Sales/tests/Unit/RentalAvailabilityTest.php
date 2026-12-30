@@ -58,6 +58,8 @@ function rentalIsFree(BookingProduct $rental, array $booking): bool
 
 /**
  * Daily booking options, counted in days from today.
+ *
+ * @return array<string, string>
  */
 function rentalDays(int $from, int $to): array
 {
@@ -70,6 +72,8 @@ function rentalDays(int $from, int $to): array
 
 /**
  * Hourly booking options for tomorrow.
+ *
+ * @return array<string, array<string, int>|string>
  */
 function rentalHours(int $from, int $to): array
 {

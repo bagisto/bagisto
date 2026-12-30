@@ -97,7 +97,7 @@ class EmailTemplateDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.marketing.communications.templates.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.communications.email_templates.edit', $row->id);
                 },
             ]);
@@ -108,7 +108,7 @@ class EmailTemplateDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.marketing.communications.templates.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.communications.email_templates.delete', $row->id);
                 },
             ]);

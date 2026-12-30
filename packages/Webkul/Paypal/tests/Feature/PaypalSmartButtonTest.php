@@ -10,6 +10,8 @@ use function Pest\Laravel\postJson;
 
 /**
  * A PayPal order for the given amount, shaped the way the SDK returns one.
+ *
+ * @return array<string, array<int|string, mixed>|string>
  */
 function paypalOrder($cart, ?float $amount = null, string $status = 'APPROVED', int $units = 1): array
 {

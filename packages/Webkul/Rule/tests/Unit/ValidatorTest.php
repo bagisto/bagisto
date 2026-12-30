@@ -22,6 +22,8 @@ function ruleWith(array $conditions, int $conditionType = 1): CartRule
 
 /**
  * A condition comparing the given attribute with the given value.
+ *
+ * @return array<string, mixed>
  */
 function condition(string $attribute, string $operator, mixed $value, string $type = 'text'): array
 {

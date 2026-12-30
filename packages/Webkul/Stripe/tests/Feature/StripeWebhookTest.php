@@ -51,6 +51,8 @@ function paidStripeCheckoutSession(Cart $cart, array $overrides = []): array
 
 /**
  * Build the list Stripe answers a search for checkout sessions with.
+ *
+ * @return array<string, mixed[]|bool|string>
  */
 function stripeCheckoutSessionList(array $sessions = []): array
 {
@@ -76,6 +78,8 @@ function placeStripeOrderByWebhook(): Order
 
 /**
  * Build the charge Stripe reports once some or all of an order's payment is refunded.
+ *
+ * @return array<string, bool|int|string>
  */
 function refundedStripeCharge(Order $order, float $refunded): array
 {

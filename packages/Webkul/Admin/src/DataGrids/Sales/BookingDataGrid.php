@@ -81,7 +81,7 @@ class BookingDataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'filterable_type' => 'datetime_range',
-            'closure' => function ($value) {
+            'closure' => function ($value): string {
                 return Carbon::createFromTimestamp($value->from)
                     ->timezone(config('app.timezone'))
                     ->format('d M, Y H:iA');
@@ -96,7 +96,7 @@ class BookingDataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'filterable_type' => 'datetime_range',
-            'closure' => function ($value) {
+            'closure' => function ($value): string {
                 return Carbon::createFromTimestamp($value->to)
                     ->timezone(config('app.timezone'))
                     ->format('d M, Y H:iA');
@@ -125,7 +125,7 @@ class BookingDataGrid extends DataGrid
             'icon' => 'icon-view',
             'title' => trans('admin::app.sales.booking.index.datagrid.view'),
             'method' => 'GET',
-            'url' => function ($row) {
+            'url' => function ($row): string {
                 return route('admin.sales.orders.view', $row->order_id);
             },
         ]);

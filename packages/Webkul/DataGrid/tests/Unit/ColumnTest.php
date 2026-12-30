@@ -172,7 +172,7 @@ it('should default date and datetime columns to the named date range options', f
     $column = Column::resolveType(['index' => 'created_at', 'label' => 'Created', 'type' => $type, 'filterable' => true]);
 
     expect(array_column($column->getFilterableOptions(), 'name'))
-        ->toBe(array_map(fn (DateRangeOptionEnum $option) => $option->value, DateRangeOptionEnum::cases()))
+        ->toBe(array_map(fn (DateRangeOptionEnum $option): string => $option->value, DateRangeOptionEnum::cases()))
         ->and($column->getFilterableOptions()[0])->toHaveKeys(['name', 'label', 'from', 'to']);
 })->with(['date', 'datetime']);
 

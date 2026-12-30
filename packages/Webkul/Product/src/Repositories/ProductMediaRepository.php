@@ -117,6 +117,7 @@ class ProductMediaRepository extends Repository
      * keeps an allowed extension, so the requested name only ever sets the base name.
      *
      * @param  Product  $product
+     * @param  array<string, mixed>  $meta
      */
     protected function storeUploadedFile(UploadedFile $file, $product, array $meta): string
     {
@@ -129,7 +130,7 @@ class ProductMediaRepository extends Repository
 
             $path = $this->mediaFileName->resolve($directory, $requestedName, 'webp');
 
-            Storage::put($path, (string) $encoded);
+            Storage::put($path, $encoded);
 
             return $path;
         }
@@ -149,6 +150,7 @@ class ProductMediaRepository extends Repository
      * Save the alt text of the media for the requested locale, skipping media without translations, such as videos.
      *
      * @param  mixed  $model
+     * @param  array<string, mixed>  $meta
      */
     protected function saveAltText($model, array $meta): void
     {

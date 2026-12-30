@@ -92,6 +92,8 @@ class CartAddress
 
     /**
      * Update or create billing address.
+     *
+     * @param  array<string, mixed>  $params
      */
     public function updateOrCreateBilling(Contracts\Cart $cart, array $params): CartAddressContract
     {
@@ -120,6 +122,8 @@ class CartAddress
 
     /**
      * Update or create shipping address.
+     *
+     * @param  array<string, mixed>  $params
      */
     public function updateOrCreateShipping(Contracts\Cart $cart, array $params): ?CartAddressContract
     {
