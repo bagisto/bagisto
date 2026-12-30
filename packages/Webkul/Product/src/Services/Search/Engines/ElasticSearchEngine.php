@@ -179,6 +179,8 @@ class ElasticSearchEngine implements SearchEngine
 
     /**
      * Prepare filters for search results.
+     *
+     * @param  array<string, mixed>  $params
      */
     public function getFilters(array $params): array
     {
@@ -277,6 +279,8 @@ class ElasticSearchEngine implements SearchEngine
 
     /**
      * Returns sort options.
+     *
+     * @param  array<string, mixed>  $options
      */
     public function getSortOptions(array $options): array
     {
@@ -311,6 +315,8 @@ class ElasticSearchEngine implements SearchEngine
 
     /**
      * Get product minimum price from the product indexes.
+     *
+     * @param  array<string, mixed>  $params
      */
     public function getMinPrice(array $params = []): float
     {

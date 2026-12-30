@@ -163,6 +163,8 @@ class PhonePe extends Payment
 
     /**
      * Check payment status for a given merchant order ID.
+     *
+     * @return array<string, mixed>
      */
     public function checkPaymentStatus(string $merchantOrderId): array
     {
@@ -191,6 +193,8 @@ class PhonePe extends Payment
 
     /**
      * Generate payment data payload for PhonePe API.
+     *
+     * @return array<string, array<string, mixed>|int|string>
      */
     private function getPaymentData($cart): array
     {
@@ -218,6 +222,8 @@ class PhonePe extends Payment
 
     /**
      * Get headers for PhonePe API requests.
+     *
+     * @return array<string, string>
      */
     private function getHeader(): array
     {

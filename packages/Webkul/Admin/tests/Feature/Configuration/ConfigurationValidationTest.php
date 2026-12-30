@@ -78,9 +78,10 @@ it('should strip script from the footer copyright content on the storefront', fu
 // ============================================================================
 // Search Query Length
 // ============================================================================
-
 /**
  * The payload saving the storefront search box's query length bounds.
+ *
+ * @return array<string, mixed>
  */
 function queryLengthPayload(string $min, string $max): array
 {

@@ -88,7 +88,7 @@ class CartRuleCouponDataGrid extends DataGrid
             'icon' => 'icon-delete',
             'title' => trans('admin::app.marketing.promotions.cart-rules-coupons.datagrid.delete'),
             'method' => 'DELETE',
-            'url' => function ($row) {
+            'url' => function ($row): string {
                 return route('admin.marketing.promotions.cart_rules.coupons.delete', $row->id);
             },
         ]);

@@ -56,6 +56,8 @@ enum SupportedDatabaseEnum: string
 
     /**
      * Options for installer select fields.
+     *
+     * @return array<int, string>
      */
     public static function options(): array
     {

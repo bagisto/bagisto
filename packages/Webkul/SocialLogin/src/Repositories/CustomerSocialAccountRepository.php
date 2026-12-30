@@ -83,7 +83,7 @@ class CustomerSocialAccountRepository extends Repository
      * Returns first and last name from name.
      *
      * @param  string  $name
-     * @return array
+     * @return array<string, string|null>
      */
     public function getFirstLastName($name)
     {

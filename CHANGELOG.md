@@ -6,6 +6,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - The abandoned carts report now covers every day of a past period instead of leaving out its last two. A period that reaches into the last two days still leaves out the younger carts, and is compared with an equally shortened previous period.
 
+- The top selling products of the dashboard and the reports now list a product once with all of its sales, also when it was sold at several prices, in several currencies or under several names.
+
 - The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
 
 - The total of the unpaid invoices on the dashboard is now added up in the base currency it is shown in, and counts the invoices awaiting payment or overdue as well.

@@ -81,7 +81,7 @@ class RMADataGrid extends DataGrid
             'searchable' => true,
             'sortable' => true,
             'filterable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 if (! empty($row->is_guest)) {
                     return '<span>'.e($row->customer_name).' ('.trans('admin::app.sales.rma.all-rma.index.datagrid.guest').')'.'</span>';
                 }
@@ -134,7 +134,7 @@ class RMADataGrid extends DataGrid
                 'title' => trans('admin::app.sales.rma.all-rma.index.datagrid.view'),
                 'icon' => 'icon-view',
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.rma.requests.view', $row->id);
                 },
             ]);

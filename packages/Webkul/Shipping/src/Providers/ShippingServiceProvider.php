@@ -26,7 +26,7 @@ class ShippingServiceProvider extends ServiceProvider
     protected function registerConfig()
     {
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/carriers.php', 'carriers'
+            __DIR__.'/../Config/carriers.php', 'carriers'
         );
     }
 }

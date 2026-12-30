@@ -13,6 +13,8 @@ use Webkul\Sales\Models\OrderTransaction;
 /**
  * The claims PayGlocal signs into the `x-gl-token` it posts back, in the shape it really sends:
  * the reference, the outcome, and the status url to confirm the outcome against.
+ *
+ * @return array<string, string>
  */
 function payGlocalCallbackClaims($cart): array
 {
@@ -30,6 +32,8 @@ function payGlocalCallbackClaims($cart): array
 /**
  * The body PayGlocal's status API answers with, in the shape it really sends. That call is what
  * an order is built from, so a payment is simulated by answering it rather than by the token.
+ *
+ * @return array<string, non-empty-array|string|null>
  */
 function payGlocalStatusResponse($cart, string $status, array $dataOverrides = []): array
 {

@@ -25,7 +25,7 @@ class Cart extends AbstractReporting
     /**
      * Retrieves total carts and their progress.
      *
-     * @return array
+     * @return array<string, float|int>
      */
     public function getTotalCartsProgress()
     {
@@ -38,6 +38,8 @@ class Cart extends AbstractReporting
 
     /**
      * Retrieves today carts and their progress.
+     *
+     * @return array<string, float|int>
      */
     public function getTodayCartsProgress(): array
     {
@@ -51,7 +53,7 @@ class Cart extends AbstractReporting
     /**
      * Retrieves total abandoned sales and their progress.
      *
-     * @return array
+     * @return array<string, float|int|string>
      */
     public function getTotalAbandonedSalesProgress()
     {
@@ -66,7 +68,7 @@ class Cart extends AbstractReporting
     /**
      * Retrieves total abandoned carts and their progress.
      *
-     * @return array
+     * @return array<string, float|int>
      */
     public function getTotalAbandonedCartsProgress()
     {
@@ -80,7 +82,7 @@ class Cart extends AbstractReporting
     /**
      * Retrieves total abandoned carts rate and their progress.
      *
-     * @return array
+     * @return array<string, float|int>
      */
     public function getTotalAbandonedCartRateProgress()
     {

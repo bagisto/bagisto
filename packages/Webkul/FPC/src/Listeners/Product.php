@@ -162,6 +162,7 @@ class Product
      * Clearing only its own page would leave its old price, image and name on each of them.
      *
      * @param  \Webkul\Product\Contracts\Product  $product
+     * @return string[]
      */
     protected function getCategoryUrls($product): array
     {
