@@ -59,37 +59,37 @@ class AdminServiceProvider extends ServiceProvider
     protected function registerConfig(): void
     {
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/menu.php',
+            __DIR__.'/../Config/menu.php',
             'menu.admin'
         );
 
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/acl.php',
+            __DIR__.'/../Config/acl.php',
             'acl'
         );
 
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/system.php',
+            __DIR__.'/../Config/system.php',
             'core'
         );
 
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/command-palette.php',
+            __DIR__.'/../Config/command-palette.php',
             'command_palette'
         );
 
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/notification-groups.php',
+            __DIR__.'/../Config/notification-groups.php',
             'notification_groups'
         );
 
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/notification-types.php',
+            __DIR__.'/../Config/notification-types.php',
             'notification_types'
         );
 
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/system-health.php',
+            __DIR__.'/../Config/system-health.php',
             'system_health'
         );
     }

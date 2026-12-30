@@ -36,6 +36,8 @@ class UnreadableImage extends \Exception
 
     /**
      * The details recorded beside the message, so a report says which image, disk and operation failed.
+     *
+     * @return array<string, string>
      */
     public function context(): array
     {

@@ -24,6 +24,8 @@ function configurableAttribute(string $code): Attribute
 
 /**
  * The payload that updates a configurable product, sending the given files as its first variant's images.
+ *
+ * @return array<string, mixed>
  */
 function configurablePayloadWithVariantImages(Product $product, array $files): array
 {

@@ -84,7 +84,7 @@ class ProcessSitemap implements ShouldQueue
      * Process a single channel and return its generated file references.
      *
      * @param  Channel  $channel
-     * @return array
+     * @return array<string, mixed[]|string>
      */
     protected function processChannel($channel)
     {

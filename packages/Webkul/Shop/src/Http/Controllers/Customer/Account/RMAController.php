@@ -486,6 +486,8 @@ class RMAController extends Controller
     /**
      * Create the request for an item still eligible for one, its quantity capped at what the item has left to
      * return or cancel, as read while the caller holds the item's row.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function createRequest(OrderContract $order, array $data): ?RMAContract
     {

@@ -322,7 +322,7 @@ class Validator
                 continue;
             }
 
-            if (self::validateArrayValues($subValue, $conditionValue) === true) {
+            if (self::validateArrayValues($subValue, $conditionValue)) {
                 return true;
             }
         }

@@ -21,6 +21,8 @@ class WithdrawalStatus
 
     /**
      * Return every valid status as a flat array.
+     *
+     * @return array<int, string>
      */
     public static function all(): array
     {

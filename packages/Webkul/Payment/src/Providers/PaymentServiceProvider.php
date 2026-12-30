@@ -36,7 +36,7 @@ class PaymentServiceProvider extends ServiceProvider
     protected function registerConfig()
     {
         $this->mergeConfigFrom(
-            dirname(__DIR__).'/Config/payment-methods.php', 'payment_methods'
+            __DIR__.'/../Config/payment-methods.php', 'payment_methods'
         );
     }
 }

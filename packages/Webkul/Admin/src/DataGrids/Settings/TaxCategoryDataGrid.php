@@ -70,7 +70,7 @@ class TaxCategoryDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.settings.taxes.categories.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.taxes.categories.edit', $row->id);
                 },
             ]);
@@ -82,7 +82,7 @@ class TaxCategoryDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.settings.taxes.categories.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.taxes.categories.delete', $row->id);
                 },
             ]);

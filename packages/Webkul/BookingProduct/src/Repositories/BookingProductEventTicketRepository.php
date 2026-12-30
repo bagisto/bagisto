@@ -20,6 +20,8 @@ class BookingProductEventTicketRepository extends Repository
 
     /**
      * Summary of save Event Tickets.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function saveEventTickets(array $data, BookingProduct $bookingProduct): void
     {

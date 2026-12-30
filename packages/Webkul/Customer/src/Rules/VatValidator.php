@@ -122,6 +122,8 @@ class VatValidator
 
     /**
      * Split the VAT number into country code and number.
+     *
+     * @return array<int, string>
      */
     private function splitVat(string $vatNumber): array
     {
