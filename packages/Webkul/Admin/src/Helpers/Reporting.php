@@ -144,6 +144,8 @@ class Reporting
 
     /**
      * Returns the purchase funnel statistics.
+     *
+     * @return array<string, array<string, float|int>>
      */
     public function getPurchaseFunnelStats(): array
     {
@@ -983,6 +985,8 @@ class Reporting
 
     /**
      * Returns date range.
+     *
+     * @return array<string, string>
      */
     public function getDateRange(): array
     {

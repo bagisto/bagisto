@@ -13,6 +13,8 @@ use Webkul\Product\Repositories\ProductRepository;
 
 /**
  * Cache a price-bearing path for a guest in the current scope, a second locale and currency, and a channel on its own host.
+ *
+ * @return array<int, mixed>
  */
 function cachePriceBearingPage(string $path): array
 {

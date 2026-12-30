@@ -60,6 +60,8 @@ function configurableOrder(Product $variant, int $qty): Order
 
 /**
  * The shipment payload shipping the given quantity of an order item from the default source.
+ *
+ * @return array<string, array<string, mixed>>
  */
 function shipmentPayload(int $orderItemId, int $qty, ?int $sourceId = null): array
 {

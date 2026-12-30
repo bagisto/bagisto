@@ -108,6 +108,8 @@ class ThemeCatalog
     /**
      * Build a single catalog row out of the registered config and the catalog entry, either of
      * which may be missing.
+     *
+     * @return array<string, mixed>
      */
     protected function build(string $code, ?array $config, ?array $entry, Collection $channels): array
     {

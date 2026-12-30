@@ -14,6 +14,8 @@ use function Pest\Laravel\putJson;
 
 /**
  * The payload creating an admin with the given role.
+ *
+ * @return array<string, mixed>
  */
 function newAdminPayload(Role $role): array
 {

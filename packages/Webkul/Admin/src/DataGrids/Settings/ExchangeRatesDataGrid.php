@@ -86,7 +86,7 @@ class ExchangeRatesDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.settings.exchange-rates.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.exchange_rates.edit', $row->currency_exchange_id);
                 },
             ]);
@@ -98,7 +98,7 @@ class ExchangeRatesDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.settings.exchange-rates.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.exchange_rates.delete', $row->currency_exchange_id);
                 },
             ]);

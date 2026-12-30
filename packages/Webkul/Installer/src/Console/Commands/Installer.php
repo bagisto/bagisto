@@ -538,6 +538,8 @@ class Installer extends Command
 
     /**
      * Get the seeder configuration.
+     *
+     * @return array<string, mixed>
      */
     protected function getSeederConfiguration(): array
     {

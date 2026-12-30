@@ -247,6 +247,7 @@ class ProductRepository extends Repository
     /**
      * Search product from database.
      *
+     * @param  array<string, mixed>  $params
      * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
     public function searchFromDatabase(array $params = [])
@@ -494,6 +495,8 @@ class ProductRepository extends Repository
 
     /**
      * Narrow the search to the given comma separated category ids.
+     *
+     * @param  array<string, mixed>  $params
      */
     protected function applyCategoryFilter($qb, array $params): void
     {
@@ -505,6 +508,8 @@ class ProductRepository extends Repository
 
     /**
      * Narrow the search to the given comma separated channel ids.
+     *
+     * @param  array<string, mixed>  $params
      */
     protected function applyChannelFilter($qb, array $params): void
     {
@@ -516,6 +521,8 @@ class ProductRepository extends Repository
 
     /**
      * Narrow the search to one product type, excluding customizable simples when asked.
+     *
+     * @param  array<string, mixed>  $params
      */
     protected function applyTypeFilter($qb, array $params): void
     {
@@ -534,6 +541,8 @@ class ProductRepository extends Repository
 
     /**
      * Narrow the search to the indexed price range, converted to the base currency.
+     *
+     * @param  array<string, mixed>  $params
      */
     protected function applyPriceFilter($qb, array $params): void
     {

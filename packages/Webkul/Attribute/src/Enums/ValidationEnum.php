@@ -35,7 +35,7 @@ enum ValidationEnum: string
     public static function getValues(): array
     {
         return array_map(
-            fn (self $case) => $case->value,
+            fn (self $case): string => $case->value,
             self::cases()
         );
     }
