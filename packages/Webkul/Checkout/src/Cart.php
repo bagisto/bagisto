@@ -459,6 +459,8 @@ class Cart
 
     /**
      * Update cart items information.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function updateItems(array $data): bool
     {
@@ -505,6 +507,8 @@ class Cart
 
     /**
      * Get cart item by product.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function getItemByProduct(array $data, ?array $parentData = null): ?Contracts\CartItem
     {
@@ -638,6 +642,8 @@ class Cart
 
     /**
      * Save payment method for cart.
+     *
+     * @param  array<string, mixed>  $params
      */
     public function savePaymentMethod(array $params): bool|Contracts\CartPayment
     {

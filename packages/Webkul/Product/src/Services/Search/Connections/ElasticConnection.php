@@ -132,7 +132,7 @@ class ElasticConnection implements SearchEngineConnection
     {
         $settings = $this->settings();
 
-        return array_all($overrides, fn ($value, $setting) => (string) ($settings[$setting] ?? '') === (string) $value);
+        return array_all($overrides, fn ($value, $setting): bool => (string) ($settings[$setting] ?? '') === (string) $value);
     }
 
     /**

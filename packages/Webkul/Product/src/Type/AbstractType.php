@@ -179,6 +179,7 @@ abstract class AbstractType
     /**
      * Update product.
      *
+     * @param  array<string, mixed>  $data
      * @param  int  $id
      * @param  array  $attributes
      * @return \Webkul\Product\Contracts\Product
@@ -321,7 +322,7 @@ abstract class AbstractType
             return false;
         }
 
-        return (bool) $this->haveSufficientQuantity(1);
+        return $this->haveSufficientQuantity(1);
     }
 
     /**

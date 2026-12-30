@@ -31,6 +31,8 @@ function paypalOrder($cart, ?float $amount = null, string $status = 'APPROVED', 
 
 /**
  * The same order as PayPal reports it once the money has been taken.
+ *
+ * @param  array<string, mixed>  $order
  */
 function capturedPaypalOrder(array $order): array
 {
@@ -60,7 +62,7 @@ function fakeSmartButton(array $order, bool $captures): void
 
         $captured = false;
 
-        $mock->shouldReceive('captureOrder')->once()->andReturnUsing(function () use (&$captured, $order) {
+        $mock->shouldReceive('captureOrder')->once()->andReturnUsing(function () use (&$captured, $order): array {
             $captured = true;
 
             return capturedPaypalOrder($order);
