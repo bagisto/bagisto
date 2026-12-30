@@ -7,6 +7,8 @@ use Webkul\MagicAI\MagicAI;
 
 /**
  * The value of every provider offering at least one model of the given kind.
+ *
+ * @param  Lab[]  $providers
  */
 function magicAiProviderValues(array $providers): array
 {

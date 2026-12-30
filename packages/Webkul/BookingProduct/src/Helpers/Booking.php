@@ -284,6 +284,8 @@ class Booking
 
     /**
      * Returns additional cart item information.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function getCartItemOptions(array $data): array
     {

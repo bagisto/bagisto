@@ -41,6 +41,8 @@ function processGrid(DataGrid $grid, array $request = []): array
 
 /**
  * Ids of the records in a grid payload, in the order the grid returned them.
+ *
+ * @param  array<string, mixed>  $payload
  */
 function recordIds(array $payload): array
 {

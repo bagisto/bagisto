@@ -48,6 +48,8 @@ function razorpayApiStub(string $orderId, string $currency = 'INR'): object
 
         /**
          * Record the amount and notes an order is created with, as the order resource does.
+         *
+         * @param  array<string, mixed>  $data
          */
         public function create(array $data): array
         {
