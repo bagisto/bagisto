@@ -65,7 +65,7 @@ enum ElasticAuthEnum: string
     public static function readers(string $setting): array
     {
         return array_values(array_map(
-            fn (self $auth) => $auth->value,
+            fn (self $auth): string => $auth->value,
             array_filter(self::cases(), fn (self $auth): bool => in_array($setting, $auth->settings()))
         ));
     }

@@ -89,6 +89,7 @@ class SectionRepository extends Repository
     /**
      * Upload the images posted with the legacy section form.
      *
+     * @param  array<string, mixed>  $data
      * @return void|string
      */
     public function uploadImage(array $data, Section $section)
@@ -120,7 +121,7 @@ class SectionRepository extends Repository
 
                     $encoded = image_manager()->fromUpload($image['image'])->toWebp()->toBytes();
 
-                    Storage::put($path, (string) $encoded);
+                    Storage::put($path, $encoded);
                 } catch (\Exception $e) {
                     session()->flash('error', $e->getMessage());
 

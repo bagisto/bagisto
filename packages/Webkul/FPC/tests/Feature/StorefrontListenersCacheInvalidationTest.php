@@ -13,6 +13,8 @@ use Webkul\Sales\Models\RefundItem;
 
 /**
  * Cache a path for a guest in the current scope, a second locale and currency, and a channel on its own host.
+ *
+ * @return array<int, mixed>
  */
 function cachedEverywhere(string $path): array
 {

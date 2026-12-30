@@ -86,6 +86,8 @@ class StorageConfigurator
     /**
      * Apply the recorded credentials to the s3 disk, passing over any left empty so the
      * environment stays in charge of them.
+     *
+     * @param  array<string, mixed>  $settings
      */
     protected function configureS3(array $settings): void
     {
@@ -110,6 +112,8 @@ class StorageConfigurator
     /**
      * Apply the recorded credentials to the Cloudflare R2 disk, which builds its endpoint
      * from the account and always uses the "auto" region.
+     *
+     * @param  array<string, mixed>  $settings
      */
     protected function configureR2(array $settings): void
     {

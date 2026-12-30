@@ -78,6 +78,8 @@ function receivedPackageRequest(Order $order, int $quantity): RMA
 
 /**
  * What the admin's create request form posts to cancel the given quantity of an order's item.
+ *
+ * @return array<string, mixed>
  */
 function rmaRequestPayload(Order $order, int $orderItemId, int $quantity): array
 {

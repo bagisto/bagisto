@@ -71,7 +71,7 @@ it('should delete the reasons that remain and report the ones already gone', fun
 });
 
 it('should report the ordinary success message when every selected reason exists', function (): void {
-    $reasons = collect(['first reason', 'second reason'])->map(fn ($title) => makeReason($title));
+    $reasons = collect(['first reason', 'second reason'])->map(fn ($title): RMAReason => makeReason($title));
 
     $this->loginAsAdmin();
 

@@ -22,6 +22,8 @@ class Dashboard
 
     /**
      * Returns the overall statistics.
+     *
+     * @return array<string, mixed[]>
      */
     public function getOverAllStats(): array
     {
@@ -39,6 +41,8 @@ class Dashboard
 
     /**
      * Returns the today statistics.
+     *
+     * @return array<string, mixed>
      */
     public function getTodayStats(): array
     {
@@ -97,6 +101,8 @@ class Dashboard
 
     /**
      * Returns sales statistics.
+     *
+     * @return array<string, mixed[]>
      */
     public function getSalesStats(): array
     {

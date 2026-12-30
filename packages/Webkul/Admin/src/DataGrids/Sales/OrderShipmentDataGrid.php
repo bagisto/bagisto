@@ -132,7 +132,7 @@ class OrderShipmentDataGrid extends DataGrid
                 'icon' => 'icon-view',
                 'title' => trans('admin::app.sales.shipments.index.datagrid.view'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.shipments.view', $row->shipment_id);
                 },
             ]);
