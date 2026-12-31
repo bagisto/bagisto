@@ -312,8 +312,10 @@ class Customer extends Authenticatable implements CustomerContract
 
     /**
      * Drop the verification token when the email changes, since it was sent to the previous address.
+     *
+     * @return void
      */
-    protected static function booted(): void
+    protected static function booted()
     {
         static::updating(function (Customer $customer): void {
             if ($customer->isDirty('email')) {
