@@ -7,7 +7,7 @@ use Webkul\Customer\Repositories\CustomerRepository;
 class Storage
 {
     /**
-     * Items contains email as key and product information as value
+     * Customer ids keyed by email.
      */
     protected array $items = [];
 
@@ -17,7 +17,7 @@ class Storage
     protected array $phones = [];
 
     /**
-     * Columns which will be selected from database
+     * Columns selected for each customer.
      */
     protected array $selectColumns = [
         'id',
@@ -32,7 +32,7 @@ class Storage
     public function __construct(protected CustomerRepository $customerRepository) {}
 
     /**
-     * Initialize storage
+     * Empty the storage and load every customer.
      */
     public function init(): void
     {
@@ -44,8 +44,8 @@ class Storage
     }
 
     /**
-     * Load the customer ids by email. An email can be registered on several channels, so the customer of the current
-     * channel is kept over the others.
+     * Load the customer ids by email and by phone. An email can be registered on several channels, so the customer
+     * of the current channel is kept over the others, while every phone is kept, as a phone is unique to one customer.
      */
     public function load(array $emails = []): void
     {
@@ -62,7 +62,10 @@ class Storage
                 $this->phones[$customer->phone] = $customer->id;
             }
 
-            if ($this->has($customer->email) && $customer->channel_id != $currentChannelId) {
+            if (
+                $this->has($customer->email)
+                && $customer->channel_id != $currentChannelId
+            ) {
                 continue;
             }
 
@@ -71,7 +74,7 @@ class Storage
     }
 
     /**
-     * Get email information
+     * Store the customer id of an email.
      */
     public function set(string $email, int $id): self
     {
@@ -81,7 +84,7 @@ class Storage
     }
 
     /**
-     * Check if email exists
+     * Check whether the email has a customer id.
      */
     public function has(string $email): bool
     {
@@ -89,7 +92,7 @@ class Storage
     }
 
     /**
-     * Get email information
+     * Get the customer id of an email.
      */
     public function get(string $email): ?int
     {
@@ -109,7 +112,7 @@ class Storage
     }
 
     /**
-     * Is storage is empty
+     * Check whether the storage holds no customers.
      */
     public function isEmpty(): int
     {
