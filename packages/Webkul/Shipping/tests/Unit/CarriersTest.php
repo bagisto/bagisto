@@ -155,6 +155,48 @@ it('should offer no free shipping while the carrier is switched off', function (
     expect((new Free)->calculate())->toBeFalse();
 });
 
+it('should not offer free shipping below the minimum order amount', function (): void {
+    configureCarrier('free', ['minimum_order_amount' => '100']);
+
+    currentCartHolding([
+        [$this->createSimpleProduct(['price' => ['float_value' => 50]]), 1],
+    ]);
+
+    Cart::collectTotals();
+
+    $methods = collect(Shipping::collectRates()['shippingMethods']);
+
+    expect($methods->keys()->all())->not->toContain('free');
+});
+
+it('should offer free shipping at or above the minimum order amount', function (float $price): void {
+    configureCarrier('free', ['minimum_order_amount' => '50']);
+
+    currentCartHolding([
+        [$this->createSimpleProduct(['price' => ['float_value' => $price]]), 1],
+    ]);
+
+    Cart::collectTotals();
+
+    $methods = collect(Shipping::collectRates()['shippingMethods']);
+
+    expect($methods->keys()->all())->toContain('free');
+})->with([50.0, 100.0]);
+
+it('should offer free shipping for any cart when the minimum order amount is empty or zero', function (string $minimumOrderAmount): void {
+    configureCarrier('free', ['minimum_order_amount' => $minimumOrderAmount]);
+
+    currentCartHolding([
+        [$this->createSimpleProduct(['price' => ['float_value' => 10]]), 1],
+    ]);
+
+    Cart::collectTotals();
+
+    $methods = collect(Shipping::collectRates()['shippingMethods']);
+
+    expect($methods->keys()->all())->toContain('free');
+})->with(['', '0']);
+
 // ============================================================================
 // Rate Collection
 // ============================================================================

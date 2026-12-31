@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Opis',
+                        'minimum-order-amount' => 'Minimalna kwota zamówienia',
+                        'minimum-order-amount-info' => 'Darmowa wysyłka jest oferowana tylko, gdy suma częściowa koszyka osiągnie tę kwotę. Pozostaw puste lub ustaw 0, aby nie stosować minimum.',
                         'page-title' => 'Darmowa wysyłka',
                         'status' => 'Status',
                         'title' => 'Tytuł',

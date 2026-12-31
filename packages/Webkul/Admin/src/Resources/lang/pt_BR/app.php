@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Descrição',
+                        'minimum-order-amount' => 'Valor mínimo do pedido',
+                        'minimum-order-amount-info' => 'O frete grátis é oferecido apenas quando o subtotal do carrinho atinge este valor. Deixe vazio ou defina 0 para nenhum mínimo.',
                         'page-title' => 'Frete Grátis',
                         'status' => 'Status',
                         'title' => 'Título',

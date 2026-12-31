@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Maelezo',
+                        'minimum-order-amount' => 'Kiasi cha chini cha agizo',
+                        'minimum-order-amount-info' => 'Usafirishaji bure hutolewa tu wakati jumla ndogo ya kikapu inapofikia kiasi hiki. Acha wazi au weka 0 kwa kutokuwa na kiwango cha chini.',
                         'page-title' => 'Usafirishaji wa Bure',
                         'status' => 'Hali',
                         'title' => 'Kichwa',

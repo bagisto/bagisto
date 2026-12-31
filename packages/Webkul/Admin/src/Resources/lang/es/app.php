@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Descripción',
+                        'minimum-order-amount' => 'Importe mínimo del pedido',
+                        'minimum-order-amount-info' => 'El envío gratuito solo se ofrece cuando el subtotal del carrito alcanza este importe. Déjelo vacío o ponga 0 para no aplicar mínimo.',
                         'page-title' => 'Envío gratuito',
                         'status' => 'Estado',
                         'title' => 'Título',

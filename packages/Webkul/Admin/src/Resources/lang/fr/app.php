@@ -5074,6 +5074,8 @@ return [
 
                     'free-shipping' => [
                         'description' => 'Description',
+                        'minimum-order-amount' => 'Montant minimum de commande',
+                        'minimum-order-amount-info' => 'La livraison gratuite n\'est proposée que lorsque le sous-total du panier atteint ce montant. Laissez vide ou mettez 0 pour aucun minimum.',
                         'page-title' => 'Livraison gratuite',
                         'status' => 'Statut',
                         'title' => 'Titre',
