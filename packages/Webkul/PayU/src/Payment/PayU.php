@@ -190,7 +190,7 @@ class PayU extends Payment
      * Generate payment data for PayU gateway.
      *
      * @param  \Webkul\Checkout\Contracts\Cart|null  $cart
-     * @return array
+     * @return array<string, mixed>
      */
     public function getPaymentData($cart = null)
     {
@@ -241,6 +241,7 @@ class PayU extends Payment
     /**
      * Verify hash from PayU response.
      *
+     * @param  array<string, mixed>  $response
      * @return bool
      */
     public function verifyHash(array $response)

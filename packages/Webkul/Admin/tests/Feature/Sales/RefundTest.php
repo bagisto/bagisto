@@ -23,6 +23,8 @@ function invoicedOrder(int $qty = 2, float $price = 50): Order
 
 /**
  * The refund payload for the given quantity of an order item.
+ *
+ * @return array<string, non-empty-array>
  */
 function refundPayload(int $orderItemId, int $qty, array $overrides = []): array
 {

@@ -134,7 +134,7 @@ class RMADataGrid extends DataGrid
             'title' => trans('shop::app.rma.customer-rma-index.view'),
             'icon' => 'icon-eye',
             'method' => 'GET',
-            'url' => function ($row) {
+            'url' => function ($row): string {
                 return route('shop.customers.account.rma.view', $row->id);
             },
         ]);
@@ -146,7 +146,7 @@ class RMADataGrid extends DataGrid
             'condition' => function ($row): bool {
                 return $this->rmaRepository->canCancelRma($row);
             },
-            'url' => function ($row) {
+            'url' => function ($row): string {
                 return route('shop.customers.account.rma.cancel', $row->id);
             },
         ]);

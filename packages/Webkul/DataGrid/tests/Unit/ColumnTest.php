@@ -172,9 +172,24 @@ it('should default date and datetime columns to the named date range options', f
     $column = Column::resolveType(['index' => 'created_at', 'label' => 'Created', 'type' => $type, 'filterable' => true]);
 
     expect(array_column($column->getFilterableOptions(), 'name'))
-        ->toBe(array_map(fn (DateRangeOptionEnum $option) => $option->value, DateRangeOptionEnum::cases()))
+        ->toBe(array_map(fn (DateRangeOptionEnum $option): string => $option->value, DateRangeOptionEnum::cases()))
         ->and($column->getFilterableOptions()[0])->toHaveKeys(['name', 'label', 'from', 'to']);
 })->with(['date', 'datetime']);
+
+it('should offer the calendar months before the current one', function (string $now, string $name, string $from, string $to): void {
+    $this->travelTo($now);
+
+    $column = Column::resolveType(['index' => 'created_at', 'label' => 'Created', 'type' => 'date', 'filterable' => true]);
+
+    expect(collect($column->getFilterableOptions())->firstWhere('name', $name))
+        ->toMatchArray(['from' => $from, 'to' => $to]);
+})->with([
+    'last month in the middle of a month' => ['2026-12-15 10:00:00', 'last_month', '2026-11-01 00:00:00', '2026-11-30 23:59:59'],
+    'last month on the 31st' => ['2026-12-31 10:00:00', 'last_month', '2026-11-01 00:00:00', '2026-11-30 23:59:59'],
+    'last month at the end of March' => ['2026-03-30 10:00:00', 'last_month', '2026-02-01 00:00:00', '2026-02-28 23:59:59'],
+    'last three months on the 31st' => ['2026-12-31 10:00:00', 'last_three_months', '2026-09-01 00:00:00', '2026-11-30 23:59:59'],
+    'last six months on the 31st' => ['2026-12-31 10:00:00', 'last_six_months', '2026-06-01 00:00:00', '2026-11-30 23:59:59'],
+]);
 
 it('should never allow multiple values on integer and decimal columns', function (string $type): void {
     $column = Column::resolveType(['index' => 'qty', 'label' => 'Qty', 'type' => $type, 'allow_multiple_values' => true]);

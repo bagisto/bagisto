@@ -64,7 +64,7 @@ return new class extends Migration
         foreach ($rows as $row) {
             $exists = DB::table('core_config')
                 ->where('code', self::ENABLED)
-                ->where(fn ($query) => $this->scope($query, $row->channel_code, $row->locale_code))
+                ->where(fn ($query): Builder => $this->scope($query, $row->channel_code, $row->locale_code))
                 ->exists();
 
             if ($exists) {
@@ -94,7 +94,7 @@ return new class extends Migration
         foreach ($existing as $row) {
             DB::table('core_config')
                 ->where('code', $from)
-                ->where(fn ($query) => $this->scope($query, $row->channel_code, $row->locale_code))
+                ->where(fn ($query): Builder => $this->scope($query, $row->channel_code, $row->locale_code))
                 ->delete();
         }
 

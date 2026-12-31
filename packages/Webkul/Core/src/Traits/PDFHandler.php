@@ -22,7 +22,7 @@ trait PDFHandler
             $mpdf = $this->buildMpdf($html);
 
             return response()->streamDownload(
-                fn () => print ($mpdf->Output('', 'S')),
+                fn (): int => print ($mpdf->Output('', 'S')),
                 $fileName.'.pdf'
             );
         }

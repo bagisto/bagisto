@@ -615,6 +615,8 @@ trait ProductTestBench
 
     /**
      * Get the default value for a product attribute by code.
+     *
+     * @param  array<string, mixed>  $overrides
      */
     protected function getDefaultAttributeValue(string $code, string $locale, string $channel, array $overrides): array
     {
@@ -697,6 +699,8 @@ trait ProductTestBench
 
     /**
      * Sync the SKU attribute value to match the product model's actual SKU.
+     *
+     * @param  array<string, mixed>  $attributes
      */
     protected function syncSkuAttributeValue(Product $product, array $attributes): void
     {

@@ -44,6 +44,7 @@ class ProductDownloadableLinkRepository extends Repository
      * Save links.
      *
      * @param  Product  $product
+     * @param  array<string, mixed>  $data
      * @return void
      */
     public function saveLinks(array $data, $product)

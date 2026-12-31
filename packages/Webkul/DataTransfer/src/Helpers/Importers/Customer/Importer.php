@@ -98,6 +98,11 @@ class Importer extends AbstractImporter
     protected array $phones = [];
 
     /**
+     * Ids of the existing customers a valid row has already updated.
+     */
+    protected array $updatedCustomerIds = [];
+
+    /**
      * Customers can be validated in windows — see ValidatesInChunks.
      */
     protected bool $chunkedValidationSupported = true;
@@ -158,6 +163,7 @@ class Importer extends AbstractImporter
         return [
             'emails' => $this->emails,
             'phones' => $this->phones,
+            'updated_customer_ids' => $this->updatedCustomerIds,
         ];
     }
 
@@ -169,6 +175,8 @@ class Importer extends AbstractImporter
         $this->emails = $state['emails'] ?? [];
 
         $this->phones = $state['phones'] ?? [];
+
+        $this->updatedCustomerIds = $state['updated_customer_ids'] ?? [];
     }
 
     /**
@@ -195,22 +203,17 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Validates row.
+     * Validate a row once. The delete action only needs the email of an existing customer. Any other needs valid
+     * attributes, an email and a phone that no other row uses, and a phone that no other customer has.
      */
     public function validateRow(array $rowData, int $rowNumber): bool
     {
-        /**
-         * If row is already validated than no need for further validation.
-         */
         if (isset($this->validatedRows[$rowNumber])) {
             return ! $this->errorHelper->isRowInvalid($rowNumber);
         }
 
         $this->validatedRows[$rowNumber] = true;
 
-        /**
-         * If import action is delete than no need for further validation.
-         */
         if ($this->import->action == Import::ACTION_DELETE) {
             if (! $this->isEmailExist($rowData['email'])) {
                 $this->skipRow($rowNumber, self::ERROR_EMAIL_NOT_FOUND_FOR_DELETE);
@@ -221,18 +224,12 @@ class Importer extends AbstractImporter
             return true;
         }
 
-        /**
-         * Check if customer group code exists.
-         */
         if (! $this->customerGroups->where('code', $rowData['customer_group_code'])->first()) {
             $this->skipRow($rowNumber, self::ERROR_INVALID_CUSTOMER_GROUP_CODE, 'customer_group_code');
 
             return false;
         }
 
-        /**
-         * Validate product attributes.
-         */
         $validator = Validator::make($rowData, [
             'customer_group_code' => 'required',
             'first_name' => 'required|string|max:255',
@@ -258,9 +255,6 @@ class Importer extends AbstractImporter
             }
         }
 
-        /**
-         * Check if email is unique.
-         */
         if (! in_array($rowData['email'], $this->emails)) {
             $this->emails[] = $rowData['email'];
         } else {
@@ -272,12 +266,16 @@ class Importer extends AbstractImporter
             $this->skipRow($rowNumber, self::ERROR_DUPLICATE_EMAIL, 'email', $message);
         }
 
-        /**
-         * Check if phone is unique.
-         */
         if (! in_array($rowData['phone'], $this->phones)) {
             if (! empty($rowData['phone'])) {
                 $this->phones[] = $rowData['phone'];
+
+                if (
+                    ! empty($rowData['email'])
+                    && $this->isPhoneTaken($rowData['phone'], $rowData['email'])
+                ) {
+                    $this->skipRow($rowNumber, self::ERROR_DUPLICATE_PHONE, 'phone', trans('validation.unique', ['attribute' => 'phone']));
+                }
             }
         } else {
             $message = sprintf(
@@ -288,7 +286,15 @@ class Importer extends AbstractImporter
             $this->skipRow($rowNumber, self::ERROR_DUPLICATE_PHONE, 'phone', $message);
         }
 
-        return ! $this->errorHelper->isRowInvalid($rowNumber);
+        if ($this->errorHelper->isRowInvalid($rowNumber)) {
+            return false;
+        }
+
+        if ($this->isEmailExist($rowData['email'])) {
+            $this->updatedCustomerIds[] = $this->customerStorage->get($rowData['email']);
+        }
+
+        return true;
     }
 
     /**
@@ -376,7 +382,11 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Prepare customers from current batch.
+     * Prepare customers from current batch, an existing one keyed by its id. Only a new customer is given a channel,
+     * as an existing one signs in on the channel it already belongs to.
+     *
+     * @param  array<string, mixed>  $rowData
+     * @param  array<string, mixed>  $customers
      */
     public function prepareCustomers(array $rowData, array &$customers): void
     {
@@ -386,27 +396,15 @@ class Importer extends AbstractImporter
 
         $attributes = Arr::except($rowData, ['customer_group_code']);
 
-        /**
-         * An email is only unique within a channel, and the table's unique index
-         * spans the pair. Left null it matches nothing, since MySQL counts nulls in
-         * a unique index as distinct.
-         */
-        $channelId = core()->getCurrentChannel()->id;
-
         if ($this->isEmailExist($rowData['email'])) {
-            /**
-             * Keyed by the id the email already belongs to, not the email: the email
-             * alone is not what the table is keyed on.
-             */
             $customers['update'][$this->customerStorage->get($rowData['email'])] = array_merge($attributes, [
                 'customer_group_id' => $customerGroupId,
-                'channel_id' => $channelId,
                 'updated_at' => now(),
             ]);
         } else {
             $customers['insert'][$rowData['email']] = array_merge($attributes, [
                 'customer_group_id' => $customerGroupId,
-                'channel_id' => $channelId,
+                'channel_id' => core()->getCurrentChannel()->id,
                 'created_at' => $rowData['created_at'] ?? now(),
                 'updated_at' => $rowData['updated_at'] ?? now(),
             ]);
@@ -414,19 +412,22 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save customers from current batch.
+     * Save customers from current batch. The existing ones are updated by id, as an upsert writes a new row when it
+     * cannot match one, and are given the current channel only when they have none.
+     *
+     * @param  array<string, mixed>  $customers
      */
     public function saveCustomers(array $customers): void
     {
         if (! empty($customers['update'])) {
             $this->updatedItemsCount += count($customers['update']);
 
-            /**
-             * By id rather than upserted: an upsert has to recognise the existing
-             * row from the values given it, and writes a new one when it cannot.
-             */
             foreach ($customers['update'] as $id => $attributes) {
-                $this->customerRepository->update($attributes, $id);
+                $customer = $this->customerRepository->update($attributes, $id);
+
+                if (! $customer->channel_id) {
+                    $this->customerRepository->update(['channel_id' => core()->getCurrentChannel()->id], $id);
+                }
             }
         }
 
@@ -443,5 +444,18 @@ class Importer extends AbstractImporter
     public function isEmailExist(string $email): bool
     {
         return $this->customerStorage->has($email);
+    }
+
+    /**
+     * Check if the phone belongs to another customer, unless an earlier row of the file
+     * gave that customer a different one.
+     */
+    protected function isPhoneTaken(string $phone, string $email): bool
+    {
+        $ownerId = $this->customerStorage->getPhoneOwner($phone);
+
+        return $ownerId !== null
+            && $ownerId !== $this->customerStorage->get($email)
+            && ! in_array($ownerId, $this->updatedCustomerIds);
     }
 }

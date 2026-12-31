@@ -73,6 +73,7 @@ class CategoryTableSeeder extends Seeder
     /**
      * Create Sample Categories.
      *
+     * @param  array<string, mixed>  $parameters
      * @return void
      */
     public function sampleCategories(array $parameters = [])

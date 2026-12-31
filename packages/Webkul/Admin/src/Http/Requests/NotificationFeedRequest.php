@@ -4,6 +4,7 @@ namespace Webkul\Admin\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\In;
 use Webkul\Admin\Notifications\AdminNotifications;
 
 class NotificationFeedRequest extends FormRequest
@@ -18,6 +19,8 @@ class NotificationFeedRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the request.
+     *
+     * @return array<string, In[]|string[]>
      */
     public function rules(): array
     {
