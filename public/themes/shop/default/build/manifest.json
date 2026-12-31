@@ -1,17 +1,17 @@
 {
-  "_veeValidate-CJr41VAB.js": {
-    "file": "assets/veeValidate-CJr41VAB.js",
+  "_veeValidate-CKM4EMpA.js": {
+    "file": "assets/veeValidate-CKM4EMpA.js",
     "name": "veeValidate",
     "imports": [
-      "_vue-ChCmrlNY.js"
+      "_vue-DXvR4AsA.js"
     ]
   },
   "_vendor-D15PBOPP.js": {
     "file": "assets/vendor-D15PBOPP.js",
     "name": "vendor"
   },
-  "_vue-ChCmrlNY.js": {
-    "file": "assets/vue-ChCmrlNY.js",
+  "_vue-DXvR4AsA.js": {
+    "file": "assets/vue-DXvR4AsA.js",
     "name": "vue"
   },
   "src/Resources/assets/css/app.css": {
@@ -116,14 +116,14 @@
     "src": "src/Resources/assets/images/wishlist.png"
   },
   "src/Resources/assets/js/app.js": {
-    "file": "assets/app-DOCWR5AA.js",
+    "file": "assets/app-CxbUGuoG.js",
     "name": "app",
     "src": "src/Resources/assets/js/app.js",
     "isEntry": true,
     "imports": [
-      "_vue-ChCmrlNY.js",
+      "_vue-DXvR4AsA.js",
       "_vendor-D15PBOPP.js",
-      "_veeValidate-CJr41VAB.js"
+      "_veeValidate-CKM4EMpA.js"
     ],
     "css": [
       "assets/app-DPIY9Iht.css"
