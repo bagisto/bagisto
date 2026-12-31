@@ -238,6 +238,7 @@ return [
                 'tr' => 'Türkçe',
                 'uk' => 'Ukraynaca',
                 'zh_CN' => 'Çince',
+                'zh_TW' => 'Çince (Geleneksel)',
             ],
         ],
 
@@ -998,6 +999,7 @@ return [
             'bengali' => 'Bengalce',
             'catalan' => 'Katalanca',
             'chinese' => 'Çince',
+            'chinese-traditional' => 'Çince (Geleneksel)',
             'continue' => 'Devam Et',
             'dutch' => 'Hollandaca',
             'english' => 'İngilizce',

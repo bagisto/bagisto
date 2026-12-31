@@ -36,7 +36,7 @@
                     'regular' => 'DejaVu Sans',
                     'bold'    => 'DejaVu Sans',
                 ];
-            } elseif (app()->getLocale() == 'zh_CN') {
+            } elseif (in_array(app()->getLocale(), ['zh_CN', 'zh_TW'])) {
                 $fontPath = [
                     'regular' => asset('fonts/NotoSansSC-Regular.ttf'),
                     'bold'    => asset('fonts/NotoSansSC-Bold.ttf'),

@@ -27,6 +27,7 @@ import sw from "../../locales/sw.json";
 import tr from "@vee-validate/i18n/dist/locale/tr.json";
 import uk from "@vee-validate/i18n/dist/locale/uk.json";
 import zh_CN from "@vee-validate/i18n/dist/locale/zh_CN.json";
+import zh_TW from "@vee-validate/i18n/dist/locale/zh_TW.json";
 import { all } from "@vee-validate/rules";
 
 window.defineRule = defineRule;
@@ -339,6 +340,14 @@ export default {
                         ...zh_CN.messages,
                         phone: "这个 {field} 必须是一个有效的电话号码",
                         address: "这个 {field} 必须是一个有效的地址",
+                    },
+                },
+                zh_TW: {
+                    ...zh_TW,
+                    messages: {
+                        ...zh_TW.messages,
+                        phone: "此 {field} 必須是有效的電話號碼",
+                        address: "此 {field} 必須是有效的地址",
                     },
                 },
             }),

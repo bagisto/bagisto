@@ -238,6 +238,7 @@ return [
                 'tr' => 'トルコ語',
                 'uk' => 'ウクライナ語',
                 'zh_CN' => '中国語',
+                'zh_TW' => '中国語（繁体字）',
             ],
         ],
 
@@ -998,6 +999,7 @@ return [
             'bengali' => 'ベンガル語',
             'catalan' => 'カタルーニャ語',
             'chinese' => '中国語',
+            'chinese-traditional' => '中国語（繁体字）',
             'continue' => '続行',
             'dutch' => 'オランダ語',
             'english' => '英語',

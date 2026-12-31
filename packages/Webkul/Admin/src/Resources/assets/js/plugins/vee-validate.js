@@ -27,6 +27,7 @@ import sw from "../../locales/sw.json";
 import tr from "@vee-validate/i18n/dist/locale/tr.json";
 import uk from "@vee-validate/i18n/dist/locale/uk.json";
 import zh_CN from "@vee-validate/i18n/dist/locale/zh_CN.json";
+import zh_TW from "@vee-validate/i18n/dist/locale/zh_TW.json";
 import { all } from '@vee-validate/rules';
 
 window.defineRule = defineRule;
@@ -469,6 +470,17 @@ export default {
                         decimal: "这个 {field} 必须是一个有效的十进制数。",
                         phone: "这个 {field} 必须是一个有效的电话号码。",
                         regex_pattern: "此 {field} 必须是有效的正则表达式，包括分隔符。",
+                    },
+                },
+                zh_TW: {
+                    ...zh_TW,
+                    messages: {
+                        ...zh_TW.messages,
+                        comma_separated_integer: "此 {field} 必須是以逗號分隔的整數。",
+                        date_format: "{field} 必須是有效的時間格式（例如：23:59）。",
+                        decimal: "此 {field} 必須是有效的十進位數。",
+                        phone: "此 {field} 必須是有效的電話號碼。",
+                        regex_pattern: "此 {field} 必須是有效的正規表示式，包括分隔符號。",
                     },
                 },
             }),
