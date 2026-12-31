@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'Need Playwright Testing' && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   FORCE_COLOR: 1
 
@@ -18,7 +22,8 @@ jobs:
   installer_gate:
     if: >-
       github.event_name != 'pull_request'
-      || contains(github.event.pull_request.labels.*.name, 'Need Playwright Testing')
+      || (github.event.action == 'labeled' && github.event.label.name == 'Need Playwright Testing')
+      || (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'Need Playwright Testing'))
 
     runs-on: ${{ matrix.operating-systems }}
 
@@ -154,7 +159,8 @@ jobs:
   playwright_tests:
     if: >-
       github.event_name != 'pull_request'
-      || contains(github.event.pull_request.labels.*.name, 'Need Playwright Testing')
+      || (github.event.action == 'labeled' && github.event.label.name == 'Need Playwright Testing')
+      || (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'Need Playwright Testing'))
 
     runs-on: ${{ matrix.operating-systems }}
 
@@ -339,7 +345,9 @@ jobs:
           if-no-files-found: ignore
 
   playwright_summary:
-    if: ${{ always() }}
+    if: >-
+      always()
+      && (github.event.action != 'labeled' || github.event.label.name == 'Need Playwright Testing')
 
     needs: [installer_gate, playwright_tests]
 
