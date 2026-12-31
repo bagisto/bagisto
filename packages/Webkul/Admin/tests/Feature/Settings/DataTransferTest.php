@@ -1,12 +1,15 @@
 <?php
 
+use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
 use Webkul\Customer\Models\CustomerGroup;
+use Webkul\DataTransfer\Helpers\Importers\Product\Importer as ProductImporter;
 use Webkul\DataTransfer\Models\Import;
 
 use function Pest\Laravel\deleteJson;
@@ -520,6 +523,24 @@ it('should read a CSV row longer than 4096 bytes as a single row', function (): 
         ->assertJsonPath('is_valid', true)
         ->assertJsonPath('import.processed_rows_count', 1)
         ->assertJsonPath('import.invalid_rows_count', 0);
+});
+
+it('should pin an import image request to every address of its host', function (): void {
+    $pinned = null;
+
+    Http::fake(function (Request $request, array $options) use (&$pinned) {
+        $pinned = $options['curl'][CURLOPT_RESOLVE];
+
+        return Http::response('', 404);
+    });
+
+    $importer = Mockery::mock(ProductImporter::class)->makePartial()->shouldAllowMockingProtectedMethods();
+
+    $importer->shouldReceive('safeAddressesFor')->andReturn(['93.184.215.14', '2606:2800:21f:cb07:6820:80da:af6b:8b2c']);
+
+    $importer->downloadImageUrls(['https://images.example.com/photo.jpg']);
+
+    expect($pinned)->toBe(['images.example.com:443:93.184.215.14,2606:2800:21f:cb07:6820:80da:af6b:8b2c']);
 });
 
 it('should only accept a bundle row whose option quantities are at least 1', function (int $quantity, bool $isValid): void {
