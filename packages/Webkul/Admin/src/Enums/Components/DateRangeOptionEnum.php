@@ -2,6 +2,8 @@
 
 namespace Webkul\Admin\Enums\Components;
 
+use Webkul\DataGrid\Enums\DateRangeOptionEnum as DataGridDateRangeOptionEnum;
+
 enum DateRangeOptionEnum: string
 {
     /**
@@ -90,20 +92,17 @@ enum DateRangeOptionEnum: string
             [
                 'name' => self::LAST_MONTH->value,
                 'label' => trans('admin::app.components.date-range-picker.presets.last-month'),
-                'from' => now()->subMonthNoOverflow()->startOfMonth()->format($format),
-                'to' => now()->subMonthNoOverflow()->endOfMonth()->format($format),
+                ...DataGridDateRangeOptionEnum::previousMonthsRange(1, $format),
             ],
             [
                 'name' => self::LAST_THREE_MONTHS->value,
                 'label' => trans('admin::app.components.date-range-picker.presets.last-three-months'),
-                'from' => now()->subMonthsNoOverflow(3)->startOfMonth()->format($format),
-                'to' => now()->subMonthNoOverflow()->endOfMonth()->format($format),
+                ...DataGridDateRangeOptionEnum::previousMonthsRange(3, $format),
             ],
             [
                 'name' => self::LAST_SIX_MONTHS->value,
                 'label' => trans('admin::app.components.date-range-picker.presets.last-six-months'),
-                'from' => now()->subMonthsNoOverflow(6)->startOfMonth()->format($format),
-                'to' => now()->subMonthNoOverflow()->endOfMonth()->format($format),
+                ...DataGridDateRangeOptionEnum::previousMonthsRange(6, $format),
             ],
             [
                 'name' => self::THIS_YEAR->value,
