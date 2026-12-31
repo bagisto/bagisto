@@ -91,22 +91,12 @@ class Page
     {
         $page = $this->pageRepository->find($id);
 
-        $translations = $page->getTranslationsArray();
-
-        foreach ($translations as $locale => $translation) {
-            $urlRewrites = $this->urlRewriteRepository->findWhere([
+        foreach ($page->getTranslationsArray() as $locale => $translation) {
+            $this->deleteURLRewrites([
                 'entity_type' => 'cms_page',
                 'request_path' => $translation['url_key'],
                 'locale' => $locale,
             ]);
-
-            foreach ($urlRewrites as $urlRewrite) {
-                Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
-
-                $this->urlRewriteRepository->delete($urlRewrite->id);
-
-                Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
-            }
         }
     }
 
@@ -115,13 +105,21 @@ class Page
      */
     protected function deleteURLRewritesFrom(?string $requestPath, ?string $locale): void
     {
-        $urlRewrites = $this->urlRewriteRepository->findWhere([
+        $this->deleteURLRewrites([
             'entity_type' => 'cms_page',
             'request_path' => $requestPath,
             'locale' => $locale,
         ]);
+    }
 
-        foreach ($urlRewrites as $urlRewrite) {
+    /**
+     * Delete the url rewrites that match the conditions, firing the delete events around each one.
+     *
+     * @param  array<int|string, mixed>  $conditions
+     */
+    protected function deleteURLRewrites(array $conditions): void
+    {
+        foreach ($this->urlRewriteRepository->findWhere($conditions) as $urlRewrite) {
             Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
 
             $this->urlRewriteRepository->delete($urlRewrite->id);
