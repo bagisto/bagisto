@@ -34,7 +34,7 @@
                 <div class="shimmer h-5 w-20"></div>
 
                 <div class="grid w-51 gap-2">
-                    <div class="shimmer grid-col-1 h-4"></div>
+                    <div class="shimmer h-4"></div>
 
                     <div class="shimmer h-10.5 rounded-sm"></div>
                 </div>

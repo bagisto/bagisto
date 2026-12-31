@@ -1,8 +1,11 @@
 <?php
 
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Models\Cart as CartModel;
+use Webkul\Core\Models\CoreConfig;
 use Webkul\Customer\Models\Customer;
 use Webkul\PayU\Payment\PayU as PayUPayment;
 use Webkul\Sales\Models\Invoice;
@@ -10,6 +13,8 @@ use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderTransaction;
 
 beforeEach(function (): void {
+    Http::preventStrayRequests();
+
     $this->setConfig([
         'sales.payment_methods.payu.active' => '1',
         'sales.payment_methods.payu.sandbox' => '1',
@@ -93,27 +98,17 @@ it('should process the PayU payment and create the order with an invoice', funct
 
     $txnid = 'PAYU_TEST123';
 
-    $mockPayU = $this->mock(PayUPayment::class)->makePartial();
+    $paymentData = payuSignedResponse($cart, ['txnid' => $txnid]);
 
-    $mockPayU->shouldReceive('verifyHash')->andReturn(true);
-
-    $this->app->instance(PayUPayment::class, $mockPayU);
-
-    $paymentData = [
-        'txnid' => $txnid,
-        'mihpayid' => 'MIHPAY_TEST_456',
-        'mode' => 'CC',
-        'status' => 'success',
-        'key' => 'test_merchant_key',
-        'amount' => round($cart->base_grand_total, 2),
-        'productinfo' => 'Order #'.$cart->id,
-        'firstname' => $cart->customer_first_name,
-        'email' => $cart->customer_email,
-        'hash' => 'valid_hash_value',
-        'udf1' => $cart->id,
-    ];
+    payuGatewayAnswers($paymentData);
 
     $response = $this->post(route('payu.success'), $paymentData);
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://test.payu.in/merchant/postservice.php?form=2'
+        && $request['key'] === 'test_merchant_key'
+        && $request['command'] === 'verify_payment'
+        && $request['var1'] === $txnid
+        && $request['hash'] === hash('sha512', 'test_merchant_key|verify_payment|'.$txnid.'|test_merchant_salt'));
 
     $response->assertRedirect(route('shop.checkout.onepage.success'));
 
@@ -238,6 +233,56 @@ function payuResponseFor(object $cart, array $overrides = []): array
 }
 
 /**
+ * The response for a cart, hashed the way PayU hashes it with the given salt.
+ */
+function payuSignedResponse(object $cart, array $overrides = [], string $salt = 'test_merchant_salt'): array
+{
+    $response = payuResponseFor($cart, $overrides);
+
+    $response['hash'] = hash('sha512', implode('|', [
+        $salt,
+        $response['status'],
+        '|||||||||'.$response['udf1'],
+        $response['email'],
+        $response['firstname'],
+        $response['productinfo'],
+        $response['amount'],
+        $response['txnid'],
+        $response['key'],
+    ]));
+
+    return $response;
+}
+
+/**
+ * The body PayU answers a verification with, agreeing with the response unless overridden.
+ *
+ * @param  array<string, mixed>  $response
+ * @return array<string, mixed>
+ */
+function payuVerification(array $response, array $overrides = []): array
+{
+    return [
+        'status' => 1,
+        'transaction_details' => [
+            $response['txnid'] => array_merge([
+                'status' => $response['status'],
+                'udf1' => (string) $response['udf1'],
+                'amt' => number_format((float) $response['amount'], 2, '.', ''),
+            ], $overrides),
+        ],
+    ];
+}
+
+/**
+ * Fake PayU's verification endpoint for a response.
+ */
+function payuGatewayAnswers(array $response, array $overrides = []): void
+{
+    Http::fake(['*' => Http::response(payuVerification($response, $overrides))]);
+}
+
+/**
  * Post a PayU response whose hash the gateway accepts.
  */
 function payuSuccess(array $response): TestResponse
@@ -254,27 +299,47 @@ function payuSuccess(array $response): TestResponse
 it('should refuse a response PayU did not mark successful', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
-    payuSuccess(payuResponseFor($cart, ['status' => 'failure']))
+    $response = payuResponseFor($cart, ['status' => 'failure']);
+
+    payuGatewayAnswers($response);
+
+    payuSuccess($response)
         ->assertRedirect(route('shop.checkout.cart.index'));
 
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+
+    Http::assertSentCount(1);
 });
 
 it('should refuse a response paying less than the cart total', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
-    payuSuccess(payuResponseFor($cart, ['amount' => 1.00]))
+    $response = payuResponseFor($cart, ['amount' => 1.00]);
+
+    payuGatewayAnswers($response);
+
+    payuSuccess($response)
         ->assertRedirect(route('shop.checkout.cart.index'));
 
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+
+    Http::assertSentCount(1);
 });
 
 it('should refuse a response whose transaction already paid for an order', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
+    $paidCart = $cart;
+
+    Http::fake(function () use (&$paidCart, $cart) {
+        return Http::response(payuVerification(payuResponseFor($paidCart, ['txnid' => 'PAYU_TEST_'.$cart->id])));
+    });
+
     payuSuccess(payuResponseFor($cart))->assertRedirect(route('shop.checkout.onepage.success'));
 
     $replayCart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
+
+    $paidCart = $replayCart;
 
     payuSuccess(payuResponseFor($replayCart, [
         'txnid' => 'PAYU_TEST_'.$cart->id,
@@ -282,10 +347,14 @@ it('should refuse a response whose transaction already paid for an order', funct
     ]))->assertRedirect(route('shop.checkout.cart.index'));
 
     expect(Order::query()->where('cart_id', $replayCart->id)->exists())->toBeFalse();
+
+    Http::assertSentCount(1);
 });
 
 it('should place one order however many times PayU reports the same payment', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
+
+    payuGatewayAnswers(payuResponseFor($cart));
 
     payuSuccess(payuResponseFor($cart))->assertRedirect(route('shop.checkout.onepage.success'));
 
@@ -317,6 +386,8 @@ function payuWebhook(array $response, bool $hashVerifies = true): TestResponse
 it('should place the order from the notification when the customer never returns to the store', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
+    payuGatewayAnswers(payuResponseFor($cart));
+
     payuWebhook(payuResponseFor($cart))
         ->assertOk()
         ->assertJson(['status' => 'order_placed']);
@@ -345,17 +416,25 @@ it('should refuse a notification whose hash does not verify', function (): void 
 it('should refuse a notification PayU did not mark successful', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
-    payuWebhook(payuResponseFor($cart, ['status' => 'failure']))
+    $response = payuResponseFor($cart, ['status' => 'failure']);
+
+    payuGatewayAnswers($response);
+
+    payuWebhook($response)
         ->assertOk()
         ->assertJson(['status' => 'order_not_placed']);
 
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+
+    Http::assertSentCount(1);
 });
 
 it('should place no second order when the notification follows the customer back to the store', function (): void {
     $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
 
     $response = payuResponseFor($cart);
+
+    payuGatewayAnswers($response);
 
     payuSuccess($response)->assertRedirect(route('shop.checkout.onepage.success'));
 
@@ -364,4 +443,165 @@ it('should place no second order when the notification follows the customer back
         ->assertJson(['status' => 'order_placed']);
 
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
+});
+
+// ============================================================================
+// Forged Callbacks
+// ============================================================================
+
+dataset('payu unconfigured credentials', [
+    'never saved' => [[]],
+    'placeholders saved' => [[
+        'sales.payment_methods.payu.merchant_key' => 'MERCHANT_KEY',
+        'sales.payment_methods.payu.merchant_salt' => 'MERCHANT_SALT',
+    ]],
+]);
+
+/**
+ * Put the store's credentials back to unsaved, then save the given ones.
+ */
+function payuUnconfigure(array $saved): void
+{
+    CoreConfig::query()->whereIn('code', [
+        'sales.payment_methods.payu.merchant_key',
+        'sales.payment_methods.payu.merchant_salt',
+    ])->delete();
+
+    test()->setConfig($saved);
+}
+
+/**
+ * The success callback anyone can compute from the public placeholders.
+ */
+function payuForgedResponse(object $cart): array
+{
+    return payuSignedResponse($cart, [
+        'key' => 'MERCHANT_KEY',
+        'amount' => number_format((float) $cart->base_grand_total, 2, '.', ''),
+    ], 'MERCHANT_SALT');
+}
+
+it('should refuse a success callback forged with the placeholder salt', function (array $saved): void {
+    payuUnconfigure($saved);
+
+    $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
+
+    $response = payuForgedResponse($cart);
+
+    payuGatewayAnswers($response);
+
+    $this->post(route('payu.success'), $response)
+        ->assertRedirect(route('shop.checkout.cart.index'))
+        ->assertSessionHas('error');
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+
+    Http::assertNothingSent();
+})->with('payu unconfigured credentials');
+
+it('should refuse a notification forged with the placeholder salt', function (array $saved): void {
+    payuUnconfigure($saved);
+
+    $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
+
+    $response = payuForgedResponse($cart);
+
+    payuGatewayAnswers($response);
+
+    $this->post(route('payu.webhook'), $response)
+        ->assertStatus(400)
+        ->assertJson(['status' => 'invalid_hash']);
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+
+    Http::assertNothingSent();
+})->with('payu unconfigured credentials');
+
+it('should refuse a correctly signed callback while PayU is inactive', function (string $route): void {
+    $this->setConfig('sales.payment_methods.payu.active', '0');
+
+    $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
+
+    $response = payuSignedResponse($cart);
+
+    payuGatewayAnswers($response);
+
+    $this->post(route($route), $response);
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+
+    Http::assertNothingSent();
+})->with(['payu.success', 'payu.webhook']);
+
+it('should refuse a confirmed payment for a cart being paid by another method', function (): void {
+    $cart = $this->createCartWithItems('cashondelivery', ['base_currency_code' => 'INR']);
+
+    $response = payuSignedResponse($cart);
+
+    payuGatewayAnswers($response);
+
+    $this->post(route('payu.webhook'), $response)
+        ->assertOk()
+        ->assertJson(['status' => 'order_not_placed']);
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+});
+
+// ============================================================================
+// Gateway Confirmation
+// ============================================================================
+
+it('should refuse a signed success callback the gateway does not confirm', function (array $answer): void {
+    $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
+
+    $response = payuSignedResponse($cart);
+
+    payuGatewayAnswers($response, $answer);
+
+    $this->post(route('payu.webhook'), $response)
+        ->assertOk()
+        ->assertJson(['status' => 'order_not_placed']);
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+
+    Http::assertSentCount(1);
+})->with([
+    'failed payment' => [['status' => 'failure']],
+    'another cart' => [['udf1' => '0']],
+    'short amount' => [['amt' => '1.00']],
+]);
+
+it('should refuse a signed success callback when the gateway errors', function (): void {
+    $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
+
+    $response = payuSignedResponse($cart);
+
+    Http::fake(['*' => Http::response(payuVerification($response), 500)]);
+
+    $this->post(route('payu.webhook'), $response)
+        ->assertOk()
+        ->assertJson(['status' => 'order_not_placed']);
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+
+    Http::assertSentCount(1);
+});
+
+it('should refuse a signed success callback when the gateway is unreachable', function (): void {
+    $cart = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
+
+    $attempts = 0;
+
+    Http::fake(function (Request $request) use (&$attempts) {
+        $attempts++;
+
+        return Http::failedConnection()($request);
+    });
+
+    $this->post(route('payu.success'), payuSignedResponse($cart))
+        ->assertRedirect(route('shop.checkout.cart.index'))
+        ->assertSessionHas('error');
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse()
+        ->and($attempts)->toBe(1);
 });
