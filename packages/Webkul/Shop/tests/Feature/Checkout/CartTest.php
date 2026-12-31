@@ -1000,6 +1000,32 @@ it('should offer the cross-sell products of the items in the cart', function ():
         ->assertJsonPath('data.0.id', $crossSell->id);
 });
 
+it('should offer only the cross-sell products that have a storefront page', function (): void {
+    $product = $this->createSimpleProduct();
+
+    $disabled = $this->createSimpleProduct([
+        'status' => ['boolean_value' => false, 'channel' => core()->getCurrentChannelCode()],
+    ]);
+
+    $notVisible = $this->createSimpleProduct(['visible_individually' => ['boolean_value' => false]]);
+
+    $otherChannel = $this->createSimpleProduct();
+    $otherChannel->channels()->detach();
+
+    $visible = $this->createSimpleProduct();
+
+    $product->cross_sells()->attach([$disabled->id, $notVisible->id, $otherChannel->id, $visible->id]);
+
+    $this->setConfig('catalog.products.cart_view_page.no_of_cross_sells_products', 1);
+
+    $this->addProductToCart($product->id);
+
+    getJson(route('shop.api.checkout.cart.cross_sell.index'))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $visible->id);
+});
+
 it('should offer nothing to cross-sell without a cart', function (): void {
     getJson(route('shop.api.checkout.cart.cross_sell.index'))
         ->assertOk()

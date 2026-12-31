@@ -71,12 +71,7 @@ class ProductsCategoriesProxyController extends Controller
             ->findBySlug($slugOrURLKey);
 
         if ($product) {
-            if (
-                ! $product->url_key
-                || ! $product->visible_individually
-                || ! $product->status
-                || ! $product->isAvailableInChannel()
-            ) {
+            if (! $product->isVisibleInStorefront()) {
                 abort(404);
             }
 
