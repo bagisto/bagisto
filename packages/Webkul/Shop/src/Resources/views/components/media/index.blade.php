@@ -89,7 +89,7 @@
                 class="flex items-center"
                 v-if="isMultiple"
             >
-                <ul class="justify-left mt-2 flex flex-wrap gap-2.5">
+                <ul class="mt-2 flex flex-wrap gap-2.5">
                     <li
                         v-for="(file, index) in uploadedFiles"
                         :key="index"

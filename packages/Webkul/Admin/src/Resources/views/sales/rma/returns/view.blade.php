@@ -514,7 +514,7 @@
 
                                                         <a
                                                             @click="viewAttachmentModal(message.attachment_url, message.attachment)"
-                                                            class="icon-attribute dark:text-black-300 text-base font-normal cursor-pointer hover:underline"
+                                                            class="icon-attribute text-base font-normal dark:text-gray-300 cursor-pointer hover:underline"
                                                         >
                                                             <span class="text-base ml-2">
                                                                 @{{ message.attachment }}

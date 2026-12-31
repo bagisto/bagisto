@@ -40,7 +40,7 @@
                                 v-if="massAction?.options?.length"
                             >
                                 <a
-                                    class="whitespace-no-wrap rounded-0! flex cursor-not-allowed justify-between gap-1.5 bg-white px-4 py-2 hover:bg-gray-100"
+                                    class="flex cursor-not-allowed justify-between gap-1.5 bg-white px-4 py-2 whitespace-nowrap hover:bg-gray-100"
                                     href="javascript:void(0);"
                                 >
                                     <i
@@ -60,7 +60,7 @@
                                 <ul class="absolute top-0 z-20 hidden w-max min-w-37.5 rounded-sm border border-gray-300 bg-white shadow-[0_5px_20px_rgba(0,0,0,0.15)] group-hover/item:block ltr:left-full rtl:right-full">
                                     <li v-for="option in massAction.options">
                                         <a
-                                            class="whitespace-no-wrap block rounded-t px-4 py-2 hover:bg-gray-100"
+                                            class="block rounded-t px-4 py-2 whitespace-nowrap hover:bg-gray-100"
                                             href="javascript:void(0);"
                                             @click="performMassAction(massAction, option)"
                                         >
@@ -72,7 +72,7 @@
 
                             <li v-else>
                                 <a
-                                    class="whitespace-no-wrap flex gap-1.5 rounded-b px-4 py-2 hover:bg-gray-100"
+                                    class="flex gap-1.5 rounded-b px-4 py-2 whitespace-nowrap hover:bg-gray-100"
                                     href="javascript:void(0);"
                                     @click="performMassAction(massAction)"
                                 >

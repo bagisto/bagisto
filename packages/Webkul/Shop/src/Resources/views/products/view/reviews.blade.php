@@ -307,7 +307,7 @@
                 </template>
 
                 <div class="flex flex-col">
-                    <p class="font x-md:text-lg text-xl">
+                    <p class="font text-xl max-md:text-lg">
                         @{{ review.name }}
                     </p>
 

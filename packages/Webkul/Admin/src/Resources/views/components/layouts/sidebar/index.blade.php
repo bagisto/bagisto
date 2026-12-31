@@ -23,7 +23,7 @@
                             @foreach ($menuItem->getChildren() as $subMenuItem)
                                 <a
                                     href="{{ $subMenuItem->getUrl() }}"
-                                    class="{{ $subMenuItem->haveChildren() ? 'font-medium' : '' }} text-sm text-{{ $subMenuItem->isActive() ? 'blue':'gray' }}-600 dark:text-{{ $subMenuItem->isActive() ? 'blue':'gray' }}-300 whitespace-nowrap py-1 group-[.sidebar-collapsed]/container:px-5 group-[.sidebar-collapsed]/container:py-2.5 group-[.inactive]/item:px-5 group-[.inactive]/item:py-2.5 hover:text-blue-600 dark:hover:bg-gray-950"
+                                    class="{{ $subMenuItem->haveChildren() ? 'font-medium' : '' }} text-sm {{ $subMenuItem->isActive() ? 'text-blue-600 dark:text-blue-300' : 'text-gray-600 dark:text-gray-300' }} whitespace-nowrap py-1 group-[.sidebar-collapsed]/container:px-5 group-[.sidebar-collapsed]/container:py-2.5 group-[.inactive]/item:px-5 group-[.inactive]/item:py-2.5 hover:text-blue-600 dark:hover:bg-gray-950"
                                 >
                                     {{ $subMenuItem->getName() }}
                                 </a>
@@ -33,7 +33,7 @@
                                         @foreach ($subMenuItem->getChildren() as $subSubMenuItem)
                                             <a
                                                 href="{{ $subSubMenuItem->getUrl() }}"
-                                                class="text-sm text-{{ $subSubMenuItem->isActive() ? 'blue':'gray' }}-600 dark:text-{{ $subSubMenuItem->isActive() ? 'blue':'gray' }}-300 whitespace-nowrap py-1 group-[.sidebar-collapsed]/container:px-5 group-[.sidebar-collapsed]/container:py-2.5 group-[.inactive]/item:px-5 group-[.inactive]/item:py-2.5 hover:text-blue-600 dark:hover:bg-gray-950"
+                                                class="text-sm {{ $subSubMenuItem->isActive() ? 'text-blue-600 dark:text-blue-300' : 'text-gray-600 dark:text-gray-300' }} whitespace-nowrap py-1 group-[.sidebar-collapsed]/container:px-5 group-[.sidebar-collapsed]/container:py-2.5 group-[.inactive]/item:px-5 group-[.inactive]/item:py-2.5 hover:text-blue-600 dark:hover:bg-gray-950"
                                             >
                                                 {{ $subSubMenuItem->getName() }}
                                             </a>

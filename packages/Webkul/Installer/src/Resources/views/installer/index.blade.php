@@ -49,7 +49,7 @@
     <body>
         <div
             id="app"
-            class="container-fluide fixed w-full"
+            class="fixed w-full"
         >
             <div class="flex gap-12.5 justify-center items-center">
                 <!-- Vue Component -->
@@ -658,7 +658,7 @@
                             <div class="grid gap-2.5">
                                 <!-- Spinner -->
                                 <img
-                                    class="text-navyBlue h-5 w-5 animate-spin"
+                                    class="h-5 w-5 animate-spin"
                                     src="{{ bagisto_asset('images/installer/spinner.svg', 'installer') }}"
                                     alt="Loading"
                                 />
