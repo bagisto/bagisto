@@ -16,6 +16,10 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - A cart rule with a condition on the country, state or postcode is now checked against the address of a shipping estimate, instead of the one saved on the cart, for the discount on the items and for free shipping too.
 
+- In a store with several channels, the category and search listings now read the status, price and per-channel attribute values of the channel being browsed, so they no longer show a product that is disabled on it or filter and sort by the price of another channel.
+
+- A product with no status saved for a channel now appears in that channel's category and search listings, as its product page already opened there.
+
 - The top selling products of the dashboard and the reports now list a product once with all of its sales, also when it was sold at several prices, in several currencies or under several names.
 
 - The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
