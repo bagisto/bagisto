@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
@@ -42,6 +43,7 @@ use Webkul\Product\Repositories\ProductGroupedProductRepository;
 use Webkul\Product\Repositories\ProductImageRepository;
 use Webkul\Product\Repositories\ProductInventoryRepository;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\Tax\Repositories\TaxCategoryRepository;
 
 class Importer extends AbstractImporter
 {
@@ -206,6 +208,11 @@ class Importer extends AbstractImporter
      * Default value of every attribute that is also a flat column, keyed by column.
      */
     protected ?array $flatColumnDefaults = null;
+
+    /**
+     * Cached tax category ids, keyed by name.
+     */
+    protected ?array $taxCategories = null;
 
     /**
      * Is linking required.
@@ -465,6 +472,7 @@ class Importer extends AbstractImporter
             'special_price_from' => ['nullable', 'date'],
             'special_price_to' => ['nullable', 'date', 'after_or_equal:special_price_from'],
             'special_price' => ['nullable', new Decimal, 'lt:price'],
+            'tax_category_name' => ['nullable', Rule::in(array_keys($this->getTaxCategories()))],
         ];
 
         $attributes = $this->getProductTypeFamilyAttributes($rowData['type'], $rowData['attribute_family_code']);
@@ -2355,7 +2363,19 @@ class Importer extends AbstractImporter
 
         $rowData['channel'] ??= core()->getDefaultChannelCode();
 
+        if (! empty($rowData['tax_category_name'])) {
+            $rowData['tax_category_id'] = $this->getTaxCategories()[$rowData['tax_category_name']] ?? null;
+        }
+
         return $rowData;
+    }
+
+    /**
+     * Retrieve the tax category ids, keyed by name.
+     */
+    protected function getTaxCategories(): array
+    {
+        return $this->taxCategories ??= app(TaxCategoryRepository::class)->pluck('id', 'name')->all();
     }
 
     /**
