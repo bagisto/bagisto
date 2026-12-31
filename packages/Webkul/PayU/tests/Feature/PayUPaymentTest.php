@@ -104,7 +104,7 @@ it('should process the PayU payment and create the order with an invoice', funct
 
     $response = $this->post(route('payu.success'), $paymentData);
 
-    Http::assertSent(fn (Request $request) => $request->url() === 'https://test.payu.in/merchant/postservice.php?form=2'
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://test.payu.in/merchant/postservice.php?form=2'
         && $request['key'] === 'test_merchant_key'
         && $request['command'] === 'verify_payment'
         && $request['var1'] === $txnid
@@ -256,6 +256,9 @@ function payuSignedResponse(object $cart, array $overrides = [], string $salt = 
 
 /**
  * The body PayU answers a verification with, agreeing with the response unless overridden.
+ *
+ * @param  array<string, mixed>  $response
+ * @return array<string, mixed>
  */
 function payuVerification(array $response, array $overrides = []): array
 {
