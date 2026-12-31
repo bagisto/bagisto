@@ -134,7 +134,7 @@ class URLRewriteDataGrid extends DataGrid
                 'title' => trans('admin::app.marketing.search-seo.url-rewrites.index.datagrid.edit'),
                 'method' => 'GET',
                 'route' => 'admin.marketing.search_seo.url_rewrites.update',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.search_seo.url_rewrites.update', $row->id);
                 },
             ]);
@@ -146,7 +146,7 @@ class URLRewriteDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.marketing.search-seo.url-rewrites.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.search_seo.url_rewrites.delete', $row->id);
                 },
             ]);

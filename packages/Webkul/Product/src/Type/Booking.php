@@ -600,6 +600,8 @@ class Booking extends AbstractType
     /**
      * Reject slot windows narrower than the shortest bookable slot, which the storefront could not offer.
      * The error is flashed as well, because some booking types have no field to show it against.
+     *
+     * @param  array<string, mixed>  $booking
      */
     protected function validateSlotWindowDurations(array $booking, \Closure $fail): void
     {
@@ -678,6 +680,8 @@ class Booking extends AbstractType
 
     /**
      * Whether a slot window spans at least the given minutes, counting one that ends early as overnight.
+     *
+     * @param  array<string, mixed>  $entry
      */
     protected function slotWindowMeetsDuration(array $entry, int $minMinutes): bool
     {

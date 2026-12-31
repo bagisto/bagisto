@@ -283,7 +283,7 @@ class RazorpayPayment extends Payment
      *
      * @param  \Webkul\Checkout\Contracts\Cart  $cart
      * @param  array  $razorpayOrder
-     * @return array
+     * @return array<string, mixed>
      */
     public function preparePaymentData($cart, $razorpayOrder)
     {

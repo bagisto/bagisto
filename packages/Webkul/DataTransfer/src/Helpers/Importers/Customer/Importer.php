@@ -377,6 +377,9 @@ class Importer extends AbstractImporter
 
     /**
      * Prepare customers from current batch.
+     *
+     * @param  array<string, mixed>  $rowData
+     * @param  array<string, mixed>  $customers
      */
     public function prepareCustomers(array $rowData, array &$customers): void
     {
@@ -415,6 +418,8 @@ class Importer extends AbstractImporter
 
     /**
      * Save customers from current batch.
+     *
+     * @param  array<string, mixed>  $customers
      */
     public function saveCustomers(array $customers): void
     {

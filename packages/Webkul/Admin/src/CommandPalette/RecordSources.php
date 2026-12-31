@@ -53,6 +53,8 @@ class RecordSources
 
     /**
      * What a single record of a source opens, for the admins permitted to do it.
+     *
+     * @param  array<string, mixed>  $source
      */
     protected function actionsFor(array $source): array
     {

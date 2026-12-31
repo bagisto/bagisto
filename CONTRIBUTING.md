@@ -20,9 +20,9 @@ Bagisto encourages pull requests, not just bug reports — a bug report may itse
 
 ## Which branch should you target?
 
-The active branches are **`2.4`** and **`2.5`** (the current release lines) and **`master`** (the next release line, currently 2.6). Older lines — `1.x`, `2.1`, `2.2`, `2.3` — receive no new work.
+The active branches are **`2.5`** (the current release line), **`2.4`** (the previous line, which now takes only security fixes) and **`master`** (the next release line, currently 2.6). Older lines — `1.x`, `2.1`, `2.2`, `2.3` — receive no new work.
 
-- **Bug fixes** go to the release line the bug affects, usually `2.5`.
+- **Bug fixes** go to `2.5`. A fix goes to `2.4` too only when it closes a security issue.
 - **Minor, backwards-compatible improvements** go to the same release line.
 - **Major features and breaking changes** go to `master`.
 
@@ -56,10 +56,12 @@ Bagisto's conventions live in [`AGENTS.md`](AGENTS.md) — the single source of 
 - **`@param` takes two spaces either side of the type** — `@param  string|array  $loader`. Type information belongs in the signature wherever the language can express it; `@param` and `@return` are for what a native type cannot say, such as the shape of an array.
 - **A *new* locale needs its `vee-validate` messages** in the Admin, Shop and Installer builds, which `php artisan bagisto:translations:check` cannot see.
 
-Two hooks in `.githooks` check each commit before it is made. The pre-commit hook runs Pint on the PHP files you stage, the translation check when you stage a language file, and PHPStan on the project when you stage code it analyses. The commit-msg hook checks the message against the commit rules above. Enable both once per clone with `git config core.hooksPath .githooks`, and skip them for a single commit with `git commit --no-verify`.
+[Rector](https://getrector.com) applies the refactoring rules in `rector.php`. Run the three tools in the order their fixes build on each other: `vendor/bin/rector process` first, then `vendor/bin/pint`, which restores the formatting Rector's rewrite changes, and PHPStan last, which checks the result, including any docblock Rector wrote. Running Pint before Rector only means running it again.
+
+Two hooks in `.githooks` check each commit before it is made. The pre-commit hook runs Rector and then Pint on the PHP files you stage, the translation check when you stage a language file, and PHPStan on the project when you stage code it analyses, in that order. The commit-msg hook checks the message against the commit rules above. Enable both once per clone with `git config core.hooksPath .githooks`, and skip them for a single commit with `git commit --no-verify`.
 
 ## Before you open the pull request
 
-Run the gates listed in [`AGENTS.md`](AGENTS.md#before-marking-complete) — Pint, PHPStan, Pest, the translation check, and the Playwright suite of any package you touched. In CI, Playwright runs on a pull request only once it carries the **Need Playwright Testing** label, and again on every push while the label stays.
+Run the gates listed in [`AGENTS.md`](AGENTS.md#before-marking-complete) — Rector, Pint, PHPStan, Pest, the translation check, and the Playwright suite of any package you touched. In CI, Playwright runs on a pull request only once it carries the **Need Playwright Testing** label, and again on every push while the label stays.
 
 Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md), and say in the description which gates you ran, and which you skipped and why.

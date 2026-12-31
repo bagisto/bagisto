@@ -16,6 +16,8 @@ class ActionProvider implements Provider
      * The declared actions the signed in admin is permitted to start.
      *
      * An action naming a `parent` is grafted onto that node rather than standing alone.
+     *
+     * @return Item[]
      */
     public function items(): array
     {
@@ -49,6 +51,8 @@ class ActionProvider implements Provider
 
     /**
      * The address an action leads to, or nothing when its route is not registered.
+     *
+     * @param  array<string, mixed>  $action
      */
     protected function urlFor(array $action): ?string
     {

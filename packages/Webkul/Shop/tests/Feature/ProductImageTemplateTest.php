@@ -87,6 +87,8 @@ function fetchImageOn(Channel $channel, string $url, array $headers = []): TestR
 
 /**
  * The width and height of an image response.
+ *
+ * @return array<int, int>
  */
 function sizeOfImage(TestResponse $response): array
 {

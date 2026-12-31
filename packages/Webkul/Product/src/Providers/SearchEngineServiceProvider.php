@@ -20,7 +20,7 @@ class SearchEngineServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->mergeConfigFrom(dirname(__DIR__).'/Config/search-engines.php', 'search_engines');
+        $this->mergeConfigFrom(__DIR__.'/../Config/search-engines.php', 'search_engines');
 
         $this->registerBindings();
 

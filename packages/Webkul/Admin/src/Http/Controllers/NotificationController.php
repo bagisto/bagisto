@@ -169,7 +169,7 @@ class NotificationController extends Controller
      *
      * @deprecated Use readAll().
      *
-     * @return array
+     * @return array<string, mixed[]|int|string>
      */
     public function readAllNotifications()
     {
@@ -259,6 +259,6 @@ class NotificationController extends Controller
         return new JsonResponse(array_filter([
             'unread' => array_sum($this->unreadCounts()),
             'message' => $message,
-        ], fn ($value): bool => ! is_null($value)));
+        ], fn (int|string|null $value): bool => ! is_null($value)));
     }
 }
