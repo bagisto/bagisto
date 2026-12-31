@@ -6,6 +6,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - The Last Month, Last 3 Months and Last 6 Months date ranges in the reports, the dashboard and the datagrid filters now cover the right months on the 29th, 30th and 31st too.
 
+- The minimum order amount is now compared with the cart in the base currency it is set in, and the cart page shows it converted to the shopper's currency.
+
 - The top selling products of the dashboard and the reports now list a product once with all of its sales, also when it was sold at several prices, in several currencies or under several names.
 
 - The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
