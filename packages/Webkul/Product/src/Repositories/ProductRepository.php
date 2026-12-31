@@ -461,6 +461,8 @@ class ProductRepository extends Repository
     /**
      * The channel whose prices and attribute values the search reads: the one it is narrowed to, or
      * the requested one.
+     *
+     * @param  array<string, mixed>  $params
      */
     protected function getSearchedChannel(array $params): Channel
     {
@@ -595,10 +597,12 @@ class ProductRepository extends Repository
             'url_key',
         ]);
 
+        $channel = $this->getSearchedChannel($params);
+
         foreach ($attributes as $attribute) {
             $alias = $attribute->code.'_product_attribute_values';
 
-            $this->joinAttributeValues($qb, $attribute, $alias, $this->getSearchedChannel($params));
+            $this->joinAttributeValues($qb, $attribute, $alias, $channel);
 
             if ($attribute->code == 'name') {
                 $synonyms = $this->searchSynonymRepository->getSynonymsByQuery(urldecode($params['name']));

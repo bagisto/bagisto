@@ -87,7 +87,7 @@ function setChannelPrice(Product $product, Channel $channel, float $price): void
     ProductPriceIndex::query()
         ->where(['product_id' => $product->id, 'channel_id' => core()->getDefaultChannel()->id])
         ->get()
-        ->each(fn (ProductPriceIndex $index) => ProductPriceIndex::query()->updateOrCreate([
+        ->each(fn (ProductPriceIndex $index): ProductPriceIndex => ProductPriceIndex::query()->updateOrCreate([
             'product_id' => $product->id,
             'customer_group_id' => $index->customer_group_id,
             'channel_id' => $channel->id,
@@ -205,7 +205,11 @@ it('should list a product when its page opens on the channel', function (?int $h
 
     setChannelValue($product, $status, $otherChannel, $elsewhere);
 
-    get('/'.$product->url_key)->assertStatus($isListed ? 200 : 404);
+    if ($isListed) {
+        get('/'.$product->url_key)->assertOk();
+    } else {
+        get('/'.$product->url_key)->assertNotFound();
+    }
 
     expect(listedProductIds($category, 'name-asc'))->toBe($isListed ? [$product->id] : []);
 })->with([
