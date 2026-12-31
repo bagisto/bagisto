@@ -8,6 +8,8 @@ use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
 use Webkul\Customer\Models\CustomerGroup;
 use Webkul\DataTransfer\Models\Import;
+use Webkul\Product\Models\Product;
+use Webkul\Tax\Models\TaxCategory;
 
 use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\get;
@@ -150,6 +152,40 @@ function customersSharingAnEmail(bool $isCurrentFirst): array
         ]));
 
     return $isCurrentFirst ? $customers->all() : $customers->reverse()->values()->all();
+}
+
+/**
+ * The import fixture's first simple row as a products CSV, naming the given tax category.
+ */
+function taxCategoryImportCsv(string $taxCategoryName): string
+{
+    $fixture = fopen(base_path('packages/Webkul/Admin/tests/e2e-pw/data/data-transfer/products.csv'), 'r');
+
+    $header = fgetcsv($fixture, escape: '\\');
+
+    while (($row = fgetcsv($fixture, escape: '\\')) !== false) {
+        $product = array_combine($header, $row);
+
+        if ($product['type'] === 'simple') {
+            break;
+        }
+    }
+
+    fclose($fixture);
+
+    $product['sku'] = 'SP-TAX-CATEGORY';
+    $product['url_key'] = 'product-with-tax-category';
+    $product['images'] = '';
+    $product['tax_category_name'] = $taxCategoryName;
+
+    $csv = fopen('php://temp', 'r+');
+
+    fputcsv($csv, $header, escape: '\\');
+    fputcsv($csv, array_values($product), escape: '\\');
+
+    rewind($csv);
+
+    return stream_get_contents($csv);
 }
 
 beforeEach(function (): void {
@@ -542,6 +578,37 @@ it('should report a grouped row whose associated product has no quantity as inva
     $import = createImport(['file_path' => 'imports/grouped-without-quantity.csv']);
 
     Storage::disk('private')->put($import->file_path, groupedImportCsv('SP-001'));
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
+        ->assertOk()
+        ->assertJsonPath('is_valid', false)
+        ->assertJsonPath('import.invalid_rows_count', 1);
+});
+
+it('should give an imported product the tax category its row names', function (): void {
+    $taxCategory = TaxCategory::factory()->create(['name' => 'Reduced rate, books']);
+
+    $import = createImport(['file_path' => 'imports/tax-category.csv', 'process_in_queue' => false]);
+
+    Storage::disk('private')->put($import->file_path, taxCategoryImportCsv($taxCategory->name));
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
+        ->assertOk()
+        ->assertJsonPath('is_valid', true);
+
+    getJson(route('admin.settings.data_transfer.imports.start', $import->id))->assertOk();
+
+    expect((int) Product::firstWhere('sku', 'SP-TAX-CATEGORY')->tax_category_id)->toBe($taxCategory->id);
+});
+
+it('should report a product row naming an unknown tax category as invalid', function (): void {
+    $import = createImport(['file_path' => 'imports/unknown-tax-category.csv']);
+
+    Storage::disk('private')->put($import->file_path, taxCategoryImportCsv('Unknown'));
 
     $this->loginAsAdmin();
 
