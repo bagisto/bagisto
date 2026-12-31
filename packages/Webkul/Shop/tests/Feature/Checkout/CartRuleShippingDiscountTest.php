@@ -93,7 +93,7 @@ it('should keep the discount of a cart rule that applies to shipping', function 
         'base_discount_amount' => 5,
     ]);
 
-    expect((float) Cart::getCart()->selected_shipping_rate->tax_amount)->toBe($expectedTax);
+    expect(Cart::getCart()->selected_shipping_rate->tax_amount)->toBePrice($expectedTax);
 })->with([
     'untaxed shipping' => [false, 0.0],
     'taxed shipping' => [true, 0.5],
@@ -121,7 +121,7 @@ it('should leave no shipping discount once a cart rule makes shipping free', fun
         'base_discount_amount' => 0,
     ]);
 
-    expect((float) Cart::getCart()->selected_shipping_rate->tax_amount)->toBe(0.0);
+    expect(Cart::getCart()->selected_shipping_rate->tax_amount)->toBePrice(0.0);
 })->with([
     'untaxed shipping' => [false],
     'taxed shipping' => [true],
@@ -217,6 +217,10 @@ it('should keep checking the cart conditions of a cart rule that applies to ship
     'another shipping method' => ['free', 0.0],
 ]);
 
+// ============================================================================
+// Shipping Estimates
+// ============================================================================
+
 it('should check the country of a cart rule that applies to shipping against the estimated address', function (bool $configurable, string $ruleCountry, bool $savedAddress, float $expectedDiscount): void {
     $this->createCartRuleForPricing([
         'action_type' => 'by_percent',
@@ -246,7 +250,7 @@ it('should check the country of a cart rule that applies to shipping against the
 
     $response = estimateFlatRateTo('FR');
 
-    expect((float) $response->json('data.cart.shipping_discount_amount'))->toBe($expectedDiscount);
+    expect($response->json('data.cart.shipping_discount_amount'))->toBePrice($expectedDiscount);
 })->with([
     'simple product' => [false],
     'configurable product' => [true],
@@ -286,7 +290,7 @@ it('should check the country of a cart rule against the estimated address when i
 
     $response = estimateFlatRateTo('FR');
 
-    expect((float) $response->json('data.cart.discount_amount'))->toBe($expectedDiscount);
+    expect($response->json('data.cart.discount_amount'))->toBePrice($expectedDiscount);
 })->with([
     'fixed amount per item' => ['by_fixed', 5.0],
     'fixed amount for the whole cart' => ['cart_fixed', 10.0],
@@ -316,7 +320,7 @@ it('should check the country of a free shipping cart rule against the estimated 
 
     $response = estimateFlatRateTo('FR');
 
-    expect((float) $response->json('data.cart.shipping_amount'))->toBe($expectedAmount);
+    expect($response->json('data.cart.shipping_amount'))->toBePrice($expectedAmount);
 })->with([
     'the estimated country' => ['FR', 0.0],
     'another country' => ['DE', 10.0],
@@ -350,15 +354,15 @@ it('should keep the coupon of the saved address when a shipping estimate does no
     $response = estimateFlatRateTo('FR');
 
     expect($response->json('data.cart.coupon_code'))->toBe('SAVEDUS')
-        ->and((float) $response->json('data.cart.discount_amount'))->toBe(0.0)
-        ->and((float) $response->json('data.cart.shipping_discount_amount'))->toBe(0.0);
+        ->and($response->json('data.cart.discount_amount'))->toBePrice(0.0)
+        ->and($response->json('data.cart.shipping_discount_amount'))->toBePrice(0.0);
 
     Cart::refreshCart();
 
     $response = $this->getJson(route('shop.api.checkout.cart.index'))->assertOk();
 
     expect($response->json('data.coupon_code'))->toBe('SAVEDUS')
-        ->and((float) $response->json('data.discount_amount'))->toBe(50.0 + 5 * $applyToShipping);
+        ->and($response->json('data.discount_amount'))->toBePrice(50.0 + 5 * $applyToShipping);
 })->with([
     'items only' => [0],
     'items and shipping' => [1],
@@ -383,7 +387,7 @@ it('should remove the coupon of a disabled cart rule when shipping is estimated'
     $response = estimateFlatRateTo('FR');
 
     expect($response->json('data.cart.coupon_code'))->toBeNull()
-        ->and((float) $response->json('data.cart.discount_amount'))->toBe(0.0);
+        ->and($response->json('data.cart.discount_amount'))->toBePrice(0.0);
 
     Cart::refreshCart();
 
