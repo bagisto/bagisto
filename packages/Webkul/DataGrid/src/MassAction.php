@@ -20,6 +20,8 @@ class MassAction
 
     /**
      * Convert to an array.
+     *
+     * @return array<string, mixed>
      */
     public function toArray()
     {

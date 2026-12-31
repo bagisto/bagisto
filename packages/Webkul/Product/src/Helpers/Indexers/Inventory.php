@@ -152,7 +152,7 @@ class Inventory extends AbstractIndexer
     /**
      * Returns product specific indices.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getIndices()
     {

@@ -88,7 +88,7 @@ class AttributeOptionRepository extends Repository
                 'webp'
             );
 
-            Storage::put($path, (string) $encoded);
+            Storage::put($path, $encoded);
 
             parent::update(['swatch_value' => $path], $optionId);
 

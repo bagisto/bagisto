@@ -85,7 +85,7 @@ return new class extends Migration
         return DB::table('core_config')
             ->where('code', self::CODE)
             ->where('channel_code', $channel)
-            ->where(fn (Builder $query) => $this->scopeLocale($query, $locale))
+            ->where(fn (Builder $query): Builder => $this->scopeLocale($query, $locale))
             ->exists();
     }
 

@@ -189,6 +189,8 @@ class InvoiceRepository extends Repository
 
     /**
      * Have product to invoice.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function haveProductToInvoice(array $data): bool
     {
@@ -203,6 +205,8 @@ class InvoiceRepository extends Repository
 
     /**
      * Is valid quantity.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function isValidQuantity(array $data): bool
     {

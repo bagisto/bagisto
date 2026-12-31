@@ -184,7 +184,7 @@ class ReviewDataGrid extends DataGrid
                 'icon' => 'icon-view',
                 'title' => trans('admin::app.customers.customers.view.datagrid.reviews.view'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.catalog.products.edit', $row->product_id);
                 },
             ]);

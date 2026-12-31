@@ -67,7 +67,7 @@ class DownloadableProductDataGrid extends DataGrid
             'searchable' => true,
             'filterable' => true,
             'sortable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 if (
                     $row->status == 'pending'
                     || $row->status == 'expired'

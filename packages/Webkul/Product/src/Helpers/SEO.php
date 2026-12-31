@@ -121,7 +121,7 @@ class SEO
      * Get the average rating of a product.
      *
      * @param  Product  $product
-     * @return array
+     * @return array<string, int|string>
      */
     public function getProductAggregateRating($product)
     {
@@ -138,7 +138,7 @@ class SEO
      * Get the offer of a product.
      *
      * @param  Product  $product
-     * @return array
+     * @return array<string, mixed>
      */
     public function getProductOffers($product)
     {

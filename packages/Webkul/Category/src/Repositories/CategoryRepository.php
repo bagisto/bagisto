@@ -36,6 +36,7 @@ class CategoryRepository extends Repository
     /**
      * Get categories.
      *
+     * @param  array<string, mixed>  $params
      * @return LengthAwarePaginator
      */
     public function getAll(array $params = [])
@@ -348,7 +349,7 @@ class CategoryRepository extends Repository
                     'webp'
                 );
 
-                Storage::put($category->{$type}, (string) $encoded);
+                Storage::put($category->{$type}, $encoded);
 
                 $category->save();
             } elseif ($category->{$type}) {

@@ -118,7 +118,7 @@ class SitemapDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.marketing.search-seo.sitemaps.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => fn ($row) => route('admin.marketing.search_seo.sitemaps.edit', $row->id),
+                'url' => fn ($row): string => route('admin.marketing.search_seo.sitemaps.edit', $row->id),
             ]);
         }
 
@@ -128,7 +128,7 @@ class SitemapDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.marketing.search-seo.sitemaps.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => fn ($row) => route('admin.marketing.search_seo.sitemaps.delete', $row->id),
+                'url' => fn ($row): string => route('admin.marketing.search_seo.sitemaps.delete', $row->id),
             ]);
         }
     }
