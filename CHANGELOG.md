@@ -40,6 +40,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - A CSV import now reads a row longer than 4096 bytes as one row, so a product with a long unquoted description no longer fails validation.
 
+- A product import with image links now downloads the images of a host that also has an IPv6 address on a server without IPv6, instead of reporting them as unreachable.
+
 - #11677 [enhancement] - The test suite reuses the loaded configuration across tests, so each test boots faster.
 
 - #11758 [fixed] - Removing or replacing the photo of an admin user, or deleting the user, now deletes the previous file from the storage.

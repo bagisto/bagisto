@@ -424,6 +424,7 @@ trait DownloadsImages
 
     /**
      * The host to address mapping the request is pinned to, so the name is not resolved twice.
+     * The addresses share one entry, as curl keeps only the last entry it is given for a host.
      *
      * @param  array<int, string>  $addresses
      * @return array<int, string>
@@ -434,7 +435,7 @@ trait DownloadsImages
 
         $port = $parts['port'] ?? (strtolower($parts['scheme']) === 'https' ? 443 : 80);
 
-        return array_map(fn (string $address): string => $parts['host'].':'.$port.':'.$address, $addresses);
+        return [$parts['host'].':'.$port.':'.implode(',', $addresses)];
     }
 
     /**
