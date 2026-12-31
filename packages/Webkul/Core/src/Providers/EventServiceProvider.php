@@ -7,6 +7,9 @@ use Illuminate\Queue\Events\JobProcessing;
 use Laravel\Octane\Events\RequestReceived;
 use Laravel\Octane\Events\TaskReceived;
 use Laravel\Octane\Events\TickReceived;
+use Prettus\Repository\Events\RepositoryEntityCreated;
+use Prettus\Repository\Events\RepositoryEntityDeleted;
+use Prettus\Repository\Events\RepositoryEntityUpdated;
 use Webkul\Core\Listeners\CleanCacheRepository;
 use Webkul\Core\Listeners\FlushCacheGeneration;
 
@@ -18,15 +21,15 @@ class EventServiceProvider extends ServiceProvider
      * @var array<string, array<int, string>>
      */
     protected $listen = [
-        'Prettus\Repository\Events\RepositoryEntityCreated' => [
+        RepositoryEntityCreated::class => [
             CleanCacheRepository::class,
         ],
 
-        'Prettus\Repository\Events\RepositoryEntityUpdated' => [
+        RepositoryEntityUpdated::class => [
             CleanCacheRepository::class,
         ],
 
-        'Prettus\Repository\Events\RepositoryEntityDeleted' => [
+        RepositoryEntityDeleted::class => [
             CleanCacheRepository::class,
         ],
 

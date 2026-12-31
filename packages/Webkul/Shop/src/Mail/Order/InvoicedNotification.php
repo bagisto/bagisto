@@ -67,7 +67,7 @@ class InvoicedNotification extends Mailable
 
             return [
                 Attachment::fromData(
-                    fn () => $pdfContent,
+                    fn (): string => $pdfContent,
                     'invoice-'.$this->invoice->id.'.pdf'
                 )->withMime('application/pdf'),
             ];

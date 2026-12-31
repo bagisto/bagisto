@@ -18,7 +18,7 @@ class BundleOption
      * Returns bundle option config.
      *
      * @param  Product  $product
-     * @return array
+     * @return array<string, mixed[]>
      */
     public function getBundleConfig($product)
     {
@@ -64,6 +64,7 @@ class BundleOption
      * Get formed data from bundle option.
      *
      * @param  ProductBundleOption  $option
+     * @return array<string, mixed>
      */
     private function getOptionItemData($option): array
     {

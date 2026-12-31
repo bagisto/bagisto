@@ -93,7 +93,7 @@ class InvoiceDataGrid extends DataGrid
             'icon' => 'icon-view',
             'title' => trans('admin::app.customers.customers.view.datagrid.invoices.view'),
             'method' => 'GET',
-            'url' => function ($row) {
+            'url' => function ($row): string {
                 return route('admin.sales.orders.view', $row->id);
             },
         ]);

@@ -1033,10 +1033,10 @@ return [
                     'confirm-item-canceled' => 'O status Item cancelado irá cancelar o item. Deseja continuar?',
                     'confirm-item-refund' => 'O status Pacote recebido irá reembolsar o valor ao cliente. Deseja continuar?',
                     'confirm-print' => 'Clique em OK para imprimir o RMA',
-                    'cancel-item' => 'Cancel Item',
-                    'item-action-note' => 'This action affects the order and cannot be undone.',
-                    'order-actions' => 'Order Actions',
-                    'refund-item' => 'Refund Item',
+                    'cancel-item' => 'Cancelar Item',
+                    'item-action-note' => 'Esta ação afeta o pedido e não pode ser desfeita.',
+                    'order-actions' => 'Ações do Pedido',
+                    'refund-item' => 'Reembolsar Item',
                     'conversation-process' => 'Sua solicitação de RMA foi processada.',
                     'conversations' => 'Conversas',
                     'customer' => 'Cliente :',
@@ -1375,7 +1375,7 @@ return [
                 ],
 
                 'categories' => [
-                    'search' => 'Search categories',
+                    'search' => 'Pesquisar categorias',
                     'title' => 'Categorias',
                 ],
 
@@ -1899,9 +1899,9 @@ return [
                 'title' => 'Atributos',
 
                 'datagrid' => [
-                    'boolean' => 'Boolean',
+                    'boolean' => 'Booleano',
                     'channel-based' => 'Baseado em Canal',
-                    'checkbox' => 'Checkbox',
+                    'checkbox' => 'Caixa de Seleção',
                     'code' => 'Código',
                     'created-at' => 'Criado Em',
                     'date' => 'Data',
@@ -6058,16 +6058,16 @@ return [
                 ],
 
                 'full-page-cache' => [
-                    'title' => 'Full Page Cache',
-                    'info' => 'Serve rendered storefront pages from a cache instead of building them for every visitor.',
+                    'title' => 'Cache de Página Inteira',
+                    'info' => 'Entregue as páginas já renderizadas da loja a partir de um cache em vez de montá-las a cada visita.',
 
                     'settings' => [
-                        'title' => 'Settings',
-                        'info' => 'Turn the page cache on or off and choose how long a page stays cached.',
-                        'enabled' => 'Enable Full Page Cache',
-                        'enabled-info' => 'Storefront pages are served from the cache. Turning this off makes every page render again on each visit.',
-                        'lifetime' => 'Cache Lifetime (Minutes)',
-                        'lifetime-info' => 'How long a cached page is kept before it is rendered again. Leave empty to use the application default.',
+                        'title' => 'Configurações',
+                        'info' => 'Ative ou desative o cache de páginas e escolha por quanto tempo uma página permanece em cache.',
+                        'enabled' => 'Ativar Cache de Página Inteira',
+                        'enabled-info' => 'As páginas da loja são entregues a partir do cache. Ao desativar esta opção, cada página volta a ser renderizada a cada visita.',
+                        'lifetime' => 'Duração do Cache (Minutos)',
+                        'lifetime-info' => 'Por quanto tempo uma página em cache é mantida antes de ser renderizada novamente. Deixe em branco para usar o padrão da aplicação.',
                         'flush' => 'Limpar cache de páginas',
                         'flush-info' => 'Esvazie o cache de páginas para que cada página da loja seja gerada novamente na próxima visita.',
                     ],
@@ -6255,14 +6255,14 @@ return [
                 ],
 
                 'number-options' => [
-                    'between' => 'Between',
-                    'equals' => 'Equals',
-                    'from' => 'From',
-                    'greater-than' => 'Greater Than',
-                    'greater-than-or-equal' => 'Greater Than Or Equal',
-                    'less-than' => 'Less Than',
-                    'less-than-or-equal' => 'Less Than Or Equal',
-                    'to' => 'To',
+                    'between' => 'Entre',
+                    'equals' => 'Igual a',
+                    'from' => 'De',
+                    'greater-than' => 'Maior Que',
+                    'greater-than-or-equal' => 'Maior ou Igual a',
+                    'less-than' => 'Menor Que',
+                    'less-than-or-equal' => 'Menor ou Igual a',
+                    'to' => 'Até',
                 ],
             ],
 

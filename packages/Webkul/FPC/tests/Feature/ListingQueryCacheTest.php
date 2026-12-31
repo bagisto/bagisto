@@ -33,6 +33,8 @@ function renderedListingChoice(string $path): array
 
 /**
  * The sort, page size and view a category page shows a visitor who asks for none.
+ *
+ * @return array<int, mixed>
  */
 function defaultListingChoice(): array
 {

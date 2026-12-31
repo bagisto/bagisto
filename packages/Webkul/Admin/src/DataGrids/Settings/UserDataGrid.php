@@ -151,7 +151,7 @@ class UserDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.settings.users.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.users.edit', $row->user_id);
                 },
                 'condition' => fn ($row): bool => in_array($row->role_id, $grantableRoleIds),
@@ -164,7 +164,7 @@ class UserDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.settings.users.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.users.delete', $row->user_id);
                 },
                 'condition' => fn ($row): bool => in_array($row->role_id, $grantableRoleIds),

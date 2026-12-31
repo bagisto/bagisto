@@ -115,7 +115,7 @@ class Booking
                 ? $this->convert24To12Hours($slots)
                 : [];
 
-            $filteredSlots = array_values(array_filter($convertedSlots, function ($slot) use ($minDuration): bool {
+            $filteredSlots = array_values(array_filter($convertedSlots, function (array $slot) use ($minDuration): bool {
                 if (
                     empty($slot['from'])
                     || empty($slot['to'])
@@ -267,6 +267,8 @@ class Booking
     /**
      * Returns calendar availability metadata for the storefront date picker, keeping default and event types to
      * their date range even on a legacy or imported row flagged available every week.
+     *
+     * @return array<string, mixed>
      */
     public function getCalendarAvailability(BookingProduct $bookingProduct): array
     {
@@ -653,6 +655,8 @@ class Booking
 
     /**
      * Convert time from 24 to 12 hour format.
+     *
+     * @param  mixed[][]  $slots
      */
     private function convert24To12Hours(array $slots): array
     {
@@ -684,6 +688,8 @@ class Booking
 
     /**
      * Get default slot details.
+     *
+     * @return array<int, mixed>
      */
     private function getDefaultSlotDetails($bookingProductSlot, $requestedDate): array
     {

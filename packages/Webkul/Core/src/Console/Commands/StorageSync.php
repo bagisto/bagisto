@@ -92,6 +92,8 @@ class StorageSync extends Command
 
     /**
      * Print what the run did, and anything it could not do.
+     *
+     * @param  array<string, mixed>  $summary
      */
     protected function report(array $summary): void
     {

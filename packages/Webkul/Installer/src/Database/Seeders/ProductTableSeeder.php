@@ -208,6 +208,8 @@ class ProductTableSeeder extends Seeder
 
     /**
      * Build a single product's attribute data for a given locale.
+     *
+     * @param  array<string, mixed>  $product
      */
     protected function buildSingleProductData(array $product, string $locale): array
     {
@@ -504,7 +506,7 @@ class ProductTableSeeder extends Seeder
                 'product_id' => $item['product_id'],
                 'position' => $item['position'],
             ])
-            ->filter(fn ($item) => filled($item['path']))
+            ->filter(fn ($item): bool => filled($item['path']))
             ->all();
 
         $this->bulkInsert('product_images', $images);
@@ -542,6 +544,8 @@ class ProductTableSeeder extends Seeder
 
     /**
      * Seed additional attribute families that don't exist yet.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function seedAttributeFamilies(array $data): void
     {
@@ -567,6 +571,8 @@ class ProductTableSeeder extends Seeder
 
     /**
      * Seed custom attributes that don't exist yet.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function seedCustomAttributes(array $data): void
     {
@@ -594,6 +600,8 @@ class ProductTableSeeder extends Seeder
 
     /**
      * Seed attribute translations for custom attributes across all locales.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function seedAttributeTranslations(array $data): void
     {
@@ -629,6 +637,8 @@ class ProductTableSeeder extends Seeder
 
     /**
      * Seed additional attribute groups that don't exist yet.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function seedAttributeGroups(array $data): void
     {
@@ -654,7 +664,7 @@ class ProductTableSeeder extends Seeder
             return $row;
         })->all());
 
-        DB::table('attribute_group_translations')->insert($groups->flatMap(fn ($item): array => array_map(fn ($locale): array => [
+        DB::table('attribute_group_translations')->insert($groups->flatMap(fn ($item): array => array_map(fn (string $locale): array => [
             'attribute_group_id' => $item['id'],
             'locale' => $locale,
             'name' => data_get($item, "translations.{$locale}.name", data_get($item, 'translations.en.name', $item['name'] ?? '')),
@@ -663,6 +673,8 @@ class ProductTableSeeder extends Seeder
 
     /**
      * Seed attribute-to-group mappings that don't exist yet.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function seedAttributeGroupMappings(array $data): void
     {
@@ -688,6 +700,8 @@ class ProductTableSeeder extends Seeder
     /**
      * Seed custom attribute options and their translations.
      * Avoids inserting duplicates by checking for existing option IDs.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function seedAttributeOptions(array $data): void
     {
@@ -837,6 +851,8 @@ class ProductTableSeeder extends Seeder
 
     /**
      * Insert rows from a JSON key only if their 'id' doesn't already exist.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function insertIfNotExists(array $data, string $jsonKey, string $table): void
     {
@@ -890,6 +906,8 @@ class ProductTableSeeder extends Seeder
 
     /**
      * Copy a downloadable link or sample onto the private disk the storefront serves it from.
+     *
+     * @param  array<string, mixed>  $row
      */
     protected function storeDownloadableFile(array $row, string $directory): array
     {

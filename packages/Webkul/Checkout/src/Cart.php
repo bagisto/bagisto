@@ -841,7 +841,7 @@ class Cart
     }
 
     /**
-     * The cart amount the minimum-order rule is measured against.
+     * The cart amount the minimum-order rule is measured against, in the base currency.
      */
     public function getOrderAmount(): float
     {
@@ -849,14 +849,14 @@ class Cart
             return 0.0;
         }
 
-        $minimumOrderAmount = $this->cart->sub_total;
+        $minimumOrderAmount = $this->cart->base_sub_total;
 
         if (core()->getConfigData('sales.order_settings.minimum_order.include_discount_amount')) {
-            return $minimumOrderAmount - $this->cart->discount_amount;
+            return $minimumOrderAmount - $this->cart->base_discount_amount;
         }
 
         if (core()->getConfigData('sales.order_settings.minimum_order.include_tax_to_amount')) {
-            $minimumOrderAmount += $this->cart->tax_total;
+            $minimumOrderAmount += $this->cart->base_tax_total;
         }
 
         return $minimumOrderAmount;
@@ -1106,6 +1106,8 @@ class Cart
     /**
      * The attributes a new cart is created with — channel, currency and, for a signed-in shopper,
      * their details — so the basket and a buy now cart are both built from one place.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function prepareCartData(array $data): array
     {
@@ -1254,6 +1256,8 @@ class Cart
 
     /**
      * The error that says there is no cart to check out.
+     *
+     * @return array<string, mixed[]|string>
      */
     protected function cartNotFoundError(): array
     {
@@ -1265,6 +1269,8 @@ class Cart
 
     /**
      * The error that says the cart holds more of something than there is to sell.
+     *
+     * @return array<string, mixed[]|string>
      */
     protected function insufficientQuantityError(): array
     {
@@ -1277,6 +1283,8 @@ class Cart
     /**
      * The error that says the cart is worth less than the store will accept, carrying the amount
      * it has to reach.
+     *
+     * @return array<string, mixed>
      */
     protected function minimumOrderAmountError(): array
     {
@@ -1287,7 +1295,7 @@ class Cart
         return [
             'error_code' => 'MINIMUM_ORDER_AMOUNT',
             'message' => $description ?: trans('shop::app.checkout.cart.minimum-order-message'),
-            'amount' => core()->formatPrice($configuredMinimum ?: $this->getOrderAmount()),
+            'amount' => core()->currency($configuredMinimum ?: $this->getOrderAmount()),
         ];
     }
 
@@ -1314,6 +1322,8 @@ class Cart
 
     /**
      * What a cart item's row becomes once its quantity changes.
+     *
+     * @return array<string, mixed>
      */
     protected function cartItemQuantityPayload(Contracts\CartItem $item, $quantity): array
     {

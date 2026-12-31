@@ -3,6 +3,7 @@
 namespace Webkul\Admin\Helpers\Reporting;
 
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,7 @@ class Cart extends AbstractReporting
     /**
      * Retrieves total carts and their progress.
      *
-     * @return array
+     * @return array<string, float|int>
      */
     public function getTotalCartsProgress()
     {
@@ -37,6 +38,8 @@ class Cart extends AbstractReporting
 
     /**
      * Retrieves today carts and their progress.
+     *
+     * @return array<string, float|int>
      */
     public function getTodayCartsProgress(): array
     {
@@ -50,7 +53,7 @@ class Cart extends AbstractReporting
     /**
      * Retrieves total abandoned sales and their progress.
      *
-     * @return array
+     * @return array<string, float|int|string>
      */
     public function getTotalAbandonedSalesProgress()
     {
@@ -65,7 +68,7 @@ class Cart extends AbstractReporting
     /**
      * Retrieves total abandoned carts and their progress.
      *
-     * @return array
+     * @return array<string, float|int>
      */
     public function getTotalAbandonedCartsProgress()
     {
@@ -79,7 +82,7 @@ class Cart extends AbstractReporting
     /**
      * Retrieves total abandoned carts rate and their progress.
      *
-     * @return array
+     * @return array<string, float|int>
      */
     public function getTotalAbandonedCartRateProgress()
     {
@@ -117,7 +120,7 @@ class Cart extends AbstractReporting
             ->resetModel()
             ->where('is_active', 1)
             ->whereIn('channel_id', $this->channelIds)
-            ->whereBetween('created_at', [$startDate, $endDate->copy()->subDays(2)])
+            ->whereBetween('created_at', [$startDate, $this->getAbandonedUntil($endDate)])
             ->count();
     }
 
@@ -150,7 +153,7 @@ class Cart extends AbstractReporting
             ->resetModel()
             ->where('is_active', 1)
             ->whereIn('channel_id', $this->channelIds)
-            ->whereBetween('created_at', [$startDate, $endDate->copy()->subDays(2)])
+            ->whereBetween('created_at', [$startDate, $this->getAbandonedUntil($endDate)])
             ->sum('base_grand_total');
     }
 
@@ -168,7 +171,7 @@ class Cart extends AbstractReporting
             ->addSelect(DB::raw('COUNT(*) as count'))
             ->where('is_active', 1)
             ->whereIn('cart.channel_id', $this->channelIds)
-            ->whereBetween('cart.created_at', [$this->startDate, $this->endDate->copy()->subDays(2)])
+            ->whereBetween('cart.created_at', [$this->startDate, $this->getAbandonedUntil($this->endDate)])
             ->groupBy('product_id', 'name')
             ->limit($limit)
             ->orderByDesc('count')
@@ -186,7 +189,7 @@ class Cart extends AbstractReporting
             ->leftJoin('cart', 'cart_items.cart_id', '=', 'cart.id')
             ->where('is_active', 1)
             ->whereIn('cart.channel_id', $this->channelIds)
-            ->whereBetween('cart.created_at', [$this->startDate, $this->endDate->copy()->subDays(2)])
+            ->whereBetween('cart.created_at', [$this->startDate, $this->getAbandonedUntil($this->endDate)])
             ->count();
     }
 
@@ -218,5 +221,16 @@ class Cart extends AbstractReporting
             ->groupBy('customer_email', 'customer_id');
 
         return $anonymousUsers + DB::query()->fromSub($identifiedUsers, 'identified_users')->count();
+    }
+
+    /**
+     * Returns the latest creation date of an abandoned cart in a period, leaving out carts younger than two
+     * days, which may still be ordered, and ending the compared period earlier by the same time.
+     */
+    protected function getAbandonedUntil(CarbonInterface $endDate): CarbonInterface
+    {
+        $tooYoung = (int) now()->subDays(2)->diffInSeconds($this->endDate, false);
+
+        return $endDate->copy()->subSeconds(max(0, $tooYoung));
     }
 }

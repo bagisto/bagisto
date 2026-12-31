@@ -2,6 +2,11 @@
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Webkul\Core\Models\Channel;
+use Webkul\Customer\Models\Customer;
+use Webkul\Customer\Models\CustomerGroup;
 use Webkul\DataTransfer\Models\Import;
 
 use function Pest\Laravel\deleteJson;
@@ -24,6 +29,28 @@ function createImport(array $attributes = []): Import
         'allowed_errors' => 10,
         'field_separator' => ',',
     ], $attributes));
+}
+
+/**
+ * A stored customers import with one row per given email and phone.
+ */
+function createCustomersImport(array $rows, array $attributes = []): Import
+{
+    $import = createImport(array_merge([
+        'type' => 'customers',
+        'file_path' => 'imports/customers-phone.csv',
+        'process_in_queue' => false,
+    ], $attributes));
+
+    $lines = ['email,customer_group_code,first_name,last_name,phone,gender,date_of_birth'];
+
+    foreach ($rows as [$email, $phone]) {
+        $lines[] = $email.',general,John,Doe,'.$phone.',Male,1990-01-01';
+    }
+
+    Storage::disk('private')->put($import->file_path, implode("\n", $lines));
+
+    return $import;
 }
 
 /**
@@ -94,6 +121,35 @@ function groupedImportCsv(string $associatedSkus): string
     rewind($csv);
 
     return stream_get_contents($csv);
+}
+
+/**
+ * A customers CSV with one row, in the wholesale group, for the given email.
+ */
+function customerImportCsv(string $email): string
+{
+    return implode("\n", [
+        'email,customer_group_code,first_name,last_name,phone,date_of_birth,gender',
+        $email.',wholesale,John,Doe,,1991-05-15,Male',
+    ]);
+}
+
+/**
+ * Two customers with the same email, the one of the current channel and the one of another, registered in either order.
+ */
+function customersSharingAnEmail(bool $isCurrentFirst): array
+{
+    $email = fake()->unique()->safeEmail();
+
+    $channelIds = [core()->getCurrentChannel()->id, Channel::factory()->create()->id];
+
+    $customers = collect($isCurrentFirst ? $channelIds : array_reverse($channelIds))
+        ->map(fn (int $channelId): Customer => Customer::factory()->create([
+            'email' => $email,
+            'channel_id' => $channelId,
+        ]));
+
+    return $isCurrentFirst ? $customers->all() : $customers->reverse()->values()->all();
 }
 
 beforeEach(function (): void {
@@ -494,3 +550,264 @@ it('should report a grouped row whose associated product has no quantity as inva
         ->assertJsonPath('is_valid', false)
         ->assertJsonPath('import.invalid_rows_count', 1);
 });
+
+it('should report a customer row whose phone belongs to another customer', function (string $route): void {
+    Customer::factory()->create(['email' => 'owner@example.com', 'phone' => '5551234567']);
+
+    $import = createCustomersImport([
+        ['taken@example.com', '5551234567'],
+        ['free@example.com', '5557654321'],
+    ]);
+
+    $this->loginAsAdmin();
+
+    getJson(route($route, $import->id))->assertOk();
+
+    $import->refresh();
+
+    expect($import->processed_rows_count)->toBe(2)
+        ->and($import->invalid_rows_count)->toBe(1)
+        ->and(json_encode($import->errors))->toContain(trans('validation.unique', ['attribute' => 'phone']));
+})->with([
+    'in one pass' => 'admin.settings.data_transfer.imports.validate',
+    'in chunks' => 'admin.settings.data_transfer.imports.validate_chunk',
+    'in the queue' => 'admin.settings.data_transfer.imports.validate_queued',
+]);
+
+it('should import the other customers when a phone is already taken and errors are skipped', function (): void {
+    Customer::factory()->create(['email' => 'owner@example.com', 'phone' => '5551234567']);
+
+    $import = createCustomersImport([
+        ['taken@example.com', '5551234567'],
+        ['free@example.com', '5557654321'],
+    ], ['validation_strategy' => 'skip-errors']);
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))->assertOk();
+
+    getJson(route('admin.settings.data_transfer.imports.start', $import->id))->assertOk();
+
+    $this->assertDatabaseHas('customers', ['email' => 'free@example.com', 'phone' => '5557654321']);
+
+    $this->assertDatabaseMissing('customers', ['email' => 'taken@example.com']);
+});
+
+it('should accept customer rows whose phone is kept, empty or released earlier in the file', function (string $route): void {
+    Customer::factory()->create(['email' => 'keeps@example.com', 'phone' => '5550000001']);
+    Customer::factory()->create(['email' => 'moves@example.com', 'phone' => '5550000002']);
+
+    $import = createCustomersImport([
+        ['keeps@example.com', '5550000001'],
+        ['moves@example.com', '5550000003'],
+        ['takes@example.com', '5550000002'],
+        ['first-empty@example.com', ''],
+        ['second-empty@example.com', ''],
+    ]);
+
+    $this->loginAsAdmin();
+
+    getJson(route($route, $import->id))->assertOk();
+
+    expect($import->refresh()->errors)->toBeEmpty()
+        ->and($import->invalid_rows_count)->toBe(0);
+
+    getJson(route('admin.settings.data_transfer.imports.start', $import->id))->assertOk();
+
+    $this->assertDatabaseHas('customers', ['email' => 'moves@example.com', 'phone' => '5550000003']);
+
+    $this->assertDatabaseHas('customers', ['email' => 'takes@example.com', 'phone' => '5550000002']);
+})->with([
+    'in one pass' => 'admin.settings.data_transfer.imports.validate',
+    'in chunks' => 'admin.settings.data_transfer.imports.validate_chunk',
+    'in the queue' => 'admin.settings.data_transfer.imports.validate_queued',
+]);
+
+it('should report only the missing email of a customer row with a phone when its spreadsheet cell is null', function (string $route): void {
+    $import = createCustomersImport([], ['file_path' => 'imports/customers-phone.xlsx']);
+
+    $spreadsheet = new Spreadsheet;
+
+    $spreadsheet->getActiveSheet()->fromArray([
+        ['email', 'customer_group_code', 'first_name', 'last_name', 'phone', 'gender', 'date_of_birth'],
+        [null, 'general', 'John', 'Doe', '5551234567', 'Male', '1990-01-01'],
+        ['free@example.com', 'general', 'John', 'Doe', '5557654321', 'Male', '1990-01-01'],
+    ]);
+
+    (new Xlsx($spreadsheet))->save(Storage::disk('private')->path($import->file_path));
+
+    $this->loginAsAdmin();
+
+    getJson(route($route, $import->id))->assertOk();
+
+    $import->refresh();
+
+    expect($import->processed_rows_count)->toBe(2)
+        ->and($import->invalid_rows_count)->toBe(1)
+        ->and($import->errors)->toHaveCount(1)
+        ->and($import->errors[0])->toContain(trans('validation.required', ['attribute' => 'email']));
+})->with([
+    'in one pass' => 'admin.settings.data_transfer.imports.validate',
+    'in chunks' => 'admin.settings.data_transfer.imports.validate_chunk',
+    'in the queue' => 'admin.settings.data_transfer.imports.validate_queued',
+]);
+
+it('should report a phone that the same email uses on another channel', function (bool $isCurrentFirst): void {
+    [$current, $other] = customersSharingAnEmail($isCurrentFirst);
+
+    $other->update(['phone' => '5550001111']);
+
+    $import = createCustomersImport([[$current->email, '5550001111']]);
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))->assertOk();
+
+    $import->refresh();
+
+    expect($import->invalid_rows_count)->toBe(1)
+        ->and(json_encode($import->errors))->toContain(trans('validation.unique', ['attribute' => 'phone']));
+})->with([
+    'current channel registered first' => [true],
+    'current channel registered last' => [false],
+]);
+
+// ============================================================================
+// Start
+// ============================================================================
+
+it('should keep the channel of an existing customer when an import updates it', function (): void {
+    $customer = Customer::factory()->create([
+        'channel_id' => Channel::factory()->create()->id,
+    ]);
+
+    $import = createImport([
+        'type' => 'customers',
+        'file_path' => 'imports/customer-update.csv',
+        'process_in_queue' => false,
+    ]);
+
+    Storage::disk('private')->put($import->file_path, customerImportCsv($customer->email));
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
+        ->assertOk()
+        ->assertJsonPath('is_valid', true);
+
+    getJson(route('admin.settings.data_transfer.imports.start', $import->id))
+        ->assertOk();
+
+    $this->assertModelWise([
+        Customer::class => [
+            [
+                'id' => $customer->id,
+                'channel_id' => $customer->channel_id,
+                'customer_group_id' => CustomerGroup::query()->where('code', 'wholesale')->value('id'),
+            ],
+        ],
+    ]);
+});
+
+it('should set the current channel on an imported customer without one', function (bool $isExisting): void {
+    $email = $isExisting
+        ? Customer::factory()->create(['channel_id' => null])->email
+        : fake()->unique()->safeEmail();
+
+    $import = createImport([
+        'type' => 'customers',
+        'file_path' => 'imports/customer-without-channel.csv',
+        'process_in_queue' => false,
+    ]);
+
+    Storage::disk('private')->put($import->file_path, customerImportCsv($email));
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
+        ->assertOk()
+        ->assertJsonPath('is_valid', true);
+
+    getJson(route('admin.settings.data_transfer.imports.start', $import->id))
+        ->assertOk();
+
+    $this->assertModelWise([
+        Customer::class => [
+            [
+                'email' => $email,
+                'channel_id' => core()->getCurrentChannel()->id,
+            ],
+        ],
+    ]);
+})->with([
+    'new customer' => [false],
+    'existing customer' => [true],
+]);
+
+it('should update the customer of the current channel when the email is on two channels', function (bool $isCurrentFirst): void {
+    [$current, $other] = customersSharingAnEmail($isCurrentFirst);
+
+    $import = createImport([
+        'type' => 'customers',
+        'file_path' => 'imports/customer-on-two-channels.csv',
+        'process_in_queue' => false,
+    ]);
+
+    Storage::disk('private')->put($import->file_path, customerImportCsv($current->email));
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
+        ->assertOk()
+        ->assertJsonPath('is_valid', true);
+
+    getJson(route('admin.settings.data_transfer.imports.start', $import->id))
+        ->assertOk();
+
+    $this->assertModelWise([
+        Customer::class => [
+            [
+                'id' => $current->id,
+                'channel_id' => $current->channel_id,
+                'customer_group_id' => CustomerGroup::query()->where('code', 'wholesale')->value('id'),
+            ],
+            [
+                'id' => $other->id,
+                'channel_id' => $other->channel_id,
+                'customer_group_id' => $other->customer_group_id,
+            ],
+        ],
+    ]);
+})->with([
+    'current channel registered first' => [true],
+    'current channel registered last' => [false],
+]);
+
+it('should delete the customer of the current channel when the email is on two channels', function (bool $isCurrentFirst): void {
+    [$current, $other] = customersSharingAnEmail($isCurrentFirst);
+
+    $import = createImport([
+        'type' => 'customers',
+        'action' => 'delete',
+        'file_path' => 'imports/customer-delete-on-two-channels.csv',
+        'process_in_queue' => false,
+    ]);
+
+    Storage::disk('private')->put($import->file_path, customerImportCsv($current->email));
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))
+        ->assertOk()
+        ->assertJsonPath('is_valid', true);
+
+    getJson(route('admin.settings.data_transfer.imports.start', $import->id))
+        ->assertOk();
+
+    $this->assertModelMissing($current);
+
+    $this->assertModelExists($other);
+})->with([
+    'current channel registered first' => [true],
+    'current channel registered last' => [false],
+]);

@@ -76,6 +76,8 @@ class CatalogRuleRepository extends Repository
 
     /**
      * Transform form data.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function transformFormData(array $data): array
     {

@@ -768,6 +768,8 @@ class Import
 
     /**
      * Returns import stats.
+     *
+     * @return array<string, mixed>
      */
     public function stats(string $state): array
     {
@@ -930,6 +932,8 @@ class Import
     /**
      * Validate the whole file in one synchronous pass and shape the result like a
      * finished window, for importers that do not support chunked validation.
+     *
+     * @return array<string, mixed>
      */
     protected function validateWholeFile(): array
     {

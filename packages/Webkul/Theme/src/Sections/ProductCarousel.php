@@ -41,6 +41,8 @@ class ProductCarousel extends SectionType
 
     /**
      * The filters the product api is queried with, which a theme's own product type may extend.
+     *
+     * @return array<int, array<string, mixed>>
      */
     protected function filterKeys(): array
     {
