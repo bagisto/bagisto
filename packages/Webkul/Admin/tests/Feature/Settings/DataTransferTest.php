@@ -652,6 +652,26 @@ it('should report only the missing email of a customer row with a phone when its
     'in the queue' => 'admin.settings.data_transfer.imports.validate_queued',
 ]);
 
+it('should report a phone that the same email uses on another channel', function (bool $isCurrentFirst): void {
+    [$current, $other] = customersSharingAnEmail($isCurrentFirst);
+
+    $other->update(['phone' => '5550001111']);
+
+    $import = createCustomersImport([[$current->email, '5550001111']]);
+
+    $this->loginAsAdmin();
+
+    getJson(route('admin.settings.data_transfer.imports.validate', $import->id))->assertOk();
+
+    $import->refresh();
+
+    expect($import->invalid_rows_count)->toBe(1)
+        ->and(json_encode($import->errors))->toContain(trans('validation.unique', ['attribute' => 'phone']));
+})->with([
+    'current channel registered first' => [true],
+    'current channel registered last' => [false],
+]);
+
 // ============================================================================
 // Start
 // ============================================================================
