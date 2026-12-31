@@ -54,7 +54,7 @@ class EUWithdrawalDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'datetime_range',
             'sortable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return $row->received_at
                     ? Carbon::parse($row->received_at)->format('d M Y, H:i T')
                     : '';
@@ -126,7 +126,7 @@ class EUWithdrawalDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'datetime_range',
             'sortable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 return $row->confirmation_sent_at
                     ? Carbon::parse($row->confirmation_sent_at)->format('d M Y, H:i T')
                     : '';
@@ -154,7 +154,7 @@ class EUWithdrawalDataGrid extends DataGrid
                 'icon' => 'icon-view',
                 'title' => trans('admin::app.eu-withdrawal.datagrid.view'),
                 'method' => 'GET',
-                'url' => fn ($row) => route('admin.sales.eu_withdrawals.view', $row->id),
+                'url' => fn ($row): string => route('admin.sales.eu_withdrawals.view', $row->id),
             ]);
         }
     }

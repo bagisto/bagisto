@@ -55,7 +55,6 @@ trait ValidatesInChunks
     | Chunked validation (browser-driven)
     |--------------------------------------------------------------------------
     */
-
     /**
      * Validate one window of the source and persist its valid rows into import
      * batches, resuming from — and returning — a small state array so a large
@@ -63,6 +62,8 @@ trait ValidatesInChunks
      *
      * The caller persists the returned state and calls again with it until
      * `done` is true.
+     *
+     * @param  array<string, mixed>  $state
      */
     public function validateChunkRows(array $state, int $limit): array
     {
@@ -238,6 +239,8 @@ trait ValidatesInChunks
      * of every file-unique column seen — the last so the merge can enforce the
      * uniqueness this window could not see. No cross-chunk state is read and no
      * batches are built here; both are the merge's job.
+     *
+     * @return array<string, mixed>
      */
     public function validateChunkFragment(int $offset, int $limit): array
     {
@@ -358,6 +361,8 @@ trait ValidatesInChunks
      * to an isolated window), then build the import batches from the rows that
      * survived. Returns the combined errors and processed count for the caller
      * to finalise the import record with.
+     *
+     * @return array<string, mixed>
      */
     public function mergeValidationFragments(): array
     {
@@ -373,7 +378,7 @@ trait ValidatesInChunks
          * Process in file order so the first occurrence of a value wins and it is
          * the later row reusing it that gets flagged — matching a single pass.
          */
-        usort($fragments, fn ($a, $b): int => ($a['offset'] ?? 0) <=> ($b['offset'] ?? 0));
+        usort($fragments, fn (array $a, array $b): int => ($a['offset'] ?? 0) <=> ($b['offset'] ?? 0));
 
         /**
          * Seed with any column/header errors captured before the windows ran.
@@ -482,11 +487,12 @@ trait ValidatesInChunks
     | Shared helpers
     |--------------------------------------------------------------------------
     */
-
     /**
      * Re-hydrate the error helper from an accumulated error list and return the
      * counts the import record needs. Called once validation has finished, on
      * either path.
+     *
+     * @return array<string, mixed>
      */
     public function finalizeChunkedErrors(array $errorItems): array
     {

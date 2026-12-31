@@ -11,6 +11,8 @@ use function Pest\Laravel\putJson;
 
 /**
  * Create a simple product with one image whose file exists on the storage disk.
+ *
+ * @return array<int, mixed>
  */
 function makeProductWithStoredImage(): array
 {
@@ -32,6 +34,8 @@ function makeProductWithStoredImage(): array
 
 /**
  * The payload that updates a product with the given images.
+ *
+ * @return array<string, mixed>
  */
 function productUpdatePayload(Product $product, array $images): array
 {

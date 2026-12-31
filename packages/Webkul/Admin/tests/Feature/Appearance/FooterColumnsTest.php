@@ -45,7 +45,7 @@ function footerWith(array $options, ?Channel $channel = null): Section
  */
 function footerColumn(string ...$titles): array
 {
-    return array_map(fn ($title): array => ['title' => $title, 'url' => '/'.strtolower($title)], $titles);
+    return array_map(fn (string $title): array => ['title' => $title, 'url' => '/'.strtolower($title)], $titles);
 }
 
 beforeEach(function (): void {

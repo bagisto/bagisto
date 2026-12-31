@@ -81,7 +81,7 @@ class NewsLetterDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.marketing.communications.subscribers.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.communications.subscribers.edit', $row->id);
                 },
             ]);
@@ -93,7 +93,7 @@ class NewsLetterDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.marketing.communications.subscribers.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.communications.subscribers.delete', $row->id);
                 },
             ]);

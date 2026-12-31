@@ -199,7 +199,7 @@ class GDPRDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.customers.gdpr.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.customers.gdpr.edit', $row->id);
                 },
             ]);
@@ -211,7 +211,7 @@ class GDPRDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.customers.gdpr.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.customers.gdpr.delete', $row->id);
                 },
             ]);

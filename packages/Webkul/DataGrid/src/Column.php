@@ -83,6 +83,8 @@ class Column
 
     /**
      * Initialize all necessary settings for the columns.
+     *
+     * @param  array<string, mixed>  $column
      */
     public function init(array $column): void
     {
@@ -328,6 +330,8 @@ class Column
 
     /**
      * To array.
+     *
+     * @return array<string, mixed[]|bool|string|null>
      */
     public function toArray(): array
     {
@@ -348,6 +352,8 @@ class Column
 
     /**
      * Validate the column.
+     *
+     * @param  array<string, mixed>  $column
      */
     public static function validate(array $column): void
     {
@@ -375,6 +381,8 @@ class Column
 
     /**
      * Resolve the column type class.
+     *
+     * @param  array<string, mixed>  $column
      */
     public static function resolveType(array $column): self
     {

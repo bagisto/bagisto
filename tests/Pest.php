@@ -96,7 +96,7 @@ uses()->beforeEach(function (): void {
 |
 */
 
-expect()->extend('toBePrice', function (float $expected, ?int $decimal = null) {
+expect()->extend('toBePrice', function (float $expected, ?int $decimal = null): object {
     $decimal ??= core()->getCurrentCurrency()->decimal;
 
     $actual = (float) $this->value;

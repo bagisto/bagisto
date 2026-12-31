@@ -329,6 +329,7 @@ class PhonePeController extends Controller
      * Whether the amount PhonePe reports as paid still covers the cart being ordered.
      *
      * @param  object  $cart
+     * @param  array<string, mixed>  $response
      */
     protected function paidAmountCoversCart(array $response, $cart): bool
     {

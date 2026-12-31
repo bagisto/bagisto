@@ -40,6 +40,8 @@ function makeImageSwatchOption(): AttributeOption
 
 /**
  * The payload of an attribute form whose single option carries the given swatch value.
+ *
+ * @return array<string, non-empty-array<int|string, array<string, mixed>>|string>
  */
 function swatchAttributePayload(string $code, string $swatchType, string|int $optionKey, mixed $swatchValue): array
 {

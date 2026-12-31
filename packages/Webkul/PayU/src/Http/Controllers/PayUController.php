@@ -192,6 +192,8 @@ class PayUController extends Controller
 
     /**
      * Turn a paid transaction into an order once, however many times the customer and PayU report it.
+     *
+     * @param  array<string, mixed>  $response
      */
     protected function placeOrder(array $response): ?OrderContract
     {
@@ -266,6 +268,8 @@ class PayUController extends Controller
 
     /**
      * Whether PayU reports this response as paid, for this cart's amount, and has not been used before.
+     *
+     * @param  array<string, mixed>  $response
      */
     protected function paymentCoversCart(array $response, $cart): bool
     {
