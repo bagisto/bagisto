@@ -105,14 +105,18 @@ class RegistrationController extends Controller
     }
 
     /**
-     * Method to verify account.
+     * Verify the account holding the token. A token left on an already verified account proves nothing
+     * about its current email, so it is refused.
      *
      * @param  string  $token
      * @return RedirectResponse
      */
     public function verifyAccount($token)
     {
-        $customer = $this->customerRepository->findOneByField('token', $token);
+        $customer = $this->customerRepository->findOneWhere([
+            'token' => $token,
+            'is_verified' => 0,
+        ]);
 
         if ($customer) {
             $this->customerRepository->update([
@@ -135,14 +139,17 @@ class RegistrationController extends Controller
     }
 
     /**
-     * Resend verification email.
+     * Resend the verification email to an unverified account, answering alike for any other email.
      *
      * @param  string  $email
      * @return RedirectResponse
      */
     public function resendVerificationEmail($email)
     {
-        $customer = $this->customerRepository->findOneByField('email', $email);
+        $customer = $this->customerRepository->findOneWhere([
+            'email' => $email,
+            'is_verified' => 0,
+        ]);
 
         if (! $customer) {
             session()->flash('success', trans('shop::app.customers.signup-form.verification-sent'));

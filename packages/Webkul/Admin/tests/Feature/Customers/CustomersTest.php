@@ -216,6 +216,24 @@ it('should update an existing customer', function (): void {
     ]);
 });
 
+it('should cancel a pending verification only when the email changes', function (bool $changesEmail): void {
+    $customer = Customer::factory()->create(['is_verified' => 0, 'token' => 'pending-token']);
+
+    $this->loginAsAdmin();
+
+    putJson(route('admin.customers.customers.update', $customer->id), [
+        'first_name' => $customer->first_name,
+        'last_name' => $customer->last_name,
+        'gender' => $customer->gender,
+        'email' => $changesEmail ? fake()->unique()->safeEmail() : $customer->email,
+    ])->assertOk();
+
+    expect($customer->refresh()->token)->toBe($changesEmail ? null : 'pending-token');
+})->with([
+    'email changed' => [true],
+    'email kept' => [false],
+]);
+
 it('should fail validation when required fields are missing on update', function (): void {
     $customer = Customer::factory()->create();
 
