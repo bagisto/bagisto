@@ -109,7 +109,9 @@ class UserController extends Controller
     {
         $id = request()->id;
 
-        $this->abortUnlessManageable($this->adminRepository->findOrFail($id));
+        $user = $this->adminRepository->findOrFail($id);
+
+        $this->abortUnlessManageable($user);
 
         $data = $this->prepareUserData($request, $id);
 
@@ -129,17 +131,18 @@ class UserController extends Controller
 
         if (request()->hasFile('image')) {
             $admin->image = current(request()->file('image'))->store('admins/'.$admin->id);
-        } else {
-            if (! request()->has('image.image')) {
-                if (! empty(request()->input('image.image'))) {
-                    Storage::delete($admin->image);
-                }
-
-                $admin->image = null;
-            }
+        } elseif (! request()->has('image.image')) {
+            $admin->image = null;
         }
 
         $admin->save();
+
+        if (
+            $user->image
+            && $user->image !== $admin->image
+        ) {
+            Storage::delete($user->image);
+        }
 
         if (! empty($data['password'])) {
             Event::dispatch('admin.password.update.after', $admin);

@@ -4,6 +4,14 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The Last Month, Last 3 Months and Last 6 Months date ranges in the reports, the dashboard and the datagrid filters now cover the right months on the 29th, 30th and 31st too.
+
+- The minimum order amount is now compared with the cart in the base currency it is set in, and the cart page shows it converted to the shopper's currency.
+
+- Copying a bundle product now also copies the names and the products of its options, and copying an event booking product the names and descriptions of its tickets.
+
+- Validating a customer import now reports a row whose phone number already belongs to another customer, instead of failing on it later while importing.
+
 - A cart rule that applies to shipping now discounts the shipping only when an item in the cart meets its conditions, so a rule or coupon limited to some products no longer discounts the shipping of a cart without them.
 
 - A cart rule with a condition on the country, state or postcode is now checked against the address of a shipping estimate, instead of the one saved on the cart, for the discount on the items and for free shipping too.
@@ -19,6 +27,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 - A CSV import now reads a row longer than 4096 bytes as one row, so a product with a long unquoted description no longer fails validation.
 
 - #11677 [enhancement] - The test suite reuses the loaded configuration across tests, so each test boots faster.
+
+- #11758 [fixed] - Removing or replacing the photo of an admin user, or deleting the user, now deletes the previous file from the storage.
 
 - #11720 [fixed] - Removing the logo of a locale, or replacing it with an image of another type, now deletes the previous file from the storage.
 

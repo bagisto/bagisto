@@ -79,20 +79,17 @@ enum DateRangeOptionEnum: string
             [
                 'name' => self::LAST_MONTH->value,
                 'label' => trans('admin::app.components.datagrid.filters.date-options.last-month'),
-                'from' => now()->subMonth()->startOfMonth()->format($format),
-                'to' => now()->subMonth()->endOfMonth()->format($format),
+                ...self::previousMonthsRange(1, $format),
             ],
             [
                 'name' => self::LAST_THREE_MONTHS->value,
                 'label' => trans('admin::app.components.datagrid.filters.date-options.last-three-months'),
-                'from' => now()->subMonths(3)->startOfMonth()->format($format),
-                'to' => now()->subMonth()->endOfMonth()->format($format),
+                ...self::previousMonthsRange(3, $format),
             ],
             [
                 'name' => self::LAST_SIX_MONTHS->value,
                 'label' => trans('admin::app.components.datagrid.filters.date-options.last-six-months'),
-                'from' => now()->subMonths(6)->startOfMonth()->format($format),
-                'to' => now()->subMonth()->endOfMonth()->format($format),
+                ...self::previousMonthsRange(6, $format),
             ],
             [
                 'name' => self::THIS_YEAR->value,
@@ -100,6 +97,19 @@ enum DateRangeOptionEnum: string
                 'from' => now()->startOfYear()->format($format),
                 'to' => now()->endOfYear()->format($format),
             ],
+        ];
+    }
+
+    /**
+     * Get the start and end dates for the previous calendar months.
+     *
+     * @return array{from: string, to: string}
+     */
+    public static function previousMonthsRange(int $months, string $format = 'Y-m-d H:i:s'): array
+    {
+        return [
+            'from' => now()->subMonthsNoOverflow($months)->startOfMonth()->format($format),
+            'to' => now()->subMonthNoOverflow()->endOfMonth()->format($format),
         ];
     }
 }
