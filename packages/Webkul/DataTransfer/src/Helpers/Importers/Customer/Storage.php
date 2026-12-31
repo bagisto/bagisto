@@ -12,11 +12,17 @@ class Storage
     protected array $items = [];
 
     /**
+     * Customer ids keyed by the phone they use.
+     */
+    protected array $phones = [];
+
+    /**
      * Columns which will be selected from database
      */
     protected array $selectColumns = [
         'id',
         'email',
+        'phone',
         'channel_id',
     ];
 
@@ -31,6 +37,8 @@ class Storage
     public function init(): void
     {
         $this->items = [];
+
+        $this->phones = [];
 
         $this->load();
     }
@@ -50,6 +58,10 @@ class Storage
         $currentChannelId = core()->getCurrentChannel()->id;
 
         foreach ($customers as $customer) {
+            if ($customer->phone) {
+                $this->phones[$customer->phone] = $customer->id;
+            }
+
             if ($this->has($customer->email) && $customer->channel_id != $currentChannelId) {
                 continue;
             }
@@ -86,6 +98,14 @@ class Storage
         }
 
         return $this->items[$email];
+    }
+
+    /**
+     * Get the id of the customer using the given phone.
+     */
+    public function getPhoneOwner(string $phone): ?int
+    {
+        return $this->phones[$phone] ?? null;
     }
 
     /**
