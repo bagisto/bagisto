@@ -2,6 +2,7 @@
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 use Webkul\User\Repositories\AdminRepository;
@@ -24,6 +25,20 @@ function adminRepositoryCounting(array $counts): void
     }
 
     app()->instance(AdminRepository::class, $repository);
+}
+
+/**
+ * Create an admin whose photo is stored on a fake disk.
+ */
+function adminWithPhoto(array $attributes = []): Admin
+{
+    Storage::fake('public');
+
+    $admin = Admin::factory()->create($attributes);
+
+    $admin->update(['image' => UploadedFile::fake()->image('avatar.jpg')->store('admins/'.$admin->id)]);
+
+    return $admin;
 }
 
 // ============================================================================
@@ -240,6 +255,70 @@ it('should update a user without a new image', function (): void {
     ]);
 });
 
+it('should delete the previous photo when it is replaced', function (): void {
+    $admin = adminWithPhoto();
+
+    $this->loginAsAdmin();
+
+    putJson(route('admin.settings.users.update'), [
+        'id' => $admin->id,
+        'name' => $admin->name,
+        'image' => [
+            UploadedFile::fake()->image('new-avatar.jpg'),
+        ],
+        'role_id' => 1,
+        'email' => $admin->email,
+        'password' => '',
+    ])
+        ->assertOk();
+
+    $image = $admin->fresh()->image;
+
+    expect($image)->not->toBe($admin->image);
+
+    Storage::assertExists($image);
+    Storage::assertMissing($admin->image);
+});
+
+it('should delete the photo when it is removed', function (): void {
+    $admin = adminWithPhoto();
+
+    $this->loginAsAdmin();
+
+    putJson(route('admin.settings.users.update'), [
+        'id' => $admin->id,
+        'name' => $admin->name,
+        'role_id' => 1,
+        'email' => $admin->email,
+        'password' => '',
+    ])
+        ->assertOk();
+
+    expect($admin->fresh()->image)->toBeNull();
+
+    Storage::assertMissing($admin->image);
+});
+
+it('should keep the photo when it is not changed', function (): void {
+    $admin = adminWithPhoto();
+
+    $this->loginAsAdmin();
+
+    putJson(route('admin.settings.users.update'), [
+        'id' => $admin->id,
+        'name' => $admin->name,
+        'image' => ['image' => ''],
+        'role_id' => 1,
+        'email' => $admin->email,
+        'password' => '',
+    ])
+        ->assertOk();
+
+    expect($admin->fresh()->image)->toBe($admin->image);
+
+    Storage::assertExists($admin->image);
+});
+
 it('should not deactivate the only active admin with all access', function (): void {
     $admin = $this->loginAsAdmin();
 
@@ -304,6 +383,17 @@ it('should delete another admin user', function (): void {
     $this->assertDatabaseMissing('admins', ['id' => $admin->id]);
 });
 
+it('should delete the photo of a deleted user', function (): void {
+    $admin = adminWithPhoto();
+
+    $this->loginAsAdmin();
+
+    deleteJson(route('admin.settings.users.delete', $admin->id))
+        ->assertOk();
+
+    Storage::assertMissing($admin->image);
+});
+
 it('should not allow deleting yourself via the delete endpoint', function (): void {
     $admin = $this->loginAsAdmin();
 
@@ -349,6 +439,19 @@ it('should delete self with password confirmation', function (): void {
         ->assertJsonPath('message', trans('admin::app.settings.users.delete-success'));
 
     $this->assertDatabaseMissing('admins', ['id' => $admin->id]);
+});
+
+it('should delete the photo when deleting self', function (): void {
+    $admin = adminWithPhoto(['password' => Hash::make($password = fake()->password())]);
+
+    $this->loginAsAdmin($admin);
+
+    putJson(route('admin.settings.users.destroy'), [
+        'password' => $password,
+    ])
+        ->assertOk();
+
+    Storage::assertMissing($admin->image);
 });
 
 it('should not delete self when no other admin is left', function (): void {

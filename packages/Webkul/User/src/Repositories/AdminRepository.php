@@ -2,6 +2,7 @@
 
 namespace Webkul\User\Repositories;
 
+use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\User\Contracts\Admin;
 
@@ -13,6 +14,25 @@ class AdminRepository extends Repository
     public function model(): string
     {
         return Admin::class;
+    }
+
+    /**
+     * Delete an admin along with their photo.
+     *
+     * @param  int  $id
+     * @return int
+     */
+    public function delete($id)
+    {
+        $admin = $this->findOrFail($id);
+
+        $deleted = parent::delete($id);
+
+        if ($admin->image) {
+            Storage::delete($admin->image);
+        }
+
+        return $deleted;
     }
 
     /**

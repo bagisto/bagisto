@@ -24,7 +24,7 @@ class Product
     ) {}
 
     /**
-     * Before product is updated.
+     * Before product is updated, drop the redirects away from its new url key, then redirect the old one to it.
      *
      * @param  int  $id
      * @return void
@@ -43,35 +43,19 @@ class Product
             return;
         }
 
+        $this->deleteURLRewrites([
+            ['entity_type', 'IN', ['category', 'product']],
+            'request_path' => $currentURLKey,
+        ]);
+
         if (empty($product->url_key)) {
-            $urlRewrites = $this->urlRewriteRepository->findWhere([
-                ['entity_type', 'IN', ['category', 'product']],
-                'request_path' => $currentURLKey,
-            ]);
-
-            foreach ($urlRewrites as $urlRewrite) {
-                Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
-
-                $this->urlRewriteRepository->delete($urlRewrite->id);
-
-                Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
-            }
-
             return;
         }
 
-        $urlRewrites = $this->urlRewriteRepository->findWhere([
+        $this->deleteURLRewrites([
             ['entity_type', 'IN', ['category', 'product']],
             'target_path' => $product->url_key,
         ]);
-
-        foreach ($urlRewrites as $urlRewrite) {
-            Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
-
-            $this->urlRewriteRepository->delete($urlRewrite->id);
-
-            Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
-        }
 
         Event::dispatch('marketing.search_seo.url_rewrites.create.before');
 
@@ -96,12 +80,20 @@ class Product
     {
         $product = $this->productRepository->find($id);
 
-        $urlRewrites = $this->urlRewriteRepository->findWhere([
+        $this->deleteURLRewrites([
             'entity_type' => 'product',
             'request_path' => $product->url_key,
         ]);
+    }
 
-        foreach ($urlRewrites as $urlRewrite) {
+    /**
+     * Delete the url rewrites that match the conditions, firing the delete events around each one.
+     *
+     * @param  array<int|string, mixed>  $conditions
+     */
+    protected function deleteURLRewrites(array $conditions): void
+    {
+        foreach ($this->urlRewriteRepository->findWhere($conditions) as $urlRewrite) {
             Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
 
             $this->urlRewriteRepository->delete($urlRewrite->id);
