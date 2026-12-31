@@ -10,6 +10,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - Copying a bundle product now also copies the names and the products of its options, and copying an event booking product the names and descriptions of its tickets.
 
+- Validating a customer import now reports a row whose phone number already belongs to another customer, instead of failing on it later while importing.
+
 - The top selling products of the dashboard and the reports now list a product once with all of its sales, also when it was sold at several prices, in several currencies or under several names.
 
 - The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
