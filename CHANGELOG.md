@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A customer's email verification link now works only while the account is unverified and its email unchanged, and verifying an account no longer moves orders that already belong to another customer.
+
 - The Last Month, Last 3 Months and Last 6 Months date ranges in the reports, the dashboard and the datagrid filters now cover the right months on the 29th, 30th and 31st too.
 
 - The minimum order amount is now compared with the cart in the base currency it is set in, and the cart page shows it converted to the shopper's currency.
