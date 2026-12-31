@@ -134,7 +134,7 @@ class PayU extends Payment
     /**
      * Ask PayU what it holds for a transaction, so a callback is never believed on its own.
      *
-     * An unreachable or unparseable answer gives an empty array, which refuses the payment.
+     * An answer that is unreachable, unparseable or slower than ten seconds gives an empty array, which refuses the payment.
      *
      * @return array<string, mixed>
      */
@@ -143,7 +143,7 @@ class PayU extends Payment
         $key = (string) $this->getMerchantKey();
 
         try {
-            $response = Http::asForm()->post($this->getVerificationUrl(), [
+            $response = Http::asForm()->timeout(10)->post($this->getVerificationUrl(), [
                 'key' => $key,
                 'command' => 'verify_payment',
                 'var1' => $transactionId,
