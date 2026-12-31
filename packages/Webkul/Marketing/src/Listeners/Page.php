@@ -9,7 +9,7 @@ use Webkul\Marketing\Repositories\URLRewriteRepository;
 class Page
 {
     /**
-     * Permanent redirect code
+     * The status code of a permanent redirect.
      *
      * @var int
      */
@@ -24,33 +24,20 @@ class Page
     ) {}
 
     /**
-     * After page is created
+     * After page is created, drop the redirects away from its url key in every locale it was created in.
      *
      * @param  \Webkul\CMS\Contracts\Page  $page
      * @return void
      */
     public function afterCreate($page)
     {
-        /**
-         * Delete if url rewrite already exists for request path
-         */
-        $urlRewrites = $this->urlRewriteRepository->findWhere([
-            'entity_type' => 'cms_page',
-            'request_path' => $page->url_key,
-            'locale' => app()->getLocale(),
-        ]);
-
-        foreach ($urlRewrites as $urlRewrite) {
-            Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
-
-            $this->urlRewriteRepository->delete($urlRewrite->id);
-
-            Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
+        foreach ($page->translations as $translation) {
+            $this->deleteURLRewritesFrom($translation->url_key, $translation->locale);
         }
     }
 
     /**
-     * Before page is updated
+     * Before page is updated, drop the redirects away from its new url key, then redirect the old one to it.
      *
      * @param  int  $id
      * @return void
@@ -63,22 +50,18 @@ class Page
 
         $translations = $page->translate($locale);
 
-        /**
-         * If url key is empty for requested locale then return
-         */
+        $currentURLKey = request()->input($locale.'.url_key');
+
+        if (($translations['url_key'] ?? null) === $currentURLKey) {
+            return;
+        }
+
+        $this->deleteURLRewritesFrom($currentURLKey, $locale);
+
         if (empty($translations['url_key'])) {
             return;
         }
 
-        $currentURLKey = request()->input($locale.'.url_key');
-
-        if ($translations['url_key'] === $currentURLKey) {
-            return;
-        }
-
-        /**
-         * Delete if url rewrite already exists for target path
-         */
         $this->urlRewriteRepository->deleteWhere([
             'entity_type' => 'cms_page',
             'target_path' => $translations['url_key'],
@@ -99,7 +82,7 @@ class Page
     }
 
     /**
-     * Before page is deleted
+     * Before page is deleted, drop its url rewrites in every locale.
      *
      * @param  int  $id
      * @return void
@@ -108,25 +91,40 @@ class Page
     {
         $page = $this->pageRepository->find($id);
 
-        /**
-         * Delete all url rewrites for all locales
-         */
-        $translations = $page->getTranslationsArray();
-
-        foreach ($translations as $locale => $translation) {
-            $urlRewrites = $this->urlRewriteRepository->findWhere([
+        foreach ($page->getTranslationsArray() as $locale => $translation) {
+            $this->deleteURLRewrites([
                 'entity_type' => 'cms_page',
                 'request_path' => $translation['url_key'],
                 'locale' => $locale,
             ]);
+        }
+    }
 
-            foreach ($urlRewrites as $urlRewrite) {
-                Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
+    /**
+     * Delete the page url rewrites that redirect away from a url key now in use in the given locale.
+     */
+    protected function deleteURLRewritesFrom(?string $requestPath, ?string $locale): void
+    {
+        $this->deleteURLRewrites([
+            'entity_type' => 'cms_page',
+            'request_path' => $requestPath,
+            'locale' => $locale,
+        ]);
+    }
 
-                $this->urlRewriteRepository->delete($urlRewrite->id);
+    /**
+     * Delete the url rewrites that match the conditions, firing the delete events around each one.
+     *
+     * @param  array<int|string, mixed>  $conditions
+     */
+    protected function deleteURLRewrites(array $conditions): void
+    {
+        foreach ($this->urlRewriteRepository->findWhere($conditions) as $urlRewrite) {
+            Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
 
-                Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
-            }
+            $this->urlRewriteRepository->delete($urlRewrite->id);
+
+            Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
         }
     }
 }
