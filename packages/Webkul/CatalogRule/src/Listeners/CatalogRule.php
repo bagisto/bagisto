@@ -4,7 +4,7 @@ namespace Webkul\CatalogRule\Listeners;
 
 use Webkul\CatalogRule\Jobs\DeleteCatalogRuleIndex as DeleteCatalogRuleIndexJob;
 use Webkul\CatalogRule\Jobs\UpdateCreateCatalogRuleIndex as UpdateCreateCatalogRuleIndexJob;
-use Webkul\CatalogRule\Repositories\CatalogRuleProductPriceRepository;
+use Webkul\CatalogRule\Repositories\CatalogRuleProductRepository;
 use Webkul\CatalogRule\Repositories\CatalogRuleRepository;
 
 class CatalogRule
@@ -14,10 +14,12 @@ class CatalogRule
      */
     public function __construct(
         protected CatalogRuleRepository $catalogRuleRepository,
-        protected CatalogRuleProductPriceRepository $catalogRuleProductPriceRepository
+        protected CatalogRuleProductRepository $catalogRuleProductRepository
     ) {}
 
     /**
+     * Reindex a saved rule.
+     *
      * @param  \Webkul\CatalogRule\Contracts\CatalogRule  $catalogRule
      * @return void
      */
@@ -27,21 +29,8 @@ class CatalogRule
     }
 
     /**
-     * @param  int  $catalogRuleId
-     * @return void
-     */
-    public function beforeUpdate($catalogRuleId)
-    {
-        $catalogRule = $this->catalogRuleRepository->find($catalogRuleId);
-
-        $productIds = $catalogRule->catalog_rule_products->pluck('product_id')->unique();
-
-        $this->catalogRuleProductPriceRepository->deleteWhere(['catalog_rule_id' => $catalogRuleId]);
-
-        DeleteCatalogRuleIndexJob::dispatch($productIds->toArray());
-    }
-
-    /**
+     * Take a rule about to be deleted out of the indices, and reprice the products it applied to.
+     *
      * @param  int  $catalogRuleId
      * @return void
      */
@@ -51,7 +40,7 @@ class CatalogRule
 
         $productIds = $catalogRule->catalog_rule_products->pluck('product_id')->unique();
 
-        $this->catalogRuleProductPriceRepository->deleteWhere(['catalog_rule_id' => $catalogRuleId]);
+        $this->catalogRuleProductRepository->deleteWhere(['catalog_rule_id' => $catalogRuleId]);
 
         DeleteCatalogRuleIndexJob::dispatch($productIds->toArray());
     }

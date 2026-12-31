@@ -24,24 +24,23 @@ class UpdateCreateCatalogRuleIndex implements ShouldQueue
     public function __construct(protected CatalogRule $catalogRule) {}
 
     /**
-     * Reindex the rule and the prices of the products it applies to and of the composite products built from them;
-     * for a disabled rule, rules an `end_other_rules` rule held back are not reapplied yet.
+     * Reindex the rule and the prices of the products it applies to, of those it applied to before and of the
+     * composite products built from them.
      *
      * @return void
      */
     public function handle()
     {
-        if ($this->catalogRule->status) {
-            $this->retryOnDeadlock(fn () => app(CatalogRuleIndex::class)->reIndexRule($this->catalogRule));
+        $previousProductIds = $this->catalogRule->catalog_rule_products->pluck('product_id');
 
-            $this->catalogRule->unsetRelation('catalog_rule_products');
+        $this->retryOnDeadlock(fn () => app(CatalogRuleIndex::class)->reIndexRule($this->catalogRule));
 
-            $productIds = $this->catalogRule->catalog_rule_products->pluck('product_id')->unique();
-        } else {
-            $productIds = $this->catalogRule->catalog_rule_products->pluck('product_id')->unique();
+        $this->catalogRule->unsetRelation('catalog_rule_products');
 
-            $this->retryOnDeadlock(fn () => app(CatalogRuleIndex::class)->cleanProductIndices($productIds));
-        }
+        $productIds = $this->catalogRule->catalog_rule_products
+            ->pluck('product_id')
+            ->merge($previousProductIds)
+            ->unique();
 
         $productIds = $productIds
             ->merge(app(ProductRepository::class)->getCompositeParentIds($productIds->all()))

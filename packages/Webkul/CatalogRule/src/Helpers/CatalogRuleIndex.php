@@ -40,7 +40,8 @@ class CatalogRuleIndex
     }
 
     /**
-     * Re-index rule indices
+     * Re-index a rule, which leaves an inactive or out of date one without indices, and the prices of every
+     * rule still indexed.
      *
      * @param  CatalogRule  $rule
      * @return void
@@ -54,7 +55,8 @@ class CatalogRuleIndex
         $endsTill = $rule->ends_till ? Carbon::createFromTimeString($rule->ends_till.' 23:59:59') : null;
 
         if (
-            (
+            $rule->status
+            && (
                 ! $startsFrom
                 || $startsFrom <= Carbon::now()
             )
@@ -65,6 +67,16 @@ class CatalogRuleIndex
         ) {
             $this->catalogRuleProductHelper->insertRuleProduct($rule);
         }
+
+        $this->catalogRuleProductPriceHelper->indexRuleProductPrice(1000);
+    }
+
+    /**
+     * Rebuild the prices from the rules still indexed, once a rule has been taken out of the indices.
+     */
+    public function reIndexPrices(): void
+    {
+        $this->catalogRuleProductPriceHelper->cleanProductPriceIndices();
 
         $this->catalogRuleProductPriceHelper->indexRuleProductPrice(1000);
     }
@@ -85,6 +97,10 @@ class CatalogRuleIndex
             $productIds = $product->getTypeInstance()->isComposite()
                 ? $product->getTypeInstance()->getChildrenIds()
                 : [$product->id];
+
+            if ($productIds === []) {
+                return;
+            }
 
             $this->cleanProductIndices($productIds);
 

@@ -255,3 +255,15 @@ it('should reprice a variant and its configurable product when the variant moves
     expect($this->listedPrice($variant))->toBePrice(1000)
         ->and($this->listedPrice($product))->toBePrice(1000);
 });
+
+it('should keep the discount of other products when a configurable product without variants is saved', function (): void {
+    $product = $this->createSimpleProduct(['price' => ['float_value' => 1000]]);
+
+    $this->createCatalogRuleForPricing(['action_type' => 'by_percent', 'discount_amount' => 20]);
+
+    $this->createConfigurableProduct([]);
+
+    $response = $this->addProductToCart($product->id, 2)->assertOk();
+
+    $this->assertCartItemPrice($response, 800);
+});

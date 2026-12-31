@@ -25,10 +25,6 @@ class EventServiceProvider extends ServiceProvider
             [CatalogRule::class, 'afterUpdateCreate'],
         ],
 
-        'promotions.catalog_rule.update.before' => [
-            [CatalogRule::class, 'beforeUpdate'],
-        ],
-
         'promotions.catalog_rule.delete.before' => [
             [CatalogRule::class, 'beforeDelete'],
         ],
