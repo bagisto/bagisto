@@ -268,11 +268,20 @@ class PayU extends Payment
     }
 
     /**
-     * Validate merchant credentials.
+     * Check whether a merchant key and salt are set, the shipped placeholders included, so PayU shows at checkout.
      *
      * @return bool
      */
     public function hasValidCredentials()
+    {
+        return ! empty($this->getMerchantKey())
+            && ! empty($this->getMerchantSalt());
+    }
+
+    /**
+     * Check whether the store saved its own merchant key and salt, rather than the shipped placeholders.
+     */
+    public function hasConfiguredCredentials(): bool
     {
         return $this->isConfiguredCredential($this->getMerchantKey())
             && $this->isConfiguredCredential($this->getMerchantSalt());

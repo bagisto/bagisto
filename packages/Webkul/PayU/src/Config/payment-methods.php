@@ -10,8 +10,8 @@ return [
         'description' => 'PayU',
         'active' => true,
         'sandbox' => true,
-        'merchant_key' => '',
-        'merchant_salt' => '',
+        'merchant_key' => 'MERCHANT_KEY',
+        'merchant_salt' => 'MERCHANT_SALT',
         'sort' => 3,
     ],
 ];

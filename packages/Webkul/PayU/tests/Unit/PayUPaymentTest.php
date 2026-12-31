@@ -1,5 +1,6 @@
 <?php
 
+use Webkul\Core\Models\CoreConfig;
 use Webkul\PayU\Payment\PayU;
 
 beforeEach(function (): void {
@@ -153,20 +154,37 @@ it('should not be available when the credentials are invalid', function (): void
     expect($isAvailable)->toBeFalse();
 });
 
-it('should ship with no merchant credentials', function (): void {
-    expect(config('payment_methods.payu.merchant_key'))->toBe('')
-        ->and(config('payment_methods.payu.merchant_salt'))->toBe('');
+it('should ship placeholder merchant credentials so PayU shows at checkout', function (): void {
+    CoreConfig::query()->whereIn('code', [
+        'sales.payment_methods.payu.merchant_key',
+        'sales.payment_methods.payu.merchant_salt',
+    ])->delete();
+
+    $this->setConfig('sales.payment_methods.payu.active', '1');
+
+    expect(config('payment_methods.payu.merchant_key'))->toBe('MERCHANT_KEY')
+        ->and(config('payment_methods.payu.merchant_salt'))->toBe('MERCHANT_SALT')
+        ->and($this->payU->isAvailable())->toBeTrue()
+        ->and($this->payU->hasConfiguredCredentials())->toBeFalse();
 });
 
-it('should report the placeholder words as invalid credentials', function (string $key, string $salt): void {
+it('should report saved credentials as configured', function (): void {
+    $this->setConfig([
+        'sales.payment_methods.payu.merchant_key' => 'test_key',
+        'sales.payment_methods.payu.merchant_salt' => 'test_salt',
+    ]);
+
+    expect($this->payU->hasConfiguredCredentials())->toBeTrue();
+});
+
+it('should not report the placeholder words as configured credentials', function (string $key, string $salt): void {
     $this->setConfig([
         'sales.payment_methods.payu.merchant_key' => $key,
         'sales.payment_methods.payu.merchant_salt' => $salt,
     ]);
 
-    $hasValidCredentials = $this->payU->hasValidCredentials();
-
-    expect($hasValidCredentials)->toBeFalse();
+    expect($this->payU->hasConfiguredCredentials())->toBeFalse()
+        ->and($this->payU->hasValidCredentials())->toBeTrue();
 })->with([
     'placeholder key' => ['MERCHANT_KEY', 'test_salt'],
     'placeholder salt' => ['test_key', 'MERCHANT_SALT'],

@@ -86,7 +86,10 @@ class PayUController extends Controller
     {
         $response = request()->all();
 
-        if (! $this->payU->isAvailable()) {
+        if (
+            ! $this->payU->isAvailable()
+            || ! $this->payU->hasConfiguredCredentials()
+        ) {
             session()->flash('error', trans('payu::app.response.hash-mismatch'));
 
             return redirect()->route('shop.checkout.cart.index');
@@ -159,7 +162,10 @@ class PayUController extends Controller
     {
         $response = request()->all();
 
-        if (! $this->payU->isAvailable()) {
+        if (
+            ! $this->payU->isAvailable()
+            || ! $this->payU->hasConfiguredCredentials()
+        ) {
             return response()->json(['status' => 'invalid_hash'], 400);
         }
 

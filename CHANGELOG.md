@@ -28,7 +28,7 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - The top selling products of the dashboard and the reports now list a product once with all of its sales, also when it was sold at several prices, in several currencies or under several names.
 
-- A PayU callback is now refused unless the store has saved its own merchant key and salt and PayU is active, and the payment is confirmed with PayU itself before an order is placed. The package no longer ships placeholder credentials, so a store that relied on them has to enter its own, test credentials included.
+- A PayU callback is now refused unless the store has saved its own merchant key and salt and PayU is active, and the payment is confirmed with PayU itself before an order is placed.
 
 - The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
 
