@@ -866,7 +866,7 @@ class Core
     /**
      * Get sender email details.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getSenderEmailDetails()
     {
@@ -883,7 +883,7 @@ class Core
     /**
      * Get Admin email details.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getAdminEmailDetails()
     {
@@ -904,7 +904,7 @@ class Core
     /**
      * Get Contact email details.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getContactEmailDetails()
     {

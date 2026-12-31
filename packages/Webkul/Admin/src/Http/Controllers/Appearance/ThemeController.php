@@ -119,6 +119,8 @@ class ThemeController extends Controller
 
     /**
      * Validation rules for the channels a theme is being applied to.
+     *
+     * @return array<string, string>
      */
     protected function channelRules(): array
     {

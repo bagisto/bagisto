@@ -221,7 +221,7 @@ class OrderRMADataGrid extends DataGrid
             'icon' => 'icon-view',
             'title' => trans('admin::app.sales.rma.all-rma.index.datagrid.action-view'),
             'method' => 'GET',
-            'url' => function ($row) {
+            'url' => function ($row): string {
                 return route('shop.customers.account.orders.view', $row->id);
             },
         ]);

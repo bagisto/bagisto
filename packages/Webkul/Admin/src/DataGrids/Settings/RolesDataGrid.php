@@ -81,7 +81,7 @@ class RolesDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.settings.roles.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.roles.edit', $row->id);
                 },
                 'condition' => fn ($row): bool => $this->isGrantable($row),
@@ -93,7 +93,7 @@ class RolesDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.settings.roles.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.roles.delete', $row->id);
                 },
                 'condition' => fn ($row): bool => $this->isGrantable($row),

@@ -145,7 +145,7 @@ class CartRuleDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.marketing.promotions.cart-rules.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.promotions.cart_rules.edit', $row->id);
                 },
             ]);
@@ -156,7 +156,7 @@ class CartRuleDataGrid extends DataGrid
                 'icon' => 'icon-copy',
                 'title' => trans('admin::app.marketing.promotions.cart-rules.index.datagrid.copy'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.promotions.cart_rules.copy', $row->id);
                 },
             ]);
@@ -167,7 +167,7 @@ class CartRuleDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.marketing.promotions.cart-rules.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.promotions.cart_rules.delete', $row->id);
                 },
             ]);

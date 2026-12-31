@@ -32,6 +32,8 @@ class SubscribersListRepository extends Repository
     /**
      * Insert the subscriber unless its email already has a row on the channel, returning the stored
      * row either way, so a request running at the same moment cannot add a second one.
+     *
+     * @param  array<string, mixed>  $attributes
      */
     public function insertOrFirst(array $attributes): SubscribersList
     {

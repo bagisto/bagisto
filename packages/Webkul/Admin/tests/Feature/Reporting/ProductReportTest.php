@@ -4,6 +4,7 @@ use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
 use Webkul\Customer\Models\Wishlist;
 use Webkul\Marketing\Models\SearchTerm;
+use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductReview;
 use Webkul\Sales\Models\Order;
 
@@ -29,6 +30,25 @@ function configurableOrderOnChannel(Channel $channel, int $qty): Order
     ]);
 
     return $order->refresh()->load('items');
+}
+
+/**
+ * Create a channel on which a shirt sold for 580 over three prices, currencies and names and a mug sold for 225 at one price.
+ */
+function channelWithShirtAndMugSales(Product $shirt, Product $mug): Channel
+{
+    $channel = Channel::factory()->create();
+
+    foreach ([
+        ['product' => $shirt, 'name' => 'Shirt', 'price' => 20, 'qty_ordered' => 10],
+        ['product' => $shirt, 'name' => 'Shirt', 'price' => 1660, 'base_price' => 20, 'base_total' => 200, 'qty_ordered' => 10],
+        ['product' => $shirt, 'name' => 'Chemise', 'price' => 1494, 'base_price' => 18, 'base_total' => 180, 'qty_ordered' => 10],
+        ['product' => $mug, 'name' => 'Mug', 'price' => 25, 'qty_ordered' => 9],
+    ] as $item) {
+        test()->invoiceOrder(test()->createOrder(['channel_id' => $channel->id], [$item]));
+    }
+
+    return $channel;
 }
 
 // ============================================================================
@@ -167,6 +187,45 @@ it('should return top selling products by quantity stats', function (): void {
 
     expect($response->json('statistics.0.total_qty_ordered'))->toEqual(5)
         ->and($response->json('statistics.1.total_qty_ordered'))->toEqual(1);
+});
+
+it('should list a product once by revenue when its price, currency or name differs between orders', function (): void {
+    $shirt = $this->createSimpleProduct();
+
+    $mug = $this->createSimpleProduct();
+
+    $channel = channelWithShirtAndMugSales($shirt, $mug);
+
+    $this->loginAsAdmin();
+
+    get(route('admin.reporting.products.stats', ['type' => 'top-selling-products-by-revenue', 'channel' => $channel->code]))
+        ->assertOk()
+        ->assertJsonCount(2, 'statistics')
+        ->assertJsonPath('statistics.0.id', $shirt->id)
+        ->assertJsonPath('statistics.0.name', 'Chemise')
+        ->assertJsonPath('statistics.0.formatted_price', core()->formatBasePrice(18))
+        ->assertJsonPath('statistics.0.formatted_revenue', core()->formatBasePrice(580))
+        ->assertJsonPath('statistics.1.id', $mug->id)
+        ->assertJsonPath('statistics.1.formatted_revenue', core()->formatBasePrice(225));
+});
+
+it('should list a product once by quantity when its price, currency or name differs between orders', function (): void {
+    $shirt = $this->createSimpleProduct();
+
+    $mug = $this->createSimpleProduct();
+
+    $channel = channelWithShirtAndMugSales($shirt, $mug);
+
+    $this->loginAsAdmin();
+
+    $response = get(route('admin.reporting.products.stats', ['type' => 'top-selling-products-by-quantity', 'channel' => $channel->code]))
+        ->assertOk()
+        ->assertJsonCount(2, 'statistics')
+        ->assertJsonPath('statistics.0.id', $shirt->id)
+        ->assertJsonPath('statistics.1.id', $mug->id);
+
+    expect($response->json('statistics.0.total_qty_ordered'))->toEqual(30)
+        ->and($response->json('statistics.1.total_qty_ordered'))->toEqual(9);
 });
 
 it('should return products with most reviews stats', function (): void {

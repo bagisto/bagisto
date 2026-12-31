@@ -26,6 +26,8 @@ class TwoFactorAuthentication
 
     /**
      * Generate QR code data for 2FA setup.
+     *
+     * @return array<string, string>
      */
     public function generateQrCode(string $email, string $secret): array
     {
@@ -48,6 +50,8 @@ class TwoFactorAuthentication
 
     /**
      * Disable 2FA for admin.
+     *
+     * @return array<string, bool|null>
      */
     public function getDisableValues(): array
     {

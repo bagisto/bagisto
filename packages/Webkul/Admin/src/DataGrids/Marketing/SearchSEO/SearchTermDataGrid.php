@@ -126,7 +126,7 @@ class SearchTermDataGrid extends DataGrid
                 'title' => trans('admin::app.marketing.search-seo.search-terms.index.datagrid.edit'),
                 'method' => 'GET',
                 'route' => 'admin.marketing.search_seo.search_terms.update',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.search_seo.search_terms.update', $row->id);
                 },
             ]);
@@ -138,7 +138,7 @@ class SearchTermDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.marketing.search-seo.search-terms.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.search_seo.search_terms.delete', $row->id);
                 },
             ]);

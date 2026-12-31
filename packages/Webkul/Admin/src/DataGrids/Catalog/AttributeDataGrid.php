@@ -206,7 +206,7 @@ class AttributeDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.catalog.attributes.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.catalog.attributes.edit', $row->id);
                 },
             ]);
@@ -217,7 +217,7 @@ class AttributeDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.catalog.attributes.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.catalog.attributes.delete', $row->id);
                 },
             ]);

@@ -41,6 +41,7 @@ class OrderRepository extends Repository
      * Create an order, retrying a failed attempt with a newly reserved order number, reserved before the
      * transaction so a rollback cannot hand it back. A coupon limit or stock shortage is not retried.
      *
+     * @param  array<string, mixed>  $data
      * @return OrderContract
      */
     public function createOrderIfNotThenRetry(array $data, int $attempt = 1, ?int $maxAttempts = null)
@@ -138,7 +139,7 @@ class OrderRepository extends Repository
     {
         $orderId = $this->resolveOrderInstance($orderOrId)->id;
 
-        $canceledOrder = DB::transaction(function () use ($orderId, $force) {
+        $canceledOrder = DB::transaction(function () use ($orderId, $force): ?OrderContract {
             $order = $this->findForUpdate($orderId);
 
             if (! $order->canCancel($force)) {

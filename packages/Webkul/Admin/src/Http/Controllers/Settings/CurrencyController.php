@@ -5,6 +5,7 @@ namespace Webkul\Admin\Http\Controllers\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\CurrencyDataGrid;
@@ -136,6 +137,8 @@ class CurrencyController extends Controller
 
     /**
      * Get the rules for how a currency formats a price, whose symbol and separators are written into pages.
+     *
+     * @return array<string, Enum[]|string[]>
      */
     protected function getFormatRules(): array
     {
