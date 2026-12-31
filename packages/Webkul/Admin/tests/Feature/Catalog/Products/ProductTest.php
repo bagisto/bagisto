@@ -485,6 +485,88 @@ it('should copy the booking settings of a booking product', function (): void {
         ->and($copiedBooking->default_slot->slots)->toBe($bookingProduct->default_slot->slots);
 });
 
+it('should copy the names and descriptions of the tickets of an event booking product', function (): void {
+    $product = $this->createSimpleProduct();
+
+    Product::query()->where('id', $product->id)->update(['type' => 'booking']);
+
+    $product->refresh();
+
+    $bookingProduct = BookingProduct::query()->create([
+        'type' => 'event',
+        'qty' => 5,
+        'product_id' => $product->id,
+    ]);
+
+    $ticket = $bookingProduct->event_tickets()->create([
+        'price' => 25,
+        'qty' => 10,
+        'en' => ['name' => 'Front Row', 'description' => 'Next to the stage'],
+    ]);
+
+    $ticket->translateOrNew('fr')->fill(['name' => 'Premier rang', 'description' => 'Devant la scène']);
+
+    $ticket->save();
+
+    $this->loginAsAdmin();
+
+    postJson(route('admin.catalog.products.copy', $product->id))->assertOk();
+
+    $copiedBooking = Product::query()->latest('id')->first()->booking_products()->first();
+
+    expect($copiedBooking->event_tickets)->toHaveCount(1);
+
+    $copiedTicket = $copiedBooking->event_tickets->first();
+
+    expect($copiedTicket->qty)->toBe(10)
+        ->and($copiedTicket->translate('en')?->name)->toBe('Front Row')
+        ->and($copiedTicket->translate('en')?->description)->toBe('Next to the stage')
+        ->and($copiedTicket->translate('fr')?->name)->toBe('Premier rang')
+        ->and($copiedTicket->translate('fr')?->description)->toBe('Devant la scène');
+});
+
+it('should copy the names and products of the options of a bundle product', function (): void {
+    $product = $this->createBundleProduct();
+
+    $option = $product->bundle_options->first();
+
+    $option->translateOrNew('fr')->label = 'Choisir une option';
+
+    $option->save();
+
+    $this->loginAsAdmin();
+
+    postJson(route('admin.catalog.products.copy', $product->id))->assertOk();
+
+    $copiedProduct = Product::query()->latest('id')->first();
+
+    expect($copiedProduct->bundle_options)->toHaveCount(1);
+
+    $copiedOption = $copiedProduct->bundle_options->first();
+
+    $columns = ['product_id', 'qty', 'sort_order', 'is_default'];
+
+    expect($copiedOption->id)->not->toBe($option->id)
+        ->and($copiedOption->translate('en')?->label)->toBe('Select Option')
+        ->and($copiedOption->translate('fr')?->label)->toBe('Choisir une option')
+        ->and($copiedOption->bundle_option_products()->orderBy('sort_order')->get($columns)->toArray())
+        ->toBe($option->bundle_option_products()->orderBy('sort_order')->get($columns)->toArray())
+        ->and($option->bundle_option_products()->count())->toBe(2);
+});
+
+it('should copy a bundle product whose option has no products', function (): void {
+    $product = $this->createBundleProduct([]);
+
+    $this->loginAsAdmin();
+
+    postJson(route('admin.catalog.products.copy', $product->id))->assertOk();
+
+    $copiedProduct = Product::query()->latest('id')->first();
+
+    expect($copiedProduct->bundle_options)->toHaveCount(1)
+        ->and($copiedProduct->bundle_options->first()->bundle_option_products)->toHaveCount(0);
+});
+
 // ============================================================================
 // Destroy
 // ============================================================================

@@ -68,15 +68,14 @@ class CartRule
 
         $this->canProcessRuleCache = [];
 
-        /**
-         * If cart rules are not available then don't process further.
-         */
         if (
             ! $this->haveCartRules()
             && ! (float) $cart->base_discount_amount
         ) {
             return;
         }
+
+        $this->shareCartWithItems();
 
         $appliedCartRuleIds = [];
 
@@ -103,9 +102,7 @@ class CartRule
 
         $this->processFreeShippingDiscount();
 
-        if (! $this->checkCouponCode()) {
-            cart()->removeCouponCode();
-        }
+        $this->removeUnmetCouponCode();
     }
 
     /**
@@ -273,7 +270,8 @@ class CartRule
     }
 
     /**
-     * Apply shipping discount rules to the selected shipping rate.
+     * Apply shipping discount rules to the selected shipping rate, each one only when an item of the cart meets
+     * its conditions.
      *
      * @return self|null
      */
@@ -293,7 +291,7 @@ class CartRule
                 continue;
             }
 
-            if (! $this->validator->validate($rule, $this->cart)) {
+            if (! $this->cart->items->contains(fn ($item): bool => $this->validator->validate($rule, $item))) {
                 continue;
             }
 
@@ -518,6 +516,39 @@ class CartRule
     }
 
     /**
+     * Point every item and its children at this cart, so the conditions read the address a shipping
+     * estimate set on it rather than the copy saved in the database.
+     */
+    protected function shareCartWithItems(): void
+    {
+        foreach ($this->cart->items as $item) {
+            $item->setRelation('cart', $this->cart);
+
+            $item->children->each->setRelation('cart', $this->cart);
+        }
+    }
+
+    /**
+     * Remove the coupon when none of its rules applied. A shipping estimate never saves its address, so a
+     * coupon only the estimate misses stays while a rule is left to apply it again.
+     */
+    protected function removeUnmetCouponCode(): void
+    {
+        if ($this->checkCouponCode()) {
+            return;
+        }
+
+        if (
+            $this->cart->shipping_address?->exists === false
+            && $this->haveCartRules()
+        ) {
+            return;
+        }
+
+        cart()->removeCouponCode();
+    }
+
+    /**
      * Distribute the parent item's discount across its children proportionally.
      *
      * @param  \Webkul\Checkout\Contracts\CartItem  $item
@@ -565,10 +596,6 @@ class CartRule
                 return false;
             }
 
-            /** @var \Webkul\CartRule\Models\CartRule $rule */
-            // Use the eloquent relation rather than the coupon repository
-            // here so the `cart_rule_id` scope is applied automatically and
-            // we avoid the extra repository indirection.
             $coupon = $rule->cart_rule_coupon()->where('code', $this->cart->coupon_code)->first();
 
             if (
