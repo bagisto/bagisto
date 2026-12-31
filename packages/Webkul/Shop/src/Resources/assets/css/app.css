@@ -452,6 +452,6 @@
     }
 
     .skip-to-main-content-link:focus {
-        @apply ltr:left-1/2 rtl:right-1/2 ltr:translate-x-1/2 rtl:-translate-x-1/2 opacity-100;
+        @apply ltr:left-1/2 rtl:right-1/2 ltr:-translate-x-1/2 rtl:translate-x-1/2 opacity-100;
     }
 }

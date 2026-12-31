@@ -104,6 +104,7 @@ config/themes.php       # Shop + Admin themes, incl. each shop theme's `customiz
 phpunit.xml             # One test suite per package; the source of truth for suite names
 pint.json               # Pint config (preset: laravel)
 phpstan.neon            # Larastan config, level 5; phpstan-baseline.neon records the errors that predate it
+rector.php              # Rector rules; run Rector before Pint
 tests/                  # Pest.php bindings, shared Datasets, cross-package Unit checks
 docker/production/      # Production images: {nginx,apache,litespeed} x {mysql,mariadb,postgres}
 ```
@@ -121,12 +122,15 @@ Package structure, anatomy, naming, the extension points and how to add a packag
 ## Code Style
 
 ```bash
+vendor/bin/rector process        # Apply the rules in rector.php; always before Pint
 vendor/bin/pint --dirty          # Fix changed files only
 vendor/bin/pint                  # Fix all files
 vendor/bin/pint --test           # Check only; what CI runs
 vendor/bin/phpstan analyse --memory-limit=2G   # Static analysis; what CI runs
-git config core.hooksPath .githooks            # Check Pint, translations, PHPStan and the message on each commit
+git config core.hooksPath .githooks            # Check Rector, Pint, translations, PHPStan and the message on each commit
 ```
+
+Run Rector, then Pint, then PHPStan. Pint restores the formatting Rector's rewrite changes, and PHPStan checks the result, including the docblocks Rector writes, which it can get wrong.
 
 PHPStan runs Larastan at level 5 against `phpstan-baseline.neon`, so only errors your change introduces fail. Fix a new error rather than adding it to the baseline. When a fix makes a baseline entry unmatched, PHPStan says so: regenerate with `--generate-baseline` and check the diff only removes lines.
 
@@ -148,7 +152,7 @@ Every query, migration and raw fragment has to work on **MySQL 8.0, MariaDB 10.1
 
 ## CI
 
-Every push and pull request runs `pint --test`, PHPStan, `vendor/bin/pest --parallel` on PHP 8.4 and 8.5 against nine database versions (MySQL 8.0/8.4/9.7, MariaDB 10.11/11.8/12.3, PostgreSQL 10/14/18), and the translation-key check. Playwright runs on a pull request labelled **Need Playwright Testing**, and the Docker images build on a `v*` tag. Details in `.github/workflows/`.
+Every push and pull request runs `pint --test`, PHPStan, `vendor/bin/pest --parallel` on PHP 8.4 and 8.5 against nine database versions (MySQL 8.0/8.4/9.7, MariaDB 10.11/11.8/12.3, PostgreSQL 10/14/18), and the translation-key check. Playwright runs on a pull request labelled **Need Playwright Testing**, and a `v*` tag runs Playwright and builds the Docker images. Details in `.github/workflows/`.
 
 ## Production Docker Images
 
@@ -188,9 +192,11 @@ Each row is a finding an audit raised and a maintainer has since settled, with t
 | The request forgery exemption covers the whole `stripe/*` prefix where only the webhook posts | `bootstrap/app.php`, `preventRequestForgery(except: ['stripe/*'])` | Deliberate. External Stripe modules register their own routes under this prefix and depend on the exemption, so narrowing it to `stripe/webhook` breaks them. The routes core ships beside the webhook are GET redirects, which the middleware does not check in any case. |
 | Custom scripts reach the admin panel and the admin login page, so a role with configuration access can run JavaScript where credentials are typed | `components/layouts/anonymous.blade.php`, `components/layouts/index.blade.php`, `general.content.custom_scripts.*` | Deliberate. Custom CSS and JavaScript are a feature of the panel as much as the storefront, and the login screen shares the anonymous layout. Configuration access is treated as trusted: a role granted it can already change how the panel behaves, so granting it is the control, not the markup. |
 | Trusting every proxy lets any client set `X-Forwarded-For`, so the address rate limits key on, and the address written to logs, are attacker-controlled | `bootstrap/app.php`, `trustProxies(at: '*')` | Deliberate. A store runs behind proxies the application cannot enumerate, and both HTTPS detection and the client address depend on the forwarded headers arriving intact, so the default trusts them. Restricting the list is a deployment decision, made at the edge by the operator, not a code change. |
+| Payment gateways ship placeholder credentials such as `MERCHANT_KEY`, `MERCHANT_SALT` and `CLIENT_ID`, which are public, so a payment callback could be signed with them | `packages/Webkul/PayU/src/Config/payment-methods.php`, `packages/Webkul/PhonePe/src/Config/payment-methods.php` | Deliberate. The placeholders only make the gateways appear at checkout on a fresh or demo store; they are not secrets and authenticate nothing. PayU refuses a callback while its key or salt is still a placeholder, and PayU and PhonePe both confirm a payment with the gateway itself before an order is placed, so a store takes payments only once it saves its own credentials. |
 
 ## Before Marking Complete
 
+- `vendor/bin/rector process --dry-run` — no changes
 - `vendor/bin/pint --dirty` — clean
 - `vendor/bin/phpstan analyse --memory-limit=2G` — no errors
 - `vendor/bin/pest --compact` on the affected suites — passing

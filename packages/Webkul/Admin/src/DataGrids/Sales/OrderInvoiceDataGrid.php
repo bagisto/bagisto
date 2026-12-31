@@ -81,7 +81,7 @@ class OrderInvoiceDataGrid extends DataGrid
             'searchable' => true,
             'filterable' => true,
             'sortable' => true,
-            'closure' => function ($row) {
+            'closure' => function ($row): string {
                 $dueDuration = core()->getConfigData('sales.invoice_settings.payment_terms.due_duration');
 
                 $todayDate = Carbon::now();
@@ -150,7 +150,7 @@ class OrderInvoiceDataGrid extends DataGrid
                 'icon' => 'icon-view',
                 'title' => trans('admin::app.sales.invoices.index.datagrid.view'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.invoices.view', $row->id);
                 },
             ]);

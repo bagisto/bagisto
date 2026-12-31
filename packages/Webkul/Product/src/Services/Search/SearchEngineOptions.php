@@ -47,6 +47,8 @@ class SearchEngineOptions
 
     /**
      * Build one option, titled with the translation key the engine's registry entry names.
+     *
+     * @return array<string, string>
      */
     protected function option(SearchEngineEnum|string $engine): array
     {

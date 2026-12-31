@@ -38,6 +38,8 @@ class UnprocessableImage extends \Exception
 
     /**
      * The details recorded beside the message, so a report says which image, template and theme failed.
+     *
+     * @return array<string, string|null>
      */
     public function context(): array
     {

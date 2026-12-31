@@ -609,7 +609,7 @@
                     <x-slot:footer>
                         <div class="flex items-center gap-x-2.5">
                             <button
-                                class="transparent-button text-sm max-sm:text-xs"
+                                class="secondary-button border-zinc-200 px-5 py-3 text-sm font-normal max-sm:text-xs"
                                 @click="downloadAttachment(messagePath)"
                             >
                                 @lang('shop::app.customers.account.rma.view.download')

@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
@@ -10,6 +12,8 @@ use Webkul\Product\Models\ProductAttributeValue;
 /**
  * Add an attribute shown on the product page to the product's family, with options labelled as given
  * (an empty label is an option with no label in this locale), and return the attribute and its options.
+ *
+ * @return array<int, Model|Collection<int|string, Illuminate\Database\Eloquent\Collection<int, Model>|Model>>
  */
 function specAttribute(Product $product, string $type, string $name, array $labels = []): array
 {

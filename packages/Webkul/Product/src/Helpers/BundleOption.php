@@ -18,7 +18,7 @@ class BundleOption
      * Returns bundle option config.
      *
      * @param  Product  $product
-     * @return array
+     * @return array<string, mixed[]>
      */
     public function getBundleConfig($product)
     {
@@ -53,7 +53,7 @@ class BundleOption
             $options[$option->id] = $data;
         }
 
-        usort($options, function ($a, $b): int {
+        usort($options, function (array $a, array $b): int {
             return $a['sort_order'] <=> $b['sort_order'];
         });
 
@@ -64,6 +64,7 @@ class BundleOption
      * Get formed data from bundle option.
      *
      * @param  ProductBundleOption  $option
+     * @return array<string, mixed>
      */
     private function getOptionItemData($option): array
     {
@@ -104,7 +105,7 @@ class BundleOption
             ];
         }
 
-        usort($products, function ($a, $b): int {
+        usort($products, function (array $a, array $b): int {
             return $a['sort_order'] <=> $b['sort_order'];
         });
 

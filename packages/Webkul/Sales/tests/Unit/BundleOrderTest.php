@@ -9,6 +9,8 @@ use Webkul\Sales\Repositories\OrderItemRepository;
 /**
  * A bundle order in the shape the cart builds it: the parent carries the bundle and each option
  * product is a child item carrying the quantity that option contributes.
+ *
+ * @return array<int, mixed>
  */
 function bundleOrder(int $parentQuantity = 2, array $childQuantities = [2, 4], int $stock = 50): array
 {

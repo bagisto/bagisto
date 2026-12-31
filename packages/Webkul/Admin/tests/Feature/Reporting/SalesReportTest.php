@@ -6,9 +6,46 @@ use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartItem;
 use Webkul\Core\Models\Channel;
 use Webkul\Customer\Models\Customer;
+use Webkul\Product\Models\Product;
 use Webkul\Sales\Repositories\RefundRepository;
 
 use function Pest\Laravel\get;
+
+/**
+ * Create carts of 10.00 in the channel at the given moment, left behind by the customer or ordered.
+ */
+function createCartsAt(Channel $channel, string $createdAt, int $abandoned, int $ordered = 0): void
+{
+    foreach ([[$abandoned, 1], [$ordered, 0]] as [$count, $isActive]) {
+        Cart::factory()->count($count)->create([
+            'channel_id' => $channel->id,
+            'is_active' => $isActive,
+            'base_grand_total' => 10,
+            'created_at' => $createdAt,
+        ]);
+    }
+}
+
+/**
+ * Create an abandoned cart of the given total in the channel, holding one unit of the product.
+ */
+function createAbandonedCartOf(Product $product, Channel $channel, string $createdAt, float $total): void
+{
+    $cart = Cart::factory()->create([
+        'channel_id' => $channel->id,
+        'is_active' => 1,
+        'base_grand_total' => $total,
+        'created_at' => $createdAt,
+    ]);
+
+    CartItem::factory()->create([
+        'cart_id' => $cart->id,
+        'product_id' => $product->id,
+        'sku' => $product->sku,
+        'name' => $product->name,
+        'type' => $product->type,
+    ]);
+}
 
 // ============================================================================
 // Index
@@ -265,6 +302,160 @@ it('should return top payment methods stats', function (): void {
         ->assertJsonPath('statistics.0.total', 2)
         ->assertJsonPath('statistics.1.method', 'moneytransfer')
         ->assertJsonPath('statistics.1.total', 1);
+});
+
+// ============================================================================
+// Abandoned Carts
+// ============================================================================
+
+it('should count the abandoned carts of every day of a past period', function (string $start, string $end, int $abandoned): void {
+    $this->travelTo('2026-03-18 12:00:00');
+
+    $channel = Channel::factory()->create();
+
+    foreach (Carbon::parse($start)->daysUntil($end) as $day) {
+        createCartsAt($channel, $day->format('Y-m-d 12:00:00'), abandoned: 6, ordered: 4);
+    }
+
+    createCartsAt($channel, Carbon::parse($end)->addDay()->format('Y-m-d 00:00:00'), abandoned: 1);
+
+    $this->loginAsAdmin();
+
+    $response = get(route('admin.reporting.sales.stats', [
+        'type' => 'abandoned-carts',
+        'channel' => $channel->code,
+        'start' => $start,
+        'end' => $end,
+    ]))
+        ->assertOk()
+        ->assertJsonPath('statistics.carts.current', $abandoned)
+        ->assertJsonPath('statistics.sales.formatted_total', core()->formatBasePrice($abandoned * 10));
+
+    expect($response->json('statistics.rate.current'))->toEqual(60);
+})->with([
+    'a week' => ['2026-03-02', '2026-03-08', 42],
+    'two days' => ['2026-03-07', '2026-03-08', 12],
+    'one day' => ['2026-03-08', '2026-03-08', 6],
+]);
+
+it('should compare the abandoned carts with every day of the previous period', function (): void {
+    $this->travelTo('2026-03-18 12:00:00');
+
+    $channel = Channel::factory()->create();
+
+    createCartsAt($channel, '2026-02-22 23:59:59', abandoned: 1);
+    createCartsAt($channel, '2026-02-23 00:00:00', abandoned: 1, ordered: 4);
+    createCartsAt($channel, '2026-03-01 23:59:59', abandoned: 2, ordered: 3);
+    createCartsAt($channel, '2026-03-02 00:00:00', abandoned: 6, ordered: 4);
+
+    $this->loginAsAdmin();
+
+    $response = get(route('admin.reporting.sales.stats', [
+        'type' => 'abandoned-carts',
+        'channel' => $channel->code,
+        'start' => '2026-03-02',
+        'end' => '2026-03-08',
+    ]))
+        ->assertOk()
+        ->assertJsonPath('statistics.carts.previous', 3)
+        ->assertJsonPath('statistics.carts.current', 6)
+        ->assertJsonPath('statistics.sales.previous', 30)
+        ->assertJsonPath('statistics.sales.current', 60);
+
+    expect($response->json('statistics.rate.previous'))->toEqual(30)
+        ->and($response->json('statistics.rate.current'))->toEqual(60)
+        ->and($response->json('statistics.rate.progress'))->toEqual(100);
+});
+
+it('should leave out the abandoned carts younger than two days', function (string $end): void {
+    $this->travelTo('2026-03-18 12:00:00');
+
+    $channel = Channel::factory()->create();
+
+    foreach (['2026-03-15 12:00:00', '2026-03-16 12:00:00', '2026-03-16 12:00:01', '2026-03-17 12:00:00'] as $createdAt) {
+        createAbandonedCartOf($this->createSimpleProduct(), $channel, $createdAt, 10);
+    }
+
+    $this->loginAsAdmin();
+
+    $response = get(route('admin.reporting.sales.stats', [
+        'type' => 'abandoned-carts',
+        'channel' => $channel->code,
+        'start' => '2026-03-12',
+        'end' => $end,
+    ]))
+        ->assertOk()
+        ->assertJsonPath('statistics.carts.current', 2)
+        ->assertJsonPath('statistics.sales.current', 20)
+        ->assertJsonCount(2, 'statistics.products');
+
+    expect($response->json('statistics.rate.current'))->toEqual(50)
+        ->and($response->json('statistics.products.0.progress'))->toEqual(50);
+})->with([
+    'period ending today' => ['2026-03-18'],
+    'period ending yesterday' => ['2026-03-17'],
+]);
+
+it('should compare a period without its youngest carts with an equally shortened previous period', function (string $start, string $end, int $abandoned): void {
+    $this->travelTo('2026-03-18 12:00:00');
+
+    $channel = Channel::factory()->create();
+
+    foreach (Carbon::parse('2026-03-04')->daysUntil('2026-03-18') as $day) {
+        createCartsAt($channel, $day->format('Y-m-d 10:00:00'), abandoned: 6, ordered: 4);
+    }
+
+    $this->loginAsAdmin();
+
+    $response = get(route('admin.reporting.sales.stats', [
+        'type' => 'abandoned-carts',
+        'channel' => $channel->code,
+        'start' => $start,
+        'end' => $end,
+    ]))
+        ->assertOk()
+        ->assertJsonPath('statistics.carts.current', $abandoned)
+        ->assertJsonPath('statistics.carts.previous', $abandoned)
+        ->assertJsonPath('statistics.sales.previous', $abandoned * 10);
+
+    expect($response->json('statistics.carts.progress'))->toEqual(0)
+        ->and($response->json('statistics.sales.progress'))->toEqual(0)
+        ->and($response->json('statistics.rate.progress'))->toEqual(0);
+})->with([
+    'period ending today' => ['2026-03-12', '2026-03-18', 30],
+    'period ending yesterday' => ['2026-03-11', '2026-03-17', 36],
+]);
+
+it('should list the abandoned products of every day of a past period', function (): void {
+    $this->travelTo('2026-03-18 12:00:00');
+
+    $channel = Channel::factory()->create();
+
+    $shirt = $this->createSimpleProduct();
+    $mug = $this->createSimpleProduct();
+
+    createAbandonedCartOf($shirt, $channel, '2026-03-02 12:00:00', 40);
+    createAbandonedCartOf($shirt, $channel, '2026-03-07 12:00:00', 40);
+    createAbandonedCartOf($mug, $channel, '2026-03-08 12:00:00', 25);
+
+    $this->loginAsAdmin();
+
+    $response = get(route('admin.reporting.sales.stats', [
+        'type' => 'abandoned-carts',
+        'channel' => $channel->code,
+        'start' => '2026-03-02',
+        'end' => '2026-03-08',
+    ]))
+        ->assertOk()
+        ->assertJsonPath('statistics.sales.formatted_total', core()->formatBasePrice(105))
+        ->assertJsonCount(2, 'statistics.products')
+        ->assertJsonPath('statistics.products.0.id', $shirt->id)
+        ->assertJsonPath('statistics.products.0.count', 2)
+        ->assertJsonPath('statistics.products.1.id', $mug->id)
+        ->assertJsonPath('statistics.products.1.count', 1);
+
+    expect($response->json('statistics.products.0.progress'))->toEqual(100)
+        ->and($response->json('statistics.products.1.progress'))->toEqual(50);
 });
 
 // ============================================================================

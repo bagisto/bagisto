@@ -17,6 +17,8 @@ beforeEach(fn () => Storage::fake());
 
 /**
  * Create a product review with an optional attachment.
+ *
+ * @return array<string, mixed>
  */
 function createReview(bool $withAttachment = false): array
 {

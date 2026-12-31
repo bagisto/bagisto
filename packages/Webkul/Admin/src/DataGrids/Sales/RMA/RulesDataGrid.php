@@ -92,7 +92,7 @@ class RulesDataGrid extends DataGrid
                 'title' => trans('admin::app.sales.rma.rules.index.datagrid.edit'),
                 'type' => 'Edit',
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.rma.rules.edit', $row->id);
                 },
             ]);
@@ -104,7 +104,7 @@ class RulesDataGrid extends DataGrid
                 'title' => trans('admin::app.sales.rma.rules.index.datagrid.delete'),
                 'type' => 'Delete',
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.rma.rules.delete', $row->id);
                 },
             ]);

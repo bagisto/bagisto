@@ -2,9 +2,12 @@
 
 use Webkul\Core\Enums\SupportedFilesystemEnum;
 use Webkul\Core\Mail\Transport\DynamicMailTransport;
+use Webkul\Core\Repositories\CountryRepository;
 use Webkul\MagicAI\AiProvider;
 use Webkul\Product\Enums\ElasticAuthEnum;
+use Webkul\Product\Services\Search\SearchEngineOptions;
 use Webkul\Sales\Models\Order;
+use Webkul\Tax\Repositories\TaxCategoryRepository;
 
 return [
     /**
@@ -2106,13 +2109,13 @@ return [
                 'title' => 'admin::app.configuration.index.sales.taxes.categories.shipping',
                 'type' => 'select',
                 'default' => 0,
-                'options' => 'Webkul\Tax\Repositories\TaxCategoryRepository@getConfigOptions',
+                'options' => TaxCategoryRepository::class.'@getConfigOptions',
             ], [
                 'name' => 'product',
                 'title' => 'admin::app.configuration.index.sales.taxes.categories.product',
                 'type' => 'select',
                 'default' => 0,
-                'options' => 'Webkul\Tax\Repositories\TaxCategoryRepository@getConfigOptions',
+                'options' => TaxCategoryRepository::class.'@getConfigOptions',
             ],
         ],
     ], [
@@ -3120,7 +3123,7 @@ return [
                 'title' => 'admin::app.configuration.index.customer.address.countries.allowed',
                 'info' => 'admin::app.configuration.index.customer.address.countries.allowed-info',
                 'type' => 'multiselect',
-                'options' => 'Webkul\Core\Repositories\CountryRepository@getConfigOptions',
+                'options' => CountryRepository::class.'@getConfigOptions',
                 'channel_based' => true,
             ],
         ],
@@ -3433,7 +3436,7 @@ return [
                 'type' => 'select',
                 'default' => 'database',
                 'depends' => 'enabled:1',
-                'options' => 'Webkul\Product\Services\Search\SearchEngineOptions@getEngineOptions',
+                'options' => SearchEngineOptions::class.'@getEngineOptions',
             ],
         ],
     ], [
@@ -3448,14 +3451,14 @@ return [
                 'info' => 'admin::app.configuration.index.search-engines.general.products.admin-mode-info',
                 'type' => 'select',
                 'default' => '',
-                'options' => 'Webkul\Product\Services\Search\SearchEngineOptions@getContextOptions',
+                'options' => SearchEngineOptions::class.'@getContextOptions',
             ], [
                 'name' => 'storefront_mode',
                 'title' => 'admin::app.configuration.index.search-engines.general.products.storefront-mode',
                 'info' => 'admin::app.configuration.index.search-engines.general.products.storefront-mode-info',
                 'type' => 'select',
                 'default' => '',
-                'options' => 'Webkul\Product\Services\Search\SearchEngineOptions@getContextOptions',
+                'options' => SearchEngineOptions::class.'@getContextOptions',
             ],
         ],
     ], [
@@ -3476,7 +3479,7 @@ return [
                 'info' => 'admin::app.configuration.index.search-engines.elastic.settings.auth-type-info',
                 'type' => 'select',
                 'default' => ElasticAuthEnum::NONE->value,
-                'options' => 'Webkul\Product\Services\Search\SearchEngineOptions@getElasticAuthOptions',
+                'options' => SearchEngineOptions::class.'@getElasticAuthOptions',
             ], [
                 'name' => 'hosts',
                 'title' => 'admin::app.configuration.index.search-engines.elastic.settings.hosts',

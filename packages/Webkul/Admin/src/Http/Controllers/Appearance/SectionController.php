@@ -388,6 +388,8 @@ class SectionController extends Controller
 
     /**
      * Endpoints the editor calls, with `__ID__` standing in for the section.
+     *
+     * @return array<string, string>
      */
     protected function editorUrls(): array
     {
@@ -590,6 +592,7 @@ class SectionController extends Controller
      * One section, shaped for the editor list.
      *
      * @param  Section  $section
+     * @return array<string, mixed>
      */
     protected function sectionRow($section): array
     {

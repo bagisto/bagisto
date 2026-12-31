@@ -57,6 +57,8 @@ class ServerRequirements
 
     /**
      * Check PHP version requirement.
+     *
+     * @return array<string, mixed>
      */
     public function checkPHPversion(): array
     {
@@ -76,6 +78,8 @@ class ServerRequirements
 
     /**
      * Get current Php version information.
+     *
+     * @return array<string, string>
      */
     public function getPhpVersionInfo(): array
     {

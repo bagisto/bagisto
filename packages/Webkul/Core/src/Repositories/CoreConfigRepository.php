@@ -139,6 +139,8 @@ class CoreConfigRepository extends Repository
 
     /**
      * Search configuration.
+     *
+     * @param  array<int, mixed>  $path
      */
     public function search(Collection $items, string $searchTerm, array $path = []): array
     {
@@ -168,6 +170,9 @@ class CoreConfigRepository extends Repository
     /**
      * Flatten the nested array a configuration form submits into the value each setting is saved
      * under, keyed by its dotted configuration code.
+     *
+     * @param  array<string, mixed>  $sections
+     * @param  array<string, mixed>  $values
      */
     public function flattenToConfigValues(array $formData, string $prefix, array &$sections = [], array &$values = []): array
     {

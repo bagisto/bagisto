@@ -124,6 +124,8 @@ class BookingProductRepository extends Repository
 
     /**
      * Format Slots data.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function formatSlots(array $data): array
     {
@@ -157,6 +159,8 @@ class BookingProductRepository extends Repository
 
     /**
      * Add blank array where slots key in available.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function addSlots(array $data): array
     {
@@ -177,6 +181,8 @@ class BookingProductRepository extends Repository
 
     /**
      * Validate Slots data.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function validateSlots(array $data): array
     {
@@ -241,7 +247,7 @@ class BookingProductRepository extends Repository
                 continue;
             }
 
-            $isOverLapping = array_any($tempSlots, fn ($slot) => (
+            $isOverLapping = array_any($tempSlots, fn (array $slot): bool => (
                 $slot['from'] <= $from
                 && $slot['to'] >= $from
             ) || (

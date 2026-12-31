@@ -107,6 +107,9 @@ class NotificationRepository extends Repository
      * Return the placed order notifications with their orders, filtered as the bell asked before notifications were typed.
      *
      * @deprecated Use paginateFor() and unreadCountsFor().
+     *
+     * @param  array<string, mixed>  $params
+     * @return array<string, Collection|\Illuminate\Pagination\LengthAwarePaginator<int, Model>>
      */
     public function getParamsData(array $params): array
     {
@@ -139,7 +142,8 @@ class NotificationRepository extends Repository
      *
      * @deprecated Use paginateFor() and unreadCountsFor().
      *
-     * @return array
+     * @param  array<string, mixed>  $params
+     * @return array<string, Collection|\Illuminate\Pagination\LengthAwarePaginator<int, Model>>
      */
     public function getAll(array $params = [])
     {

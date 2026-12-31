@@ -132,7 +132,7 @@ class ImportDataGrid extends DataGrid
                         : trans('admin::app.settings.data-transfer.imports.index.datagrid.import');
                 },
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.data_transfer.imports.import', $row->id);
                 },
             ]);
@@ -144,7 +144,7 @@ class ImportDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.settings.data-transfer.imports.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.data_transfer.imports.edit', $row->id);
                 },
             ]);
@@ -156,7 +156,7 @@ class ImportDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.settings.data-transfer.imports.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.data_transfer.imports.delete', $row->id);
                 },
             ]);

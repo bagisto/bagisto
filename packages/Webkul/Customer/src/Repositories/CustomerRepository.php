@@ -82,18 +82,21 @@ class CustomerRepository extends Repository
     }
 
     /**
-     * Sync new registered customer data.
+     * Give a newly verified customer the orders placed with their email that belong to no customer yet.
      *
      * @param  CustomerContract  $customer
      * @return mixed
      */
     public function syncNewRegisteredCustomerInformation($customer)
     {
-        OrderProxy::query()->where('customer_email', $customer->email)->update([
-            'is_guest' => 0,
-            'customer_id' => $customer->id,
-            'customer_type' => Customer::class,
-        ]);
+        OrderProxy::query()
+            ->where('customer_email', $customer->email)
+            ->whereNull('customer_id')
+            ->update([
+                'is_guest' => 0,
+                'customer_id' => $customer->id,
+                'customer_type' => Customer::class,
+            ]);
 
         $orders = OrderProxy::query()->where('customer_id', $customer->id)->get();
 

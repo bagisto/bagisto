@@ -215,6 +215,7 @@ class ChannelController extends Controller
      * Set the seo content and return back the updated array.
      *
      * @param  string  $locale
+     * @param  array<string, mixed>  $data
      * @return array
      */
     private function setSEOContent(array $data, $locale = null)

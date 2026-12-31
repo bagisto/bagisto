@@ -236,7 +236,7 @@
                         class="mt-32 pb-8 max-md:mt-32"
                         v-else
                     >
-                        <div class="b-0 grid place-items-center gap-y-5 max-md:gap-y-0">
+                        <div class="grid place-items-center gap-y-5 max-md:gap-y-0">
                             <img
                                 class="max-md:h-25 max-md:w-25"
                                 src="{{ bagisto_asset('images/thank-you.png') }}"
@@ -260,7 +260,7 @@
                 <x-slot:footer>
                     <div
                         v-if="cart?.items?.length"
-                        class="grid-col-1 grid gap-5 max-md:gap-2.5"
+                        class="grid gap-5 max-md:gap-2.5"
                     >
                         <div
                             class="my-8 flex items-center justify-between border-b border-zinc-200 px-6 pb-2 max-md:my-0 max-md:border-t max-md:px-5 max-md:py-2"

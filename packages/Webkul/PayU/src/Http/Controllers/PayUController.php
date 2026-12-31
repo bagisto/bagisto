@@ -86,6 +86,15 @@ class PayUController extends Controller
     {
         $response = request()->all();
 
+        if (
+            ! $this->payU->isAvailable()
+            || ! $this->payU->hasConfiguredCredentials()
+        ) {
+            session()->flash('error', trans('payu::app.response.hash-mismatch'));
+
+            return redirect()->route('shop.checkout.cart.index');
+        }
+
         if (! $this->payU->verifyHash($response)) {
             session()->flash('error', trans('payu::app.response.hash-mismatch'));
 
@@ -153,6 +162,13 @@ class PayUController extends Controller
     {
         $response = request()->all();
 
+        if (
+            ! $this->payU->isAvailable()
+            || ! $this->payU->hasConfiguredCredentials()
+        ) {
+            return response()->json(['status' => 'invalid_hash'], 400);
+        }
+
         if (! $this->payU->verifyHash($response)) {
             return response()->json(['status' => 'invalid_hash'], 400);
         }
@@ -192,6 +208,8 @@ class PayUController extends Controller
 
     /**
      * Turn a paid transaction into an order once, however many times the customer and PayU report it.
+     *
+     * @param  array<string, mixed>  $response
      */
     protected function placeOrder(array $response): ?OrderContract
     {
@@ -210,6 +228,7 @@ class PayUController extends Controller
                     ! $cart->is_active
                     && ! $cart->is_buy_now
                 )
+                || ($cart->payment->method ?? null) !== $this->payU->getCode()
             ) {
                 return null;
             }
@@ -266,13 +285,11 @@ class PayUController extends Controller
 
     /**
      * Whether PayU reports this response as paid, for this cart's amount, and has not been used before.
+     *
+     * @param  array<string, mixed>  $response
      */
     protected function paymentCoversCart(array $response, $cart): bool
     {
-        if (($response['status'] ?? '') !== self::PAYMENT_SUCCESS) {
-            return false;
-        }
-
         $transactionId = $response['txnid'] ?? '';
 
         if (
@@ -282,7 +299,17 @@ class PayUController extends Controller
             return false;
         }
 
-        return round((float) ($response['amount'] ?? 0), 2) === round((float) $cart->base_grand_total, 2);
+        $verified = $this->payU->checkPaymentStatus((string) $transactionId);
+
+        if (($verified['status'] ?? '') !== self::PAYMENT_SUCCESS) {
+            return false;
+        }
+
+        if ((int) ($verified['udf1'] ?? 0) !== (int) $cart->id) {
+            return false;
+        }
+
+        return round((float) ($verified['amt'] ?? 0), 2) === round((float) $cart->base_grand_total, 2);
     }
 
     /**

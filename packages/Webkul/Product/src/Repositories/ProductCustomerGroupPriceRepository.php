@@ -21,6 +21,7 @@ class ProductCustomerGroupPriceRepository extends Repository
      * Save the customer group prices of a product, removing the ones left out.
      *
      * @param  Product  $product
+     * @param  array<string, mixed>  $data
      * @return void
      */
     public function saveCustomerGroupPrices(array $data, $product)
