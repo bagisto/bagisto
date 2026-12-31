@@ -120,7 +120,7 @@ it('should announce a saved catalog rule only after the prices of its products a
 
     $catalogRule->setRelation('catalog_rule_products', collect([(object) ['product_id' => $this->product->id]]));
 
-    $this->mock(CatalogRuleIndex::class)->shouldReceive('cleanProductIndices')->once();
+    $this->mock(CatalogRuleIndex::class)->shouldReceive('reIndexRule')->once();
 
     $this->mock(PriceIndexer::class)
         ->shouldReceive('reindexProducts')

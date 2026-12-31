@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Disabling or deleting a catalog rule, or saving a new one as inactive, no longer takes the discounts of the other catalog rules off the products until the nightly reindex, and neither does saving a configurable product without variants.
+
 - A customer's email verification link now works only while the account is unverified and its email unchanged, and verifying an account no longer moves orders that already belong to another customer.
 
 - The Last Month, Last 3 Months and Last 6 Months date ranges in the reports, the dashboard and the datagrid filters now cover the right months on the 29th, 30th and 31st too.
