@@ -383,6 +383,8 @@ class RequestController extends Controller
 
     /**
      * Create the request for the order's item, refusing more than the requests already made leave of it.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function createRequest(array $data): ?RMAContract
     {
@@ -528,6 +530,8 @@ class RequestController extends Controller
 
     /**
      * Process refund for an order.
+     *
+     * @param  array<string, mixed>  $refundData
      */
     private function processOrderRefund($order, array $refundData): bool
     {
@@ -572,6 +576,8 @@ class RequestController extends Controller
 
     /**
      * Validate refund amount against order limits.
+     *
+     * @param  array<string, mixed>  $totals
      */
     private function validateRefundAmount($order, array $totals): array
     {
@@ -600,6 +606,8 @@ class RequestController extends Controller
 
     /**
      * Prepare refund data from RMA item.
+     *
+     * @return array<string, array<string, mixed>>
      */
     private function prepareRefundDataFromRmaItem($rma): array
     {

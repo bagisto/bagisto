@@ -142,7 +142,7 @@ class OrderDataGrid extends DataGrid
             'icon' => 'icon-eye',
             'title' => trans('shop::app.customers.account.orders.action-view'),
             'method' => 'GET',
-            'url' => function ($row) {
+            'url' => function ($row): string {
                 return route('shop.customers.account.orders.view', $row->id);
             },
         ]);

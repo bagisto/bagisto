@@ -131,6 +131,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: curl, fileinfo, gd, intl, mbstring, openssl, pdo, ${{ matrix.php-db-ext }}, tokenizer, zip
           ini-values: error_reporting=E_ALL
+          coverage: none
           tools: composer:v2
 
       - name: Setup Bagisto

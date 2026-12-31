@@ -40,6 +40,8 @@ class CategoryCarousel extends SectionType
 
     /**
      * The filters the category api is queried with, which a theme's own category type may extend.
+     *
+     * @return array<int, array<string, mixed>>
      */
     protected function filterKeys(): array
     {

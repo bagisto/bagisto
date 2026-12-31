@@ -454,6 +454,8 @@ class Importer extends AbstractImporter
 
     /**
      * Prepare validation rules.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     public function getValidationRules(array $rowData): array
     {
@@ -771,6 +773,9 @@ class Importer extends AbstractImporter
 
     /**
      * Prepare products from current batch.
+     *
+     * @param  array<string, mixed>  $rowData
+     * @param  array<string, mixed>  $products
      */
     public function prepareProducts(array $rowData, array &$products): void
     {
@@ -799,6 +804,8 @@ class Importer extends AbstractImporter
 
     /**
      * Save products from current batch.
+     *
+     * @param  array<string, mixed>  $products
      */
     public function saveProducts(array $products): void
     {
@@ -839,6 +846,8 @@ class Importer extends AbstractImporter
 
     /**
      * Prepare customer group prices from current batch.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     public function prepareCustomerGroupPrices(array $rowData, array &$customerGroupPrices): void
     {
@@ -864,6 +873,8 @@ class Importer extends AbstractImporter
 
     /**
      * Save customer group prices from current batch.
+     *
+     * @param  array<string, mixed>  $customerGroupPrices
      */
     public function saveCustomerGroupPrices(array $customerGroupPrices): void
     {
@@ -891,6 +902,8 @@ class Importer extends AbstractImporter
     /**
      * Prepare categories from current batch.
      * Each SKU's categories are reset first, so a product with rows in several locales adds them once.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     public function prepareCategories(array $rowData, array &$categories): void
     {
@@ -955,6 +968,8 @@ class Importer extends AbstractImporter
 
     /**
      * Prepare products channels data.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     public function prepareChannels(array $rowData, array &$channels): void
     {
@@ -993,6 +1008,8 @@ class Importer extends AbstractImporter
 
     /**
      * Prepare attribute values from current batch.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     public function prepareAttributeValues(array $rowData, array &$attributeValues): void
     {
@@ -1050,6 +1067,8 @@ class Importer extends AbstractImporter
     /**
      * Prepare inventories from current batch.
      * Each SKU's inventories are reset first, so a product with rows in several locales adds them once.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     public function prepareInventories(array $rowData, array &$inventories): void
     {
@@ -1117,6 +1136,8 @@ class Importer extends AbstractImporter
     /**
      * Prepare images from current batch, resetting each SKU's first so several locales add them once.
      * Linked images come from the download phase's manifest, so a queued batch never waits on a server.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     public function prepareImages(array $rowData, array &$imagesData): void
     {
@@ -1204,7 +1225,7 @@ class Importer extends AbstractImporter
                     'position' => $key + 1,
                 ];
 
-                Storage::put($path, (string) $encoded);
+                Storage::put($path, $encoded);
             }
         }
 
@@ -1286,6 +1307,8 @@ class Importer extends AbstractImporter
 
     /**
      * Prepare configurable variants.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     public function prepareConfigurableVariants(array $rowData, array &$configurableVariants): void
     {
@@ -1394,6 +1417,8 @@ class Importer extends AbstractImporter
 
     /**
      * Prepare group associations.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     public function prepareGroupAssociations(array $rowData, array &$groupAssociations): void
     {
@@ -1460,6 +1485,8 @@ class Importer extends AbstractImporter
 
     /**
      * Prepare bundle options from current batch.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     public function prepareBundleOptions(array $rowData, array &$bundleOptions): void
     {
@@ -1608,6 +1635,8 @@ class Importer extends AbstractImporter
     /**
      * Prepare booking data from current batch, read from the pipe-separated `booking_options` column.
      * Default and event bookings save `available_every_week` as 0, as the admin form does.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     public function prepareBookingData(array $rowData, array &$bookingData): void
     {
@@ -1722,6 +1751,9 @@ class Importer extends AbstractImporter
     /**
      * Prepare links from current batch.
      * Each SKU's links are reset first, so a product with rows in several locales adds them once.
+     *
+     * @param  array<string, mixed>  $rowData
+     * @param  array<string, mixed>  $links
      */
     public function prepareLinks(array $rowData, array &$links): void
     {
@@ -2189,6 +2221,8 @@ class Importer extends AbstractImporter
     /**
      * Check a row's images against the source the import was set up with, links for their shape only.
      * A wrong choice of source would otherwise import the product without its pictures, with no error.
+     *
+     * @param  array<string, mixed>  $rowData
      */
     protected function validateImages(array $rowData, int $rowNumber): void
     {
@@ -2265,6 +2299,8 @@ class Importer extends AbstractImporter
     /**
      * An image fetched during the download phase. One that failed to download is
      * skipped, so the product still imports without it.
+     *
+     * @param  array<string, mixed>  $manifest
      */
     protected function resolveDownloadedImage(array $manifest, string $url): ?array
     {
@@ -2324,6 +2360,9 @@ class Importer extends AbstractImporter
 
     /**
      * Merge type-specific config (slots/tickets) into the booking data payload.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $entry
      */
     private function mergeBookingTypeData(array &$data, array $entry): void
     {

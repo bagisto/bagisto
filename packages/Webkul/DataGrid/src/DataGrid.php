@@ -237,6 +237,8 @@ abstract class DataGrid
 
     /**
      * Add action.
+     *
+     * @param  array<string, mixed>  $action
      */
     public function addAction(array $action): void
     {
@@ -272,6 +274,8 @@ abstract class DataGrid
 
     /**
      * Add mass action.
+     *
+     * @param  array<string, mixed>  $massAction
      */
     public function addMassAction(array $massAction): void
     {
@@ -519,6 +523,8 @@ abstract class DataGrid
 
     /**
      * Process requested pagination.
+     *
+     * @param  array<string, mixed>  $requestedPagination
      */
     protected function processRequestedPagination(array $requestedPagination): void
     {
@@ -677,6 +683,8 @@ abstract class DataGrid
 
     /**
      * Format data.
+     *
+     * @return array<string, mixed>
      */
     protected function formatData(): array
     {

@@ -180,7 +180,7 @@ class ReviewDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.customers.reviews.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.customers.customers.review.edit', $row->product_review_id);
                 },
             ]);
@@ -192,7 +192,7 @@ class ReviewDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.customers.reviews.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.customers.customers.review.delete', $row->product_review_id);
                 },
             ]);

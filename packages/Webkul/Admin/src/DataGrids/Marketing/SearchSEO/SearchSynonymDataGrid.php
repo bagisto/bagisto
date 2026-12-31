@@ -71,7 +71,7 @@ class SearchSynonymDataGrid extends DataGrid
                 'title' => trans('admin::app.marketing.search-seo.search-synonyms.index.datagrid.edit'),
                 'method' => 'GET',
                 'route' => 'admin.marketing.search_seo.search_synonyms.update',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.search_seo.search_synonyms.update', $row->id);
                 },
             ]);
@@ -83,7 +83,7 @@ class SearchSynonymDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.marketing.search-seo.search-synonyms.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.marketing.search_seo.search_synonyms.delete', $row->id);
                 },
             ]);

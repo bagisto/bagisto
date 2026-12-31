@@ -171,7 +171,7 @@ class Ipn
             return IpnStatus::CART_NOT_IDENTIFIED;
         }
 
-        return $this->withOrderLock($cartId, function () use ($cartId) {
+        return $this->withOrderLock($cartId, function () use ($cartId): IpnStatus {
             $this->order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])
                 ?: $this->placeOrder($cartId);
 

@@ -195,7 +195,7 @@ class Menu
      */
     private function removeUnauthorizedMenuItem(): array
     {
-        return collect($this->items)->map(function ($item) {
+        return collect($this->items)->map(function ($item): MenuItem {
             $this->removeChildrenUnauthorizedMenuItem($item);
 
             return $item;

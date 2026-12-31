@@ -1,5 +1,6 @@
 <?php
 
+use Webkul\Core\Models\CoreConfig;
 use Webkul\PayU\Payment\PayU;
 
 beforeEach(function (): void {
@@ -153,6 +154,56 @@ it('should not be available when the credentials are invalid', function (): void
     expect($isAvailable)->toBeFalse();
 });
 
+it('should ship placeholder merchant credentials so PayU shows at checkout', function (): void {
+    CoreConfig::query()->whereIn('code', [
+        'sales.payment_methods.payu.merchant_key',
+        'sales.payment_methods.payu.merchant_salt',
+    ])->delete();
+
+    $this->setConfig('sales.payment_methods.payu.active', '1');
+
+    expect(config('payment_methods.payu.merchant_key'))->toBe('MERCHANT_KEY')
+        ->and(config('payment_methods.payu.merchant_salt'))->toBe('MERCHANT_SALT')
+        ->and($this->payU->isAvailable())->toBeTrue()
+        ->and($this->payU->hasConfiguredCredentials())->toBeFalse();
+});
+
+it('should report saved credentials as configured', function (): void {
+    $this->setConfig([
+        'sales.payment_methods.payu.merchant_key' => 'test_key',
+        'sales.payment_methods.payu.merchant_salt' => 'test_salt',
+    ]);
+
+    expect($this->payU->hasConfiguredCredentials())->toBeTrue();
+});
+
+it('should not report the placeholder words as configured credentials', function (string $key, string $salt): void {
+    $this->setConfig([
+        'sales.payment_methods.payu.merchant_key' => $key,
+        'sales.payment_methods.payu.merchant_salt' => $salt,
+    ]);
+
+    expect($this->payU->hasConfiguredCredentials())->toBeFalse()
+        ->and($this->payU->hasValidCredentials())->toBeTrue();
+})->with([
+    'placeholder key' => ['MERCHANT_KEY', 'test_salt'],
+    'placeholder salt' => ['test_key', 'MERCHANT_SALT'],
+    'both placeholders' => ['MERCHANT_KEY', 'MERCHANT_SALT'],
+]);
+
+// ============================================================================
+// Verification URL
+// ============================================================================
+
+it('should return the verification URL of the selected environment', function (string $sandbox, string $url): void {
+    $this->setConfig('sales.payment_methods.payu.sandbox', $sandbox);
+
+    expect($this->payU->getVerificationUrl())->toBe($url);
+})->with([
+    'sandbox' => ['1', 'https://test.payu.in/merchant/postservice.php?form=2'],
+    'production' => ['0', 'https://info.payu.in/merchant/postservice.php?form=2'],
+]);
+
 // ============================================================================
 // Hashing
 // ============================================================================
@@ -222,6 +273,32 @@ it('should reject an invalid hash in a PayU response', function (): void {
         'udf1' => '456',
         'hash' => 'invalid_hash_value',
     ];
+
+    $isValid = $this->payU->verifyHash($response);
+
+    expect($isValid)->toBeFalse();
+});
+
+it('should reject a correctly hashed response carrying another merchant key', function (): void {
+    $this->setConfig([
+        'sales.payment_methods.payu.merchant_key' => 'TEST_KEY',
+        'sales.payment_methods.payu.merchant_salt' => 'TEST_SALT',
+    ]);
+
+    $response = [
+        'status' => 'success',
+        'firstname' => 'John',
+        'amount' => '100.50',
+        'txnid' => 'TXN123',
+        'key' => 'OTHER_KEY',
+        'productinfo' => 'Test Product',
+        'email' => 'john@example.com',
+        'udf1' => '456',
+    ];
+
+    $hashString = 'TEST_SALT|success||||||||||456|john@example.com|John|Test Product|100.50|TXN123|OTHER_KEY';
+
+    $response['hash'] = strtolower(hash('sha512', $hashString));
 
     $isValid = $this->payU->verifyHash($response);
 

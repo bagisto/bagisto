@@ -4,6 +4,32 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The Last Month, Last 3 Months and Last 6 Months date ranges in the reports, the dashboard and the datagrid filters now cover the right months on the 29th, 30th and 31st too.
+
+- The minimum order amount is now compared with the cart in the base currency it is set in, and the cart page shows it converted to the shopper's currency.
+
+- Copying a bundle product now also copies the names and the products of its options, and copying an event booking product the names and descriptions of its tickets.
+
+- Validating a customer import now reports a row whose phone number already belongs to another customer, instead of failing on it later while importing.
+
+- A cart rule that applies to shipping now discounts the shipping only when an item in the cart meets its conditions, so a rule or coupon limited to some products no longer discounts the shipping of a cart without them.
+
+- A cart rule with a condition on the country, state or postcode is now checked against the address of a shipping estimate, instead of the one saved on the cart, for the discount on the items and for free shipping too.
+
+- In a store with several channels, the category and search listings now read the status, price and per-channel attribute values of the channel being browsed, so they no longer show a product that is disabled on it or filter and sort by the price of another channel.
+
+- A product with no status saved for a channel now appears in that channel's category and search listings, as its product page already opened there.
+
+- A product, category or CMS page given a URL key that another one used before now opens at that key, instead of redirecting to the one that left it.
+
+- Updating existing customers through an import no longer moves them to the default channel, so they can still sign in on the channel they registered on. When the same email is registered on several channels, the import updates or deletes the customer of the current one.
+
+- The abandoned carts report now covers every day of a past period instead of leaving out its last two.
+
+- The top selling products of the dashboard and the reports now list a product once with all of its sales, also when it was sold at several prices, in several currencies or under several names.
+
+- A PayU callback is now refused unless the store has saved its own merchant key and salt and PayU is active, and the payment is confirmed with PayU itself before an order is placed.
+
 - The purchase funnel now counts every guest cart without an email as a visitor of its own, instead of all of them together as one, so its purchase rate is no longer too high.
 
 - The total of the unpaid invoices on the dashboard is now added up in the base currency it is shown in, and counts the invoices awaiting payment or overdue as well.
@@ -13,6 +39,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 - A CSV import now reads a row longer than 4096 bytes as one row, so a product with a long unquoted description no longer fails validation.
 
 - #11677 [enhancement] - The test suite reuses the loaded configuration across tests, so each test boots faster.
+
+- #11758 [fixed] - Removing or replacing the photo of an admin user, or deleting the user, now deletes the previous file from the storage.
 
 - #11720 [fixed] - Removing the logo of a locale, or replacing it with an image of another type, now deletes the previous file from the storage.
 
