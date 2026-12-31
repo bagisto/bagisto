@@ -224,9 +224,8 @@ class Cart extends AbstractReporting
     }
 
     /**
-     * Returns the latest creation date of an abandoned cart in a period. A cart younger than two days
-     * may still be ordered, so a report that reaches into them ends two days ago, and the period it is
-     * compared with ends earlier by the same time.
+     * Returns the latest creation date of an abandoned cart in a period, leaving out carts younger than two
+     * days, which may still be ordered, and ending the compared period earlier by the same time.
      */
     protected function getAbandonedUntil(CarbonInterface $endDate): CarbonInterface
     {
