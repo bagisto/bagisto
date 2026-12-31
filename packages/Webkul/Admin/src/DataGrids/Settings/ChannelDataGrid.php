@@ -81,7 +81,7 @@ class ChannelDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.settings.channels.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.channels.edit', $row->id);
                 },
             ]);
@@ -92,7 +92,7 @@ class ChannelDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.settings.channels.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.settings.channels.delete', $row->id);
                 },
             ]);

@@ -17,6 +17,8 @@ class RMACustomFieldOptionRepository extends Repository
 
     /**
      * Store a newly created resource in storage.
+     *
+     * @param  array<string, mixed>  $dataOptions
      */
     public function createOption(array $dataOptions, int $rmaCustomFieldId): void
     {

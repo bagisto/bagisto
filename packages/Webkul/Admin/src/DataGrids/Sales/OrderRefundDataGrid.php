@@ -109,7 +109,7 @@ class OrderRefundDataGrid extends DataGrid
                 'icon' => 'icon-view',
                 'title' => trans('admin::app.sales.refunds.index.datagrid.view'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.sales.refunds.view', $row->id);
                 },
             ]);

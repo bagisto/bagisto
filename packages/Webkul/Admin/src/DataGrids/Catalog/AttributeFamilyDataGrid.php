@@ -69,7 +69,7 @@ class AttributeFamilyDataGrid extends DataGrid
                 'icon' => 'icon-edit',
                 'title' => trans('admin::app.catalog.families.index.datagrid.edit'),
                 'method' => 'GET',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.catalog.families.edit', $row->id);
                 },
             ]);
@@ -80,7 +80,7 @@ class AttributeFamilyDataGrid extends DataGrid
                 'icon' => 'icon-delete',
                 'title' => trans('admin::app.catalog.families.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url' => function ($row) {
+                'url' => function ($row): string {
                     return route('admin.catalog.families.delete', $row->id);
                 },
             ]);

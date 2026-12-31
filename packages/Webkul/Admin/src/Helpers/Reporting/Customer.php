@@ -24,6 +24,8 @@ class Customer extends AbstractReporting
 
     /**
      * Retrieve total customers and their progress.
+     *
+     * @return array<string, float|int>
      */
     public function getTotalCustomersProgress(): array
     {
@@ -58,6 +60,8 @@ class Customer extends AbstractReporting
 
     /**
      * Retrieve today's customers and their progress.
+     *
+     * @return array<string, float|int>
      */
     public function getTodayCustomersProgress(): array
     {
@@ -85,6 +89,8 @@ class Customer extends AbstractReporting
 
     /**
      * Retrieve total reviews and their progress.
+     *
+     * @return array<string, float|int>
      */
     public function getTotalReviewsProgress(): array
     {

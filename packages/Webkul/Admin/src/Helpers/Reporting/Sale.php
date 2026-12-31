@@ -27,7 +27,7 @@ class Sale extends AbstractReporting
     /**
      * Retrieves total orders and their progress.
      *
-     * @return array
+     * @return array<string, float|int>
      */
     public function getTotalOrdersProgress()
     {
@@ -95,6 +95,8 @@ class Sale extends AbstractReporting
 
     /**
      * Retrieves today orders and their progress.
+     *
+     * @return array<string, float|int>
      */
     public function getTodayOrdersProgress(): array
     {
@@ -122,6 +124,8 @@ class Sale extends AbstractReporting
 
     /**
      * Retrieves total sales and their progress.
+     *
+     * @return array<string, float|int|string>
      */
     public function getTotalSalesProgress(): array
     {
@@ -135,6 +139,8 @@ class Sale extends AbstractReporting
 
     /**
      * Retrieves sub total sales and their progress.
+     *
+     * @return array<string, float|int|string>
      */
     public function getSubTotalSalesProgress(): array
     {
@@ -148,6 +154,8 @@ class Sale extends AbstractReporting
 
     /**
      * Retrieves today sales and their progress.
+     *
+     * @return array<string, float|int|string>
      */
     public function getTodaySalesProgress(): array
     {
@@ -231,6 +239,8 @@ class Sale extends AbstractReporting
 
     /**
      * Retrieves average sales and their progress.
+     *
+     * @return array<string, float|int|string|null>
      */
     public function getAverageSalesProgress(): array
     {
@@ -299,6 +309,8 @@ class Sale extends AbstractReporting
 
     /**
      * Retrieves refunds and their progress.
+     *
+     * @return array<string, float|int|string>
      */
     public function getRefundsProgress(): array
     {
@@ -367,6 +379,8 @@ class Sale extends AbstractReporting
 
     /**
      * Retrieves tax collected and their progress.
+     *
+     * @return array<string, float|int|string>
      */
     public function getTaxCollectedProgress(): array
     {
@@ -459,6 +473,8 @@ class Sale extends AbstractReporting
 
     /**
      * Retrieves shipping collected and their progress.
+     *
+     * @return array<string, float|int|string>
      */
     public function getShippingCollectedProgress(): array
     {
@@ -547,6 +563,8 @@ class Sale extends AbstractReporting
 
     /**
      * Retrieves coupon discount and its progress.
+     *
+     * @return array<string, float|int|string>
      */
     public function getCouponDiscountProgress(): array
     {

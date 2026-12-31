@@ -768,6 +768,8 @@ class Import
 
     /**
      * Returns import stats.
+     *
+     * @return array<string, mixed>
      */
     public function stats(string $state): array
     {
@@ -914,6 +916,8 @@ class Import
 
     /**
      * An already-finished image phase, for imports that have no images to fetch.
+     *
+     * @return array<string, bool|int>
      */
     protected function noImagesProgress(): array
     {
@@ -928,6 +932,8 @@ class Import
     /**
      * Validate the whole file in one synchronous pass and shape the result like a
      * finished window, for importers that do not support chunked validation.
+     *
+     * @return array<string, mixed>
      */
     protected function validateWholeFile(): array
     {
@@ -951,6 +957,8 @@ class Import
      * Finalise the import record from the accumulated window state: re-hydrate
      * the error helper, then write the state, counts, formatted errors and
      * generated error-report path — mirroring the single-pass validate().
+     *
+     * @param  array<string, mixed>  $state
      */
     protected function finalizeChunkedValidation(array $state): void
     {
